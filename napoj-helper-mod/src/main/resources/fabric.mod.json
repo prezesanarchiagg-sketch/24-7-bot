@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "napojhelper",
+  "version": "${version}",
+  "name": "Napoj Helper",
+  "description": "HUD do Strefy Napojowej: harmonogram eventów, timer sesji, zapisane palety z odliczaniem odnowienia, trasa i kalkulator budżetu. Tylko informacje — nic nie robi za gracza.",
+  "authors": ["napojhelper"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["pl.napojhelper.NapojHelper"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

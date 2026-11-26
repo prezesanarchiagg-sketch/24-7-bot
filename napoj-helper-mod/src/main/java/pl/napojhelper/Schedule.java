@@ -1,0 +1,48 @@
+package pl.napojhelper;
+
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.List;
+
+/** Liczy kolejne eventy wg minut w godzinie i okna godzin (czas polski). */
+public final class Schedule {
+    public static final ZoneId PL = ZoneId.of("Europe/Warsaw");
+
+    private Schedule() {}
+
+    public static ZonedDateTime now() { return ZonedDateTime.now(PL); }
+
+    /** Najbliższy start eventu ściśle po {@code after}. */
+    public static ZonedDateTime next(ZonedDateTime after, List<Integer> minutes, String from, String to) {
+        LocalTime f = LocalTime.parse(from), t = LocalTime.parse(to);
+        ZonedDateTime c = after.withSecond(0).withNano(0);
+        for (int i = 0; i < 60 * 24 * 2; i++) {
+            c = c.plusMinutes(1);
+            if (!minutes.contains(c.getMinute())) continue;
+            LocalTime lt = c.toLocalTime();
+            if (!lt.isBefore(f) && !lt.isAfter(t)) return c;
+        }
+        return null;
+    }
+
+    /** Ostatni start eventu <= now (do sprawdzenia, czy event właśnie trwa). */
+    public static ZonedDateTime last(ZonedDateTime now, List<Integer> minutes, String from, String to) {
+        LocalTime f = LocalTime.parse(from), t = LocalTime.parse(to);
+        ZonedDateTime c = now.withSecond(0).withNano(0);
+        for (int i = 0; i < 60 * 24 * 2; i++) {
+            if (minutes.contains(c.getMinute())) {
+                LocalTime lt = c.toLocalTime();
+                if (!lt.isBefore(f) && !lt.isAfter(t)) return c;
+            }
+            c = c.minusMinutes(1);
+        }
+        return null;
+    }
+
+    public static String fmt(long seconds) {
+        if (seconds < 0) seconds = 0;
+        long h = seconds / 3600, m = (seconds % 3600) / 60, s = seconds % 60;
+        return h > 0 ? String.format("%d:%02d:%02d", h, m, s) : String.format("%d:%02d", m, s);
+    }
+}

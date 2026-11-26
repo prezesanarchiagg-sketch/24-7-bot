@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "napojhelper-test",
+  "version": "1.0.0",
+  "environment": "*",
+  "entrypoints": { "fabric-client-gametest": ["pl.napojhelper.test.HudTest"] },
+  "depends": { "napojhelper": "*" }
+}

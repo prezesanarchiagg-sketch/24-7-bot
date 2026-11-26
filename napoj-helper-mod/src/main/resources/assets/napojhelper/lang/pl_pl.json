@@ -1,0 +1,7 @@
+{
+  "key.napojhelper.add_pallet": "Dodaj paletę (blok na celowniku)",
+  "key.napojhelper.collected": "Najbliższa paleta zebrana",
+  "key.napojhelper.session": "Start/stop timera sesji 30 min",
+  "key.napojhelper.toggle_hud": "Pokaż/ukryj HUD",
+  "key.category.napojhelper.main": "Napoj Helper"
+}
