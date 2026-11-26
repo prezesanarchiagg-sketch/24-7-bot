@@ -35,7 +35,7 @@ Your browser only talks to your Render server, which talks to Discord for you (i
 
 1. Go to https://discord.com/developers/applications → **New Application** → **Bot** → **Reset Token** and copy it.
 2. On that Bot page, turn on **Message Content Intent**.
-3. **OAuth2 → URL Generator**: tick `bot`, then `View Channels`, `Read Message History`, `Send Messages`. Open the link and add the bot to your server.
+3. Add the bot to a server: after step 5, tap **➕ Dodaj bota do serwera** on the `/discord` page (you need "Manage Server" on that server).
 4. In Render → your service → **Environment**, add:
    * `DISCORD_BOT_TOKEN` = the token from step 1
    * `DISCORD_VIEWER_PASSWORD` = any password you choose

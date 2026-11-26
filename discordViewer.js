@@ -38,7 +38,7 @@ function setupDiscordViewer(app, log = console.log) {
 
   if (!token || !password) {
     app.get("/discord*", (req, res) =>
-      res.status(503).send("Discord viewer is off. Set DISCORD_BOT_TOKEN and DISCORD_VIEWER_PASSWORD env vars and restart.")
+      res.status(503).send("Podgląd Discorda jest wyłączony. Ustaw zmienne DISCORD_BOT_TOKEN i DISCORD_VIEWER_PASSWORD i zrestartuj.")
     );
     log("[Discord] Viewer disabled (DISCORD_BOT_TOKEN / DISCORD_VIEWER_PASSWORD not set)");
     return;
@@ -71,14 +71,14 @@ function setupDiscordViewer(app, log = console.log) {
       if (safeEqual(pass, password)) return next();
     }
     res.set("WWW-Authenticate", 'Basic realm="Discord Viewer"');
-    res.status(401).send("Password required");
+    res.status(401).send("Wymagane hasło");
   });
 
   router.use((req, res, next) => {
     res.set("Referrer-Policy", "no-referrer");
     res.set("X-Content-Type-Options", "nosniff");
     if (req.path.startsWith("/api")) {
-      if (!ready) return res.status(503).json({ error: "Bot is still connecting to Discord…" });
+      if (!ready) return res.status(503).json({ error: "Bot jeszcze łączy się z Discordem…" });
     }
     next();
   });
@@ -102,7 +102,8 @@ function setupDiscordViewer(app, log = console.log) {
         .map((c) => ({ id: c.id, name: c.name, category: c.parent?.name || null }));
       return { id: g.id, name: g.name, icon: proxied(g.iconURL({ size: 64 })), channels };
     });
-    res.json({ me: client.user.tag, guilds });
+    const invite = `https://discord.com/oauth2/authorize?client_id=${client.user.id}&scope=bot&permissions=${PermissionFlagsBits.ViewChannel | PermissionFlagsBits.ReadMessageHistory | PermissionFlagsBits.SendMessages}`;
+    res.json({ me: client.user.tag, invite, guilds });
   });
 
   function serialize(m) {
@@ -126,7 +127,7 @@ function setupDiscordViewer(app, log = console.log) {
 
   router.get("/api/channels/:id/messages", async (req, res) => {
     const ch = getTextChannel(req.params.id);
-    if (!ch) return res.status(404).json({ error: "Channel not found or no access" });
+    if (!ch) return res.status(404).json({ error: "Nie znaleziono kanału albo brak dostępu" });
     try {
       const opts = { limit: 50 };
       if (/^\d+$/.test(req.query.before || "")) opts.before = req.query.before;
@@ -140,9 +141,9 @@ function setupDiscordViewer(app, log = console.log) {
 
   router.post("/api/channels/:id/messages", express.json(), async (req, res) => {
     const ch = getTextChannel(req.params.id);
-    if (!ch) return res.status(404).json({ error: "Channel not found or no access" });
+    if (!ch) return res.status(404).json({ error: "Nie znaleziono kanału albo brak dostępu" });
     const content = String(req.body?.content || "").trim().slice(0, 2000);
-    if (!content) return res.status(400).json({ error: "Empty message" });
+    if (!content) return res.status(400).json({ error: "Pusta wiadomość" });
     try {
       const m = await ch.send({ content, allowedMentions: { parse: [] } });
       res.json(serialize(m));
@@ -178,14 +179,15 @@ function setupDiscordViewer(app, log = console.log) {
 }
 
 const PAGE = `<!doctype html>
-<html lang="en"><head>
+<html lang="pl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Discord Viewer</title>
+<title>Podgląd Discorda</title>
 <style>
 :root{--bg:#1e1f22;--side:#2b2d31;--main:#313338;--text:#dbdee1;--muted:#949ba4;--accent:#5865f2;--hover:#3a3c42}
 *{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;overflow:hidden}
 #side{width:260px;background:var(--side);overflow-y:auto;flex-shrink:0}
+.add{display:block;margin:10px;padding:8px;text-align:center;background:var(--accent);color:#fff;border-radius:6px;text-decoration:none;font-weight:600}
 .guild{padding:10px 12px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;border-bottom:1px solid #1f2023}
 .guild img{width:28px;height:28px;border-radius:50%}
 .cat{font-size:11px;text-transform:uppercase;color:var(--muted);padding:10px 14px 2px;font-weight:700}
@@ -208,11 +210,11 @@ const PAGE = `<!doctype html>
 .empty{color:var(--muted);text-align:center;margin-top:40px;padding:0 16px}
 @media (max-width:700px){#side{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-100%);transition:transform .2s}#side.open{transform:none}#menu{display:block}}
 </style></head><body>
-<nav id="side"><div class="empty">Loading…</div></nav>
+<nav id="side"><div class="empty">Ładowanie…</div></nav>
 <section id="main">
-  <div id="head"><button id="menu" aria-label="Channels">☰</button><span id="title">Pick a channel</span></div>
-  <div id="msgs"><div class="empty">Select a channel on the left.</div></div>
-  <form id="form" hidden><input id="input" maxlength="2000" placeholder="Send a message as the bot…" autocomplete="off"><button>Send</button></form>
+  <div id="head"><button id="menu" aria-label="Kanały">☰</button><span id="title">Wybierz kanał</span></div>
+  <div id="msgs"><div class="empty">Wybierz kanał po lewej.</div></div>
+  <form id="form" hidden><input id="input" maxlength="2000" placeholder="Napisz wiadomość jako bot…" autocomplete="off"><button>Wyślij</button></form>
 </section>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -229,9 +231,10 @@ async function api(path, opts) {
 async function loadGuilds() {
   const side = $("#side");
   try {
-    const { guilds } = await api("/guilds");
+    const { guilds, invite } = await api("/guilds");
     side.innerHTML = "";
-    if (!guilds.length) side.append(el("div", { className: "empty", textContent: "The bot isn't in any servers yet. Invite it first." }));
+    side.append(el("a", { className: "add", href: invite, target: "_blank", rel: "noreferrer", textContent: "➕ Dodaj bota do serwera" }));
+    if (!guilds.length) side.append(el("div", { className: "empty", textContent: "Bot nie jest jeszcze na żadnym serwerze. Kliknij „Dodaj bota do serwera”." }));
     for (const g of guilds) {
       side.append(el("div", { className: "guild" }, g.icon && el("img", { src: g.icon, alt: "" }), el("span", { textContent: g.name })));
       let cat;
@@ -251,7 +254,7 @@ function render(m) {
   const body = el("div", {},
     el("span", { className: "who", textContent: m.author, title: m.username }),
     m.bot && el("span", { className: "bot", textContent: "BOT" }),
-    el("span", { className: "time", textContent: t.toLocaleString() + (m.edited ? " (edited)" : "") }),
+    el("span", { className: "time", textContent: t.toLocaleString("pl-PL") + (m.edited ? " (edytowano)" : "") }),
     m.content && el("div", { className: "body", textContent: m.content }));
   for (const a of m.attachments) body.append(el("div", { className: "att" }, a.image ? el("img", { src: a.url, alt: a.name, loading: "lazy" }) : el("a", { href: a.url, textContent: "📎 " + a.name, target: "_blank", rel: "noreferrer" })));
   for (const e of m.embeds) body.append(el("div", { className: "embed" }, e.title && el("b", { textContent: e.title }), e.description && el("div", { className: "body", textContent: e.description }), e.image && el("img", { src: e.image, loading: "lazy", style: "max-width:100%;margin-top:4px" })));
@@ -266,13 +269,13 @@ async function openChannel(id, title) {
   document.querySelectorAll(".ch").forEach((c) => c.classList.toggle("active", c.dataset.id === id));
   $("#side").classList.remove("open");
   $("#title").textContent = title; $("#form").hidden = false;
-  const box = $("#msgs"); box.innerHTML = ""; box.append(el("div", { className: "empty", textContent: "Loading…" }));
+  const box = $("#msgs"); box.innerHTML = ""; box.append(el("div", { className: "empty", textContent: "Ładowanie…" }));
   try {
     const { messages } = await api("/channels/" + id + "/messages");
     if (current !== id) return;
     box.innerHTML = "";
-    if (messages.length === 50) box.append(el("button", { id: "more", textContent: "Load older messages", onclick: loadOlder }));
-    if (!messages.length) box.append(el("div", { className: "empty", textContent: "No messages yet." }));
+    if (messages.length === 50) box.append(el("button", { id: "more", textContent: "Wczytaj starsze wiadomości", onclick: loadOlder }));
+    if (!messages.length) box.append(el("div", { className: "empty", textContent: "Brak wiadomości." }));
     messages.forEach((m) => box.append(render(m)));
     firstId = messages[0]?.id || null; lastId = messages.at(-1)?.id || null;
     box.scrollTop = box.scrollHeight;
@@ -312,7 +315,7 @@ $("#form").onsubmit = async (ev) => {
   if (!content || !current) return;
   input.value = "";
   try { await api("/channels/" + current + "/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content }) }); await poll(); $("#msgs").scrollTop = 1e9; }
-  catch (e) { alert("Could not send: " + e.message); input.value = content; }
+  catch (e) { alert("Nie udało się wysłać: " + e.message); input.value = content; }
 };
 $("#menu").onclick = () => $("#side").classList.toggle("open");
 loadGuilds();
