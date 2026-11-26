@@ -32,3 +32,7 @@ fabricApi {
         eula = true
     }
 }
+
+tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+    if (System.getProperty('napoj.demo') == 'true') jvmArgs '-Dnapoj.demo=true'
+}

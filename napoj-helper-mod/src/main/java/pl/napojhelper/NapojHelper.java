@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -27,6 +28,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -41,9 +44,11 @@ public class NapojHelper implements ClientModInitializer {
 
     public static Config cfg;
 
-    private static KeyBinding addPallet, collected, session, toggleHud;
+    private static KeyBinding addPallet, collected, session, toggleHud, openSettings;
     private int tickCount = 0;
-    private long lastCanAlertFor = 0, lastBossAlertFor = 0, lastSessionAlert = 0;
+    private final java.util.Map<String, Long> lastAlert = new java.util.HashMap<>();
+    private long lastSessionAlert = 0;
+    static boolean openGui = false;
     private Pattern drinkPattern;
     private String drinkPatternSrc;
 
@@ -52,13 +57,15 @@ public class NapojHelper implements ClientModInitializer {
         cfg = Config.load();
 
         KeyBinding.Category cat = KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
-        addPallet = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.napojhelper.add_pallet", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_P, cat));
+        addPallet = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.napojhelper.add_pallet", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, cat));
         collected = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.napojhelper.collected", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O, cat));
         session = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.napojhelper.session", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_I, cat));
+        openSettings = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.napojhelper.settings", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, cat));
         toggleHud = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.napojhelper.toggle_hud", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_U, cat));
 
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
-        HudElementRegistry.addLast(Identifier.of(MOD_ID, "hud"), Hud::render);
+        // pod czatem, żeby HUD nie zasłaniał wiadomości
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.of(MOD_ID, "hud"), Hud::render);
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> onChat(message.getString()));
         ClientCommandRegistrationCallback.EVENT.register((d, ra) -> registerCommands(d));
     }
@@ -71,28 +78,23 @@ public class NapojHelper implements ClientModInitializer {
         while (collected.wasPressed()) markNearestCollected(mc);
         while (session.wasPressed()) toggleSession(mc);
         while (toggleHud.wasPressed()) { cfg.hudVisible = !cfg.hudVisible; cfg.save(); }
-        if (++tickCount % 10 == 0) ScoreboardReader.tick(mc);
+        while (openSettings.wasPressed()) openGui = true;
+        if (openGui) { openGui = false; mc.setScreen(new SettingsScreen(mc.currentScreen)); }
+        if (++tickCount % 10 == 0) { ScoreboardReader.tick(mc); PalletTracker.tick(mc); }
         cfg.saveIfDirty();
 
         ZonedDateTime now = Schedule.now();
         long nowMs = now.toInstant().toEpochMilli();
 
-        ZonedDateTime nextCan = Schedule.next(now, cfg.canMinutes, cfg.canFrom, cfg.canTo);
-        if (nextCan != null) {
-            long left = nextCan.toInstant().toEpochMilli() - nowMs;
-            long key = nextCan.toInstant().toEpochMilli();
-            if (left <= cfg.alertSeconds * 1000L && lastCanAlertFor != key) {
-                lastCanAlertFor = key;
-                alert(mc, "Puszki za " + Schedule.fmt(left / 1000) + " (" + nextCan.format(HM) + ")");
-            }
-        }
-        ZonedDateTime nextBoss = Schedule.next(now, cfg.bossMinutes, cfg.bossFrom, cfg.bossTo);
-        if (nextBoss != null) {
-            long left = nextBoss.toInstant().toEpochMilli() - nowMs;
-            long key = nextBoss.toInstant().toEpochMilli();
-            if (left <= cfg.alertSeconds * 1000L && lastBossAlertFor != key) {
-                lastBossAlertFor = key;
-                alert(mc, "Miniboss za " + Schedule.fmt(left / 1000) + " — idź pod spawn bossa!");
+        for (Config.EventDef e : cfg.events) {
+            ZonedDateTime next = Schedule.next(now, e);
+            if (next == null) continue;
+            long left = next.toInstant().toEpochMilli() - nowMs;
+            long key = next.toInstant().toEpochMilli();
+            if (left <= cfg.alertSeconds * 1000L && !Long.valueOf(key).equals(lastAlert.get(e.id))) {
+                lastAlert.put(e.id, key);
+                String extra = e.id.equals("boss") && cfg.bossSet ? " — idź pod spawn bossa!" : "";
+                alert(mc, e.name + " startuje za " + Schedule.fmt(left / 1000) + " (" + next.format(HM) + ")" + extra);
             }
         }
         if (cfg.sessionStart > 0) {
@@ -110,7 +112,7 @@ public class NapojHelper implements ClientModInitializer {
     }
 
     static long currentCanEventKey() {
-        ZonedDateTime last = Schedule.last(Schedule.now(), cfg.canMinutes, cfg.canFrom, cfg.canTo);
+        ZonedDateTime last = Schedule.last(Schedule.now(), cfg.event("puszki"));
         return last == null ? 0 : last.toInstant().toEpochMilli();
     }
 
@@ -134,6 +136,14 @@ public class NapojHelper implements ClientModInitializer {
     private static void addPalletHere(MinecraftClient mc, String name) {
         BlockPos pos;
         HitResult hit = mc.crosshairTarget;
+        if (hit instanceof net.minecraft.util.hit.EntityHitResult ehr && name == null) {
+            String sig = PalletTracker.signature(ehr.getEntity());
+            if (!cfg.palletSignatures.contains(sig)) cfg.palletSignatures.add(sig);
+            cfg.palletAutoDetect = true;
+            cfg.save();
+            say(mc, Formatting.GREEN + "Nauczone: " + sig + " — takie entity będą wykrywane jako palety.");
+            return;
+        }
         if (hit != null && hit.getType() == HitResult.Type.BLOCK) pos = ((BlockHitResult) hit).getBlockPos();
         else pos = mc.player.getBlockPos();
         for (Config.Pallet p : cfg.pallets) {
@@ -336,14 +346,70 @@ public class NapojHelper implements ClientModInitializer {
                     return ok(c, "Obserwowane słowa: " + cfg.sbWatchKeywords);
                 })))
                 .then(literal("linie").executes(c -> { cfg.sbShowWatched = !cfg.sbShowWatched; cfg.save(); return ok(c, "Linie ze scoreboarda w HUD: " + (cfg.sbShowWatched ? "on" : "off")); })))
+            .then(literal("gui").executes(c -> { openGui = true; return 1; }))
+            .then(literal("skanuj")
+                .executes(c -> ok(c, PalletTracker.scanReport(MinecraftClient.getInstance())))
+                .then(literal("ucz").then(argument("nr", IntegerArgumentType.integer(1)).executes(c ->
+                    ok(c, PalletTracker.learn(MinecraftClient.getInstance(), IntegerArgumentType.getInteger(c, "nr"))))))
+                .then(literal("auto").executes(c -> { cfg.palletAutoDetect = !cfg.palletAutoDetect; cfg.save(); return ok(c, "Auto-wykrywanie palet: " + (cfg.palletAutoDetect ? "on" : "off")); }))
+                .then(literal("slowo").then(argument("slowo", StringArgumentType.greedyString()).executes(c -> {
+                    String w = StringArgumentType.getString(c, "slowo");
+                    if (!cfg.palletMatch.remove(w)) cfg.palletMatch.add(w);
+                    cfg.save();
+                    return ok(c, "Słowa palet: " + cfg.palletMatch);
+                }))))
+            .then(literal("event")
+                .executes(c -> ok(c, eventsReport()))
+                .then(argument("id", StringArgumentType.word())
+                    .then(literal("godziny").then(argument("minuty", StringArgumentType.word()).then(argument("od", StringArgumentType.word()).then(argument("do", StringArgumentType.word()).executes(c -> {
+                        Config.EventDef e = cfg.event(StringArgumentType.getString(c, "id"));
+                        if (e == null) return ok(c, "Nie ma eventu. Lista: /napoj event");
+                        try {
+                            List<Integer> mins = new ArrayList<>();
+                            for (String m : StringArgumentType.getString(c, "minuty").split(",")) if (!m.isBlank()) mins.add(Integer.parseInt(m.trim()));
+                            java.time.LocalTime.parse(StringArgumentType.getString(c, "od"));
+                            java.time.LocalTime.parse(StringArgumentType.getString(c, "do"));
+                            e.minutes = mins; e.from = StringArgumentType.getString(c, "od"); e.to = StringArgumentType.getString(c, "do");
+                        } catch (Exception ex) { return ok(c, "Format: /napoj event <id> godziny 15,45 08:15 23:45"); }
+                        cfg.save();
+                        return ok(c, "Ustawiono godziny " + e.name);
+                    })))))
+                    .then(literal("nazwa").then(argument("t", StringArgumentType.greedyString()).executes(c -> setEv(c, ev -> ev.name = StringArgumentType.getString(c, "t")))))
+                    .then(literal("opis").then(argument("t", StringArgumentType.greedyString()).executes(c -> setEv(c, ev -> ev.desc = StringArgumentType.getString(c, "t")))))
+                    .then(literal("nagroda").then(argument("t", StringArgumentType.greedyString()).executes(c -> setEv(c, ev -> ev.reward = StringArgumentType.getString(c, "t")))))
+                    .then(literal("ikona").then(argument("t", StringArgumentType.greedyString()).executes(c -> setEv(c, ev -> ev.icon = StringArgumentType.getString(c, "t")))))
+                    .then(literal("trwa").then(argument("min", IntegerArgumentType.integer(1, 600)).executes(c -> setEv(c, ev -> ev.durationMin = IntegerArgumentType.getInteger(c, "min")))))
+                    .then(literal("slowo").then(argument("t", StringArgumentType.greedyString()).executes(c -> setEv(c, ev -> ev.sbKeyword = StringArgumentType.getString(c, "t")))))
+                    .then(literal("pokaz").executes(c -> setEv(c, ev -> ev.show = !ev.show)))))
             .then(literal("reload").executes(c -> { cfg = Config.load(); return ok(c, "Wczytano " + Config.file()); }))
         );
     }
 
+    private static int setEv(CommandContext<FabricClientCommandSource> c, java.util.function.Consumer<Config.EventDef> f) {
+        Config.EventDef e = cfg.event(StringArgumentType.getString(c, "id"));
+        if (e == null) return ok(c, "Nie ma eventu. Lista: /napoj event");
+        f.accept(e);
+        cfg.save();
+        return ok(c, "Zapisano: " + e.name);
+    }
+
+    private static String eventsReport() {
+        StringBuilder sb = new StringBuilder("§6Eventy (id — nazwa — godziny):");
+        for (Config.EventDef e : cfg.events) {
+            sb.append("\n§e").append(e.id).append(" §f").append(e.name).append(" §7")
+              .append(e.minutes.isEmpty() ? "godziny nieznane" : "min " + e.minutes + " " + e.from + "–" + e.to)
+              .append(e.show ? "" : " (ukryty)");
+        }
+        sb.append("\n§7/napoj event <id> godziny|nazwa|opis|nagroda|ikona|trwa|slowo|pokaz");
+        return sb.toString();
+    }
+
     private static final String HELP = String.join("\n",
         "§6=== Napoj Helper ===",
-        "§eP§f – dodaj paletę (blok na celowniku)   §eO§f – najbliższa paleta zebrana",
+        "§eH§f – ustawienia HUD (przesuwanie, skala, co pokazywać)",
+        "§eJ§f – naucz paletę (celuj w entity) / dodaj blok   §eO§f – paleta zebrana ręcznie",
         "§eI§f – start/stop timera sesji 30 min      §eU§f – pokaż/ukryj HUD",
+        "§7/napoj skanuj | skanuj ucz <nr> | skanuj slowo <słowo> | skanuj auto   /napoj event   /napoj gui",
         "§7/napoj paleta dodaj [nazwa] | kordy x y z | lista | usun <nr> | reset | wyczysc",
         "§7/napoj respawn <sek>  (0 = do następnego eventu)",
         "§7/napoj boss ustaw|usun",

@@ -8,14 +8,36 @@ Mod tylko po stronie klienta, który **wyświetla informacje**. Niczego nie klik
 1. Fabric Loader ≥ 0.17 dla **1.21.11** + **Fabric API** (0.141.x+1.21.11).
 2. Wrzuć `release/napoj-helper-1.0.0.jar` do folderu `mods`. W Dawn Client do folderu modów, z którego klient ładuje mody Fabric.
 
-## Co pokazuje HUD
-- godzinę i odliczanie do **puszek** (:15 / :45, 8:15–23:45) oraz „TRWA” z licznikiem złapanych `x/20`,
-- odliczanie do **minibossa** (:00 / :30, 8:30–23:30), strzałkę i dystans do jego spawnu,
-- **timer sesji 30 min** (ostrzega 5 min i 1 min przed końcem),
-- ile masz napojów i ile brakuje do najbliższego celu,
-- **trasę po paletach**: kolejność, dystans, strzałkę do następnej i odliczanie do odnowienia każdej palety.
+Film z działania: `release/demo.mp4`.
 
-Na minutę przed eventem i bossem dostajesz alert na czacie i dźwięk.
+## Co pokazuje HUD
+- **Karty eventów** z ikoną, kolorem, odliczaniem i paskiem postępu. Rozwinięta (opis i nagroda) jest tylko karta najbliższego albo trwającego eventu, reszta zajmuje jedną linijkę. Eventy bez znanych godzin są ukryte, dopóki nie trwają (wykrywane ze scoreboarda).
+  Domyślne eventy: Łapanie puszek (:15/:45), Miniboss (:00/:30), Event drużynowy, Event 4 i Event 5. Ostatnie trzy czekają, aż uzupełnisz im godziny przez `/napoj event`.
+- **Twój czas w strefie** (30 min, ostrzega 5 min i 1 min przed końcem).
+- **Napoje** (ze scoreboarda, z ✔) i ile brakuje do celu.
+- **Lama** ze scoreboarda: strzałka i dystans.
+- **Palety (entity):** mod sam wykrywa palety w świecie, zapisuje je, wyznacza trasę i pokazuje, czy paleta jest dostępna albo za ile wróci. **Sam mierzy czas odnowienia**: entity znika, potem wraca, a mod zapamiętuje, ile to trwało.
+
+## Palety jako entity
+Domyślnie paletą jest każde entity, które ma w typie, bloku, nazwie albo tekście słowo `palet` (np. hologram „Paleta z puszkami”).
+Jeśli twoje palety nie wykrywają się same:
+- celuj w nie i wciśnij **J** (działa dla entity z hitboxem), albo
+- wpisz `/napoj skanuj`. Pokaże listę entity obok, a wtedy wpisz `/napoj skanuj ucz <nr>`.
+- `/napoj skanuj slowo <słowo>` dodaje lub usuwa słowo kluczowe, a `/napoj skanuj auto` włącza lub wyłącza wykrywanie.
+
+## Okno ustawień (klawisz H albo /napoj gui)
+Przeciągasz HUD myszką, a suwakami ustawiasz skalę, przezroczystość tła i liczbę palet na liście. Możesz włączyć tryb kompaktowy i włączać albo wyłączać każdą sekcję i każdy event osobno. Jeśli HUD nie mieści się na ekranie, sam się zmniejsza.
+
+## Eventy
+```
+/napoj event                                  lista eventów
+/napoj event <id> godziny 15,45 08:15 23:45   minuty startu + od/do
+/napoj event <id> nazwa|opis|nagroda <tekst>
+/napoj event <id> ikona minecraft:diamond
+/napoj event <id> trwa <min>                  ile minut trwa
+/napoj event <id> slowo <tekst>               słowo na scoreboardzie = event trwa
+/napoj event <id> pokaz                       pokaż/ukryj
+```
 
 ## Scoreboard (działa z Dawn Client)
 Mod czyta scoreboard **z danych, które wysyła serwer**, a nie z obrazu na ekranie. Nieważne, gdzie w Dawn przesuniesz scoreboard, jak go przeskalujesz albo czy go schowasz: odczyt działa tak samo.
@@ -38,8 +60,9 @@ Jeśli coś się nie wykrywa, wpisz `/napoj sb`. Pokaże dokładny tekst linii, 
 ## Klawisze (zmienisz w Opcje → Sterowanie → Napoj Helper)
 | Klawisz | Akcja |
 |---|---|
-| P | zapisz paletę (blok na celowniku) |
-| O | najbliższa paleta zebrana (startuje odliczanie, +1 do licznika) |
+| J | naucz paletę (celuj w entity) / dodaj blok |
+| H | ustawienia HUD |
+| O | ręcznie: najbliższa paleta zebrana |
 | I | start/stop timera sesji |
 | U | pokaż/ukryj HUD |
 

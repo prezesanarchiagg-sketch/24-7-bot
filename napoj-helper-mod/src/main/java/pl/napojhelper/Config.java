@@ -23,9 +23,41 @@ public class Config {
         public int x, y, z;
         /** epoch millis, kiedy paleta zebrana ostatnio (0 = gotowa) */
         public long collectedAt;
+        /** wykryta automatycznie z entity */
+        public boolean auto;
+        /** epoch millis, kiedy entity palety było ostatnio widziane */
+        public transient long lastSeen;
+        public transient boolean present;
         public Pallet() {}
         public Pallet(String name, String dim, int x, int y, int z) {
             this.name = name; this.dim = dim; this.x = x; this.y = y; this.z = z;
+        }
+    }
+
+    /** Jeden event na serwerze — karta w HUD. */
+    public static class EventDef {
+        public String id;
+        public String name;
+        /** id itemu na ikonę, np. minecraft:honey_bottle */
+        public String icon = "minecraft:clock";
+        /** kolor ARGB paska karty */
+        public int color = 0xFF55FFFF;
+        public String desc = "";
+        public String reward = "";
+        /** minuty w godzinie, kiedy startuje; puste = godziny nieznane */
+        public List<Integer> minutes = new ArrayList<>();
+        public String from = "08:00";
+        public String to = "23:59";
+        /** ile minut trwa (do pokazania „TRWA”) */
+        public int durationMin = 5;
+        /** słowo na scoreboardzie, które oznacza, że event trwa */
+        public String sbKeyword = "";
+        public boolean show = true;
+        public EventDef() {}
+        public EventDef(String id, String name, String icon, int color, String desc, String reward,
+                        List<Integer> minutes, String from, String to, int durationMin, String sbKeyword) {
+            this.id = id; this.name = name; this.icon = icon; this.color = color; this.desc = desc; this.reward = reward;
+            this.minutes = new ArrayList<>(minutes); this.from = from; this.to = to; this.durationMin = durationMin; this.sbKeyword = sbKeyword;
         }
     }
 
@@ -36,13 +68,51 @@ public class Config {
         public Target(String name, int price) { this.name = name; this.price = price; }
     }
 
-    // --- harmonogram (czas Europe/Warsaw) — wg regulaminu, zmień jeśli serwer zmieni ---
-    public List<Integer> canMinutes = new ArrayList<>(List.of(15, 45));
-    public String canFrom = "08:15";
-    public String canTo = "23:45";
-    public List<Integer> bossMinutes = new ArrayList<>(List.of(0, 30));
-    public String bossFrom = "08:30";
-    public String bossTo = "23:30";
+    // --- eventy (karty w HUD). Godziny w czasie polskim. ---
+    public List<EventDef> events = new ArrayList<>(List.of(
+        new EventDef("puszki", "Łapanie puszek", "minecraft:honey_bottle", 0xFF55FFFF,
+            "Na mapie pojawiają się puszki — klikaj je.", "1 puszka = 1 napój · max 20 · 4 naraz",
+            List.of(15, 45), "08:15", "23:45", 5, "puszk"),
+        new EventDef("boss", "Miniboss", "minecraft:wither_skeleton_skull", 0xFFFF5555,
+            "Bij bossa — liczy się liczba uderzeń.", "TOP 3: 64 / 48 / 32 napoje",
+            List.of(0, 30), "08:30", "23:30", 5, "boss"),
+        new EventDef("druzyny", "Event drużynowy", "minecraft:barrel", 0xFFFFAA00,
+            "Drużyny zbierają punkty: niszcz palety, moby i graczy.", "mob 1 pkt · paleta 5 pkt · gracz 10 pkt",
+            List.of(), "08:00", "23:59", 10, "druzyn"),
+        new EventDef("event4", "Event 4", "minecraft:clock", 0xFF55FF55,
+            "Uzupełnij: /napoj event event4 ...", "", List.of(), "08:00", "23:59", 5, ""),
+        new EventDef("event5", "Event 5", "minecraft:clock", 0xFFFF55FF,
+            "Uzupełnij: /napoj event event5 ...", "", List.of(), "08:00", "23:59", 5, "")
+    ));
+
+    // --- wykrywanie palet (entity) ---
+    /** słowa w nazwie / typie / bloku entity, które oznaczają paletę */
+    public List<String> palletMatch = new ArrayList<>(List.of("palet", "pallet"));
+    /** dokładne sygnatury nauczone z /napoj skanuj ucz <nr> */
+    public List<String> palletSignatures = new ArrayList<>();
+    public boolean palletAutoDetect = true;
+    /** średni zmierzony czas odnowienia palety (sek), 0 = jeszcze nie zmierzony */
+    public int learnedRespawnSec = 0;
+
+    // --- HUD: wygląd ---
+    public double hudScale = 1.0;
+    public int hudBgAlpha = 0x90;
+    public boolean hudCompact = false;
+    public boolean showClock = true;
+    public boolean showEvents = true;
+    public boolean showSession = true;
+    public boolean showDrinks = true;
+    public boolean showLlama = true;
+    public boolean showRoute = true;
+    /** pokazuj eventy bez znanych godzin (gdy nie trwają) */
+    public boolean showUnknownEvents = false;
+    /** rozwijaj opis tylko najbliższego eventu */
+    public boolean expandOnlyNext = true;
+
+    public EventDef event(String id) {
+        for (EventDef e : events) if (e.id.equalsIgnoreCase(id)) return e;
+        return null;
+    }
 
     // --- limity eventu z puszkami ---
     public int maxCatchesPerEvent = 20;

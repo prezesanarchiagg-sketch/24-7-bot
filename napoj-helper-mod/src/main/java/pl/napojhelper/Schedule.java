@@ -40,6 +40,30 @@ public final class Schedule {
         return null;
     }
 
+    public static ZonedDateTime next(ZonedDateTime after, Config.EventDef e) {
+        if (e == null || e.minutes == null || e.minutes.isEmpty()) return null;
+        return next(after, e.minutes, e.from, e.to);
+    }
+
+    public static ZonedDateTime last(ZonedDateTime now, Config.EventDef e) {
+        if (e == null || e.minutes == null || e.minutes.isEmpty()) return null;
+        return last(now, e.minutes, e.from, e.to);
+    }
+
+    /** Czy event właśnie trwa: wg harmonogramu albo wg scoreboarda. */
+    public static boolean active(ZonedDateTime now, Config.EventDef e) {
+        if (e == null) return false;
+        if (e.sbKeyword != null && !e.sbKeyword.isBlank()) {
+            String kw = e.sbKeyword.toLowerCase(java.util.Locale.ROOT);
+            for (String l : ScoreboardReader.lines) {
+                String ll = l.toLowerCase(java.util.Locale.ROOT);
+                if (ll.contains(kw) && (ll.contains("trwa") || ll.contains("aktywn") || ll.contains("teraz") || ll.contains("event:"))) return true;
+            }
+        }
+        ZonedDateTime l = last(now, e);
+        return l != null && now.toInstant().toEpochMilli() - l.toInstant().toEpochMilli() < e.durationMin * 60_000L;
+    }
+
     public static String fmt(long seconds) {
         if (seconds < 0) seconds = 0;
         long h = seconds / 3600, m = (seconds % 3600) / 60, s = seconds % 60;

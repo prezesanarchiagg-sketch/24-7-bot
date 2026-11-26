@@ -58,11 +58,11 @@ public final class Economy {
         ZonedDateTime t = Schedule.now();
         int found = 0;
         for (int guard = 0; guard < 200 && found < 6; guard++) {
-            ZonedDateTime can = Schedule.next(t, cfg.canMinutes, cfg.canFrom, cfg.canTo);
+            ZonedDateTime can = Schedule.next(t, cfg.event("puszki"));
             if (can == null) break;
             ZonedDateTime enter = can.minusMinutes(3);
             ZonedDateTime end = enter.plusMinutes(cfg.sessionMinutes);
-            ZonedDateTime boss = Schedule.next(enter, cfg.bossMinutes, cfg.bossFrom, cfg.bossTo);
+            ZonedDateTime boss = Schedule.next(enter, cfg.event("boss"));
             boolean bossIn = boss != null && boss.isBefore(end);
             sb.append("\n§e").append(enter.format(NapojHelper.HM)).append("§f wejdź → puszki ").append(can.format(NapojHelper.HM));
             if (bossIn) sb.append(", boss ").append(boss.format(NapojHelper.HM));

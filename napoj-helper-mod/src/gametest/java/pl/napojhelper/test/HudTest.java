@@ -9,6 +9,7 @@ import pl.napojhelper.NapojHelper;
 public class HudTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext ctx) {
+        if (Boolean.getBoolean("napoj.demo")) return;
         try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
             sp.getClientWorld().waitForChunksRender();
             ctx.runOnClient(mc -> {

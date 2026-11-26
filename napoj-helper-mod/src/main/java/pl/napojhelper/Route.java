@@ -16,10 +16,12 @@ public final class Route {
     public record Stop(Config.Pallet pallet, int index, double distFromPrev, long etaMs, long waitMs) {}
 
     public static long readyAt(Config cfg, Config.Pallet p) {
+        if (p.auto && p.present) return 0;
         if (p.collectedAt <= 0) return 0;
-        if (cfg.palletRespawnSec > 0) return p.collectedAt + cfg.palletRespawnSec * 1000L;
+        int sec = cfg.palletRespawnSec > 0 ? cfg.palletRespawnSec : cfg.learnedRespawnSec;
+        if (sec > 0) return p.collectedAt + sec * 1000L;
         ZonedDateTime after = Instant.ofEpochMilli(p.collectedAt).atZone(Schedule.PL);
-        ZonedDateTime n = Schedule.next(after, cfg.canMinutes, cfg.canFrom, cfg.canTo);
+        ZonedDateTime n = Schedule.next(after, cfg.event("puszki"));
         return n == null ? Long.MAX_VALUE : n.toInstant().toEpochMilli();
     }
 

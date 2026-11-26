@@ -1,5 +1,6 @@
 {
-  "key.napojhelper.add_pallet": "Dodaj paletę (blok na celowniku)",
+  "key.napojhelper.add_pallet": "Naucz paletę (celuj w entity)",
+  "key.napojhelper.settings": "Ustawienia HUD",
   "key.napojhelper.collected": "Najbliższa paleta zebrana",
   "key.napojhelper.session": "Start/stop timera sesji 30 min",
   "key.napojhelper.toggle_hud": "Pokaż/ukryj HUD",
