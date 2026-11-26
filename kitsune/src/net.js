@@ -11,7 +11,7 @@ async function fetchRetry(url, tries = 4) {
   let lastErr;
   for (let i = 0; i < tries; i++) {
     try {
-      const res = await fetch(url, { headers: { "User-Agent": "every-version-launcher" } });
+      const res = await fetch(url, { headers: { "User-Agent": "kitsune-launcher/1.1.0 (github.com/prezesanarchiagg-sketch/24-7-bot)" } });
       if (!res.ok) {
         const err = new Error(`HTTP ${res.status} for ${url}`);
         err.status = res.status;

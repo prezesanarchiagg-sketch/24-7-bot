@@ -12,7 +12,8 @@ const RESOURCES_URL = "https://resources.download.minecraft.net/";
 const NATIVE_EXT = /\.(so|dll|dylib|jnilib)$/i;
 
 function paths(root, version, instanceDir) {
-  const gameDir = instanceDir || path.join(root, "instances", version.id);
+  // Modded profiles share their vanilla version's folder, so mods, packs and worlds live in one place.
+  const gameDir = instanceDir || path.join(root, "instances", version.jar);
   return {
     root,
     gameDir,

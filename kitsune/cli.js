@@ -3,7 +3,7 @@
 const { DEFAULT_ROOT, listVersions, play, install } = require("./src");
 const { getManifest, resolveAlias } = require("./src/versions");
 
-const HELP = `Every Version Minecraft Launcher
+const HELP = `Kitsune - Minecraft launcher for every version
 
 Usage:
   node cli.js list [--type release|snapshot|old_beta|old_alpha|all]
@@ -12,7 +12,7 @@ Usage:
                    [--width 1280 --height 720] [--java /path/to/java] [--dir folder]
   node cli.js ui [--port 25580]
 
-Files are stored in ${DEFAULT_ROOT} (override with --dir or MCLAUNCHER_DIR).`;
+Files are stored in ${DEFAULT_ROOT} (override with --dir or KITSUNE_DIR).`;
 
 function parse(argv) {
   const pos = [];

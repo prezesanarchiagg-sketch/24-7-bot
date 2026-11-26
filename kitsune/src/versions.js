@@ -57,6 +57,26 @@ function resolveAlias(manifest, id) {
   return id;
 }
 
+/** Folder-safe version id check (ids become directory names). */
+function safeId(id) {
+  return typeof id === "string" && /^[A-Za-z0-9._+\- ]{1,100}$/.test(id) && !id.includes("..");
+}
+
+/** Follows inheritsFrom of local profiles back to the vanilla version id (e.g. fabric-loader-x-1.21 -> 1.21). */
+function baseVersion(root, id) {
+  for (let i = 0; i < 6; i++) {
+    let json;
+    try {
+      json = JSON.parse(fs.readFileSync(path.join(root, "versions", id, `${id}.json`), "utf8"));
+    } catch {
+      return id;
+    }
+    if (!json.inheritsFrom) return json.jar || id;
+    id = json.inheritsFrom;
+  }
+  return id;
+}
+
 function mergeVersion(child, parent) {
   const merged = { ...parent, ...child };
   merged.libraries = [...(child.libraries || []), ...(parent.libraries || [])];
@@ -169,6 +189,8 @@ module.exports = {
   getManifest,
   listLocalVersions,
   resolveAlias,
+  safeId,
+  baseVersion,
   loadVersion,
   mergeVersion,
   mavenPath,

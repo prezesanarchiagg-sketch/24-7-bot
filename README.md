@@ -36,8 +36,8 @@ We have made setup super easy! Check out the guide below:
 
 ---
 
-## 🎮 Every Version Launcher
-This repo also includes a standalone Minecraft launcher that can play **every** version (alpha → latest snapshot). See [`launcher/README.md`](launcher/README.md).
+## 🦊 Kitsune Launcher
+This repo also includes **Kitsune**, a standalone Minecraft launcher that plays **every** version (alpha → latest snapshot) and installs mods, resource packs and shaders from Modrinth. See [`kitsune/README.md`](kitsune/README.md).
 
 ---
 

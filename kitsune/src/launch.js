@@ -5,8 +5,8 @@ const path = require("path");
 const { spawn } = require("child_process");
 const { rulesAllow, currentPlatform } = require("./platform");
 
-const LAUNCHER_NAME = "every-version-launcher";
-const LAUNCHER_VERSION = "1.0.0";
+const LAUNCHER_NAME = "kitsune";
+const LAUNCHER_VERSION = "1.1.0";
 
 /** Same UUID the vanilla server assigns to an offline-mode player: UUIDv3 of "OfflinePlayer:<name>". */
 function offlineUuid(name) {

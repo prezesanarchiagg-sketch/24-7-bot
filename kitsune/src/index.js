@@ -2,12 +2,14 @@
 // High-level API: list versions, install, and play.
 const os = require("os");
 const path = require("path");
-const { getManifest, listLocalVersions, resolveAlias } = require("./versions");
+const { getManifest, listLocalVersions, resolveAlias, baseVersion, safeId } = require("./versions");
+const { ensureFabric } = require("./fabric");
+const modrinth = require("./modrinth");
 const { install } = require("./install");
 const { ensureJava } = require("./java");
 const { buildArgs, launch, validUsername } = require("./launch");
 
-const DEFAULT_ROOT = process.env.MCLAUNCHER_DIR || path.join(os.homedir(), ".every-version-launcher");
+const DEFAULT_ROOT = process.env.KITSUNE_DIR || process.env.MCLAUNCHER_DIR || path.join(os.homedir(), ".kitsune");
 
 /** Every official version (release, snapshot, old_beta, old_alpha) plus locally installed modded profiles. */
 async function listVersions(root = DEFAULT_ROOT) {
@@ -53,4 +55,28 @@ async function play(versionId, opts = {}) {
   return { id, child, installed, java, args };
 }
 
-module.exports = { DEFAULT_ROOT, listVersions, play, install };
+/** The game folder used by a version (modded profiles share their vanilla version's folder). */
+function instanceDir(root, versionId) {
+  if (!safeId(versionId)) throw new Error(`Bad version id "${versionId}"`);
+  return path.join(root, "instances", baseVersion(root, versionId));
+}
+
+/**
+ * Installs a Modrinth project for the selected version.
+ * Mods and shaders need Fabric, so it is installed too (shaders also get the Iris mod).
+ * Returns { installed: [...], profileId } where profileId is the version to play (Fabric for mods).
+ */
+async function installContent(root, versionId, projectId, type) {
+  const gameVersion = baseVersion(root, versionId);
+  const dir = instanceDir(root, versionId);
+  let profileId = versionId;
+  const installed = [];
+  if (type === "mod" || type === "shader") {
+    profileId = await ensureFabric(root, gameVersion);
+    if (type === "shader") installed.push(...(await modrinth.installProject("iris", { type: "mod", gameVersion, instanceDir: dir })));
+  }
+  installed.push(...(await modrinth.installProject(projectId, { type, gameVersion, instanceDir: dir })));
+  return { installed, profileId, gameVersion };
+}
+
+module.exports = { DEFAULT_ROOT, listVersions, play, install, instanceDir, installContent, modrinth, baseVersion };
