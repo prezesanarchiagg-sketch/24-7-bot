@@ -1,0 +1,13 @@
+{
+  "name": "every-version-launcher",
+  "version": "1.0.0",
+  "description": "Minecraft launcher that can install and run every official version, from classic alpha to the latest snapshot.",
+  "main": "src/index.js",
+  "bin": { "every-version-launcher": "cli.js" },
+  "scripts": {
+    "start": "node cli.js ui",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
