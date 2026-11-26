@@ -42,6 +42,7 @@ public class NapojHelper implements ClientModInitializer {
     public static Config cfg;
 
     private static KeyBinding addPallet, collected, session, toggleHud;
+    private int tickCount = 0;
     private long lastCanAlertFor = 0, lastBossAlertFor = 0, lastSessionAlert = 0;
     private Pattern drinkPattern;
     private String drinkPatternSrc;
@@ -70,6 +71,8 @@ public class NapojHelper implements ClientModInitializer {
         while (collected.wasPressed()) markNearestCollected(mc);
         while (session.wasPressed()) toggleSession(mc);
         while (toggleHud.wasPressed()) { cfg.hudVisible = !cfg.hudVisible; cfg.save(); }
+        if (++tickCount % 10 == 0) ScoreboardReader.tick(mc);
+        cfg.saveIfDirty();
 
         ZonedDateTime now = Schedule.now();
         long nowMs = now.toInstant().toEpochMilli();
@@ -163,7 +166,8 @@ public class NapojHelper implements ClientModInitializer {
         if (p == null) { say(mc, Formatting.RED + "Brak zapisanej palety w promieniu 8 bloków."); return; }
         p.collectedAt = System.currentTimeMillis();
         cfg.caughtThisEvent++;
-        if (cfg.drinkChatRegex == null || cfg.drinkChatRegex.isBlank()) cfg.drinks++;
+        boolean auto = ScoreboardReader.drinks != null || (cfg.drinkChatRegex != null && !cfg.drinkChatRegex.isBlank());
+        if (!auto) cfg.drinks++;
         cfg.save();
         say(mc, Formatting.AQUA + p.name + " zebrana. Złapane w tym evencie: " + cfg.caughtThisEvent + "/" + cfg.maxCatchesPerEvent);
     }
@@ -309,6 +313,29 @@ public class NapojHelper implements ClientModInitializer {
                     cfg.hudX = IntegerArgumentType.getInteger(c, "x"); cfg.hudY = IntegerArgumentType.getInteger(c, "y"); cfg.save();
                     return ok(c, "HUD przesunięty.");
                 }))))
+            .then(literal("sb")
+                .executes(c -> ok(c, ScoreboardReader.dump()))
+                .then(literal("on").executes(c -> { cfg.sbEnabled = true; cfg.save(); return ok(c, "Czytanie scoreboarda: on"); }))
+                .then(literal("off").executes(c -> { cfg.sbEnabled = false; ScoreboardReader.drinks = null; ScoreboardReader.llamaFound = false; cfg.save(); return ok(c, "Czytanie scoreboarda: off"); }))
+                .then(literal("napoje").then(argument("slowo", StringArgumentType.greedyString()).executes(c -> {
+                    cfg.sbDrinksKeyword = StringArgumentType.getString(c, "slowo"); cfg.save();
+                    return ok(c, "Napoje szukam w linii ze słowem: " + cfg.sbDrinksKeyword);
+                })))
+                .then(literal("lama").then(argument("slowo", StringArgumentType.greedyString()).executes(c -> {
+                    cfg.sbLlamaKeyword = StringArgumentType.getString(c, "slowo"); cfg.save();
+                    return ok(c, "Lamę szukam w linii ze słowem: " + cfg.sbLlamaKeyword);
+                })))
+                .then(literal("wynik").executes(c -> {
+                    cfg.sbUseScoreValue = !cfg.sbUseScoreValue; cfg.save();
+                    return ok(c, "Liczba z prawej strony (wynik) jako napoje: " + (cfg.sbUseScoreValue ? "on" : "off"));
+                }))
+                .then(literal("obserwuj").then(argument("slowo", StringArgumentType.greedyString()).executes(c -> {
+                    String w = StringArgumentType.getString(c, "slowo");
+                    if (!cfg.sbWatchKeywords.remove(w)) cfg.sbWatchKeywords.add(w);
+                    cfg.save();
+                    return ok(c, "Obserwowane słowa: " + cfg.sbWatchKeywords);
+                })))
+                .then(literal("linie").executes(c -> { cfg.sbShowWatched = !cfg.sbShowWatched; cfg.save(); return ok(c, "Linie ze scoreboarda w HUD: " + (cfg.sbShowWatched ? "on" : "off")); })))
             .then(literal("reload").executes(c -> { cfg = Config.load(); return ok(c, "Wczytano " + Config.file()); }))
         );
     }
@@ -324,5 +351,6 @@ public class NapojHelper implements ClientModInitializer {
         "§7/napoj napoje <ile> | napoje dodaj <ile>   /napoj zlapane <n>",
         "§7/napoj cel dodaj <cena> <nazwa> | cel usun <nazwa>   /napoj stac",
         "§7/napoj budzet <zł>   /napoj cenapuszki <zł>   /napoj plan   /napoj trasa",
+        "§7/napoj sb  (pokaż scoreboard) | sb napoje <słowo> | sb lama <słowo> | sb obserwuj <słowo> | sb wynik | sb linie | sb on|off",
         "§7/napoj regex <wzór|off>   /napoj hud [x y]   /napoj reload");
 }

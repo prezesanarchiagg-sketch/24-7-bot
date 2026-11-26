@@ -90,7 +90,25 @@ public final class Hud {
             if (t.price > cfg.drinks) { goal = "  → " + t.name + " brakuje " + (t.price - cfg.drinks); break; }
         }
         if (goal.isEmpty() && !cfg.targets.isEmpty()) goal = "  → stać cię na wszystkie cele";
-        lines.add(new Line("Napoje: " + cfg.drinks + goal, AQUA));
+        lines.add(new Line("Napoje: " + cfg.drinks + (ScoreboardReader.drinks != null ? " (scoreboard)" : "") + goal, AQUA));
+
+        // lama ze scoreboarda
+        if (ScoreboardReader.llamaFound) {
+            double dx = ScoreboardReader.llamaX + 0.5 - mc.player.getX(), dz = ScoreboardReader.llamaZ + 0.5 - mc.player.getZ();
+            String y = "";
+            if (ScoreboardReader.llamaHasY) {
+                double dy = ScoreboardReader.llamaY - mc.player.getY();
+                y = dy > 3 ? " ▲" : dy < -3 ? " ▼" : "";
+            }
+            lines.add(new Line("Lama: " + arrow(mc, ScoreboardReader.llamaX + 0.5, ScoreboardReader.llamaZ + 0.5) + " "
+                    + (int) Math.sqrt(dx * dx + dz * dz) + "m" + y + "  (" + ScoreboardReader.llamaX
+                    + (ScoreboardReader.llamaHasY ? " " + ScoreboardReader.llamaY : "") + " " + ScoreboardReader.llamaZ + ")", 0xFFFF55FF));
+        } else if (ScoreboardReader.llamaLine != null) {
+            lines.add(new Line("Lama: " + ScoreboardReader.llamaLine, GRAY));
+        }
+        if (cfg.sbShowWatched) {
+            for (String w : ScoreboardReader.watched) lines.add(new Line("SB: " + w, GRAY));
+        }
 
         // trasa
         if (!cfg.pallets.isEmpty()) {

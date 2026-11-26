@@ -17,6 +17,24 @@ Mod tylko po stronie klienta, który **wyświetla informacje**. Niczego nie klik
 
 Na minutę przed eventem i bossem dostajesz alert na czacie i dźwięk.
 
+## Scoreboard (działa z Dawn Client)
+Mod czyta scoreboard **z danych, które wysyła serwer**, a nie z obrazu na ekranie. Nieważne, gdzie w Dawn przesuniesz scoreboard, jak go przeskalujesz albo czy go schowasz: odczyt działa tak samo.
+- **Napoje:** linia ze słowem `napo` (np. „Napoje: 1 234”, „Napoje: 1.2k”). Liczba może też być w następnej linii. Wynik nadpisuje licznik w HUD.
+- **Lama:** linia ze słowem `lam`. Kordy mogą być w tej samej albo w następnej linii, jako `x y z` albo `x z`. W HUD pojawia się strzałka i dystans do lamy.
+- **Obserwowane linie:** linie z obserwowanymi słowami (event, boss, puszk, palet, strefa, czas) są przepisywane do HUD jako `SB: ...`.
+- Tekst czytany jest jak w vanilli, razem z prefiksami i sufiksami drużyn, których serwery używają do linii scoreboarda.
+
+```
+/napoj sb                      pokaż, co mod widzi na scoreboardzie + co wykrył
+/napoj sb napoje <słowo>       inne słowo dla linii z napojami
+/napoj sb lama <słowo>         inne słowo dla linii z lamą
+/napoj sb wynik                bierz liczbę z prawej (czerwony wynik), gdy w linii nie ma liczby
+/napoj sb obserwuj <słowo>     dodaj/usuń słowo do pokazywania w HUD
+/napoj sb linie                pokaż/ukryj linie SB w HUD
+/napoj sb on|off
+```
+Jeśli coś się nie wykrywa, wpisz `/napoj sb`. Pokaże dokładny tekst linii, a wtedy ustawisz właściwe słowo.
+
 ## Klawisze (zmienisz w Opcje → Sterowanie → Napoj Helper)
 | Klawisz | Akcja |
 |---|---|

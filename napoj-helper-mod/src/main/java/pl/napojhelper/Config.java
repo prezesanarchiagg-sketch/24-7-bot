@@ -77,6 +77,18 @@ public class Config {
     /** Regex wiadomości z czatu, która oznacza zdobyty napój (grupa 1 = liczba, opcjonalnie). Puste = wyłączone. */
     public String drinkChatRegex = "";
 
+    // --- scoreboard (czytany z danych gry, pozycja na ekranie / Dawn nie ma znaczenia) ---
+    public boolean sbEnabled = true;
+    /** słowo w linii z liczbą napojów */
+    public String sbDrinksKeyword = "napo";
+    /** słowo w linii z kordami lamy */
+    public String sbLlamaKeyword = "lam";
+    /** gdy w linii z napojami nie ma liczby, weź wynik (czerwoną liczbę) z prawej */
+    public boolean sbUseScoreValue = false;
+    /** linie scoreboarda zawierające te słowa są pokazywane w HUD */
+    public List<String> sbWatchKeywords = new ArrayList<>(List.of("event", "boss", "puszk", "palet", "strefa", "czas"));
+    public boolean sbShowWatched = true;
+
     // --- HUD ---
     public boolean hudVisible = true;
     public int hudX = 4, hudY = 4;
@@ -100,7 +112,20 @@ public class Config {
         return c;
     }
 
+    private transient boolean dirty;
+    private transient long lastSave;
+
+    /** Zapis odroczony — do zmian robionych co tick (scoreboard). */
+    public void markDirty() { dirty = true; }
+
+    public void saveIfDirty() {
+        long now = System.currentTimeMillis();
+        if (dirty && now - lastSave > 5000) save();
+    }
+
     public void save() {
+        dirty = false;
+        lastSave = System.currentTimeMillis();
         try {
             Files.createDirectories(FILE.getParent());
             try (Writer w = Files.newBufferedWriter(FILE, StandardCharsets.UTF_8)) {
