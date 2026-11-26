@@ -16,6 +16,9 @@ const app = express();
 app.use(express.json());
 const PORT = process.env.PORT || 5000;
 
+// Discord channel/message viewer at /discord (needs DISCORD_BOT_TOKEN + DISCORD_VIEWER_PASSWORD)
+require("./discordViewer").setupDiscordViewer(app, addLog);
+
 // Bot state tracking
 let botState = {
   connected: false,

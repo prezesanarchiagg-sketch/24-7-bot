@@ -29,6 +29,22 @@ We have made setup super easy! Check out the guide below:
 
 ---
 
+## 💬 Discord Viewer (optional)
+See your Discord servers' channels and messages in a web page at `https://YOUR-RENDER-URL/discord`.
+Your browser only talks to your Render server, which talks to Discord for you (images too), so **Discord never sees your IP**.
+
+1. Go to https://discord.com/developers/applications → **New Application** → **Bot** → **Reset Token** and copy it.
+2. On that Bot page, turn on **Message Content Intent**.
+3. **OAuth2 → URL Generator**: tick `bot`, then `View Channels`, `Read Message History`, `Send Messages`. Open the link and add the bot to your server.
+4. In Render → your service → **Environment**, add:
+   * `DISCORD_BOT_TOKEN` = the token from step 1
+   * `DISCORD_VIEWER_PASSWORD` = any password you choose
+5. Redeploy, open `/discord`, and log in with any username + your password.
+
+The bot can only see servers it was added to and channels it has permission to read. Never share your bot token.
+
+---
+
 ## ⚙️ Usage
 *   **Start**: Just turn on your Aternos server. The bot will join automatically.
 *   **Status**: Visit the Render URL to see a status dashboard.
