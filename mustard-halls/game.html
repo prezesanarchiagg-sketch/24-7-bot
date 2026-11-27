@@ -1514,7 +1514,21 @@ function updateHud(){
 
 /* ================= optional live room ================= */
 const net={room:null,sendT:0,last:''};const remotes=new Map();
-(async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const r=await window.claude.use('room');if(r)net.room=r}}catch(e){}})();
+// Online: inside claude.ai the page's room is used; on the public website a peer-to-peer room (Trystero over public Nostr relays) stands in with the same small interface.
+async function p2pRoom(){let T;try{if(!/^https?:$/.test(location.protocol))throw 0;T=await import(new URL('trystero.js',location.href).href)}catch(e){T=await import('https://cdn.jsdelivr.net/npm/trystero@0.26.0/+esm')}
+  const room=T.joinRoom({appId:'gorilla-hunt-public-lobby-v1'},'lobby');const st=room.makeAction('st');
+  const others=new Map(),subs=[];let mine={},snap=[],sentT=0,ok=false;
+  const rebuild=()=>{snap=Object.freeze([{peer:T.selfId,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:mine,updatedAt:Date.now()},...[...others].filter(([,v])=>v.p).map(([id,v])=>({peer:id,by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:v.p,updatedAt:v.t}))])};
+  const tell=(joined,left)=>{rebuild();for(const f of subs)try{f({peers:snap,joined,left,updated:[]})}catch(e){}};
+  room.onPeerJoin=id=>{ok=true;others.set(id,{p:null,t:Date.now()});try{st.send(mine,{target:id})}catch(e){}};
+  room.onPeerLeave=id=>{const v=others.get(id);others.delete(id);if(v&&v.p)tell([],[{peer:id,presence:v.p}]);else rebuild()};
+  st.onMessage=(d,info)=>{const id=info&&info.peerId||info;if(!d||typeof d!=='object'||Array.isArray(d))return;const v=others.get(id)||{p:null,t:0};const first=!v.p;v.p=Object.freeze({...d});v.t=Date.now();others.set(id,v);if(first)tell([{peer:id,presence:v.p,isMe:false}],[]);else rebuild()};
+  setInterval(()=>{const now=Date.now();if(now-sentT>2000){sentT=now;try{st.send(mine)}catch(e){}}let gone=[];for(const[id,v]of others)if(v.p&&now-v.t>9000){others.delete(id);gone.push({peer:id,presence:v.p})}if(gone.length)tell([],gone)},1000);
+  rebuild();
+  return{presence:async p=>{mine={...mine,...p};sentT=Date.now();try{st.send(mine)}catch(e){}rebuild()},peers:()=>snap,onPeers:f=>{subs.push(f);return()=>{}},connected:()=>true,p2p:true}}
+(async()=>{let r=null;try{if(window.claude&&typeof window.claude.use==='function')r=await window.claude.use('room')}catch(e){}
+  if(!r)try{r=await p2pRoom()}catch(e){r=null}
+  if(r)net.room=r})();
 const placeKey=()=>mode==='hunt'?null:mode;
 function netPlaceChanged(){for(const r of remotes.values())if(world)world.remove(r.mdl.g);remotes.clear()}
 const safeStr=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').slice(0,n):'';
