@@ -1,0 +1,143 @@
+<title>Gorilla Hunt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;600;800&display=swap">
+<style>
+/* Layout: a single dark, flickering corridor of a page. Poster hero on the left, the two actions on the right, then screenshots and controls. */
+:root{
+  --bg:#0f0d08; --panel:#1b1810; --ink:#f3ebb4; --muted:#b5aa78; --mustard:#d6c55c; --blood:#c8261a; --line:#3a3420;
+  --fd:'Bungee',Impact,'Arial Black',sans-serif; --fb:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:56px;padding-block:32px 64px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:center}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.poster{position:relative;border:3px solid var(--line);box-shadow:0 0 0 1px #000,0 30px 80px -20px rgba(200,38,26,.45);aspect-ratio:1;max-width:100%;overflow:hidden;background:#000}
+.poster img{display:block;width:100%;height:100%;object-fit:cover;animation:flicker 7s infinite steps(1)}
+@keyframes flicker{0%,100%{filter:none}41%{filter:brightness(.55)}42%{filter:none}43%{filter:brightness(.4)}44%{filter:none}}
+@media (prefers-reduced-motion:reduce){.poster img{animation:none}}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(48px,9vw,96px);line-height:.88;margin:8px 0 14px;color:var(--mustard);text-wrap:balance}
+h1 span{display:block;color:var(--blood)}
+.lede{font-size:18px;max-width:46ch;color:var(--ink)}
+.actions{display:grid;gap:12px;margin-top:24px;max-width:460px}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border:3px solid #000;font-family:var(--fd);font-size:22px;text-decoration:none;cursor:pointer;box-shadow:5px 5px 0 #000;transition:transform .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn small{font-family:var(--fm);font-size:12px;letter-spacing:.06em;opacity:.85}
+.play{background:var(--blood);color:#fff}
+.dl{background:var(--mustard);color:#17150c;border-color:#000;width:100%}
+.dl[disabled]{opacity:.5;cursor:default}
+.status{font-family:var(--fm);font-size:13px;color:var(--muted);min-height:1.4em}
+.status.ok{color:#7dff8a}.status.bad{color:#ff7a66}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.facts span{font-family:var(--fm);font-size:12px;border:1px solid var(--line);padding:4px 8px;color:var(--muted)}
+h2{font-family:var(--fd);font-weight:400;font-size:28px;margin:0 0 16px;color:var(--mustard)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.shots figure{margin:0;background:var(--panel);border:1px solid var(--line)}
+.shots img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.shots figcaption{font-size:13px;color:var(--muted);padding:8px 10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px}
+.card h3{font-family:var(--fm);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:4px 0}
+kbd{font-family:var(--fm);font-size:12px;background:#2b2618;border:1px solid var(--line);border-bottom-width:2px;padding:0 5px;border-radius:2px}
+.monsters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.monsters div{border-left:3px solid var(--blood);padding:6px 10px;background:var(--panel)}
+.monsters b{display:block;font-family:var(--fd);font-weight:400;font-size:16px}
+.monsters span{font-size:13px;color:var(--muted)}
+footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+</style>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="poster"><img src="art.jpg" alt="A rotting monster gorilla with glowing red eyes and a bloody grin, standing in a yellow hallway"></div>
+    <div>
+      <div class="eyebrow">3D horror · PC &amp; phone · free</div>
+      <h1>GORILLA <span>HUNT</span></h1>
+      <p class="lede">You're a gorilla with no legs, knuckle-running through endless yellow halls. Something is hunting you. Climb, hide, mine gold, and pray the reveal doesn't show it right behind you.</p>
+      <div class="actions">
+        <a class="btn play" href="https://claude.ai/artifact/5pV1eWhd2HU2vBU77oxrL4" target="_blank" rel="noopener">PLAY NOW <small>in your browser</small></a>
+        <button class="btn dl" id="dl" type="button">DOWNLOAD <small>gorilla-hunt.html · 225 KB</small></button>
+        <div class="status" id="status">One file. Open it in any browser to play. Needs internet while it loads.</div>
+      </div>
+      <div class="facts"><span>6 monsters</span><span>9 monster skins</span><span>30 abilities</span><span>15 hats</span><span>4 maps</span><span>bots included</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>SCREENSHOTS</h2>
+    <div class="shots">
+      <figure><img src="x_den.jpg" alt="The Monster Den with caged monsters and skin boards" loading="lazy"><figcaption>The Monster Den: pick a monster and a skin</figcaption></figure>
+      <figure><img src="w_toyview.jpg" alt="First-person view holding a giant toy hammer" loading="lazy"><figcaption>Bonebreaker with the Toy skin</figcaption></figure>
+      <figure><img src="v_cam2.jpg" alt="Follow camera behind a gorilla in the lobby" loading="lazy"><figcaption>Follow cam for recording videos</figcaption></figure>
+      <figure><img src="x_abshop.jpg" alt="Ability shop board in the mines" loading="lazy"><figcaption>The Ability Shop in the Mines</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>THE MONSTERS</h2>
+    <div class="monsters">
+      <div><b>The Feral</b><span>Claws. Grabs, rips, finishes.</span></div>
+      <div><b>Ripsaw</b><span>Chainsaw arm. Every hit takes a limb.</span></div>
+      <div><b>The Jaw</b><span>Bites heads off.</span></div>
+      <div><b>Meathook</b><span>Hooks you from across the room.</span></div>
+      <div><b>The Butcher</b><span>Twin cleavers, Frenzy.</span></div>
+      <div><b>Bonebreaker</b><span>Sledgehammer. Knock down, then crush.</span></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h3>PC controls</h3>
+      <ul>
+        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · mouse look · <kbd>Shift</kbd> run</li>
+        <li><kbd>Click</kbd> swing · hold and move the mouse to swing your arm yourself</li>
+        <li><kbd>Space</kbd> jump · hold at a wall to climb · tap mid-air at a wall to bounce</li>
+        <li><kbd>E</kbd> use · <kbd>G</kbd> item · <kbd>Q</kbd> monster power · <kbd>1</kbd><kbd>2</kbd> abilities</li>
+        <li><kbd>C</kbd> place camera · <kbd>V</kbd> camera view · <kbd>H</kbd> hide HUD</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Phone controls</h3>
+      <ul>
+        <li>Left thumb moves. Push it all the way to run.</li>
+        <li>Drag the right side to look. Tap board buttons to press them.</li>
+        <li>Red ARM stick: tap to swing, drag to move your arm.</li>
+        <li>Walk into walls to climb (Phone Help, on by default).</li>
+        <li>The <b>?</b> button in the game shows everything.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Gorilla Hunt · contains cartoon blood and gore (turn on Cheese Nugget Mode in Settings for cheese instead). Your progress is saved in the browser you play in.</footer>
+</main>
+
+<script>
+(()=>{
+  const btn=document.getElementById('dl'),status=document.getElementById('status');
+  const say=(t,c)=>{status.textContent=t;status.className='status '+(c||'')};
+  let dl=null;
+  (async()=>{try{if(window.claude&&typeof window.claude.use==='function')dl=await window.claude.use('downloads')}catch(e){dl=null}})();
+  let gameText=null;fetch('gorilla-hunt.html').then(r=>r.ok?r.text():null).then(t=>{gameText=t}).catch(()=>{});
+  btn.addEventListener('click',async()=>{
+    if(!dl){say('Downloading works when this page is opened on claude.ai. You can still press PLAY NOW.','bad');return}
+    try{
+      if(!gameText){say('Getting the file…');const r=await fetch('gorilla-hunt.html');gameText=await r.text()}
+      await dl.save({filename:'gorilla-hunt.html',data:new Blob([gameText],{type:'text/html'})});
+      say('Saved. Open gorilla-hunt.html in your browser to play.','ok');
+    }catch(e){
+      const c=e&&e.code;
+      if(c==='declined')say('Download cancelled.');
+      else if(c==='host_unavailable')say('This app can\'t save files. Open this page in a browser to download.','bad');
+      else if(c==='rate_limited')say('One moment, then try again.','bad');
+      else say('The download didn\'t work here. Try PLAY NOW instead.','bad');
+    }
+  });
+})();
+</script>
