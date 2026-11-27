@@ -73,14 +73,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 #stickBase{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);pointer-events:none;opacity:0;transition:opacity .15s}
 #stickKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.55)}
 .tbtn{position:absolute;border:2px solid rgba(0,0,0,.4);border-radius:50%;background:rgba(243,235,180,.85);color:var(--ink);font-family:var(--fd);display:grid;place-items:center;touch-action:none;text-align:center;line-height:1.05}
-#tSwing{right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:86px;height:86px;font-size:12px;background:rgba(226,69,47,.9);color:#fff}
-#tSwing.hold{background:rgba(255,213,74,.95);color:var(--ink)}
-#tJump{right:calc(116px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:62px;height:62px;font-size:10px}
-#tUse{right:calc(116px + env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));width:54px;height:54px;font-size:10px;background:rgba(63,193,212,.92)}
-#tRun{right:calc(186px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:52px;height:52px;font-size:10px}
+#armPad{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:104px;height:104px;border-radius:50%;background:rgba(226,69,47,.35);border:3px solid rgba(226,69,47,.9);touch-action:none}
+#armKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(226,69,47,.95);color:#fff;font-family:var(--fd);font-size:10px;display:grid;place-items:center;pointer-events:none}
+#armPad.on{background:rgba(255,213,74,.35);border-color:#ffd54a}
+#tJump{right:calc(128px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:62px;height:62px;font-size:10px}
+#tUse{right:calc(128px + env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));width:54px;height:54px;font-size:10px;background:rgba(63,193,212,.92)}
+#tRun{right:calc(198px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:52px;height:52px;font-size:10px}
 #tRun.on{background:rgba(255,213,74,.95)}
-#tItem{right:calc(184px + env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));width:48px;height:48px;font-size:9px}
-#tAbil{right:calc(28px + env(safe-area-inset-right,0px));bottom:calc(116px + env(safe-area-inset-bottom,0px));width:62px;height:62px;font-size:10px;background:rgba(177,75,255,.9);color:#fff}
+#tItem{right:calc(196px + env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));width:48px;height:48px;font-size:9px}
+#tAbil{right:calc(36px + env(safe-area-inset-right,0px));bottom:calc(128px + env(safe-area-inset-bottom,0px));width:62px;height:62px;font-size:10px;background:rgba(177,75,255,.9);color:#fff}
 @media (prefers-reduced-motion:reduce){.toast{animation-duration:.01s}}
 </style>
 
@@ -110,7 +111,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </div>
 <div id="touch" hidden>
   <div id="stickBase"><div id="stickKnob"></div></div>
-  <button class="tbtn" id="tSwing">SWING<br>hold+drag</button>
+  <div id="armPad"><div id="armKnob">ARM</div></div>
   <button class="tbtn" id="tJump">JUMP<br>CLIMB</button>
   <button class="tbtn" id="tRun">RUN</button>
   <button class="tbtn" id="tUse" hidden>USE</button>
@@ -175,12 +176,14 @@ const DEFAULT_BOTS=['Pickle','Bonk','Mabel','Zed','Toast','Fern','Gus','Noodle']
 /* ================= save ================= */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const save=Object.assign({name:'',level:1,xp:0,gold:0,owned:[],hat:'hat_none',item:'it_none',rgb:[4,3,2],pick:'p_wood',bag:'b_sack',monster:'m_feral',
-  bag_ores:{},bots:5,mode:'hunt',playAs:'gorilla',skill:'normal',roundLen:180,botNames:DEFAULT_BOTS.slice(),last:null},store.get('gorillahalls_v3',{}));
+  settings:{look:5,arm:5,bob:true,sway:true,invert:false},bag_ores:{},bots:5,mode:'hunt',playAs:'gorilla',skill:'normal',roundLen:180,botNames:DEFAULT_BOTS.slice(),last:null},store.get('gorillahalls_v3',{}));
 if(!MONSTERS.some(m=>m.id===save.monster))save.monster='m_feral';
 for(const id of['p_wood','b_sack','hat_none','it_none','m_feral'])if(!save.owned.includes(id))save.owned.push(id);
 if(!save.name)save.name='Gorilla'+((Math.random()*900+100)|0);
 while(save.botNames.length<8)save.botNames.push(DEFAULT_BOTS[save.botNames.length]);
+save.settings=Object.assign({look:5,arm:5,bob:true,sway:true,invert:false},save.settings||{});
 const persist=()=>store.set('gorillahalls_v3',save);persist();
+const SET=save.settings;const lookK=()=>SET.look/5,armK=()=>SET.arm/5,inv=()=>SET.invert?-1:1;
 const has=id=>save.owned.includes(id);
 const monUnlocked=m=>save.level>=m.lvl||has(m.id);
 const xpNeed=l=>100+70*(l-1);
@@ -325,7 +328,7 @@ function buildPlace(def){
   M=def.M;C=def.C;H=def.H;W=M*C;theme=THEMES[def.theme];
   R=def.seed!=null?mulberry(def.seed):Math.random;
   world=new THREE.Group();scene.add(world);
-  solids=[];walls=[];hash=new Map();bfsCache=new Map();slots=[];portals=[];ores=[];showcase=[];boards=[];decals=[];limbs=[];stacks=[];spinners=[];
+  solids=[];walls=[];hash=new Map();bfsCache=new Map();slots=[];portals=[];ores=[];showcase=[];boards=[];decals=[];limbs=[];stacks=[];spinners=[];stands2=[];
   genMaze(def.open);if(def.edges)def.edges();
   const P={pos:[],nor:[],uv:[],idx:[]};
   function addBox(x0,y0,z0,x1,y1,z1,collide,isWall){
@@ -470,7 +473,7 @@ function makeMonster(id){
     const fore=new THREE.Group();fore.position.y=-.7;a.add(fore);a.userData.fore=fore;return a};
   const armL=mkArm(-1),armR=mkArm(1);body.add(armL,armR);
   const claw=(fore)=>{fore.add(mesh(G.taper,furM,.15,.55,.14,0,-.3,0));const hand=new THREE.Group();hand.position.y=-.62;fore.add(hand);hand.add(mesh(G.sphere,toon(0x2e2622),.16,.12,.17));
-    for(let i=0;i<4;i++){const c=mesh(G.cone,bone,.03,.32,.03,(i-1.5)*.07,-.2,.1);c.rotation.x=Math.PI+.4;hand.add(c);const tip=noOL(mesh(G.cone,blood,.032,.12,.032,(i-1.5)*.07,-.32,.16));tip.rotation.x=Math.PI+.4;hand.add(tip)}return hand};
+    for(let i=0;i<4;i++){const f=new THREE.Group();f.position.set((i-1.5)*.075,-.08,.08);f.rotation.x=.35;hand.add(f);f.add(mesh(G.taper,toon(0x2e2622),.03,.12,.032,0,-.06,0));const a1=mesh(G.cone,toon(0x2a2420),.034,.14,.034,0,-.18,.02);a1.rotation.x=Math.PI-.3;f.add(a1);const a2=mesh(G.cone,bone,.024,.2,.026,0,-.3,.08);a2.rotation.x=Math.PI-.75;f.add(a2);const a3=noOL(mesh(G.cone,blood,.016,.09,.017,0,-.39,.15));a3.rotation.x=Math.PI-1.1;f.add(a3)}return hand};
   claw(armL.userData.fore);
   let weapon=null,chainTex=null;
   if(info.weapon==='chainsaw'){const w=new THREE.Group();w.position.y=-.2;armR.userData.fore.add(w);weapon=w;
@@ -610,7 +613,10 @@ function buildView(){
     const hand=new THREE.Group();hand.position.y=.74;limb.add(hand);
     if(kind==='saw'){hand.add(mesh(G.box,viewMat(0x8a2a12),.2,.22,.3,0,0,0),mesh(G.box,viewMat(0x2b2b2b),.22,.06,.32,0,.13,0));const bar=mesh(G.box,viewMat(0xffffff,'bloodmetal'),.05,.75,.14,0,.5,0);hand.add(bar);
       const ct=getTex('chain').clone();ct.needsUpdate=true;ct.repeat.set(3,1);const ch=mesh(G.box,new THREE.MeshBasicMaterial({map:ct}),.055,.8,.17,0,.5,0);hand.add(ch);a.userData.chain=ct;const tip=new THREE.Object3D();tip.position.y=.9;hand.add(tip);a.userData.tip=tip}
-    else{hand.add(mesh(G.sphere,palm,.13,.11,.14,0,0,0));for(let i=0;i<4;i++){if(mon){const c=mesh(G.cone,viewMat(0xe6dcc2),.022,.22,.022,(i-1.5)*.05,.16,.02);hand.add(c);hand.add(mesh(G.cone,viewMat(0x7a0000),.024,.08,.024,(i-1.5)*.05,.25,.02))}else hand.add(mesh(G.sphereLo,palm,.04,.04,.04,(i-1.5)*.055,.06,.09))}
+    else{hand.add(mesh(G.sphere,palm,.13,.11,.14,0,0,0));if(mon){hand.scale.set(1.15,1,1.1);for(let i=0;i<4;i++){const f=new THREE.Group();f.position.set((i-1.5)*.058,.07,.03);f.rotation.z=(i-1.5)*-.12;hand.add(f);f.add(mesh(G.taper,palm,.022,.11,.024,0,.05,0),mesh(G.sphereLo,palm,.026,.026,.026,0,.11,0));
+      const t1=mesh(G.cone,viewMat(0x2a2420),.024,.12,.026,0,.17,0);t1.rotation.x=.25;f.add(t1);const t2=mesh(G.cone,viewMat(0xd8cdb0),.017,.14,.019,0,.27,.04);t2.rotation.x=.6;f.add(t2);const t3=mesh(G.cone,viewMat(0x8a0a0a),.012,.07,.013,0,.34,.09);t3.rotation.x=1.0;f.add(t3)}
+      const th=new THREE.Group();th.position.set(.1,0,.04);th.rotation.z=-.9;hand.add(th);th.add(mesh(G.taper,palm,.024,.09,.026,0,.04,0));const tt=mesh(G.cone,viewMat(0xd8cdb0),.017,.13,.019,0,.14,.03);tt.rotation.x=.5;th.add(tt)}
+      else for(let i=0;i<4;i++)hand.add(mesh(G.sphereLo,palm,.04,.04,.04,(i-1.5)*.055,.06,.09));
       const tip=new THREE.Object3D();tip.position.y=.2;hand.add(tip);a.userData.tip=tip}
     a.userData.hand=hand;g.add(a);return{a,limb,hand}};
   const L=mkArm(-1,'hand'),Rr=mkArm(1,mon&&mon.weapon==='chainsaw'?'saw':'hand');
@@ -685,11 +691,27 @@ function decorateLobby(){
   portalDoor(w-6,w-iw-.12,Math.PI,'MALL','mall',0x2a5a6a);
   const rug=mesh(G.plane,lam(0x8a2a22),8,6,1,w/2,.01,w/2);rug.rotation.x=-Math.PI/2;world.add(rug);
   for(const s of[-1,1]){const c=new THREE.Group();c.position.set(w/2+s*3.2,0,w/2);c.rotation.y=s*Math.PI/2;const fab=lam(0xc9bd9a);c.add(mesh(G.box,fab,1.8,.42,.8,0,.25,0),mesh(G.box,fab,1.8,.5,.22,0,.6,-.3));world.add(c);addSolid(w/2+s*3.2-.42,w/2+s*3.2+.42,w/2-.92,w/2+.92,0,.85,false)}
-  addCrates(3,3,3);addCrates(4.3,3,2);addCrates(3,4.3,1);addCrates(3,w-8,2);
+  addCrates(3,3,3);addCrates(4.3,3,2);addCrates(3,4.3,1);
+  PICKS.forEach((p,i)=>pickStand(w-5.4-(i%2)*1.1,2.6+i*1.45,p,-Math.PI/2,1.3));
+  addStairs(4.2,20.4,'x-',8,2.4);addBlock(2.1,25.8,4.2,11.6,2.4,0x5a3d22);
+  for(let i=0;i<5;i++)world.add(mesh(G.cyl,lam(0x2b2618),.04,1,.04,4.15,2.9,22.2+i*2));world.add(mesh(G.box,lam(0x6b4423),.08,.08,9.4,4.15,3.4,26.6));
+  const sb=makeBoard(3.2,2.6,drawSettings);placeBoard(sb,2.1,3.85,31.78,Math.PI);
   const ks=makeBoard(4,2.4,(b,g)=>{HEAD(b,'YOUR MONSTER','','#b14bff');MONSTERS.forEach((m,i)=>{const y=100+i*96,un=monUnlocked(m),eq=save.monster===m.id;T(b,30,y+30,0,m.name,30,un?'#ffffff':'#6d6330');T(b,30,y+64,0,un?m.d:`Locked · ${m.cost}g at the Mall or LV ${m.lvl}`,18,'#bfb27a');
     if(un)BTN(b,b.cw-250,y+14,220,60,eq?'EQUIPPED':'USE',()=>{save.monster=m.id;persist()},{on:eq,size:22})})});
-  placeBoard(ks,w-5.2,2.3,iw,0);
+  placeBoard(ks,w-9.2,2.3,iw,0);
 }
+// solid steps, 0.3m each; bodies step up them on their own
+function addStairs(x,z,dir,n,width){const rise=.3,run=.42,sm=lam(0x8a6a44),em=lam(0xd6c55c);
+  for(let i=0;i<n;i++){const top=rise*(i+1),off=(n-1-i)*run+run/2;let cx=x,cz=z,w2=run,d2=width;
+    if(dir==='x-')cx=x+off;else if(dir==='x+')cx=x-off;else if(dir==='z+'){cz=z-off;w2=width;d2=run}else{cz=z+off;w2=width;d2=run}
+    world.add(mesh(G.box,sm,w2,top,d2,cx,top/2,cz),mesh(G.box,em,w2+.01,.04,d2+.01,cx,top-.02,cz));addSolid(cx-w2/2,cx+w2/2,cz-d2/2,cz+d2/2,0,top,false)}}
+function drawSettings(b,g){HEAD(b,'SETTINGS','camera · controls','#7dff8a');
+  const slider=(y,label,key)=>{T(b,30,y+28,0,label,24,'#f3ebb4');BTN(b,330,y,64,56,'−',()=>{SET[key]=Math.max(1,SET[key]-1);persist()},{size:30});
+    for(let k=0;k<10;k++){g.fillStyle=k<SET[key]?'#7dff8a':'#2b2618';g.fillRect(406+k*40,y+10,34,36)}BTN(b,810,y,64,56,'+',()=>{SET[key]=Math.min(10,SET[key]+1);persist()},{size:30});T(b,b.cw-30,y+28,0,String(SET[key]),26,'#ffd54a','right')};
+  slider(100,'LOOK SPEED','look');slider(180,'ARM SPEED','arm');
+  const tog=(y,label,key,hint)=>{T(b,30,y+28,0,label,24,'#f3ebb4');T(b,30,y+62,0,hint,18,'#bfb27a');BTN(b,600,y,180,56,'ON',()=>{SET[key]=true;persist()},{on:SET[key]});BTN(b,800,y,180,56,'OFF',()=>{SET[key]=false;persist()},{on:!SET[key],color:'#e2452f'})};
+  tog(270,'HEAD BOB','bob','camera dips with each arm push');tog(380,'CAMERA SWAY','sway','tilt and arm lag when moving');tog(490,'INVERT LOOK','invert','up and down flipped');
+  T(b,30,b.ch-30,0,'Saved automatically.',20,'#bfb27a')}
 function npcSay(text){if(!npcBubble)return;const c=document.createElement('canvas');c.width=512;c.height=176;const g=c.getContext('2d');
   g.font=`700 26px ${FM}`;const words=text.split(' '),lines=[];let cur='';for(const w2 of words){const t2=cur?cur+' '+w2:w2;if(g.measureText(t2).width>440){lines.push(cur);cur=w2}else cur=t2}if(cur)lines.push(cur);
   const bh=30+lines.length*34;g.fillStyle='#fffbe0';g.strokeStyle='#17150c';g.lineWidth=6;g.beginPath();g.moveTo(14,10);g.lineTo(498,10);g.lineTo(498,10+bh);g.lineTo(280,10+bh);g.lineTo(256,10+bh+26);g.lineTo(232,10+bh);g.lineTo(14,10+bh);g.closePath();g.fill();g.stroke();
@@ -736,12 +758,12 @@ function decorateMall(){
       BTN(b,520,b.ch-130,480,104,eq?'EQUIPPED':own?'EQUIP':`BUY ${it.cost}g`,()=>buyThing(it,'item'),{on:eq,size:30,color:'#7dff8a'})});
     placeBoard(tb,x-1.5,1.05,z,-Math.PI/2,-.35)});
   // Pickaxe wall (north wall) with test rocks
-  PICKS.forEach((p,i)=>{const x=7+i*5.2;const pk=makePick(p.id,2.2);pk.position.set(x,2.2,.6);pk.rotation.z=.5;world.add(pk);world.add(mesh(G.box,lam(0x2b2618),2,.12,.3,x,1.05,.5));
+  PICKS.forEach((p,i)=>{const x=7+i*5.2;pickStand(x,3.4,p,0,1.6);
     const tb=makeBoard(2.4,1,(b)=>{const own=has(p.id),eq=save.pick===p.id,tr=trial.pick===p.id;T(b,24,50,0,p.name.toUpperCase(),36,'#ffffff','left','d');T(b,24,108,0,`power ${p.power} · tier ${p.tier} · ${own?'owned':p.cost?p.cost+'g':'free'}`,24,'#ffd54a');
       BTN(b,24,b.ch-120,470,96,tr?'HOLDING':'TRY IT',()=>{trial.pick=tr?null:p.id;buildView();toast(tr?'Put it back':'Swing it at the test rocks','info')},{on:tr,size:28});
       BTN(b,520,b.ch-120,480,96,eq?'EQUIPPED':own?'EQUIP':`BUY ${p.cost}g`,()=>buyThing(p,'pick'),{on:eq,size:28,color:'#7dff8a'})});
-    placeBoard(tb,x,.55,1.6,0,-.6)});
-  ['stone','gold','crystal','voidgem'].forEach((t,i)=>{const x=11+i*6,z=5.5;const g=makeOre(t);g.position.set(x,0,z);world.add(g);mallRocks.push({x,z,type:t,g,hp:ORES[t].hp,test:true});addSolid(x-.45,x+.45,z-.45,z+.45,0,.7,false)});
+    placeBoard(tb,x,4.1,.25,0,0)});
+  ['stone','gold','crystal','voidgem'].forEach((t,i)=>{const x=9.6+i*5.2,z=7.6;const g=makeOre(t);g.position.set(x,0,z);world.add(g);mallRocks.push({x,z,type:t,g,hp:ORES[t].hp,test:true});addSolid(x-.45,x+.45,z-.45,z+.45,0,.7,false)});
   // Monster showroom (centre)
   MONSTERS.forEach((m,i)=>{const x=13+(i%2)*14,z=16+((i/2)|0)*8;pedestal(x,z,m.color,1.1);const mm=makeMonster(m.id);mm.g.position.set(x,.48,z);world.add(mm.g);showcase.push(mm);
     for(let k=0;k<6;k++){const a=k/6*Math.PI*2;world.add(mesh(G.cyl,lam(0xc8a032),.04,.9,.04,x+Math.cos(a)*1.7,.45,z+Math.sin(a)*1.7))}
@@ -780,6 +802,7 @@ function decorateTraining(){
     placeBoard(tb,x,1.15,z+2,0,-.35)});
   const back=makeBoard(2.6,1,(b)=>{T(b,30,70,0,'TRAINING',40,'#ffffff','left','d');T(b,30,140,0,'Practise on the dummies.',24,'#bfb27a');BTN(b,b.cw-380,b.ch-130,350,100,'BE A GORILLA',()=>{setPlayerRole('idle');toast('Back to gorilla','info')},{size:30})});
   placeBoard(back,W-4,1.6,W-WT/2-.03,Math.PI);
+  addStairs(10,W-5,'z+',8,2.4);addBlock(10,W-2.3,3,3.6,2.4,0x6b5a3a);
   addCrates(8,W-8,2);addCrates(W/2,W/2+4,3);addCrates(W/2+1.2,W/2+4,1);addBlock(W/2-6,W/2+2,4,.5,1.4,0x6b5a3a);addBlock(W/2+6,W/2-2,.5,4,1.4,0x6b5a3a);
   for(let i=0;i<5;i++){const b=makeBot('Dummy','survivor');b.tagText='DUMMY';b.dummy=true;const p=randomCell((x,y)=>y>0);b.x=p.x;b.z=p.z;actors.push(b);buildActorModel(b)}
 }
@@ -790,6 +813,7 @@ function huntDef(map){
     decorate(){for(let y=0;y<M;y++)for(let x=0;x<M;x++){const r=R();const s=rpick(slotsOfCell(x,y));
         if(r<.2){s.used=true;addCrates(s.x,s.z,1+((R()*3)|0))}else if(t==='office'&&r<.55){s.used=true;addDesk(s.x,s.z,rpick([0,Math.PI/2]))}
         else if(t==='frost'&&r<.45){s.used=true;addBlock(s.x,s.z,1.4,1.4,rr(1,2.6),0xcfe3ee)}else if(t==='yellow'&&r<.35){s.used=true;addBlock(s.x,s.z,1.2,.6,.9,0x6b4423)}}
+      for(let n=0;n<4;n++){const cx=1+((R()*(M-2))|0),cy=1+((R()*(M-2))|0);const bx=centerOf(cx)+2.2,bz=centerOf(cy)-.8;addBlock(bx,bz,1.6,1.6,2.4,0x6b5a3a);addStairs(bx-.8,bz,'x-',8,1.4)}
       if(t==='pipes')addPipes()}};
 }
 
@@ -952,8 +976,9 @@ function updatePlayer(dt){
   const amp=player.onGround?Math.min(1,moving/4.5):0,stroke=Math.abs(Math.sin(player.bob));
   player.land*=Math.pow(.004,dt);
   let eye=isMon?clamp(heightOf(player.monster)*.82,1.1,2.4):1.5;if(player.downT>0)eye=.4;
-  camera.position.set(player.x,player.y+eye-stroke*.16*amp-player.land+(player.climbing?Math.sin(el*12)*.05:0),player.z);
-  camera.rotation.set(player.pitch-stroke*.05*amp-player.land*.4,player.yaw,Math.sin(player.bob)*.035*amp+(player.stunT>0?Math.sin(el*20)*.03:0)+(player.downT>0?.6:0));
+  const bobK=SET.bob?1:0,swK=SET.sway?1:0;
+  camera.position.set(player.x,player.y+eye-(stroke*.16*amp+player.land+(player.climbing?Math.sin(el*12)*.05:0))*bobK,player.z);
+  camera.rotation.set(player.pitch-(stroke*.05*amp+player.land*.4)*bobK,player.yaw,Math.sin(player.bob)*.035*amp*swK+(player.stunT>0?Math.sin(el*20)*.03:0)+(player.downT>0?.6:0));
   animView(dt,moving,amp);
   if(player.onGround&&moving>1&&Math.floor(player.bob/Math.PI)!==player.lastStep){player.lastStep=Math.floor(player.bob/Math.PI);sfx.thump(.35)}
   if(player.holding){const v=player.holding;v.x=player.x+fx*1.05;v.z=player.z+fz*1.05;v.y=player.y+eye-1.3;v.face=player.yaw}
@@ -966,7 +991,7 @@ function animView(dt,moving,amp){
   if(!view)return;const isMon=player.role==='monster';const ph=player.bob;
   // arms trail behind quick turns
   const dy=lerpAngle(lagYaw,player.yaw,1)-lagYaw;lagYaw=lerpAngle(lagYaw,player.yaw,Math.min(1,dt*10));lagPitch+=(player.pitch-lagPitch)*Math.min(1,dt*10);
-  const sway=clamp(dy*.6,-.15,.15),swayP=clamp((player.pitch-lagPitch)*.5,-.1,.1);
+  const sway=SET.sway?clamp(dy*.6,-.15,.15):0,swayP=SET.sway?clamp((player.pitch-lagPitch)*.5,-.1,.1):0;
   const breath=Math.sin(el*2)*.01;
   // spring free-arm back when not controlling
   if(!arm.active){const kk=Math.pow(.0005,dt);arm.x*=kk;arm.y*=kk}
@@ -1130,11 +1155,18 @@ function updateItems(dt){const out=player.itemOn&&player.role!=='monster'&&playe
   if(stand&&mode==='lobby'&&npc){stand.served-=dt;if(stand.served<=0){stand.served=rand(20,35);npcSay('One lemonade, please. Here is 2 gold.');gainGold(2,'LEMONADE')}}}
 
 /* ================= prompts & HUD ================= */
-let nearUse=null;
+let nearUse=null,stands2=[];
+function pickStand(x,z,p,face,scale){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);g.add(mesh(G.cyl,lam(0x2b2618),.45,.9,.45,0,.45,0),mesh(G.cyl,lam(p.head),.48,.05,.48,0,.92,0));
+  const pk=makePick(p.id,scale||1.5);pk.position.y=1.15;g.add(pk);spinners.push(pk);
+  const tag=textPlane(1.25,.48,[{t:p.name.toUpperCase(),s:46,f:FD,w:400,c:'#17150c'},{t:`power ${p.power} · ${p.cost?p.cost+' gold':'FREE'}`,s:34,c:'#17150c'}],{bg:hex(p.head),border:'#17150c'});tag.position.set(0,2.55+(face===0?0:((Math.round(z*10)/10)%3===0?0:0)),0);tag.rotation.y=face;g.add(tag);
+  addSolid(x-.45,x+.45,z-.45,z+.45,0,.95,false);
+  stands2.push({x,z,r:2.1,label:()=>{const own=has(p.id),eq=save.pick===p.id;return eq?`${p.name} · equipped`:own?`${isTouch?'USE':'E'} equip ${p.name}`:`${isTouch?'USE':'E'} buy ${p.name} · ${p.cost?p.cost+' gold':'free'}`},
+    use:()=>{if(!has(p.id)){if(save.gold<p.cost){toast(`Need ${p.cost-save.gold} more gold`,'bad');sfx.deny();if(npc&&mode==='lobby')npcSay(`That one's ${p.cost} gold, kid.`);return}save.gold-=p.cost;save.owned.push(p.id);sfx.coin();toast('Bought '+p.name,'gold');if(npc&&mode==='lobby')npcSay(p.cost?'Pleasure doing business!':'On the house.')}save.pick=p.id;trial.pick=null;persist();buildView();redrawAll()}})}
 function updatePrompt(){nearUse=null;
-  if(player.holding){const v=player.holding,w=weaponOf(player);showPrompt(`${isTouch?'SWING':'CLICK'} ${w==='jaw'?'bite their head off':v.arms>0?'rip an arm off':'finish them'} · ${isTouch?'ITEM':'G'} throw`);return}
+  if(player.holding){const v=player.holding,w=weaponOf(player);showPrompt(`${isTouch?'TAP ARM':'CLICK'} ${w==='jaw'?'bite their head off':v.arms>0?'rip an arm off':'finish them'} · ${isTouch?'ITEM':'G'} throw`);return}
   if(stand&&player.role!=='monster'&&Math.hypot(stand.x-player.x,stand.z-player.z)<2.2){nearUse=()=>{player.speedT=30;sfx.gulp();toast('FRESH LEMONADE · faster for 30s','gold')};showPrompt(`${isTouch?'USE':'E'} drink lemonade`);return}
   if(player.downT>0){showPrompt('KNOCKED DOWN');return}
+  if(player.role!=='monster'){let best=null,bd=9;for(const st of stands2){const d=Math.hypot(st.x-player.x,st.z-player.z);if(d<st.r&&d<bd){bd=d;best=st}}if(best){nearUse=best.use;showPrompt(best.label());return}}
   showPrompt(null)}
 function showPrompt(t){const p=$('prompt');if(!t){p.hidden=true;$('tUse').hidden=true;return}if(p.textContent!==t)p.textContent=t;p.hidden=false;$('tUse').hidden=!(isTouch&&nearUse)}
 let hc={},heartT=0;
@@ -1204,8 +1236,8 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(player.grabbedBy)return;
   if(document.pointerLockElement===cv){
     if(mdown){mdown.moved+=Math.abs(e.movementX)+Math.abs(e.movementY);if(mdown.moved>6||performance.now()-mdown.t>160)arm.active=true}
-    if(arm.active){arm.x=clamp(arm.x+e.movementX*.006,-1,1);arm.y=clamp(arm.y-e.movementY*.006,-1,1);return}
-    player.yaw-=e.movementX*.0022;player.pitch=clamp(player.pitch-e.movementY*.0022,-1.45,1.45)}
+    if(arm.active){arm.x=clamp(arm.x+e.movementX*.006*armK(),-1,1);arm.y=clamp(arm.y-e.movementY*.006*armK(),-1,1);return}
+    player.yaw-=e.movementX*.0022*lookK();player.pitch=clamp(player.pitch-e.movementY*.0022*lookK()*inv(),-1.45,1.45)}
   else if(dragLook&&e.buttons){const dx=e.clientX-dragLook.x,dy=e.clientY-dragLook.y;if(Math.abs(dx)+Math.abs(dy)>3)dragLook.moved=true;player.yaw-=dx*.005;player.pitch=clamp(player.pitch-dy*.005,-1.45,1.45);dragLook.x=e.clientX;dragLook.y=e.clientY}});
 addEventListener('mouseup',e=>{if(mdown){if(!arm.active)click();arm.active=false;mdown=null}if(dragLook&&!dragLook.moved&&!document.pointerLockElement)click();dragLook=null});
 const touch={move:null,look:null,mx:0,my:0,run:false,jumpHeld:false,swing:null};
@@ -1217,13 +1249,19 @@ tl.addEventListener('touchstart',e=>{if(e.target.closest('.tbtn'))return;e.preve
 tl.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
   if(touch.move&&t.identifier===touch.move.id){let dx=t.clientX-touch.move.ox,dy=t.clientY-touch.move.oy;const l=Math.hypot(dx,dy),Rd=55;if(l>Rd){dx*=Rd/l;dy*=Rd/l}touch.mx=dx/Rd;touch.my=dy/Rd;$('stickKnob').style.transform=`translate(${dx}px,${dy}px)`}
   else if(touch.look&&t.identifier===touch.look.id){const dx=t.clientX-touch.look.x,dy=t.clientY-touch.look.y;
-    if(touch.swing){arm.active=true;touch.swing.moved=true;arm.x=clamp(arm.x+dx*.012,-1,1);arm.y=clamp(arm.y-dy*.012,-1,1)}
-    else if(!player.grabbedBy){player.yaw-=dx*.0065;player.pitch=clamp(player.pitch-dy*.0065,-1.4,1.4)}touch.look.x=t.clientX;touch.look.y=t.clientY}}},{passive:false});
+    if(!player.grabbedBy){player.yaw-=dx*.0065*lookK();player.pitch=clamp(player.pitch-dy*.0065*lookK()*inv(),-1.4,1.4)}touch.look.x=t.clientX;touch.look.y=t.clientY}}},{passive:false});
 const tEnd=e=>{for(const t of e.changedTouches){if(touch.move&&t.identifier===touch.move.id){touch.move=null;touch.mx=touch.my=0;$('stickBase').style.opacity=0;$('stickKnob').style.transform=''}
-  if(touch.look&&t.identifier===touch.look.id){const L=touch.look;if(!touch.swing&&Math.hypot(t.clientX-L.sx,t.clientY-L.sy)<10&&performance.now()-L.t<300){const r=pickBoard(t.clientX/innerWidth*2-1,-(t.clientY/innerHeight)*2+1);if(r)pressBoard(r)}touch.look=null}}};
+  if(touch.look&&t.identifier===touch.look.id){const L=touch.look;if(Math.hypot(t.clientX-L.sx,t.clientY-L.sy)<10&&performance.now()-L.t<300){const r=pickBoard(t.clientX/innerWidth*2-1,-(t.clientY/innerHeight)*2+1);if(r)pressBoard(r)}touch.look=null}}};
 tl.addEventListener('touchend',tEnd);tl.addEventListener('touchcancel',tEnd);
 const btn=(id,fn,up)=>{const b=$(id);b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(!active)activate();fn()},{passive:false});if(up){b.addEventListener('touchend',e=>{e.preventDefault();up()});b.addEventListener('touchcancel',up)}};
-btn('tSwing',()=>{touch.swing={t:performance.now(),moved:false};$('tSwing').classList.add('hold')},()=>{if(touch.swing&&!touch.swing.moved)click();touch.swing=null;arm.active=false;$('tSwing').classList.remove('hold')});
+// right-arm joystick: drag to move your arm anywhere, tap for a quick swing
+const pad=$('armPad'),knob=$('armKnob');let padT=null;
+function padMove(t){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=t.clientX-cx,dy=t.clientY-cy;const Rd=r.width/2,l=Math.hypot(dx,dy);if(l>Rd){dx*=Rd/l;dy*=Rd/l}
+  knob.style.transform=`translate(${dx}px,${dy}px)`;if(Math.hypot(t.clientX-padT.sx,t.clientY-padT.sy)>8)padT.moved=true;if(padT.moved){arm.active=true;const k=Math.min(1.6,armK());arm.x=clamp(dx/Rd*k,-1,1);arm.y=clamp(-dy/Rd*k,-1,1)}}
+pad.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(!active)activate();const t=e.changedTouches[0];padT={id:t.identifier,sx:t.clientX,sy:t.clientY,t:performance.now(),moved:false};pad.classList.add('on');padMove(t)},{passive:false});
+pad.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation();for(const t of e.changedTouches)if(padT&&t.identifier===padT.id)padMove(t)},{passive:false});
+const padEnd=e=>{e.preventDefault();for(const t of e.changedTouches)if(padT&&t.identifier===padT.id){if(!padT.moved)click();padT=null;arm.active=false;knob.style.transform='';pad.classList.remove('on')}};
+pad.addEventListener('touchend',padEnd);pad.addEventListener('touchcancel',padEnd);
 btn('tJump',()=>touch.jumpHeld=true,()=>touch.jumpHeld=false);
 btn('tRun',()=>{touch.run=!touch.run;$('tRun').classList.toggle('on',touch.run)});
 btn('tUse',()=>{if(nearUse)nearUse()});btn('tItem',useItem);btn('tAbil',()=>useAbility(player));
@@ -1237,7 +1275,8 @@ function loop(now){
   if(mode==='hunt'){if(hunt.on){if(hunt.release>0){hunt.release-=dt;if(hunt.release<=0){banner('RELEASED',player.role==='monster'?'GO GET THEM':'RUN',player.role==='monster',1500);sfx.roar(.6)}}else{hunt.time-=dt;if(hunt.time<=0)endHunt('survivors')}}
     else if(hunt.ending>0){hunt.ending-=dt;if(hunt.ending<=0){travel('lobby');redrawAll()}}}
   if(mode==='mines'){for(const o of ores){if(o.shake>0){o.shake-=dt;o.g.position.x=o.x+Math.sin(el*80)*.05}else o.g.position.x=o.x}updateSkitters(dt)}
-  if(mode==='mall'){for(const o of mallRocks){if(o.shake>0){o.shake-=dt;o.g.position.x=o.x+Math.sin(el*80)*.05}else o.g.position.x=o.x}for(const s of spinners){s.rotation.y+=dt;s.position.y=1.3+Math.sin(el*2+s.position.z)*.08}}
+  for(const s of spinners){if(s.userData.by===undefined)s.userData.by=s.position.y;s.rotation.y+=dt;s.position.y=s.userData.by+Math.sin(el*2+s.id)*.08}
+  if(mode==='mall'){for(const o of mallRocks){if(o.shake>0){o.shake-=dt;o.g.position.x=o.x+Math.sin(el*80)*.05}else o.g.position.x=o.x}}
   for(const s of showcase){if(s.weapon!==undefined){s.anim(el,0,{atk:((el*.4+s.g.position.x*.1)%3)<1?((el*.4+s.g.position.x*.1)%3):undefined})}else s.anim(el,0)}
   if(mirror&&mirror.userData.m){mirror.userData.m.anim(el,0);mirror.rotation.y=Math.atan2(player.x-mirror.position.x,player.z-mirror.position.z)}
   if(mode==='lobby'){if(mannequin&&mannequin.userData.m)mannequin.userData.m.anim(el,0);if(npc){npc.anim(el,0);npc.parts.head.rotation.y=Math.atan2(player.x-npc.g.position.x,player.z-npc.g.position.z)-npc.g.rotation.y;npc.parts.head.rotation.y=clamp(npc.parts.head.rotation.y,-.9,.9);npcT-=dt;if(npcT<=0){npcLine=(npcLine+1)%NPC_LINES.length;npcSay(NPC_LINES[npcLine])}}}
