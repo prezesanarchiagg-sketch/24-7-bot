@@ -69,6 +69,7 @@ body.clean #hud>*:not(#screenBlood):not(#blood):not(#flash){visibility:hidden}bo
 #tEmote{left:calc(118px + env(safe-area-inset-left,0px));top:calc(84px + env(safe-area-inset-top,0px));width:46px;height:46px;font-size:8px;border-radius:10px}
 #emoteBar{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(560px,92vw);background:rgba(20,18,9,.9);border:2px solid #ff7ad9;padding:8px;border-radius:8px;pointer-events:auto}
 #emoteBar[hidden]{display:none}
+#whisper{position:fixed;left:50%;top:58%;transform:translateX(-50%);font:italic 600 22px 'IBM Plex Mono',monospace;color:#b0201a;letter-spacing:.3em;opacity:0;pointer-events:none;text-shadow:0 0 12px #000;z-index:4}
 #micAsk{position:fixed;inset:0;z-index:20;pointer-events:auto;display:grid;place-items:center;background:rgba(10,8,4,.75);padding:16px}#micAsk[hidden]{display:none}
 #micAsk .p{width:min(460px,100%);background:#141209;border:3px solid #7dff8a;padding:18px;color:#f3ebb4;font:15px/1.5 'IBM Plex Mono',monospace}#micAsk h3{font-family:var(--fd);color:#7dff8a;margin:0 0 8px;font-weight:400}
 #micAsk .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#micAsk button{font:700 14px 'IBM Plex Mono',monospace;padding:10px 14px;border:2px solid #000;background:#2b2618;color:#f3ebb4;cursor:pointer}#micAsk button.on{background:#7dff8a;color:#17150c}
@@ -145,6 +146,7 @@ body.clean #chat{display:none}
   <canvas id="screenBlood"></canvas>
   <div id="camTag" hidden>● REC</div>
   <div id="emoteBar" hidden></div>
+  <div id="whisper"></div>
   <div id="micAsk" hidden><div class="p"><h3>🎤 TURN ON VOICE CHAT?</h3><p>Gorilla Hunt can use your microphone so players near you can hear you, and so you can hear them. Your browser will ask you next. You can turn it off any time with the 🎤 VOICE button.</p><p style="color:#ffd54a">Never share personal info in voice chat.</p><div class="r"><button id="micYes" class="on">ALLOW MICROPHONE</button><button id="micNo">NOT NOW</button></div></div></div>
   <div id="chat"><div id="chatLog"></div><form id="chatForm" hidden><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something nice… (Enter)"></form><div id="chatBar"><button id="cBtn" type="button">💬 CHAT</button><button id="vBtn" type="button">🎤 VOICE OFF</button></div></div>
   <div id="hint">Click to play · hold click and move the mouse to swing your arm</div>
@@ -890,10 +892,19 @@ const PLACE_DEFS={
   mines:{label:'THE MINES',sub:'DEEPER = RICHER',M:9,C:6,H:4.2,theme:'mine',seed:31,decorate:decorateMines,edges:minesEdges},
   training:{label:'TRAINING GROUND',sub:'TRY EVERY MONSTER',M:5,C:8,H:6,theme:'training',open:true,seed:11,decorate:decorateTraining},
 };
+// an open doorway into a dark hallway (a painted view, so the wall behind stays solid)
+let doorTex=null;
+function doorwayTex(){if(doorTex)return doorTex;const c=document.createElement('canvas');c.width=256;c.height=362;const g=c.getContext('2d');
+  const vx=128,vy=150,L=[0,0],R=[256,0],BL=[0,362],BR=[256,362],k=.16,ix0=vx-128*k,ix1=vx+128*k,iy0=vy-150*k,iy1=vy+212*k;
+  const quad=(pts,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(...pts[0]);for(const p of pts.slice(1))g.lineTo(...p);g.closePath();g.fill()};
+  quad([L,[ix0,iy0],[ix0,iy1],BL],'#2a2412');quad([R,[ix1,iy0],[ix1,iy1],BR],'#241f10');quad([L,R,[ix1,iy0],[ix0,iy0]],'#1a170c');quad([BL,BR,[ix1,iy1],[ix0,iy1]],'#1f1a0d');
+  const fog=g.createRadialGradient(vx,vy+20,4,vx,vy+20,190);fog.addColorStop(0,'rgba(0,0,0,1)');fog.addColorStop(.35,'rgba(0,0,0,.85)');fog.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=fog;g.fillRect(0,0,256,362);
+  g.strokeStyle='rgba(214,197,92,.12)';g.lineWidth=2;for(let i=1;i<5;i++){const t=i/5,y=362+(iy1-362)*t,x0=0+(ix0-0)*t,x1=256+(ix1-256)*t;g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke()}
+  doorTex=new THREE.CanvasTexture(c);return doorTex}
 function portalDoor(x,z,a,label,to,color){
   const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=a;world.add(g);
   g.add(mesh(G.box,lam(0x2b2618),.25,3,.3,-1.15,1.5,0),mesh(G.box,lam(0x2b2618),.25,3,.3,1.15,1.5,0),mesh(G.box,lam(0x2b2618),2.55,.3,.3,0,3.05,0));
-  const inner=new THREE.Mesh(new THREE.PlaneGeometry(2.05,2.9),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85}));inner.position.set(0,1.45,.02);g.add(inner);
+  const inner=new THREE.Mesh(new THREE.PlaneGeometry(2.05,2.9),new THREE.MeshBasicMaterial({map:doorwayTex(),fog:false}));inner.position.set(0,1.45,.02);g.add(inner);
   const sign=textPlane(2.6,.5,[{t:label,s:54,f:FD,w:400,c:'#17150c'}],{bg:'#f3ebb4'});sign.position.set(0,3.55,.05);g.add(sign);
   portals.push({x:x+Math.sin(a)*.6,z:z+Math.cos(a)*.6,r:1.15,to,mesh:inner});
 }
@@ -1955,6 +1966,45 @@ function onSocialEv(d){
       else if(/^[A-Z0-9]{3,6}$/.test(d.code||'')){net.events=net.events.filter(x=>x.code!==d.code&&x.until>Date.now());net.events.push({n:nn,code:d.code,until:Date.now()+15*60e3});toast(`🎥 ${nn} is hosting a custom game · SERVERS board`,'gold');chatLine('',`${nn} is hosting a custom game. Join with code ${d.code} on the SERVERS board.`,'sys');redrawAll()}};done();return true}
   return false}
 
+/* ================= secrets ================= */
+// Rare scares. Each check (every 15 s) has about a 1.5% chance to do anything, so most players see one only once in a long while.
+// They are local: only you see yours.
+const scare={t:25,o:null,life:0,kind:'',lit:null};
+function ghostModel(color,op){const m=makeGorilla({fur:color,hat:'hat_none',item:'it_none'});m.g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=op;o.material.depthWrite=false;if(o.material.color&&o.material.color.getHex()!==0)o.material.color.lerp(new THREE.Color(color),.6)}});return m}
+function sightSpot(minD,maxD){const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);let best=0;
+  for(let d=2;d<=maxD;d+=.5){const x=player.x+fx*d,z=player.z+fz*d;if(x<1||z<1||x>W-1||z>W-1||!los(player.x,player.z,x,z))break;best=d}
+  return best>=minD?{x:player.x+fx*(best-.8),z:player.z+fz*(best-.8)}:null}
+function whisperSfx(v){noise(1.4,.09*v,1700,7,'bandpass');noise(1.1,.06*v,2600,9,'bandpass',.35)}
+function breathSfx(v){noise(.9,.18*v,320,1.2,'lowpass');noise(1,.14*v,280,1.2,'lowpass',1.3)}
+function startScare(){
+  const r=Math.random(),fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
+  if(r<.03){// THE WATCHER: very rare, huge pale gorilla far away, staring
+    const p=sightSpot(10,30);if(!p)return;const m=ghostModel(0xdfe8ff,.28);m.g.scale.setScalar(1.9);m.g.position.set(p.x,0,p.z);m.g.rotation.y=Math.atan2(player.x-p.x,player.z-p.z);world.add(m.g);
+    const eyes=[-1,1].map(s=>{const e=new THREE.Mesh(G.sphereLo,new THREE.MeshBasicMaterial({color:0xff2a1a,fog:false}));e.scale.setScalar(.06);e.position.set(s*.09,1.66,.6);m.g.add(e);return e});
+    scare.o=m;scare.kind='watcher';scare.life=6;sfx.distant&&sfx.distant();return}
+  if(r<.38){// a pale ghost gorilla down the hall that vanishes when you get close
+    const p=sightSpot(7,22);if(!p)return;const m=ghostModel(0xcfe0ff,.33);m.g.position.set(p.x,0,p.z);m.g.rotation.y=Math.atan2(player.x-p.x,player.z-p.z);world.add(m.g);scare.o=m;scare.kind='ghost';scare.life=rand(2.5,4.5);whisperSfx(.6);return}
+  if(r<.6){// something standing right behind you; it's gone when you turn around
+    const x=player.x-fx*2.6,z=player.z-fz*2.6;if(x<1||z<1||x>W-1||z>W-1||!los(player.x,player.z,x,z))return;const m=ghostModel(0x050505,.85);m.g.position.set(x,player.y||0,z);m.g.rotation.y=Math.atan2(player.x-x,player.z-z);world.add(m.g);
+    scare.o=m;scare.kind='behind';scare.life=5;breathSfx(1);return}
+  if(r<.78){// a bloody handprint slaps onto the nearest wall
+    let best=null,bd=4.5;for(const b of walls){const cx=clamp(player.x,b.x0,b.x1),cz=clamp(player.z,b.z0,b.z1),d=Math.hypot(cx-player.x,cz-player.z);if(d<bd&&d>.3){bd=d;best={b,cx,cz}}}if(!best)return;
+    const b=best.b;let nx=0,nz=0,px=best.cx,pz=best.cz;if(player.x<b.x0){nx=-1;px=b.x0}else if(player.x>b.x1){nx=1;px=b.x1}else if(player.z<b.z0){nz=-1;pz=b.z0}else{nz=1;pz=b.z1}
+    for(let i=0;i<2;i++)addWallSplat(px,rand(1.1,1.8),pz+(nx?rand(-.4,.4):0),nx,nz,rand(.45,.7));sfx.thump(1);noise(.25,.25,900,1);return}
+  if(r<.9){// the lights die for a moment and something breathes
+    scare.lit=[ambient.intensity,hemi.intensity,sun.intensity];ambient.intensity=.03;hemi.intensity=.02;sun.intensity=0;if(panels)panels.visible=false;scare.kind='dark';scare.life=1.8;breathSfx(1);return}
+  // your name, whispered
+  const w=$('whisper');w.textContent='…'+save.name.toLowerCase()+'…';w.style.transition='none';w.style.opacity=.85;requestAnimationFrame(()=>requestAnimationFrame(()=>{w.style.transition='opacity 2.6s';w.style.opacity=0}));whisperSfx(1)}
+function endScare(){if(scare.o){world.remove(scare.o.g);scare.o=null}if(scare.lit){ambient.intensity=scare.lit[0];hemi.intensity=scare.lit[1];sun.intensity=scare.lit[2];if(panels)panels.visible=true;scare.lit=null}scare.kind=''}
+function updateScares(dt){
+  if(scare.kind){scare.life-=dt;const o=scare.o;
+    if(o){const d=Math.hypot(o.g.position.x-player.x,o.g.position.z-player.z);const tx=o.g.position.x-player.x,tz=o.g.position.z-player.z,fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);const facing=(tx*fx+tz*fz)/(d||1);
+      if(scare.kind==='ghost'&&d<6)scare.life=Math.min(scare.life,.05);if(scare.kind==='behind'&&facing>.4)scare.life=Math.min(scare.life,.05);if(scare.kind==='watcher'&&d<9)scare.life=Math.min(scare.life,.05)}
+    if(scare.life<=0)endScare();return}
+  scare.t-=dt;if(scare.t>0)return;scare.t=15;
+  if(!active||edit||zOpen||player.role==='caught'||player.grabbedBy||mode==='training'||camMode!==0)return;
+  if(Math.random()<.015)startScare()}
+
 /* ================= video camera ================= */
 // 0 = first person, 1 = view from a camera you placed, 2 = follow camera behind you. Your gorilla body shows in camera views.
 const cineCam=new THREE.PerspectiveCamera(60,1,.05,140);cineCam.rotation.order='YXZ';
@@ -2122,13 +2172,12 @@ function loop(now){
   for(const s of showcase){if(s.weapon!==undefined){s.anim(el,0,{atk:((el*.4+s.g.position.x*.1)%3)<1?((el*.4+s.g.position.x*.1)%3):undefined})}else s.anim(el,0)}
   if(mirror&&mirror.userData.m){mirror.userData.m.anim(el,0);mirror.rotation.y=Math.atan2(player.x-mirror.position.x,player.z-mirror.position.z)}
   if(mode==='lobby'){if(mannequin&&mannequin.userData.m)mannequin.userData.m.anim(el,0);if(npc){npc.anim(el,0);npc.parts.head.rotation.y=Math.atan2(player.x-npc.g.position.x,player.z-npc.g.position.z)-npc.g.rotation.y;npc.parts.head.rotation.y=clamp(npc.parts.head.rotation.y,-.9,.9);npcT-=dt;if(npcT<=0){npcLine=(npcLine+1)%NPC_LINES.length;npcSay(NPC_LINES[npcLine])}}}
-  for(const p of portals)p.mesh.material.opacity=.7+Math.sin(el*3)*.15;
   hoverT-=dt;if(hoverT<=0){hoverT=.05;updateHover()}
-  updateItems(dt);updatePrompt();netTick(dt);hostTick(dt);updateChunks(dt);updateDust(dt,el);updateHud();
+  updateItems(dt);updatePrompt();netTick(dt);hostTick(dt);updateScares(dt);updateChunks(dt);updateDust(dt,el);updateHud();
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};
