@@ -31,3 +31,11 @@ Phone: left thumb moves, right thumb looks, on-screen buttons.
 - Monsters grab gorillas, rip their arms off and finish them. Gorillas cannot fight back.
 - Bots are faster, hop on their arms, bounce off walls and climb crate stacks. You can wall-bounce too.
 - Head bob and sway follow each arm push, like moving in VR.
+
+## Update: monster gorillas, the Mall, arm control
+- Four monster gorillas, all original: The Feral (claws: grab, rip arms, finish), Ripsaw (chainsaw arm: each hit cuts an arm off),
+  The Jaw (grabs and bites the head off), Bonebreaker (sledgehammer: knocks down, then crushes).
+- Normal gorillas carry no weapon; only a pickaxe in the mines.
+- Arm control: hold the mouse button (or SWING on phones) and move to swing your arm yourself. Fast swings hit.
+- Gorilla Mall (door in the lobby's south-east corner): hats on mannequins, items on display, pickaxes on a rack with test rocks,
+  and the monster showroom. Everything can be tried before buying.
