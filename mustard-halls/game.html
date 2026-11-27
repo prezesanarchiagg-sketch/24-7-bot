@@ -284,6 +284,8 @@ const ambient=new THREE.AmbientLight(0xfff1c0,.55);scene.add(ambient);
 const hemi=new THREE.HemisphereLight(0xfffbe0,0x7d7032,.45);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff4d8,.55);sun.position.set(.4,1,.3);scene.add(sun);
 const camLight=new THREE.PointLight(0xffefb0,.3,14);camera.add(camLight);
+// flashlight for the dark caves: a soft round beam where you look
+const flash=new THREE.SpotLight(0xfff1d0,2.6,26,.3,.45,1.4);flash.position.set(.25,-.15,0);flash.target.position.set(0,0,-5);camera.add(flash);camera.add(flash.target);flash.visible=false;
 const itemLight=new THREE.PointLight(0x5dff8a,0,12);camera.add(itemLight);itemLight.position.set(-.4,-.2,-.5);
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w<h?88:78;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
@@ -353,7 +355,7 @@ const THEMES_EXTRA=1;const THEMES={
   office:{wall:'officeWall',floor:'officeFloor',rep:20,ceil:'ceil',fog:0x1c2230,den:.06,amb:.42,panels:0xdff4ff,hemiG:0x202630},
   pipes:{wall:'concrete',floor:'concreteFloor',rep:18,ceil:'concreteFloor',fog:0x2a1d1a,den:.06,amb:.45,panels:0xff5b4a,hemiG:0x301a14},
   frost:{wall:'frostWall',floor:'ice',rep:16,ceil:'frostWall',fog:0x4a6474,den:.06,amb:.34,panels:0x9fd0e8,hemiG:0x2a3a48,slip:true},
-  mine:{wall:'rock',floor:'dirt',rep:10,ceil:'rock',fog:0x1e1812,den:.07,amb:.38,panels:null,hemiG:0x2a2018,lanterns:true},
+  mine:{wall:'rock',floor:'dirt',rep:10,ceil:'rock',fog:0x030202,den:.085,amb:.035,hemi:.03,sun:0,panels:null,hemiG:0x0a0806,lanterns:false,cave:true},
   den:{wall:'concrete',floor:'concreteFloor',rep:12,ceil:'concreteFloor',fog:0x1a0606,den:.03,amb:.42,panels:0xff3a2a,hemiG:0x2a0808},
   training:{wall:'pad',floor:'mat',rep:10,ceil:'ceil',fog:0xb9c7b0,den:.02,amb:.62,panels:0xffffff,hemiG:0x50604a},
 };
@@ -442,7 +444,7 @@ function buildPlace(def){
     const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));panels=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:theme.panels,side:THREE.DoubleSide,fog:false}));world.add(panels)}
   if(theme.lanterns){const lm=basic(0xffb347);for(let y=0;y<M;y++)for(let x=0;x<M;x++){if((x+y)%2)continue;const lx=centerOf(x),lz=centerOf(y);world.add(mesh(G.cyl,lam(0x222222),.01,1.2,.01,lx,H-.6,lz),mesh(G.sphereLo,lm,.18,.24,.18,lx,H-1.25,lz))}}
   for(let y=0;y<M;y++)for(let x=0;x<M;x++)for(const sx of[-1,1])for(const sz of[-1,1])slots.push({x:centerOf(x)+sx*(C/2-1.15),z:centerOf(y)+sz*(C/2-1.15),cx:x,cy:y,used:false});
-  scene.fog.color.setHex(theme.fog);scene.background.setHex(theme.fog);scene.fog.density=theme.den;ambient.intensity=theme.amb;hemi.groundColor.setHex(theme.hemiG);
+  scene.fog.color.setHex(theme.fog);scene.background.setHex(theme.fog);scene.fog.density=theme.den;ambient.intensity=theme.amb;hemi.intensity=theme.hemi!=null?theme.hemi:.45;sun.intensity=theme.sun!=null?theme.sun:.55;hemi.groundColor.setHex(theme.hemiG);flash.visible=!!theme.cave;
   if(def.decorate)def.decorate();
   R=Math.random;
 }
@@ -681,7 +683,17 @@ function makeMonster(id,skin){
 function nameTag(text,color){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font=`700 26px ${FM}`;const w=Math.min(250,x.measureText(text).width+24);
   x.fillStyle='rgba(20,18,9,.72)';x.fillRect(128-w/2,10,w,44);x.fillStyle=color||'#f3ebb4';x.textAlign='center';x.textBaseline='middle';x.fillText(text,128,33);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sp.scale.set(1.5,.375,1);return sp}
-function makeOre(type){const o=ORES[type],g=new THREE.Group();const big=o.tier>=4?1.3:1;
+// a cluster of long glowing shards growing out of a rock, so it shows up in the dark
+function makeCrystal(o){const g=new THREE.Group(),big=o.tier>=5?1.35:o.tier>=4?1.15:.95;
+  g.add(mesh(G.dodec,toon(0x2e2820),.42*big,.22*big,.42*big,0,.1,0));
+  const cm=new THREE.MeshToonMaterial({color:o.color,emissive:o.color,emissiveIntensity:.75,gradientMap:gradMap}),hi=new THREE.MeshBasicMaterial({color:new THREE.Color(o.color).lerp(new THREE.Color(0xffffff),.45)});
+  const n=o.tier>=5?9:o.tier>=4?8:6;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rand(-.3,.3),tilt=i===0?0:rand(.35,.9),len=(i===0?.95:rand(.45,.8))*big,w=rand(.09,.15)*big;
+    const sh=new THREE.Group();sh.rotation.set(Math.sin(a)*tilt,0,-Math.cos(a)*tilt);sh.position.set(Math.cos(a)*.12*big*(i?1:0),.12,Math.sin(a)*.12*big*(i?1:0));
+    const body=mesh(G.oct,cm,w,len*.5,w,0,len*.5,0);const tip=mesh(G.oct,hi,w*.5,len*.18,w*.5,0,len*.86,0);sh.add(body,noOL(tip));g.add(sh)}
+  return outline(g,.025)}
+function shardBurst(x,y,z,color,n){const m=new THREE.MeshBasicMaterial({color});for(let i=0;i<n;i++){const s=rand(.05,.13);const o=new THREE.Mesh(G.oct,m);o.scale.set(s,s*rand(1.4,2.6),s*.6);o.position.set(x+rand(-.25,.25),y+rand(0,.4),z+rand(-.25,.25));o.rotation.set(rand(0,6),rand(0,6),rand(0,6));world.add(o);
+  limbs.push({obj:o,vx:rand(-5,5),vy:rand(2.5,7),vz:rand(-5,5),sx:rand(-14,14),sz:rand(-14,14),bleed:0,gib:true})}while(limbs.length>90){const old=limbs.shift();if(old.obj.parent)old.obj.parent.remove(old.obj)}}
+function makeOre(type){const o=ORES[type];if(o.tier>=3)return makeCrystal(o);const g=new THREE.Group();const big=o.tier>=4?1.3:1;
   g.add(mesh(G.dodec,toon(0x5b5043),.5*big,.38*big,.5*big,0,.25*big,0));
   const om=o.tier>=4?new THREE.MeshToonMaterial({color:o.color,emissive:o.color,emissiveIntensity:.55,gradientMap:gradMap}):toon(o.color,o.tier>=3?0x2a2000:0);
   for(let i=0;i<(o.tier>=4?6:4);i++){const s=mesh(o.tier>=4?G.oct:G.dodec,om,rand(.1,.16)*big,(o.tier>=4?rand(.3,.5):rand(.1,.16))*big,rand(.1,.16)*big,rand(-.3,.3)*big,(.35+rand(0,.25))*big,rand(-.3,.3)*big);s.rotation.set(rand(0,3),rand(0,3),rand(0,3));g.add(s)}
@@ -1072,10 +1084,19 @@ function minesEdges(){
   for(let n=0;n<4;n++){const x0=1+((R()*(M-3))|0),y0=1+((R()*(M-3))|0);east[idx(x0,y0)]=0;south[idx(x0,y0)]=0;east[idx(x0,y0+1)]=0;south[idx(x0+1,y0)]=0}
   for(let y=0;y<M;y++)for(let x=0;x<M;x++){if(x<M-1&&east[idx(x,y)]===1&&R()<.15)east[idx(x,y)]=2;if(y<M-1&&south[idx(x,y)]===1&&R()<.15)south[idx(x,y)]=2}}
 let mineDepth=null;
+function caveRocks(){const pos=[],nor=[],dm=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();
+  const add=(geo,x,y,z,sx,sy,sz)=>{e.set(R()*6,R()*6,R()*6);q.setFromEuler(e);sc.set(sx,sy,sz);v.set(x,y,z);dm.compose(v,q,sc);const g2=geo.clone();g2.applyMatrix4(dm);const p=g2.attributes.position.array,nn=g2.attributes.normal.array;for(let i=0;i<p.length;i++){pos.push(p[i]);nor.push(nn[i])}g2.dispose()};
+  const rockGeo=new THREE.DodecahedronGeometry(1,0).toNonIndexed(),drip=new THREE.ConeGeometry(1,1,6).toNonIndexed();drip.rotateX(Math.PI);
+  for(const b of walls){if(b.y1<2)continue;const lx=b.x1-b.x0,lz=b.z1-b.z0,len=Math.max(lx,lz),n=Math.floor(len/1.3);
+    for(let i=0;i<n;i++){const t=(i+.5)/n;const x=b.x0+lx*t,z=b.z0+lz*t;for(const side of[-1,1]){const ox=lx<lz?side*(WT/2):0,oz=lx<lz?0:side*(WT/2);
+      if(R()<.75)add(rockGeo,x+ox,rr(0,.4),z+oz,rr(.45,.85),rr(.4,.8),rr(.45,.85));if(R()<.45)add(rockGeo,x+ox,rr(1.2,H-.6),z+oz,rr(.3,.6),rr(.3,.7),rr(.3,.6))}}}
+  for(let i=0;i<M*M*2;i++){const x=rr(1,W-1),z=rr(1,W-1);const h=rr(.25,.9);add(drip,x,H-h/2,z,rr(.08,.2),h,rr(.08,.2))}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  world.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0x6b5c48,flatShading:true})))}
 function decorateMines(){
   const ey=(M/2)|0;mineDepth=bfs(0,ey);let maxD=0;for(const v of mineDepth)maxD=Math.max(maxD,v);place.maxD=maxD;
   portalDoor(WT/2+.17,centerOf(ey),Math.PI/2,'← LOBBY','lobby',0x3a3420);
-  const bm=lam(0x5c3b1e);for(let y=0;y<M;y++)for(let x=0;x<M;x++)if(R()<.4)world.add(mesh(G.box,bm,C-.4,.25,.25,centerOf(x),H-.15,centerOf(y)));
+  caveRocks();
   const ab=makeBoard(4.6,3.4,drawAbShop);placeBoard(ab,centerOf(0)+2.4,2.1,centerOf(ey),-Math.PI/2,0);
   for(let i=0;i<30;i++)spawnOre();for(let i=0;i<3;i++)spawnSkitter();
 }
@@ -1397,12 +1418,12 @@ function hitSkitter(s){s.hp--;s.flash=.15;sfx.bonk(1);const d=Math.hypot(s.x-pla
 function mineHit(o){
   const info=ORES[o.type],p=byId(PICKS,myPickId());
   if(p.tier<info.tier){sfx.deny();toast(`${info.name} needs a ${PICKS.find(x=>x.tier>=info.tier).name}`,'bad');o.shake=.15;return}
-  o.hp-=p.power*(player.mineT>0?3:1);o.shake=.22;sfx.pick();burst(o.x,.5,o.z,info.color,5,3,info.tier>=4);
+  o.hp-=p.power*(player.mineT>0?3:1);o.shake=.22;sfx.pick();burst(o.x,.5,o.z,info.color,5,3,info.tier>=4);if(info.tier>=3){shardBurst(o.x,.6,o.z,info.color,4);tone(1800+Math.random()*900,.18,'sine',.06,.7)}
   if(o.test){if(o.hp<=0){toast(`${p.name} breaks ${info.name} in ${Math.ceil(info.hp/p.power)} hits`,'info');sfx.crumble();o.hp=info.hp}return}
   if(o.hp<=0){
     if(bagCount()>=bagCap()){toast('BAG FULL · SELL AT THE ORE EXCHANGE','bad');o.hp=1;sfx.deny();return}
     world.remove(o.g);removeSolid(o.box);ores.splice(ores.indexOf(o),1);o.slot.used=false;sfx.crumble();if(info.tier>=4)sfx.shatter();
-    burst(o.x,.6,o.z,info.color,16,5,info.tier>=4);save.bag_ores[o.type]=(save.bag_ores[o.type]||0)+(player.oreT>0?2:1);persist();
+    burst(o.x,.6,o.z,info.color,16,5,info.tier>=4);if(info.tier>=3){shardBurst(o.x,.6,o.z,info.color,22);for(let k=0;k<4;k++)tone(1500+k*420,.35,'sine',.05,.6,k*.05)}save.bag_ores[o.type]=(save.bag_ores[o.type]||0)+(player.oreT>0?2:1);persist();
     toast(`+1 ${info.name}`,'gold');gainXp(info.xp);tryToken(o.x,o.z);setTimeout(()=>{if(mode==='mines')spawnOre()},20000)}
 }
 function spectate(){const alive=actors.filter(a=>a.role==='survivor'||a.role==='monster');if(!alive.includes(player.spec))player.spec=alive[0];const tgt=player.spec;if(!tgt)return;
@@ -1512,7 +1533,7 @@ function useItem(){
 let sparkT=0;
 function updateItems(dt){const out=player.itemOn&&player.role!=='monster'&&player.role!=='caught',it=myItem();
   if(out&&it==='it_spark'){sparkT-=dt;if(sparkT<=0){sparkT=.03;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);burst(player.x+fx*.8-rx*.4,player.y+1.4,player.z+fz*.8-rz*.4,pick([0xffd27a,0xffffff,0xffa040]),1,1.5,true)}}
-  itemLight.intensity=out&&it==='it_glow'?1.5:0;camLight.intensity=mode==='mines'?(myHat()==='hat_hard'?1.4:.7):.3;musicTick(dt);
+  itemLight.intensity=out&&it==='it_glow'?1.5:0;camLight.intensity=mode==='mines'?(myHat()==='hat_hard'?.55:.28):.3;flash.intensity=mode==='mines'?(myHat()==='hat_hard'?3.4:2.6)*(scare.kind==='dark'?0:1)*(.97+Math.sin(el*23)*.015+(Math.random()<.004?-.6:0)):0;flash.distance=myHat()==='hat_hard'?32:26;musicTick(dt);
   if(sawGain&&actx){const on=player.role==='monster'&&weaponOf(player)==='chainsaw';sawGain.gain.value=on?(player.revT>0?.06:.018):0;if(on)sawOsc.frequency.value=player.revT>0?160:90}
   if(stand&&mode==='lobby'&&npc){stand.served-=dt;if(stand.served<=0){stand.served=rand(20,35);npcSay('One lemonade, please. Here is 2 gold.');gainGold(2,'LEMONADE')}}}
 
@@ -1993,6 +2014,7 @@ function startScare(){
     for(let i=0;i<2;i++)addWallSplat(px,rand(1.1,1.8),pz+(nx?rand(-.4,.4):0),nx,nz,rand(.45,.7));sfx.thump(1);noise(.25,.25,900,1);return}
   if(r<.9){// the lights die for a moment and something breathes
     scare.lit=[ambient.intensity,hemi.intensity,sun.intensity];ambient.intensity=.03;hemi.intensity=.02;sun.intensity=0;if(panels)panels.visible=false;scare.kind='dark';scare.life=1.8;breathSfx(1);return}
+  if(mode==='mines'&&Math.random()<.6){if(Math.random()<.5){for(let k=0;k<5;k++)tone(1300+Math.random()*1600,.4,'sine',.05,.8,k*rand(.15,.5))}else{for(let k=0;k<6;k++)noise(.07,.22,3200,.7,'highpass',k*rand(.06,.2));tone(90,.25,'sawtooth',.05,0,.2)}return}
   // your name, whispered
   const w=$('whisper');w.textContent='…'+save.name.toLowerCase()+'…';w.style.transition='none';w.style.opacity=.85;requestAnimationFrame(()=>requestAnimationFrame(()=>{w.style.transition='opacity 2.6s';w.style.opacity=0}));whisperSfx(1)}
 function endScare(){if(scare.o){world.remove(scare.o.g);scare.o=null}if(scare.lit){ambient.intensity=scare.lit[0];hemi.intensity=scare.lit[1];sun.intensity=scare.lit[2];if(panels)panels.visible=true;scare.lit=null}scare.kind=''}
@@ -2177,7 +2199,7 @@ function loop(now){
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};
