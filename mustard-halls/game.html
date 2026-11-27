@@ -1,4 +1,4 @@
-<title>Gorilla Halls</title>
+<title>Gorilla Hunt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap">
 <style>
@@ -100,7 +100,7 @@ body.clean #hud>*:not(#screenBlood):not(#blood):not(#flash){visibility:hidden}bo
 <div id="game"></div>
 <div id="hud">
   <div class="tl chip"><div class="nm" id="hName">You</div><div class="lv">LV <b id="hLvl">1</b> · <span id="hXpTxt">0 / 100 XP</span></div><div class="xpbar"><i id="hXp"></i></div></div>
-  <div class="placard" id="placard"><b id="hTop">LOBBY</b><small id="hSub">GORILLA HALLS</small></div>
+  <div class="placard" id="placard"><b id="hTop">LOBBY</b><small id="hSub">GORILLA HUNT</small></div>
   <div class="tr">
     <div class="stat gold chip"><span>GOLD</span><b id="hGold">0</b></div>
     <div class="stat chip"><span>BAG</span><b id="hBag">0/20</b></div>
@@ -712,7 +712,7 @@ function buildView(){
 
 /* ================= places ================= */
 const PLACE_DEFS={
-  lobby:{label:'LOBBY',sub:'GORILLA HALLS',M:4,C:8,H:5.2,theme:'lobby',open:true,seed:7,decorate:decorateLobby},
+  lobby:{label:'LOBBY',sub:'GORILLA HUNT',M:4,C:8,H:5.2,theme:'lobby',open:true,seed:7,decorate:decorateLobby},
   mall:{label:'GORILLA MALL',sub:'TRY BEFORE YOU BUY',M:5,C:8,H:6,theme:'mall',open:true,seed:5,decorate:decorateMall},
   mines:{label:'THE MINES',sub:'DEEPER = RICHER',M:9,C:6,H:4.2,theme:'mine',seed:31,decorate:decorateMines,edges:minesEdges},
   training:{label:'TRAINING GROUND',sub:'TRY EVERY MONSTER',M:5,C:8,H:6,theme:'training',open:true,seed:11,decorate:decorateTraining},
