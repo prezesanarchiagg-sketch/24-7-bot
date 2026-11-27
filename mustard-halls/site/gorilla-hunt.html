@@ -76,6 +76,9 @@ body.clean #hud>*:not(#screenBlood):not(#blood):not(#flash){visibility:hidden}bo
 #tEmote{left:calc(118px + env(safe-area-inset-left,0px));top:calc(84px + env(safe-area-inset-top,0px));width:46px;height:46px;font-size:8px;border-radius:10px}
 #emoteBar{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(560px,92vw);background:rgba(20,18,9,.9);border:2px solid #ff7ad9;padding:8px;border-radius:8px;pointer-events:auto}
 #emoteBar[hidden]{display:none}
+#micAsk{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,8,4,.75);padding:16px}#micAsk[hidden]{display:none}
+#micAsk .p{width:min(460px,100%);background:#141209;border:3px solid #7dff8a;padding:18px;color:#f3ebb4;font:15px/1.5 'IBM Plex Mono',monospace}#micAsk h3{font-family:var(--fd);color:#7dff8a;margin:0 0 8px;font-weight:400}
+#micAsk .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#micAsk button{font:700 14px 'IBM Plex Mono',monospace;padding:10px 14px;border:2px solid #000;background:#2b2618;color:#f3ebb4;cursor:pointer}#micAsk button.on{background:#7dff8a;color:#17150c}
 #chat{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));width:min(360px,62vw);z-index:7;pointer-events:none;font:600 13px 'IBM Plex Mono',monospace}
 @media (pointer:coarse){#chat{bottom:auto;top:calc(140px + env(safe-area-inset-top,0px));width:min(300px,55vw);font-size:12px}}
 #chatLog .msg{background:rgba(0,0,0,.6);color:#f3ebb4;padding:3px 8px;margin-top:3px;border-radius:3px;width:fit-content;max-width:100%;overflow-wrap:anywhere;transition:opacity 1s}
@@ -149,6 +152,7 @@ body.clean #chat{display:none}
   <canvas id="screenBlood"></canvas>
   <div id="camTag" hidden>● REC</div>
   <div id="emoteBar" hidden></div>
+  <div id="micAsk" hidden><div class="p"><h3>🎤 TURN ON VOICE CHAT?</h3><p>Gorilla Hunt can use your microphone so players near you can hear you, and so you can hear them. Your browser will ask you next. You can turn it off any time with the 🎤 VOICE button.</p><p style="color:#ffd54a">Never share personal info in voice chat.</p><div class="r"><button id="micYes" class="on">ALLOW MICROPHONE</button><button id="micNo">NOT NOW</button></div></div></div>
   <div id="chat"><div id="chatLog"></div><form id="chatForm" hidden><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something nice… (Enter)"></form><div id="chatBar"><button id="cBtn" type="button">💬 CHAT</button><button id="vBtn" type="button">🎤 VOICE OFF</button></div></div>
   <div id="hint">Click to play · hold click and move the mouse to swing your arm</div>
 </div>
@@ -263,7 +267,7 @@ if(!MONSTERS.some(m=>m.id===save.monster))save.monster='m_feral';
 for(const id of['p_wood','b_sack','hat_none','it_none','m_feral','em_wave'])if(!save.owned.includes(id))save.owned.push(id);
 if(!save.name)save.name='Gorilla'+((Math.random()*900+100)|0);
 while(save.botNames.length<8)save.botNames.push(DEFAULT_BOTS[save.botNames.length]);
-save.settings=Object.assign({look:5,arm:5,bob:true,sway:true,invert:false,music:6,sfx:8,nugget:false,assist:isTouch},save.settings||{});
+save.settings=Object.assign({look:5,arm:5,bob:true,sway:true,invert:false,music:6,sfx:8,nugget:false,assist:isTouch,camOn:false,camFov:6,camDist:4,camH:5},save.settings||{});
 const persist=()=>store.set('gorillahalls_v3',save);persist();
 const SET=save.settings;const lookK=()=>SET.look/5,armK=()=>SET.arm/5,inv=()=>SET.invert?-1:1;
 const has=id=>save.owned.includes(id);
@@ -921,7 +925,7 @@ function decorateLobby(){
   });
   placeBoard(lb,w/2,2.3,w-iw,Math.PI);
   mannequin=new THREE.Group();mannequin.position.set(w/2-4.2,.48,w-1.6);mannequin.rotation.y=Math.PI;world.add(mannequin);pedestal(w/2-4.2,w-1.6,0x3fc1d4,.7);refreshMe();
-  const cb=makeBoard(6,4.6,drawControl);placeBoard(cb,w/2,2.45,iw,0);const svb=makeBoard(3.4,2.4,drawServers);placeBoard(svb,5.6,2.75,iw,0);const mdb=makeBoard(4,2.8,drawMedia);placeBoard(mdb,iw,2.6,6.4,Math.PI/2);const rlb=makeBoard(3.4,2.6,drawRules);placeBoard(rlb,iw,2.6,11.6,Math.PI/2);net.boards=[cb,svb,mdb];
+  const cb=makeBoard(6,4.6,drawControl);placeBoard(cb,w/2,2.45,iw,0);const svb=makeBoard(3.4,2.4,drawServers);placeBoard(svb,5.6,2.75,iw,0);const mdb=makeBoard(4,2.8,drawMedia);placeBoard(mdb,iw,2.6,6.4,Math.PI/2);const rlb=makeBoard(3.4,2.6,drawHelp);placeBoard(rlb,iw,2.6,11.6,Math.PI/2);net.boards=[cb,svb,mdb];
   const rb=makeBoard(3,2.2,(b,g)=>{HEAD(b,'LAST ROUND','','#bfb27a');const L=save.last;if(!L){T(b,30,140,0,'No rounds played yet.',28);T(b,30,190,0,'Start one on the big board.',24,'#bfb27a');return}
     T(b,30,120,0,L.title,34,L.win?'#7dff8a':'#ff7a66','left','d');T(b,30,170,0,`${L.map} · ${L.mode}`,22,'#bfb27a');L.rows.slice(0,8).forEach((r,i)=>{T(b,30,215+i*44,0,r[0],24,r[2]?'#ffe46b':'#f3ebb4');T(b,b.cw-30,215+i*44,0,r[1],22,'#bfb27a','right')})});
   placeBoard(rb,w/2-5.6,2.2,iw,0);
@@ -951,7 +955,7 @@ function decorateLobby(){
   PICKS.forEach((p,i)=>pickStand(w-5.4-(i%2)*1.1,2.6+i*1.45,p,-Math.PI/2,1.3));
   addStairs(4.2,20.4,'x-',8,2.4);addBlock(2.1,25.8,4.2,11.6,2.4,0x5a3d22);
   for(let i=0;i<5;i++)world.add(mesh(G.cyl,lam(0x2b2618),.04,1,.04,4.15,2.9,22.2+i*2));world.add(mesh(G.box,lam(0x6b4423),.08,.08,9.4,4.15,3.4,26.6));
-  const sb=makeBoard(3.2,2.4,drawSettings);placeBoard(sb,2.1,3.68,31.78,Math.PI);
+  const sb=makeBoard(3.2,2.7,drawSettings);placeBoard(sb,2.1,3.78,31.78,Math.PI);
   const ks=makeBoard(4,2.9,(b,g)=>{HEAD(b,'YOUR MONSTER','','#b14bff');MONSTERS.forEach((m,i)=>{const y=90+i*76,un=monUnlocked(m),eq=save.monster===m.id;T(b,30,y+30,0,m.name,30,un?'#ffffff':'#6d6330');T(b,30,y+64,0,un?m.d:`Locked · ${m.cost}g at the Mall or LV ${m.lvl}`,18,'#bfb27a');
     if(un)BTN(b,b.cw-250,y+14,220,60,eq?'EQUIPPED':'USE',()=>{save.monster=m.id;persist()},{on:eq,size:22})})});
   placeBoard(ks,w-9.2,2.3,iw,0);
@@ -969,9 +973,14 @@ function drawSettings(b,g){HEAD(b,'SETTINGS','camera · controls · fun','#7dff8
   tog(30,350,'HEAD BOB','bob');tog(520,350,'CAMERA SWAY','sway');tog(30,410,'INVERT LOOK','invert');tog(520,410,'PHONE HELP','assist');
   g.fillStyle='#3a2a08';g.fillRect(24,470,b.cw-48,92);T(b,40,500,0,'🧀 CHEESE NUGGET MODE',26,'#ffc21a');T(b,40,536,0,'cheese instead of blood · dino nuggets · nugget T-Rex',17,'#e7c87a');
   BTN(b,b.cw-200,486,160,60,SET.nugget?'ON':'OFF',()=>{SET.nugget=!SET.nugget;persist();applyNugget()},{on:SET.nugget,size:24,color:'#ffc21a'});
-  T(b,30,600,0,'VIDEO CAMERA',22,'#ffd54a');T(b,30,632,0,`Keys: C place · V switch view · H hide HUD${isTouch?' · phone: CAM button':''}`,17,'#bfb27a');
-  BTN(b,30,656,300,58,'PLACE HERE',()=>{placeCam()},{size:21});BTN(b,345,656,300,58,['FIRST PERSON','PLACED CAM','FOLLOW CAM'][camMode],()=>{cycleCam()},{on:camMode>0,size:21});BTN(b,660,656,330,58,clean?'HUD HIDDEN':'HUD SHOWN',()=>{setClean(!clean)},{on:clean,size:21});
-  T(b,30,b.ch-22,0,'Saved automatically.',16,'#bfb27a')}
+  T(b,30,606,0,'VIDEO CAMERA',22,'#ffd54a');BTN(b,250,580,140,50,SET.camOn?'ON':'OFF',()=>{setCamOn(!SET.camOn)},{on:SET.camOn,size:20,color:'#7dff8a'});
+  if(SET.camOn){T(b,410,606,0,`C place · V view · H hide HUD`,17,'#bfb27a');
+    const mini=(x,y,label,key)=>{T(b,x,y+25,0,label,18,'#f3ebb4');BTN(b,x+96,y,50,48,'−',()=>{SET[key]=Math.max(1,SET[key]-1);persist()},{size:24});T(b,x+176,y+25,0,String(SET[key]),22,'#ffd54a','center');BTN(b,x+206,y,50,48,'+',()=>{SET[key]=Math.min(10,SET[key]+1);persist()},{size:24})};
+    mini(30,642,'ZOOM','camFov');mini(350,642,'DIST','camDist');mini(670,642,'HEIGHT','camH');
+    BTN(b,30,702,300,54,'PLACE HERE',()=>{placeCam()},{size:20});BTN(b,345,702,300,54,['FIRST PERSON','PLACED CAM','FOLLOW CAM'][camMode],()=>{cycleCam()},{on:camMode>0,size:20});BTN(b,660,702,334,54,clean?'HUD HIDDEN':'HUD SHOWN',()=>{setClean(!clean)},{on:clean,size:20})}
+  else T(b,410,606,0,'Turn it on to record videos.',17,'#bfb27a');
+  T(b,30,b.ch-22,0,'Saved automatically.',16,'#bfb27a');T(b,b.cw-20,b.ch-18,0,'v1.5',14,'#3a3420','right');b.buttons.push({x:b.cw-110,y:b.ch-46,w:100,h:46,fn:zTap})}
+
 function npcSay(text){if(!npcBubble)return;const c=document.createElement('canvas');c.width=512;c.height=176;const g=c.getContext('2d');
   g.font=`700 26px ${FM}`;const words=text.split(' '),lines=[];let cur='';for(const w2 of words){const t2=cur?cur+' '+w2:w2;if(g.measureText(t2).width>440){lines.push(cur);cur=w2}else cur=t2}if(cur)lines.push(cur);
   const bh=30+lines.length*34;g.fillStyle='#fffbe0';g.strokeStyle='#17150c';g.lineWidth=6;g.beginPath();g.moveTo(14,10);g.lineTo(498,10);g.lineTo(498,10+bh);g.lineTo(280,10+bh);g.lineTo(256,10+bh+26);g.lineTo(232,10+bh);g.lineTo(14,10+bh);g.closePath();g.fill();g.stroke();
@@ -1522,7 +1531,7 @@ function setTxt(id,v){if(hc[id]!==v){hc[id]=v;$(id).textContent=v}}
 function setHudPlace(){hc={};$('board').hidden=mode!=='hunt';const on=player.role==='monster'&&!!byId(MONSTERS,player.monster).ab;$('abil').hidden=!on;$('tAbil').hidden=!(on&&isTouch);$('abKey').textContent=isTouch?'POWER':'Q'}
 function monsterDanger(){let d=0;for(const a of actors)if(a.role==='survivor'){const k=Math.hypot(a.x-player.x,a.z-player.z);d=Math.max(d,clamp(1-(k-3)/14,0,1))}return d}
 function updateHud(){
-  if(hc.nm!==myTag()+save.badge){hc.nm=myTag()+save.badge;$('hName').innerHTML=esc(save.name)+(isOwner()?'<span class="badge">👑 OWNER</span>':save.badge?'<span class="badge">★ ADMIN</span>':'')+(isMedia()?'<span class="badge" style="background:#ff4f7a;color:#fff">🎥 MEDIA</span>':'')+(save.myToken?'<span class="badge">🪙 TOKEN</span>':'')}setTxt('hLvl',String(save.level));setTxt('hXpTxt',`${save.xp} / ${xpNeed(save.level)} XP`);
+  if(hc.nm!==myTag()+save.badge){hc.nm=myTag()+save.badge;$('hName').innerHTML=esc(save.name)+(save.disguise?`<span class="badge" style="background:#444;color:#ddd">AS ${esc(save.disguise)}</span>`:'')+(isOwner()?`<span class="badge" style="${save.hideRank||save.disguise?'opacity:.45':''}">👑${save.hideRank||save.disguise?' HIDDEN':' OWNER'}</span>`:save.badge?'<span class="badge">★ ADMIN</span>':'')+(isMedia()?'<span class="badge" style="background:#ff4f7a;color:#fff">🎥 MEDIA</span>':'')+(save.myToken?'<span class="badge">🪙 TOKEN</span>':'')}setTxt('hLvl',String(save.level));setTxt('hXpTxt',`${save.xp} / ${xpNeed(save.level)} XP`);
   const xw=Math.round(save.xp/xpNeed(save.level)*100)+'%';if(hc.xw!==xw){hc.xw=xw;$('hXp').style.width=xw}
   setTxt('hGold',String(save.gold));const bc=bagCount(),cap=bagCap();setTxt('hBag',`${bc}/${cap}`);$('hBag').classList.toggle('full',bc>=cap);
   const sw=Math.round(player.stam)+'%';if(hc.sw!==sw){hc.sw=sw;$('hSt').style.width=sw}
@@ -1592,7 +1601,7 @@ async function joinServer(kind,code){if(net.busy)return;net.busy=true;
     else if(net.lib)r=p2pJoin(net.lib,kind==='public'?'lobby':'p-'+code.toLowerCase());
     net.kind=kind;net.code=code;if(r)hookRoom(r);net.room=r;
     if(mode==='hunt')travel('lobby');
-    toast(kind==='public'?(r?'PUBLIC SERVER':'OFFLINE · YOU AND BOTS'):'PRIVATE SERVER · CODE '+code,'info');if(r)chatLine('','Rules: no cheating, no duping, no promoting other games. Be nice. Full rules are in the lobby.','sys');
+    toast(kind==='public'?(r?'PUBLIC SERVER':'OFFLINE · YOU AND BOTS'):'PRIVATE SERVER · CODE '+code,'info');if(r)chatLine('','Rules: no cheating, no duping, no promoting other games. Be nice. Full rules are on the website.','sys');
   }catch(e){toast('Could not join that server','bad')}finally{net.busy=false;redrawAll()}}
 (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const r=await window.claude.use('room');if(r)net.base=r}}catch(e){}
   if(!net.base)try{net.lib=await loadP2P()}catch(e){}
@@ -1602,7 +1611,7 @@ const placeKey=()=>mode==='hunt'?(hunt.rid?'h:'+hunt.rid:null):mode;
 function netPlaceChanged(){for(const r of remotes.values())if(world)world.remove(r.mdl.g);remotes.clear();net.last=''}
 const safeStr=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').slice(0,n):'';
 const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
-function lobbyIds(){if(!net.room)return mode==='lobby'?['me']:[];const ids=[],pri={};for(const p of net.room.peers()){if(p.kind==='agent')continue;const me=p.isMe&&p.sameTab;const pr=p.presence||{};const pl=me?placeKey():pr.pl;if(pl!=='lobby')continue;const id=String(p.peer);ids.push(id);if(net.kind==='private')pri[id]=me?(myCert()?0:1):(badgesOf(pr).k?0:1)}return ids.sort((a,b)=>(pri[a]||0)-(pri[b]||0)||(a<b?-1:a>b?1:0))}
+function lobbyIds(){if(!net.room)return mode==='lobby'?['me']:[];const ids=[],pri={};for(const p of net.room.peers()){if(p.kind==='agent')continue;const me=p.isMe&&p.sameTab;const pr=p.presence||{};const pl=me?(isZ()&&save.ghost?null:placeKey()):pr.pl;if(pl!=='lobby')continue;const id=String(p.peer);ids.push(id);if(net.kind==='private')pri[id]=me?(myCert()?0:1):(badgesOf(pr).k?0:1)}return ids.sort((a,b)=>(pri[a]||0)-(pri[b]||0)||(a<b?-1:a>b?1:0))}
 const roundElsewhere=()=>!!net.rnd&&Date.now()-net.rsAt<4500;
 function amLobbyHost(){if(mode!=='lobby')return false;return lobbyIds()[0]===netMe()}
 function onlineCount(){return net.room?net.room.peers().filter(p=>p.kind!=='agent').length:1}
@@ -1676,7 +1685,7 @@ function netIntercept(mon,victim){if(mode!=='hunt'||!net.room||!hunt.on)return f
   return false}
 function netHitSfx(mon){if(!mon.isPlayer)return;const w=weaponOf(mon);if(w==='chainsaw')sfx.saw(1);else if(w==='cleaver')sfx.chop(1);else if(w==='hammer')sfx.slam(1);else sfx.grab(1)}
 function netFx(t,victim,mon,how){if(mode!=='hunt'||!net.room||!hunt.rid)return;if(!(victim.isPlayer||(victim.bi!=null&&!victim.puppet)))return;
-  emit('ev',{k:'fx',rid:hunt.rid,t,x:+victim.x.toFixed(2),z:+victim.z.toFixed(2),how:how||'',by:actorId(mon),bn:mon?(mon.isPlayer?save.name:mon.name||''):'',vn:victim.isPlayer?save.name:victim.name||''})}
+  emit('ev',{k:'fx',rid:hunt.rid,t,x:+victim.x.toFixed(2),z:+victim.z.toFixed(2),how:how||'',by:actorId(mon),bn:mon?(mon.isPlayer?dispName():mon.name||''):'',vn:victim.isPlayer?dispName():victim.name||''})}
 function playFx(d){const x=num(d.x,0),z=num(d.z,0);const v=clamp(1-Math.hypot(x-player.x,z-player.z)/30,.1,1);const mine=d.by==='p:'+netMe();
   if(d.t==='rip'){burst(x,1.3,z,BLOOD,40,6);gibs(x,1.3,z,3);if(mine)sfx.cheese(1);else sfx.squish(v)}
   else if(d.t==='kill'){sfx.kill(v);burst(x,1.1,z,BLOOD,110,9);bloodPool(x,z,rand(3,4.2));gibs(x,1.1,z,12);for(let i=0;i<6;i++)addSplat(x+rand(-1.6,1.6),z+rand(-1.6,1.6),rand(.6,1.5));
@@ -1756,8 +1765,8 @@ function syncProxies(){const key=placeKey();const seen=new Set();
   for(let i=actors.length-1;i>=0;i--){const a=actors[i];if(a.remote&&!seen.has(a.peer)){if(a.holding&&a.holding.grabbedBy===a)a.holding.grabbedBy=null;if(player.grabbedBy===a)player.grabbedBy=null;world.remove(a.mdl.g);actors.splice(i,1)}}}
 function netTick(dt){if(!net.room)return;
   net.sendT-=dt;if(net.sendT<=0){net.sendT=.1;
-    const pl={v:4,pl:placeKey(),n:(save.badge?'★ ':'')+save.name,l:save.level,c:furColor(),h:save.hat,r:player.role==='monster'?1:0,m:player.monster,s:skinOf(player.monster),
-      nn:save.name,did:save.did,ce:myCert(),tk:save.tokens,lv:isMedia()&&save.live?1:0,cp:save.chan.p,ch:save.chan.h,nx:isMedia()&&save.next.d?DAYS[save.next.d]+' '+String(save.next.h).padStart(2,'0')+':00':'',rr:player.specOnly?'spec':player.role,gb:player.grabbedBy?1:0,dn:player.downT>0?1:0,at:player.swingT>=0?1:0,ar:player.arms==null?2:player.arms,
+    const ghost=isZ()&&save.ghost&&!(mode==='hunt'&&!player.specOnly);const pl={v:4,pl:ghost?null:placeKey(),n:(save.badge&&!save.disguise&&!save.hideRank?'★ ':'')+dispName(),l:save.level,c:furColor(),h:save.hat,r:player.role==='monster'?1:0,m:player.monster,s:skinOf(player.monster),
+      nn:dispName(),did:save.disguise?'':save.did,ce:myCert(),tk:save.tokens,lv:isMedia()&&save.live?1:0,cp:save.chan.p,ch:save.chan.h,nx:isMedia()&&save.next.d?DAYS[save.next.d]+' '+String(save.next.h).padStart(2,'0')+':00':'',rr:player.specOnly?'spec':player.role,gb:player.grabbedBy?1:0,dn:player.downT>0?1:0,at:player.swingT>=0?1:0,ar:player.arms==null?2:player.arms,
       em:player.emote?[player.emote.id,player.emote.n]:null,vt:voteState&&!voteState.host&&voteState.mine>=0?[voteState.id,voteState.mine]:null,
       p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};
     const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl)}}
@@ -1835,17 +1844,21 @@ function certKind(c,name){if(!c||typeof c!=='object'||!['media','owner'].include
 async function ownerSign(msg){const k=await crypto.subtle.importKey('pkcs8',new Uint8Array([...PK8,...unb64(save.oseed)]),{name:'Ed25519'},false,['sign']);return b64(await crypto.subtle.sign({name:'Ed25519'},k,enc(msg)))}
 async function makeCert(k,did,name){const t=k==='owner'?0:Date.now();return{k,d:did,t,s:await ownerSign(`${k}|${did}|${name}|${t}`)}}
 async function unlockOwner(code){try{const base=await crypto.subtle.importKey('raw',enc(code),'PBKDF2',false,['deriveBits']);
-  save.oseed=b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc('gorilla-hunt-owner-v1'),iterations:150000,hash:'SHA-256'},base,256));persist();await refreshOwnerCert()}catch(e){toast('This browser can\'t make the owner badge','bad')}}
+  const seed=b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc('gorilla-hunt-owner-v1'),iterations:150000,hash:'SHA-256'},base,256));if(!await seedIsOwner(seed))return false;save.oseed=seed;ownerOk=true;persist();await refreshOwnerCert();hc.nm='';return true}catch(e){return false}}
 async function refreshOwnerCert(){if(!isZ()||!save.oseed)return;if(save.ocert&&save.ocertName===save.name)return;try{save.ocert=await makeCert('owner',save.did,save.name);save.ocertName=save.name;persist();net.last=''}catch(e){}}
 const isOwner=()=>isZ()&&!!save.ocert;
+let ownerOk=false;
+async function seedIsOwner(seedB64){try{const k=await crypto.subtle.importKey('pkcs8',new Uint8Array([...PK8,...unb64(seedB64)]),{name:'Ed25519'},true,['sign']);const j=await crypto.subtle.exportKey('jwk',k);let x=j.x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';return x===OWNER_PK}catch(e){return false}}
+(async()=>{if(save.oseed){ownerOk=await seedIsOwner(save.oseed);if(!ownerOk){delete save.oseed;delete save.ocert;persist()}else{await refreshOwnerCert();hc.nm=''}}})();
 const isMedia=()=>!!save.media&&save.media.d===save.did;
-const myCert=()=>isOwner()?save.ocert:isMedia()?save.media:null;
+const dispName=()=>save.disguise||save.name;
+const myCert=()=>save.disguise||save.hideRank?null:isOwner()?save.ocert:isMedia()?save.media:null;
 function mediaPerks(on){const ids=[...HATS.filter(h=>h.media).map(h=>h.id),...EMOTES.filter(e=>e.media).map(e=>e.id)];
   if(on){for(const id of ids)if(!has(id))save.owned.push(id)}else{save.owned=save.owned.filter(id=>!ids.includes(id));if(HATS.find(h=>h.id===save.hat&&h.media))save.hat='hat_none'}persist();refreshMe()}
 // what a player's name tag says: 👑 owner, 🎥 media, 🪙 token, ● LIVE
 function badgesOf(pr){const nn=safeStr(pr.nn,16);const k=certKind(pr.ce,nn);const tok=typeof pr.did==='string'&&save.tokens.some(t=>t.d===pr.did);const live=k==='media'&&pr.lv===1;
   return{k,tok,live,pre:(k==='owner'?'👑 ':k==='media'?'🎥 ':''),post:(tok?' 🪙':'')+(live?' ● LIVE':''),color:k==='owner'?'#ffd54a':k==='media'?'#ff7a9a':null}}
-function myTag(){return(isOwner()?'👑 ':isMedia()?'🎥 ':save.badge?'★ ':'')+save.name+(save.myToken?' 🪙':'')+(isMedia()&&save.live?' ● LIVE':'')}
+function myTag(){if(save.disguise)return save.disguise;const show=!save.hideRank;return(show&&isOwner()?'👑 ':show&&isMedia()?'🎥 ':show&&save.badge?'★ ':'')+save.name+(save.myToken?' 🪙':'')+(isMedia()&&save.live?' ● LIVE':'')}
 // ---- Gorilla Token: 0.5% from each ore you mine, and only 3 in the whole game ----
 const TOKEN_MAX=3,TOKEN_P=.005;
 save.tokens=Array.isArray(save.tokens)?save.tokens:[];
@@ -1886,7 +1899,8 @@ function drawMedia(b,g){HEAD(b,'MEDIA','creators','#ff4f7a');
   T(b,30,y0+20,0,'BECOME MEDIA',30,'#ff7a9a','left','d');
   ['Requirements:','· at least 100 followers on TikTok and 100 subscribers on YouTube','· you make Gorilla Hunt videos or streams','· you follow the rules on the board next to this one','Show the owner your channels. Only the owner can make you Media.'].forEach((l,i)=>T(b,30,y0+62+i*34,0,l,i===0||i===4?20:18,i===4?'#ffd54a':'#f3ebb4'))}
 const RULES=['No duping gold, items or Gorilla Tokens.','No cheating, hacks, exploits or editing your save.','No promoting other games.','Be respectful: no bullying, hate or harassment.','Never share personal info (yours or anyone\'s).','No spamming the chat or the voice chat.','Don\'t pretend to be the owner or Media.','Breaking the rules = you lose Media, items or access.'];
-function drawRules(b,g){HEAD(b,'RULES','read them','#e2452f');RULES.forEach((r,i)=>{T(b,30,112+i*58,0,(i+1)+'.',26,'#ffd54a');T(b,80,112+i*58,0,r,22,'#f3ebb4')})}
+function drawHelp(b,g){HEAD(b,'HOW TO PLAY','?','#7dff8a');const L=isTouch?['LEFT THUMB: move · push far to run','RIGHT SIDE: look · tap boards to press','RED ARM stick: swing · drag to aim','Walk into walls to climb','POWER / ITEM / 1 2: powers and abilities','💬 CHAT · 🎤 VOICE · EMOTE','Survive the monster. Mine ore for gold.']:['WASD move · mouse look · SHIFT run','CLICK swing · hold + move: aim your arm','SPACE jump · hold at a wall to climb','E use · G item · Q power · 1 2 abilities','ENTER chat · N voice · B emotes','Survivors: hide and survive the timer','Monster: grab them and rip their arms off'];L.forEach((l,i)=>{T(b,30,112+i*62,0,l,23,i>=5?'#ffd54a':'#f3ebb4')})}
+function drawRulesOld(b,g){HEAD(b,'RULES','read them','#e2452f');RULES.forEach((r,i)=>{T(b,30,112+i*58,0,(i+1)+'.',26,'#ffd54a');T(b,80,112+i*58,0,r,22,'#f3ebb4')})}
 // ---- chat ----
 const BAD=/\b(f+u+c+k+\w*|sh+i+t+\w*|b+i+t+c+h+\w*|c+u+n+t+|d+i+c+k+\w*|a+s+s+h+o+l+e+|n+i+g+g+\w*|f+a+g+\w*|r+e+t+a+r+d+\w*|wh+o+r+e+|s+l+u+t+)\b/gi;
 const LINK=/(https?:\/\/\S+|www\.\S+|\b\S+\.(com|net|org|gg|io|xyz|ly|me|tv|co)(\/\S*)?\b)/gi;
@@ -1896,15 +1910,17 @@ function chatLine(name,text,cls,color){const log=$('chatLog');const d=document.c
 function openChat(){if(!net.room){toast('Chat needs a connection','bad');return}$('chatForm').hidden=false;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;setTimeout(()=>$('chatIn').focus(),30)}
 function closeChat(){$('chatForm').hidden=true;$('chatIn').blur()}
 function sendChat(){const raw=$('chatIn').value;$('chatIn').value='';closeChat();if(!isTouch)lockPointer();const m=cleanChat(raw);if(!m)return;
-  if(Date.now()-chatLast<1500){toast('Slow down','bad');return}chatLast=Date.now();emit('ch',{m});chatLine(myTag(),m,'me',isOwner()?'#ffd54a':isMedia()?'#ff7a9a':null)}
+  if(Date.now()-chatLast<1500){toast('Slow down','bad');return}chatLast=Date.now();emit('ch',{m});chatLine(myTag(),m,'me',myCert()?(isOwner()?'#ffd54a':'#ff7a9a'):null)}
 function onChat(d,peer){const m=cleanChat(d&&d.m);if(!m)return;const p=net.room&&net.room.peers().find(q=>String(q.peer)===peer);const pr=p?p.presence||{}:{};const bd=badgesOf(pr);
   const last=net.chatT[peer]||0;if(Date.now()-last<1000)return;net.chatT[peer]=Date.now();chatLine(bd.pre+(safeStr(pr.nn,16)||safeStr(pr.n,16)||'Gorilla')+bd.post,m,'',bd.color)}
 net.chatT={};
 // ---- voice chat (website only): peer-to-peer audio, louder the closer you are ----
 const voice={on:false,stream:null,streams:new Map(),els:new Map()};
-async function toggleVoice(){if(!net.room||!net.room.addStream){toast('Voice chat works on the website version','bad');return}
+function askMic(){if(!net.room||!net.room.addStream||voice.on)return;save.micAsked=true;persist();$('micAsk').hidden=false;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false}
+async function toggleVoice(fromAsk){if(!net.room||!net.room.addStream){toast('Voice chat works on the website version','bad');return}
+  if(!voice.on&&!fromAsk&&!voice.granted){askMic();return}
   if(voice.on){voice.on=false;try{net.room.removeStream(voice.stream)}catch(e){}if(voice.stream)for(const t of voice.stream.getTracks())t.stop();voice.stream=null;for(const el of voice.els.values()){el.pause();el.remove()}voice.els.clear();voiceBtn();toast('VOICE OFF','info');return}
-  try{voice.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){toast('Microphone blocked · allow it in your browser','bad');return}
+  try{voice.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});voice.granted=true}catch(e){toast('Microphone blocked · allow it in your browser\'s site settings','bad');return}
   voice.on=true;net.room.addStream(voice.stream);for(const[id,s]of voice.streams)voiceEl(id,s);voiceBtn();toast('VOICE ON · players near you can hear you','info');chatLine('','Voice is on. Be nice. Never share personal info.','sys')}
 function voiceEl(id,s){if(!voice.on||voice.els.has(id))return;const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=s;a.volume=0;document.body.appendChild(a);voice.els.set(id,a);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}
 function onPeerStream(s,id){voice.streams.set(String(id),s);voiceEl(String(id),s)}
@@ -1941,6 +1957,7 @@ function placeCam(){camSpot={x:camera.position.x,y:camera.position.y,z:camera.po
   camProp.position.set(camSpot.x,camSpot.y,camSpot.z);camProp.rotation.y=camSpot.yaw;world.add(camProp);toast('CAMERA PLACED · press V to look through it','info');sfx.tick();redrawAll()}
 function cycleCam(){if(camMode===0&&!camSpot&&false){}camMode=(camMode+1)%3;if(camMode===1&&(!camSpot||camSpot.place!==mode)){if(camSpot&&camSpot.place!==mode)camSpot=null;if(!camSpot){toast('No camera placed here · placing one now','info');placeCam()}}
   toast(['FIRST PERSON','PLACED CAMERA','FOLLOW CAMERA'][camMode],'info');$('camTag').hidden=camMode===0;$('tCam').textContent=['CAM','CAM 1','CAM 2'][camMode];redrawAll()}
+function setCamOn(v){SET.camOn=v;persist();if(!v){camMode=0;camSpot=null;if(camProp&&camProp.parent)camProp.parent.remove(camProp);camProp=null;$('camTag').hidden=true;$('tCam').textContent='CAM';if(clean)setClean(false)}$('tCam').hidden=!v;redrawAll()}
 function setClean(v){clean=v;document.body.classList.toggle('clean',v);redrawAll()}
 function updateCam(dt){
   const emCam=camMode===0&&!!player.emote&&player.role!=='caught';
@@ -1950,32 +1967,31 @@ function updateCam(dt){
     const tg=nameTag(myTag(),isOwner()||save.badge?'#ffd54a':isMedia()?'#ff7a9a':'#f3ebb4');tg.position.y=(avatar.height||1.9)+.35;avatar.g.add(tg);world.add(avatar.g)}
   avatar.g.visible=!player.disguise;avatar.g.position.set(player.x,player.y,player.z);avatar.g.rotation.y=player.yaw+Math.PI;
   const sp=Math.hypot(player.vx,player.vz);if(player.role==='monster')avatar.anim(el,sp,{atk:player.swingT>=0?player.swingT/.38:undefined,holding:!!player.holding});else avatar.anim(el,player.emote?0:sp,player.emote?{emote:player.emote}:{air:!player.onGround&&player.vy>3,down:player.downT>0});
-  cineCam.aspect=camera.aspect;cineCam.updateProjectionMatrix();
+  cineCam.aspect=camera.aspect;cineCam.fov=40+SET.camFov*6;cineCam.updateProjectionMatrix();
   if(camProp)camProp.visible=camMode!==1;
   if(emCam){const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);cineCam.position.set(player.x+fx*3.4,player.y+2.1,player.z+fz*3.4);cineCam.lookAt(player.x,player.y+1.2,player.z)}
   else if(camMode===1&&camSpot){cineCam.position.set(camSpot.x,camSpot.y,camSpot.z);cineCam.rotation.set(camSpot.pitch,camSpot.yaw,0)}
-  else{const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);const tx=player.x-fx*3.6,tz=player.z-fz*3.6;const c={x:tx,z:tz};
-    const d=resolveBody({x:tx,z:tz,y:player.y+1},.3);cineCam.position.lerp(new THREE.Vector3(c.x,player.y+2.6,c.z),Math.min(1,dt*6));cineCam.lookAt(player.x,player.y+1.4,player.z)}
+  else{const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);const cd=1.5+SET.camDist*.7,tx=player.x-fx*cd,tz=player.z-fz*cd;const c={x:tx,z:tz};
+    const d=resolveBody({x:tx,z:tz,y:player.y+1},.3);cineCam.position.lerp(new THREE.Vector3(c.x,player.y+.6+SET.camH*.4,c.z),Math.min(1,dt*6));cineCam.lookAt(player.x,player.y+1.4,player.z)}
   return cineCam}
 $('tHelp').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();$('helpBox').hidden=false},{passive:false});
 $('helpClose').addEventListener('click',()=>{$('helpBox').hidden=true});
+$('micYes').addEventListener('click',()=>{$('micAsk').hidden=true;toggleVoice(true)});$('micNo').addEventListener('click',()=>{$('micAsk').hidden=true;if(!isTouch)lockPointer()});
 $('cBtn').addEventListener('click',e=>{e.stopPropagation();openChat()});$('vBtn').addEventListener('click',e=>{e.stopPropagation();toggleVoice()});
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat()});$('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){closeChat();if(!isTouch)lockPointer()}});
 for(const id of['chat','chatBar','chatForm'])$(id).addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
 $('emoteBar').addEventListener('click',e=>{const t=e.target.closest('[data-em]');if(!t)return;e.stopPropagation();const id=t.dataset.em;if(id)playEmote(id);else emoteBar(false);if(!isTouch)lockPointer()});
+$('tCam').hidden=!SET.camOn;
 $('tEmote').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(!active)activate();emoteBar()},{passive:false});
 $('tCam').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(!active)activate();cycleCam()},{passive:false});
 
 /* ================= z ================= */
-// Hidden panel: tap your name 3 times (or press ` on a keyboard). The code is checked against a hash only.
-const zh=s2=>{let h=2166136261;for(const c of s2){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
-const ZK=3548209227;
 let zOpen=false;save.ban=save.ban||[];
-const isZ=()=>save.z===ZK;
+const isZ=()=>ownerOk;
 function zToggle(){zOpen=!zOpen;$('zx').hidden=!zOpen;if(zOpen){if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;zRender()}}
 function zRender(msg){const P=$('zxp');
   if(!isZ()){P.innerHTML=`<h3>ENTER CODE <button id="zc">CLOSE</button></h3><input id="zi" type="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="code"><div class="r"><button class="on" id="zgo">ENTER</button></div><div class="m" id="zm">${esc(msg||'')}</div>`;
-    $('zc').onclick=zToggle;const go=()=>{const v=$('zi').value.trim().toLowerCase().replace(/\s+/g,'');if(zh(v)===ZK){save.z=ZK;persist();unlockOwner(v).then(()=>zRender());sfx.level();toast('ADMIN UNLOCKED','lvl');zRender()}else{sfx.deny();zRender('Wrong code')}};$('zgo').onclick=go;$('zi').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};setTimeout(()=>$('zi').focus(),50);return}
+    $('zc').onclick=zToggle;const go=()=>{const v=$('zi').value.trim().toLowerCase().replace(/\s+/g,'');$('zm').textContent='Checking…';unlockOwner(v).then(ok=>{if(ok){sfx.level();toast('OWNER','lvl');zRender()}else{sfx.deny();zRender('Wrong code')}})};$('zgo').onclick=go;$('zi').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};setTimeout(()=>$('zi').focus(),50);return}
   const live=actors.filter(a=>a.role!=='dead');
   P.innerHTML=`<h3>ADMIN <button id="zc">CLOSE</button></h3>
   <div class="l">GOLD</div><div class="r"><button data-g="100">+100</button><button data-g="1000">+1,000</button><button data-g="10000">+10,000</button><button data-g="100000">+100,000</button></div>
@@ -1984,10 +2000,16 @@ function zRender(msg){const P=$('zxp');
   <div class="l">PLAYERS HERE (${live.length})</div>
   <div style="display:grid;gap:6px;max-height:40vh;overflow:auto">${live.length?live.map((a,i)=>`<div class="pl"><span>${esc(a.name)} · ${a.role}</span><button data-rn="${i}">RENAME</button><button class="bad" data-ban="${i}">BAN</button></div>`).join(''):'<span class="l">No bots in this place. Start a hunt or go to training.</span>'}</div>
   ${save.ban.length?`<div class="l">BANNED: ${esc(save.ban.join(', '))} <button id="zub">UNBAN ALL</button></div>`:''}
-  ${save.oseed?'':'<div class="l">OWNER BADGE · type the code again</div><div class="r"><input id="zi2" type="text" autocomplete="off" maxlength="24" placeholder="code"><button id="zgo2" class="on">OK</button></div>'}
+  <div class="l">INCOGNITO</div><div class="r"><button id="zhr" class="${save.hideRank?'on':''}">RANK ${save.hideRank?'HIDDEN':'SHOWN'}</button><button id="zgh" class="${save.ghost?'on':''}">GHOST ${save.ghost?'ON':'OFF'}</button><button id="zsp">SPECTATE ROUND</button></div>
+  <div class="r"><input id="zdn" type="text" autocomplete="off" maxlength="14" placeholder="fake name" value="${esc(save.disguise||'')}"><button id="zdg">USE FAKE NAME</button><button id="zdc">REAL NAME</button></div>
   ${zMediaHtml()}
   <div class="m" id="zm" style="color:#7dff8a">${esc(msg||'')}</div>`;
-  zMediaWire(P);if($('zgo2')){$('zi2').onkeydown=e=>e.stopPropagation();$('zgo2').onclick=()=>{const v=$('zi2').value.trim().toLowerCase().replace(/\s+/g,'');if(zh(v)===ZK){zRender('Making your owner badge…');unlockOwner(v).then(()=>zRender('Owner badge ready'))}else zRender('Wrong code')}}
+  zMediaWire(P);$('zdn').onkeydown=e=>e.stopPropagation();
+  $('zhr').onclick=()=>{save.hideRank=!save.hideRank;persist();net.last='';hc.nm='';refreshMe();zRender(save.hideRank?'Nobody sees your rank':'Rank shown')};
+  $('zgh').onclick=()=>{save.ghost=!save.ghost;persist();net.last='';zRender(save.ghost?'Ghost: other players can\'t see you outside a round':'Visible again')};
+  $('zsp').onclick=()=>{if(mode!=='lobby'){zRender('Go to the lobby first');return}if(!net.rnd||!roundElsewhere()){zRender('No round is running');return}zToggle();joinSpectate()};
+  $('zdg').onclick=()=>{const n=$('zdn').value.replace(/[^\w \-.]/g,'').trim().slice(0,14);if(!n){zRender('Type a name');return}save.disguise=n;persist();net.last='';hc.nm='';refreshMe();zRender('You show up as '+n)};
+  $('zdc').onclick=()=>{delete save.disguise;persist();net.last='';hc.nm='';refreshMe();zRender('Real name back')};
   $('zc').onclick=zToggle;
   P.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{save.gold+=+b.dataset.g;persist();redrawAll();sfx.coin();zRender('+'+b.dataset.g+' gold')});
   $('zu').onclick=()=>{for(const l of[PICKS,BAGS,HATS,ITEMS,MONSTERS])for(const it of l)if(!has(it.id))save.owned.push(it.id);save.level=Math.max(save.level,20);persist();redrawAll();sfx.level();zRender('Everything unlocked')};
@@ -2007,14 +2029,13 @@ function zRender(msg){const P=$('zxp');
     if(mode==='hunt'&&hunt.on){if(!actors.some(x=>x.role==='monster')&&player.role!=='monster')endHunt('survivors');else if(survivorsLeft()===0)endHunt('monsters')}zRender('Banned '+a.name)});
 }
 $('zx').addEventListener('pointerdown',e=>{if(e.target.id==='zx')zToggle()});
-{let taps=[];$('hName').parentElement.addEventListener('pointerdown',e=>{e.stopPropagation();const t=performance.now();taps=taps.filter(x=>t-x<1400);taps.push(t);if(taps.length>=3){taps=[];zToggle()}})}
+let zTaps=[];function zTap(){const t=performance.now();zTaps=zTaps.filter(x=>t-x<2500);zTaps.push(t);if(zTaps.length>=5){zTaps=[];zToggle()}}
 
 /* ================= input ================= */
 const cv=renderer.domElement;
 function lockPointer(){try{const p=cv.requestPointerLock&&cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function activate(){initAudio();active=true;$('touch').hidden=!isTouch}
+function activate(){initAudio();active=true;$('touch').hidden=!isTouch;if(!save.micAsked&&net.room&&net.room.addStream)setTimeout(askMic,600)}
 addEventListener('keydown',e=>{
-  if(e.code==='Backquote'){zToggle();e.preventDefault();return}
   if(zOpen)return;
   if(edit){if(e.key.length===1&&/[A-Za-z0-9 ]/.test(e.key)){typeKey(e.key.toUpperCase());e.preventDefault();return}if(e.key==='Backspace'){typeKey('DEL');e.preventDefault();return}if(e.key==='Enter'||e.key==='Escape'){typeKey('DONE');e.preventDefault();return}}
   if(e.target&&e.target.id==='chatIn')return;
@@ -2027,8 +2048,8 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyG'&&!e.repeat)useItem();
   if(e.code==='KeyQ'&&!e.repeat)useAbility(player);
   if(e.code==='Digit1'&&!e.repeat)useGab(0);if(e.code==='Digit2'&&!e.repeat)useGab(1);
-  if(e.code==='KeyC'&&!e.repeat)placeCam();
-  if(e.code==='KeyV'&&!e.repeat)cycleCam();
+  if(e.code==='KeyC'&&!e.repeat&&SET.camOn)placeCam();
+  if(e.code==='KeyV'&&!e.repeat&&SET.camOn)cycleCam();
   if(e.code==='KeyH'&&!e.repeat)setClean(!clean);
   if(e.code==='KeyB'&&!e.repeat)emoteBar();
   if(e.code==='KeyL'&&!e.repeat&&mode==='hunt'&&player.role==='caught')travel('lobby');
