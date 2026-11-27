@@ -76,7 +76,7 @@ body.clean #hud>*:not(#screenBlood):not(#blood):not(#flash){visibility:hidden}bo
 #tEmote{left:calc(118px + env(safe-area-inset-left,0px));top:calc(84px + env(safe-area-inset-top,0px));width:46px;height:46px;font-size:8px;border-radius:10px}
 #emoteBar{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(560px,92vw);background:rgba(20,18,9,.9);border:2px solid #ff7ad9;padding:8px;border-radius:8px;pointer-events:auto}
 #emoteBar[hidden]{display:none}
-#micAsk{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,8,4,.75);padding:16px}#micAsk[hidden]{display:none}
+#micAsk{position:fixed;inset:0;z-index:20;pointer-events:auto;display:grid;place-items:center;background:rgba(10,8,4,.75);padding:16px}#micAsk[hidden]{display:none}
 #micAsk .p{width:min(460px,100%);background:#141209;border:3px solid #7dff8a;padding:18px;color:#f3ebb4;font:15px/1.5 'IBM Plex Mono',monospace}#micAsk h3{font-family:var(--fd);color:#7dff8a;margin:0 0 8px;font-weight:400}
 #micAsk .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#micAsk button{font:700 14px 'IBM Plex Mono',monospace;padding:10px 14px;border:2px solid #000;background:#2b2618;color:#f3ebb4;cursor:pointer}#micAsk button.on{background:#7dff8a;color:#17150c}
 #chat{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));width:min(360px,62vw);z-index:7;pointer-events:none;font:600 13px 'IBM Plex Mono',monospace}
@@ -267,7 +267,7 @@ if(!MONSTERS.some(m=>m.id===save.monster))save.monster='m_feral';
 for(const id of['p_wood','b_sack','hat_none','it_none','m_feral','em_wave'])if(!save.owned.includes(id))save.owned.push(id);
 if(!save.name)save.name='Gorilla'+((Math.random()*900+100)|0);
 while(save.botNames.length<8)save.botNames.push(DEFAULT_BOTS[save.botNames.length]);
-save.settings=Object.assign({look:5,arm:5,bob:true,sway:true,invert:false,music:6,sfx:8,nugget:false,assist:isTouch,camOn:false,camFov:6,camDist:4,camH:5},save.settings||{});
+save.settings=Object.assign({look:5,arm:5,bob:true,sway:true,invert:false,music:6,sfx:8,nugget:false,assist:isTouch,deepVoice:true,camOn:false,camFov:6,camDist:4,camH:5},save.settings||{});
 const persist=()=>store.set('gorillahalls_v3',save);persist();
 const SET=save.settings;const lookK=()=>SET.look/5,armK=()=>SET.arm/5,inv=()=>SET.invert?-1:1;
 const has=id=>save.owned.includes(id);
@@ -979,6 +979,7 @@ function drawSettings(b,g){HEAD(b,'SETTINGS','camera · controls · fun','#7dff8
     mini(30,642,'ZOOM','camFov');mini(350,642,'DIST','camDist');mini(670,642,'HEIGHT','camH');
     BTN(b,30,702,300,54,'PLACE HERE',()=>{placeCam()},{size:20});BTN(b,345,702,300,54,['FIRST PERSON','PLACED CAM','FOLLOW CAM'][camMode],()=>{cycleCam()},{on:camMode>0,size:20});BTN(b,660,702,334,54,clean?'HUD HIDDEN':'HUD SHOWN',()=>{setClean(!clean)},{on:clean,size:20})}
   else T(b,410,606,0,'Turn it on to record videos.',17,'#bfb27a');
+  tog(30,772,'GORILLA VOICE','deepVoice');T(b,420,798,0,'makes your voice chat deeper',16,'#bfb27a');
   T(b,30,b.ch-22,0,'Saved automatically.',16,'#bfb27a');T(b,b.cw-20,b.ch-18,0,'v1.5',14,'#3a3420','right');b.buttons.push({x:b.cw-110,y:b.ch-46,w:100,h:46,fn:zTap})}
 
 function npcSay(text){if(!npcBubble)return;const c=document.createElement('canvas');c.width=512;c.height=176;const g=c.getContext('2d');
@@ -1843,6 +1844,7 @@ function certKind(c,name){if(!c||typeof c!=='object'||!['media','owner'].include
   return verifySig(`${c.k}|${c.d}|${name}|${num(c.t,0)}`,c.s).ok?c.k:null}
 async function ownerSign(msg){const k=await crypto.subtle.importKey('pkcs8',new Uint8Array([...PK8,...unb64(save.oseed)]),{name:'Ed25519'},false,['sign']);return b64(await crypto.subtle.sign({name:'Ed25519'},k,enc(msg)))}
 async function makeCert(k,did,name){const t=k==='owner'?0:Date.now();return{k,d:did,t,s:await ownerSign(`${k}|${did}|${name}|${t}`)}}
+async function pubFor(code){try{const base=await crypto.subtle.importKey('raw',enc(code),'PBKDF2',false,['deriveBits']);const seed=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc('gorilla-hunt-owner-v1'),iterations:150000,hash:'SHA-256'},base,256));const k=await crypto.subtle.importKey('pkcs8',new Uint8Array([...PK8,...seed]),{name:'Ed25519'},true,['sign']);const j=await crypto.subtle.exportKey('jwk',k);let x=j.x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';return x}catch(e){return null}}
 async function unlockOwner(code){try{const base=await crypto.subtle.importKey('raw',enc(code),'PBKDF2',false,['deriveBits']);
   const seed=b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc('gorilla-hunt-owner-v1'),iterations:150000,hash:'SHA-256'},base,256));if(!await seedIsOwner(seed))return false;save.oseed=seed;ownerOk=true;persist();await refreshOwnerCert();hc.nm='';return true}catch(e){return false}}
 async function refreshOwnerCert(){if(!isZ()||!save.oseed)return;if(save.ocert&&save.ocertName===save.name)return;try{save.ocert=await makeCert('owner',save.did,save.name);save.ocertName=save.name;persist();net.last=''}catch(e){}}
@@ -1915,12 +1917,25 @@ function onChat(d,peer){const m=cleanChat(d&&d.m);if(!m)return;const p=net.room&
   const last=net.chatT[peer]||0;if(Date.now()-last<1000)return;net.chatT[peer]=Date.now();chatLine(bd.pre+(safeStr(pr.nn,16)||safeStr(pr.n,16)||'Gorilla')+bd.post,m,'',bd.color)}
 net.chatT={};
 // ---- voice chat (website only): peer-to-peer audio, louder the closer you are ----
-const voice={on:false,stream:null,streams:new Map(),els:new Map()};
+const voice={on:false,stream:null,raw:null,streams:new Map(),els:new Map()};
+// deeper "gorilla" voice: a small pitch shifter (two crossfaded read heads on a delay line), run before your voice is sent
+const PITCH_WL=`class GHPitch extends AudioWorkletProcessor{constructor(){super();this.N=8192;this.b=new Float32Array(this.N);this.w=0;this.p=0;this.W=1800;this.ratio=.74}
+ rd(d){let x=this.w-d;while(x<0)x+=this.N;const i=x|0,f=x-i;return this.b[i%this.N]*(1-f)+this.b[(i+1)%this.N]*f}
+ process(ins,outs){const a=ins[0]&&ins[0][0],o=outs[0];if(!o||!o[0])return true;const inc=(1-this.ratio)/this.W;
+  for(let k=0;k<o[0].length;k++){this.b[this.w]=a?a[k]:0;this.w=(this.w+1)%this.N;this.p+=inc;if(this.p>=1)this.p-=1;const q=(this.p+.5)%1;
+   const y=this.rd(this.p*this.W+1)*Math.sin(Math.PI*this.p)**2+this.rd(q*this.W+1)*Math.sin(Math.PI*q)**2;for(const ch of o)ch[k]=y}return true}}
+registerProcessor('gh-pitch',GHPitch);`;
+async function deepen(raw){if(!SET.deepVoice)return raw;try{const ctx=voice.ctx||(voice.ctx=new(window.AudioContext||window.webkitAudioContext)());
+  if(!voice.wl){await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([PITCH_WL],{type:'text/javascript'})));voice.wl=true}
+  const src=ctx.createMediaStreamSource(raw),node=new AudioWorkletNode(ctx,'gh-pitch'),low=ctx.createBiquadFilter(),dst=ctx.createMediaStreamDestination();
+  low.type='lowshelf';low.frequency.value=220;low.gain.value=5;src.connect(node);node.connect(low);low.connect(dst);if(ctx.state==='suspended')await ctx.resume();return dst.stream}catch(e){return raw}}
 function askMic(){if(!net.room||!net.room.addStream||voice.on)return;save.micAsked=true;persist();$('micAsk').hidden=false;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false}
 async function toggleVoice(fromAsk){if(!net.room||!net.room.addStream){toast('Voice chat works on the website version','bad');return}
   if(!voice.on&&!fromAsk&&!voice.granted){askMic();return}
-  if(voice.on){voice.on=false;try{net.room.removeStream(voice.stream)}catch(e){}if(voice.stream)for(const t of voice.stream.getTracks())t.stop();voice.stream=null;for(const el of voice.els.values()){el.pause();el.remove()}voice.els.clear();voiceBtn();toast('VOICE OFF','info');return}
-  try{voice.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});voice.granted=true}catch(e){toast('Microphone blocked · allow it in your browser\'s site settings','bad');return}
+  if(voice.on){voice.on=false;try{net.room.removeStream(voice.stream)}catch(e){}for(const st of[voice.stream,voice.raw])if(st)for(const t of st.getTracks())t.stop();voice.stream=voice.raw=null;for(const el of voice.els.values()){el.pause();el.remove()}voice.els.clear();voiceBtn();toast('VOICE OFF','info');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('This browser has no microphone access · open the site in Chrome or Safari','bad');return}
+  try{voice.raw=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});voice.granted=true}catch(e){toast(e&&e.name==='NotAllowedError'?'Microphone blocked · allow it in the browser\'s site settings (opened from TikTok? use Chrome or Safari)':'No microphone found','bad');chatLine('','Voice needs microphone permission. Tap the lock or ⓘ next to the website address, allow Microphone, then press 🎤 VOICE again.','sys');return}
+  voice.stream=await deepen(voice.raw);
   voice.on=true;net.room.addStream(voice.stream);for(const[id,s]of voice.streams)voiceEl(id,s);voiceBtn();toast('VOICE ON · players near you can hear you','info');chatLine('','Voice is on. Be nice. Never share personal info.','sys')}
 function voiceEl(id,s){if(!voice.on||voice.els.has(id))return;const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=s;a.volume=0;document.body.appendChild(a);voice.els.set(id,a);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}
 function onPeerStream(s,id){voice.streams.set(String(id),s);voiceEl(String(id),s)}
@@ -1990,8 +2005,10 @@ let zOpen=false;save.ban=save.ban||[];
 const isZ=()=>ownerOk;
 function zToggle(){zOpen=!zOpen;$('zx').hidden=!zOpen;if(zOpen){if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;zRender()}}
 function zRender(msg){const P=$('zxp');
-  if(!isZ()){P.innerHTML=`<h3>ENTER CODE <button id="zc">CLOSE</button></h3><input id="zi" type="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="code"><div class="r"><button class="on" id="zgo">ENTER</button></div><div class="m" id="zm">${esc(msg||'')}</div>`;
-    $('zc').onclick=zToggle;const go=()=>{const v=$('zi').value.trim().toLowerCase().replace(/\s+/g,'');$('zm').textContent='Checking…';unlockOwner(v).then(ok=>{if(ok){sfx.level();toast('OWNER','lvl');zRender()}else{sfx.deny();zRender('Wrong code')}})};$('zgo').onclick=go;$('zi').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};setTimeout(()=>$('zi').focus(),50);return}
+  if(!isZ()){P.innerHTML=`<h3>OWNER LOGIN <button id="zc">CLOSE</button></h3><input id="zi" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="code"><input id="zp" type="password" autocomplete="off" maxlength="64" placeholder="password" style="margin-top:8px"><div class="r"><button class="on" id="zgo">LOG IN</button></div><div class="m" id="zm" style="overflow-wrap:anywhere;user-select:text">${msg||''}</div>`;
+    $('zc').onclick=zToggle;const go=()=>{const v=$('zi').value.trim().toLowerCase().replace(/\s+/g,''),pw=$('zp').value;$('zm').textContent='Checking…';if(!v||!pw){sfx.deny();zRender('Type the code and the password');return}
+      unlockOwner(v+'|'+pw).then(async ok=>{if(ok){sfx.level();toast('OWNER','lvl');zRender();return}sfx.deny();
+        const pub=await pubFor(v+'|'+pw);if(OWNER_PK==='0wnAD7Ww2OCgJLZEbKs6OD2J8VB3KtTpfsoKJvtq2WI='&&await pubFor(v)===OWNER_PK)zRender(`Password not set up yet. Your new owner key is:<br><b style="color:#ffd54a">${esc(pub||'')}</b><br>Send this key (not your password) to Claude to finish.`);else zRender('Wrong code or password')})};$('zp').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};$('zgo').onclick=go;$('zi').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};setTimeout(()=>$('zi').focus(),50);return}
   const live=actors.filter(a=>a.role!=='dead');
   P.innerHTML=`<h3>ADMIN <button id="zc">CLOSE</button></h3>
   <div class="l">GOLD</div><div class="r"><button data-g="100">+100</button><button data-g="1000">+1,000</button><button data-g="10000">+10,000</button><button data-g="100000">+100,000</button></div>
@@ -2060,7 +2077,7 @@ function click(){if(mode==='hunt'&&player.role==='caught'){cycleSpec();return}if
 // mouse: quick click = auto swing; hold + move = you move the arm yourself
 let mdown=null,dragLook=null;
 cv.addEventListener('mousedown',e=>{if(isTouch)return;activate();
-  if(!document.pointerLockElement){lockPointer();dragLook={x:e.clientX,y:e.clientY,moved:false};return}
+  if(!document.pointerLockElement){lockPointer();if(e.button===0&&hoverBtn>=0&&!player.holding){click();dragLook=null;return}dragLook={x:e.clientX,y:e.clientY,moved:false};return}
   if(e.button===0){if(hoverBtn>=0&&!player.holding){click();return}mdown={t:performance.now(),moved:0}}
   if(e.button===2){if(player.holding)throwVictim(player);else useAbility(player)}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -2118,7 +2135,7 @@ function loop(now){
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={soc:{tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};
