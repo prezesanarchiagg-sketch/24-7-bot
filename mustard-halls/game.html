@@ -102,11 +102,12 @@ body.clean #hud>*:not(#screenBlood):not(#blood):not(#flash){visibility:hidden}bo
 #zx .m{font-size:12px;color:#ff7a66;min-height:1em}
 .badge{display:inline-block;margin-left:6px;font-size:10px;letter-spacing:.1em;background:#ffd54a;color:#17150c;padding:1px 5px;border-radius:2px;vertical-align:2px}
 @media (prefers-reduced-motion:reduce){.toast{animation-duration:.01s}}
+.online{display:inline-block;margin-right:8px;padding:0 6px;border-radius:3px;background:#1d5a2a;color:#9ff0a8;font-weight:700}
 </style>
 
 <div id="game"></div>
 <div id="hud">
-  <div class="tl chip"><div class="nm" id="hName">You</div><div class="lv">LV <b id="hLvl">1</b> · <span id="hXpTxt">0 / 100 XP</span></div><div class="xpbar"><i id="hXp"></i></div></div>
+  <div class="tl chip"><div class="nm" id="hName">You</div><div class="lv"><span id="hOnline" class="online" hidden></span>LV <b id="hLvl">1</b> · <span id="hXpTxt">0 / 100 XP</span></div><div class="xpbar"><i id="hXp"></i></div></div>
   <div class="placard" id="placard"><b id="hTop">LOBBY</b><small id="hSub">GORILLA HUNT</small></div>
   <div class="tr">
     <div class="stat gold chip"><span>GOLD</span><b id="hGold">0</b></div>
@@ -1519,13 +1520,15 @@ function netPlaceChanged(){for(const r of remotes.values())if(world)world.remove
 const safeStr=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').slice(0,n):'';
 const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
 function netTick(dt){if(!net.room)return;
-  net.sendT-=dt;if(net.sendT<=0){net.sendT=.1;const pl={v:3,pl:placeKey(),n:(save.badge?'★ ':'')+save.name,l:save.level,c:furColor(),h:save.hat,p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl).catch(()=>{})}}
+  if(!net.hooked){net.hooked=true;try{net.room.onPeers(ch=>{if(net.first===undefined){net.first=performance.now()}if(performance.now()-net.first>3000)for(const p of ch.joined){if(p.isMe)continue;const n=safeStr((p.presence||{}).n,16);toast((n||'A player')+' joined','info')}},()=>{})}catch(e){}}
+  net.cntT=(net.cntT||0)-dt;if(net.cntT<=0){net.cntT=.5;const all=net.room.peers();const n=all.filter(p=>p.kind!=='agent').length;const o=$('hOnline');const on=net.room.connected()&&n>0;o.hidden=!on;if(on)o.textContent='● '+n+' ONLINE'}
+  net.sendT-=dt;if(net.sendT<=0){net.sendT=.1;const pl={v:3,pl:placeKey(),n:(save.badge?'★ ':'')+save.name,l:save.level,c:furColor(),h:save.hat,r:player.role==='monster'?1:0,m:player.monster,s:skinOf(player.monster),p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl).catch(()=>{})}}
   const seen=new Set();
   for(const p of net.room.peers()){if(p.isMe&&p.sameTab)continue;const pr=p.presence||{};if(!pr.pl||pr.pl!==placeKey()||!Array.isArray(pr.p))continue;seen.add(p.peer);
-    let r=remotes.get(p.peer);const name=safeStr(pr.n,14)||'Gorilla';const col=clamp(num(pr.c,0x5a3d2b)|0,0,0xffffff);const look=[col,pr.h,name].join('|');
-    if(!r||r.look!==look){if(r)world.remove(r.mdl.g);const mdl=makeGorilla({fur:col,hat:byId(HATS,pr.h).id});const tg=nameTag(name+' · LV'+(num(pr.l,1)|0),'#9ff0a8');tg.position.y=2.3;mdl.g.add(tg);world.add(mdl.g);r={mdl,look,x:num(pr.p[0],0),y:num(pr.p[1],0),z:num(pr.p[2],0),face:0,t:0};remotes.set(p.peer,r)}
+    let r=remotes.get(p.peer);const name=safeStr(pr.n,14)||'Gorilla';const col=clamp(num(pr.c,0x5a3d2b)|0,0,0xffffff);const isMon=pr.r===1&&MONSTERS.some(m=>m.id===pr.m);const mid=isMon?pr.m:'';const sk=isMon&&SKINS.some(x=>x.id===pr.s)?pr.s:'normal';const look=[col,pr.h,name,mid,sk,isNug()].join('|');
+    if(!r||r.look!==look){if(r)world.remove(r.mdl.g);const mdl=isNug()?(isMon?makeNuggetRex(mid):makeNugget({fur:0,hat:byId(HATS,pr.h).id})):isMon?makeMonster(mid,sk):makeGorilla({fur:col,hat:byId(HATS,pr.h).id});const tg=nameTag(name+' · LV'+(num(pr.l,1)|0),isMon?'#ff8a7a':'#9ff0a8');tg.position.y=(mdl.height||1.95)+.35;mdl.g.add(tg);world.add(mdl.g);r={mdl,look,mon:isMon,x:num(pr.p[0],0),y:num(pr.p[1],0),z:num(pr.p[2],0),face:0,t:0};remotes.set(p.peer,r)}
     const k=Math.min(1,dt*10),ox=r.x,oz=r.z;r.x+=(clamp(num(pr.p[0],r.x),0,W)-r.x)*k;r.z+=(clamp(num(pr.p[2],r.z),0,W)-r.z)*k;r.y+=(clamp(num(pr.p[1],0),0,H)-r.y)*k;r.face=lerpAngle(r.face,num(pr.p[3],0)+Math.PI,k);r.t+=dt;
-    r.mdl.g.position.set(r.x,r.y,r.z);r.mdl.g.rotation.y=r.face;r.mdl.anim(r.t,Math.hypot(r.x-ox,r.z-oz)/Math.max(dt,1e-3))}
+    r.mdl.g.position.set(r.x,r.y,r.z);r.mdl.g.rotation.y=r.face;r.mdl.anim(r.t,Math.min(12,Math.hypot(r.x-ox,r.z-oz)/Math.max(dt,1e-3)))}
   for(const [k,r] of remotes)if(!seen.has(k)){world.remove(r.mdl.g);remotes.delete(k)}}
 
 /* ================= video camera ================= */

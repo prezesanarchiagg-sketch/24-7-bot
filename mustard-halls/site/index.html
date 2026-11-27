@@ -35,6 +35,7 @@ h1 span{display:block;color:var(--blood)}
 .status.ok{color:#7dff8a}.status.bad{color:#ff7a66}
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .facts span{font-family:var(--fm);font-size:12px;border:1px solid var(--line);padding:4px 8px;color:var(--muted)}
+.facts .live{color:#9ff0a8;border-color:#1d5a2a}
 h2{font-family:var(--fd);font-weight:400;font-size:28px;margin:0 0 16px;color:var(--mustard)}
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
 .shots figure{margin:0;background:var(--panel);border:1px solid var(--line)}
@@ -62,11 +63,11 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
       <h1>GORILLA <span>HUNT</span></h1>
       <p class="lede">You're a gorilla with no legs, knuckle-running through endless yellow halls. Something is hunting you. Climb, hide, mine gold, and pray the reveal doesn't show it right behind you.</p>
       <div class="actions">
-        <a class="btn play" href="https://claude.ai/artifact/5pV1eWhd2HU2vBU77oxrL4" target="_blank" rel="noopener">PLAY NOW <small>in your browser</small></a>
+        <a class="btn play" href="https://claude.ai/artifact/WjDSaJPrxsVeprUuuBZZrE" target="_blank" rel="noopener">PLAY ONLINE <small>public lobby</small></a>
         <button class="btn dl" id="dl" type="button">DOWNLOAD <small>gorilla-hunt.html · 225 KB</small></button>
-        <div class="status" id="status">One file. Open it in any browser to play. Needs internet while it loads.</div>
+        <div class="status" id="status">PLAY ONLINE puts you straight into one big lobby with everyone else playing. The download is one file you can play offline with bots. It needs internet while it loads.</div>
       </div>
-      <div class="facts"><span>6 monsters</span><span>9 monster skins</span><span>30 abilities</span><span>15 hats</span><span>4 maps</span><span>bots included</span></div>
+      <div class="facts"><span class="live">● online lobby</span><span>6 monsters</span><span>9 monster skins</span><span>30 abilities</span><span>15 hats</span><span>4 maps</span><span>bots included</span></div>
     </div>
   </section>
 
@@ -115,7 +116,7 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
     </div>
   </section>
 
-  <footer>Gorilla Hunt · contains cartoon blood and gore (turn on Cheese Nugget Mode in Settings for cheese instead). Your progress is saved in the browser you play in.</footer>
+  <footer>Online: everyone who opens PLAY ONLINE joins the same lobby, and you see each other in the Lobby, Mall, Monster Den, Mines and Training Ground. Hunts are still played with bots. · Gorilla Hunt · contains cartoon blood and gore (turn on Cheese Nugget Mode in Settings for cheese instead). Your progress is saved in the browser you play in.</footer>
 </main>
 
 <script>
@@ -126,7 +127,7 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
   (async()=>{try{if(window.claude&&typeof window.claude.use==='function')dl=await window.claude.use('downloads')}catch(e){dl=null}})();
   let gameText=null;fetch('gorilla-hunt.html').then(r=>r.ok?r.text():null).then(t=>{gameText=t}).catch(()=>{});
   btn.addEventListener('click',async()=>{
-    if(!dl){say('Downloading works when this page is opened on claude.ai. You can still press PLAY NOW.','bad');return}
+    if(!dl){say('Downloading works when this page is opened on claude.ai. You can still press PLAY ONLINE.','bad');return}
     try{
       if(!gameText){say('Getting the file…');const r=await fetch('gorilla-hunt.html');gameText=await r.text()}
       await dl.save({filename:'gorilla-hunt.html',data:new Blob([gameText],{type:'text/html'})});
@@ -136,7 +137,7 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
       if(c==='declined')say('Download cancelled.');
       else if(c==='host_unavailable')say('This app can\'t save files. Open this page in a browser to download.','bad');
       else if(c==='rate_limited')say('One moment, then try again.','bad');
-      else say('The download didn\'t work here. Try PLAY NOW instead.','bad');
+      else say('The download didn\'t work here. Try PLAY ONLINE instead.','bad');
     }
   });
 })();
