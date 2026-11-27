@@ -1,20 +1,24 @@
 # Gorilla Halls
 
-An original first-person 3D gorilla hammer-hunt game that runs in the browser (PC and phone).
-
-Open `index.html` in a browser to play (needs internet for Three.js and fonts).
+An original first-person 3D browser game for PC and phone. Open `index.html` to play (needs internet for Three.js and fonts).
 `game.html` is the same game without the page wrapper, used for publishing.
 
-- Smash colorful Blips, mine ore crystals, and level up
-- Monsters: Skitters (bite, 3 hits) and the Pale One (moves only when unseen)
-- Cosmetics: hammers, hats, suits, unlocked by level and bought with coins
-- Pick your own name and play with 0 to 5 bot teammates
-- Controls: WASD, mouse, click to smash, Shift to run, Space to jump, Esc to pause. On phones, use the on-screen stick and buttons.
+## Places
+- **Lobby**: Hunt Control panel (bots, mode, who is the monster, bot skill, round length), Wardrobe, Monster Kennel, Pick Forge, Ore Exchange
+- **Mines** (door on the right wall): stone, copper, gold, crystal and void gems, richer the deeper you go. Skitters steal ore.
+- **Training Ground** (door on the left wall): monster showcase on pedestals; try any monster for free on dummies
 
-## Update: Gorilla Halls
-- Legless gorilla characters that knuckle-run on their arms
-- Climb walls, crates and low walls (hold Space or JUMP against a wall)
-- Lobby with Public 1-3 servers (live when published with the `room` capability) and solo mode
-- Original map: spawn Hub, Yellow Halls, Crate Atrium, and the Mine with big gems
-- Gear shop: Grip Tape, Banana Belt, Spring Palms, Ore Pick, Big Lungs, Head Lamp, Heavy Fists, Ore Radar
-- Thicker fog that turns dark in the Mine, plus floating dust
+## Hunt rounds
+Start a map vote from Hunt Control. Maps: Yellow Halls, Night Office, Pipeworks, Cold Storage.
+- **Hunt**: one monster (you or a bot) chases everyone; caught players are out
+- **Infection**: caught players become monsters too
+
+## Monsters (original designs)
+The Grinner (Lunge), Stitchbear (Roar), The Hollow (Fade), Lampmoth (Flash), Crawler King (Rush), Mimic Crate (Disguise)
+
+## Cosmetics
+Hats, fur colours and held items: Glow Stick, Balloon, Lemonade Stand (bots buy cups), Boombox (bots dance), Sparkler.
+
+## Controls
+PC: WASD, mouse, click swing, E use, G held item, Q or right-click monster power, Shift run, hold Space at a wall to climb, Esc pause.
+Phone: left thumb moves, right thumb looks, on-screen buttons.
