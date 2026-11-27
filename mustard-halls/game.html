@@ -76,6 +76,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 #tRun.on{background:rgba(255,213,74,.95)}
 #tItem{right:calc(196px + env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));width:48px;height:48px;font-size:9px}
 #tAbil{right:calc(36px + env(safe-area-inset-right,0px));bottom:calc(128px + env(safe-area-inset-bottom,0px));width:62px;height:62px;font-size:10px;background:rgba(177,75,255,.9);color:#fff}
+.tl{pointer-events:auto}
+#zx{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,8,4,.6);z-index:5;overflow:auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+#zx .p{width:min(560px,100%);background:#141209;border:3px solid #ffd54a;box-shadow:6px 6px 0 rgba(0,0,0,.5);padding:16px;display:grid;gap:12px;color:#f3ebb4;font-family:var(--fm)}
+#zx h3{font-family:var(--fd);font-size:22px;margin:0;color:#ffd54a;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#zx input{font:700 18px var(--fm);padding:9px 10px;background:#2b2618;color:#fff;border:2px solid #6d6330;width:100%}
+#zx .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#zx button{font:700 13px var(--fm);padding:8px 10px;background:#2b2618;color:#f3ebb4;border:2px solid #6d6330}
+#zx button.on{background:#ffd54a;color:#17150c;border-color:#17150c}
+#zx button.bad{background:#7a1d12;border-color:#e2452f;color:#fff}
+#zx .l{font-size:10px;letter-spacing:.16em;color:#bfb27a}
+#zx .pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;font-size:13px}
+#zx .pl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zx .m{font-size:12px;color:#ff7a66;min-height:1em}
+.badge{display:inline-block;margin-left:6px;font-size:10px;letter-spacing:.1em;background:#ffd54a;color:#17150c;padding:1px 5px;border-radius:2px;vertical-align:2px}
 @media (prefers-reduced-motion:reduce){.toast{animation-duration:.01s}}
 </style>
 
@@ -103,6 +117,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="flash"></div>
   <div id="hint">Click to play · hold click and move the mouse to swing your arm</div>
 </div>
+<div id="zx" hidden><div class="p" id="zxp"></div></div>
 <div id="touch" hidden>
   <div id="stickBase"><div id="stickKnob"></div></div>
   <div id="armPad"><div id="armKnob">ARM</div></div>
@@ -718,7 +733,7 @@ function npcSay(text){if(!npcBubble)return;const c=document.createElement('canva
   const bh=30+lines.length*34;g.fillStyle='#fffbe0';g.strokeStyle='#17150c';g.lineWidth=6;g.beginPath();g.moveTo(14,10);g.lineTo(498,10);g.lineTo(498,10+bh);g.lineTo(280,10+bh);g.lineTo(256,10+bh+26);g.lineTo(232,10+bh);g.lineTo(14,10+bh);g.closePath();g.fill();g.stroke();
   g.fillStyle='#17150c';g.textAlign='center';g.textBaseline='middle';lines.forEach((l,i)=>g.fillText(l,256,10+30+i*34-8));
   if(npcBubble.material.map)npcBubble.material.map.dispose();npcBubble.material.map=new THREE.CanvasTexture(c);npcBubble.material.needsUpdate=true;npcT=5}
-function refreshMe(){for(const host of[mannequin,mirror]){if(!host||!host.parent)continue;host.clear();const m=makeGorilla({fur:furColor(),hat:myHat(),item:myItem()});host.add(m.g);host.userData.m=m}buildView()}
+function refreshMe(){for(const host of[mannequin,mirror]){if(!host||!host.parent)continue;host.clear();const m=makeGorilla({fur:furColor(),hat:myHat(),item:myItem()});host.add(m.g);host.userData.m=m;const tg=nameTag((save.badge?'★ ':'')+save.name,save.badge?'#ffd54a':'#f3ebb4');tg.position.y=2.35;m.g.add(tg)}buildView()}
 function drawControl(b,g){
   HEAD(b,'HUNT CONTROL','set up the round, then start','#e2452f');
   if(voteState){T(b,30,120,0,'VOTE FOR A MAP',40,'#ffffff','left','d');T(b,b.cw-30,120,0,`${Math.max(0,Math.ceil(voteState.t))}s`,40,'#ffd54a','right');
@@ -853,7 +868,7 @@ function startHunt(map){
   const def=huntDef(map),mp=MAPS.find(m=>m.id===map);place={id:'hunt',label:'HUNT',sub:mp.name.toUpperCase()};
   buildPlace(def);mode='hunt';
   Object.assign(hunt,{on:true,map:mp.name,mode:save.mode,time:save.roundLen,release:8,tags:0,startT:el,ending:0,pingT:30});reveals=[];
-  const n=save.bots;for(let i=0;i<n;i++)actors.push(makeBot(save.botNames[i],'survivor'));
+  const n=save.bots;const pool=[...save.botNames,...DEFAULT_BOTS,'Rocco','Ivy','Moth','Pip','Olive','Biscuit','Waffles','Juniper'].filter((x,i,a)=>a.indexOf(x)===i&&!(save.ban||[]).includes(x));for(let i=0;i<n;i++)actors.push(makeBot(pool[i]||('Bot'+i),'survivor'));
   const meMon=save.playAs==='monster'||(save.playAs==='random'&&Math.random()<1/(n+1));
   const mCell=randomCell();const far=(x,y)=>Math.abs(centerOf(x)-mCell.x)+Math.abs(centerOf(y)-mCell.z)>C*3;
   resetPlayerBody();Object.assign(player,{speedT:0,itemOn:false,holding:null,grabbedBy:null,y:0,vy:0,stam:100,abCd:0});
@@ -879,7 +894,7 @@ function survivorsLeft(){let n=player.role==='survivor'?1:0;for(const a of actor
 
 /* ================= violence ================= */
 const weaponOf=a=>byId(MONSTERS,a.monster).weapon;
-function grab(mon,victim){if(victim.grabbedBy||victim.role!=='survivor')return false;victim.grabbedBy=mon;mon.holding=victim;mon.grabT=0;mon.rips=0;victim.downT=0;
+function grab(mon,victim){if(victim.grabbedBy||victim.role!=='survivor')return false;if(victim.isPlayer&&save.imm){if(!(mon.immT>0)){mon.immT=1.5;toast('IMMORTAL','gold')}return false}victim.grabbedBy=mon;mon.holding=victim;mon.grabT=0;mon.rips=0;victim.downT=0;
   sfx.grab(victim.isPlayer||mon.isPlayer?1:vol(mon.x,mon.z));sfx.scream(victim.isPlayer?1:vol(victim.x,victim.z));if(victim.isPlayer){$('blood').style.opacity=.6;banner('GRABBED','',true,1200)}return true}
 function detach(obj,v,bleed){world.attach(obj);limbs.push({obj,vx:rand(-3,3),vy:rand(3,6),vz:rand(-3,3),sx:rand(-8,8),sz:rand(-8,8),bleed:bleed||.8})}
 function ripArm(victim){
@@ -891,10 +906,10 @@ function ripArm(victim){
 function biteHead(victim){sfx.crunch(victim.isPlayer?1:vol(victim.x,victim.z));
   if(!victim.isPlayer&&victim.mdl.parts.head){const h=victim.mdl.parts.head;victim.mdl.parts.head=null;detach(h,1,2);victim.mdl.body.add(mesh(G.sphereLo,toon(0x7a0a0a),.2,.12,.2,0,1.5,.28))}
   burst(victim.x,1.6,victim.z,BLOOD,26,3,false,true)}
-function knockDown(victim,t){victim.downT=t;victim.stunT=t;sfx.slam(victim.isPlayer?1:vol(victim.x,victim.z));burst(victim.x,.3,victim.z,BLOOD,6,3);if(victim.isPlayer){flashScreen(.4,'#600');toast('KNOCKED DOWN','bad')}}
+function knockDown(victim,t){if(victim.isPlayer&&save.imm)return;victim.downT=t;victim.stunT=t;sfx.slam(victim.isPlayer?1:vol(victim.x,victim.z));burst(victim.x,.3,victim.z,BLOOD,6,3);if(victim.isPlayer){flashScreen(.4,'#600');toast('KNOCKED DOWN','bad')}}
 // one weapon hit from a monster
 function weaponHit(mon,victim){
-  if(victim.role!=='survivor'||victim.grabbedBy)return;
+  if(victim.role!=='survivor'||victim.grabbedBy)return;if(victim.isPlayer&&save.imm)return;
   const w=weaponOf(mon);
   if(w==='claws'||w==='jaw'){if(!mon.holding)grab(mon,victim)}
   else if(w==='chainsaw'){sfx.saw(victim.isPlayer||mon.isPlayer?1:vol(victim.x,victim.z));if((victim.arms||0)>0){ripArm(victim);victim.stunT=.5}else finish(mon,victim,'saw')}
@@ -1068,7 +1083,7 @@ function spectate(){const alive=actors.filter(a=>a.role==='survivor'||a.role==='
 function updateActors(dt){
   for(const a of actors){
     a.pvx=((a.x-(a.lx??a.x))/Math.max(dt,1e-3))*.3+(a.pvx||0)*.7;a.pvz=((a.z-(a.lz??a.z))/Math.max(dt,1e-3))*.3+(a.pvz||0)*.7;a.lx=a.x;a.lz=a.z;
-    a.t+=dt;for(const k of['slowT','stunT','speedT','invisT','rushT','frozenT','abCd','revT','downT','atkCd','sawCd','roarT'])if(a[k]>0)a[k]=Math.max(0,a[k]-dt);
+    a.t+=dt;for(const k of['slowT','stunT','speedT','invisT','rushT','frozenT','abCd','revT','downT','atkCd','immT','sawCd','roarT'])if(a[k]>0)a[k]=Math.max(0,a[k]-dt);
     if(a.role==='dead'){a.deadT+=dt;a.mdl.anim(a.t,0,{dead:a.deadT,crushed:a.crushed});a.mdl.g.position.set(a.x,0,a.z);continue}
     if(a.bleed>0){a.bleed-=dt;if(Math.random()<dt*8)burst(a.x,1.2,a.z,BLOOD,1,1)}
     if(a.grabbedBy){if(!a.grabbedBy.isPlayer){const m=a.grabbedBy;a.x=m.x+Math.sin(m.face)*.95;a.z=m.z+Math.cos(m.face)*.95;a.y=1.05;a.face=m.face+Math.PI}else a.face=player.yaw;
@@ -1188,7 +1203,7 @@ let hc={},heartT=0;
 function setTxt(id,v){if(hc[id]!==v){hc[id]=v;$(id).textContent=v}}
 function setHudPlace(){hc={};$('board').hidden=mode!=='hunt';const on=player.role==='monster';$('abil').hidden=!on;$('tAbil').hidden=!(on&&isTouch);$('abKey').textContent=isTouch?'POWER':'Q'}
 function updateHud(){
-  setTxt('hName',save.name);setTxt('hLvl',String(save.level));setTxt('hXpTxt',`${save.xp} / ${xpNeed(save.level)} XP`);
+  if(hc.nm!==save.name+save.badge){hc.nm=save.name+save.badge;$('hName').innerHTML=esc(save.name)+(save.badge?'<span class="badge">★ ADMIN</span>':'')}setTxt('hLvl',String(save.level));setTxt('hXpTxt',`${save.xp} / ${xpNeed(save.level)} XP`);
   const xw=Math.round(save.xp/xpNeed(save.level)*100)+'%';if(hc.xw!==xw){hc.xw=xw;$('hXp').style.width=xw}
   setTxt('hGold',String(save.gold));const bc=bagCount(),cap=bagCap();setTxt('hBag',`${bc}/${cap}`);$('hBag').classList.toggle('full',bc>=cap);
   const sw=Math.round(player.stam)+'%';if(hc.sw!==sw){hc.sw=sw;$('hSt').style.width=sw}
@@ -1216,7 +1231,7 @@ function netPlaceChanged(){for(const r of remotes.values())if(world)world.remove
 const safeStr=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').slice(0,n):'';
 const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
 function netTick(dt){if(!net.room)return;
-  net.sendT-=dt;if(net.sendT<=0){net.sendT=.1;const pl={v:3,pl:placeKey(),n:save.name,l:save.level,c:furColor(),h:save.hat,p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl).catch(()=>{})}}
+  net.sendT-=dt;if(net.sendT<=0){net.sendT=.1;const pl={v:3,pl:placeKey(),n:(save.badge?'★ ':'')+save.name,l:save.level,c:furColor(),h:save.hat,p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl).catch(()=>{})}}
   const seen=new Set();
   for(const p of net.room.peers()){if(p.isMe&&p.sameTab)continue;const pr=p.presence||{};if(!pr.pl||pr.pl!==placeKey()||!Array.isArray(pr.p))continue;seen.add(p.peer);
     let r=remotes.get(p.peer);const name=safeStr(pr.n,14)||'Gorilla';const col=clamp(num(pr.c,0x5a3d2b)|0,0,0xffffff);const look=[col,pr.h,name].join('|');
@@ -1225,11 +1240,53 @@ function netTick(dt){if(!net.room)return;
     r.mdl.g.position.set(r.x,r.y,r.z);r.mdl.g.rotation.y=r.face;r.mdl.anim(r.t,Math.hypot(r.x-ox,r.z-oz)/Math.max(dt,1e-3))}
   for(const [k,r] of remotes)if(!seen.has(k)){world.remove(r.mdl.g);remotes.delete(k)}}
 
+/* ================= z ================= */
+// Hidden panel: tap your name 3 times (or press ` on a keyboard). The code is checked against a hash only.
+const zh=s2=>{let h=2166136261;for(const c of s2){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const ZK=3548209227;
+let zOpen=false;save.ban=save.ban||[];
+const isZ=()=>save.z===ZK;
+function zToggle(){zOpen=!zOpen;$('zx').hidden=!zOpen;if(zOpen){if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;zRender()}}
+function zRender(msg){const P=$('zxp');
+  if(!isZ()){P.innerHTML=`<h3>ENTER CODE <button id="zc">CLOSE</button></h3><input id="zi" type="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="code"><div class="r"><button class="on" id="zgo">ENTER</button></div><div class="m" id="zm">${esc(msg||'')}</div>`;
+    $('zc').onclick=zToggle;const go=()=>{const v=$('zi').value.trim().toLowerCase().replace(/\s+/g,'');if(zh(v)===ZK){save.z=ZK;persist();sfx.level();toast('ADMIN UNLOCKED','lvl');zRender()}else{sfx.deny();zRender('Wrong code')}};$('zgo').onclick=go;$('zi').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};setTimeout(()=>$('zi').focus(),50);return}
+  const live=actors.filter(a=>a.role!=='dead');
+  P.innerHTML=`<h3>ADMIN <button id="zc">CLOSE</button></h3>
+  <div class="l">GOLD</div><div class="r"><button data-g="100">+100</button><button data-g="1000">+1,000</button><button data-g="10000">+10,000</button><button data-g="100000">+100,000</button></div>
+  <div class="l">YOU</div><div class="r"><button id="zu">UNLOCK EVERYTHING</button><button id="zb" class="${save.badge?'on':''}">BADGE ${save.badge?'ON':'OFF'}</button><button id="zim" class="${save.imm?'on':''}">IMMORTAL ${save.imm?'ON':'OFF'}</button><button id="zr">REVIVE ME</button><button id="zmon">MAKE ME MONSTER</button></div>
+  <div class="l">TROLL</div><div class="r"><button id="zf">FREEZE BOTS 6s</button><button id="zl">LAUNCH EVERYONE</button><button id="zs">SHRINK BOTS</button><button id="zrv">REVEAL NOW</button></div>
+  <div class="l">PLAYERS HERE (${live.length})</div>
+  <div style="display:grid;gap:6px;max-height:40vh;overflow:auto">${live.length?live.map((a,i)=>`<div class="pl"><span>${esc(a.name)} · ${a.role}</span><button data-rn="${i}">RENAME</button><button class="bad" data-ban="${i}">BAN</button></div>`).join(''):'<span class="l">No bots in this place. Start a hunt or go to training.</span>'}</div>
+  ${save.ban.length?`<div class="l">BANNED: ${esc(save.ban.join(', '))} <button id="zub">UNBAN ALL</button></div>`:''}
+  <div class="m" id="zm" style="color:#7dff8a">${esc(msg||'')}</div>`;
+  $('zc').onclick=zToggle;
+  P.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{save.gold+=+b.dataset.g;persist();redrawAll();sfx.coin();zRender('+'+b.dataset.g+' gold')});
+  $('zu').onclick=()=>{for(const l of[PICKS,BAGS,HATS,ITEMS,MONSTERS])for(const it of l)if(!has(it.id))save.owned.push(it.id);save.level=Math.max(save.level,20);persist();redrawAll();sfx.level();zRender('Everything unlocked')};
+  $('zb').onclick=()=>{save.badge=!save.badge;persist();refreshMe();zRender()};
+  $('zim').onclick=()=>{save.imm=!save.imm;persist();zRender(save.imm?'Nothing can hurt you':'Mortal again')};
+  $('zr').onclick=()=>{if(player.role==='caught'||player.grabbedBy||player.downT>0){if(player.grabbedBy){player.grabbedBy.holding=null;player.grabbedBy=null}player.role=mode==='hunt'?'survivor':'idle';player.armsLost=0;resetPlayerBody();const p=randomCell();player.x=p.x;player.z=p.z;player.y=0;buildView();setHudPlace();banner('REVIVED','',false,1500);zRender('Revived')}else zRender('You are already alive')};
+  $('zmon').onclick=()=>{player.monster=save.monster;setPlayerRole('monster');zRender('You are the monster')};
+  $('zf').onclick=()=>{for(const a of actors)a.stunT=6;zRender('Bots frozen')};
+  $('zl').onclick=()=>{for(const a of actors){if(a.role==='dead'||a.grabbedBy)continue;a.vy=12;a.flingX=rand(-8,8);a.flingZ=rand(-8,8)}sfx.dash();zRender('Yeet')};
+  $('zs').onclick=()=>{for(const a of actors)if(a.mdl)a.mdl.g.scale.setScalar(a.mdl.g.scale.x<.9?1:.45);zRender('Size swapped')};
+  $('zrv').onclick=()=>{reveal();zRender()};
+  if($('zub'))$('zub').onclick=()=>{save.ban=[];persist();zRender('Unbanned')};
+  P.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{const a=live[+b.dataset.rn];const row=b.parentElement;row.innerHTML=`<input type="text" maxlength="12" value="${esc(a.name)}"><button class="on">SAVE</button><span></span>`;const inp=row.querySelector('input');inp.onkeydown=e=>e.stopPropagation();inp.focus();
+    row.querySelector('button').onclick=()=>{const nn=inp.value.replace(/[^\w \-.]/g,'').trim().slice(0,12)||a.name;const bi=save.botNames.indexOf(a.name);if(bi>=0)save.botNames[bi]=nn;a.name=nn;a.tagText=a.dummy?'DUMMY':nn;if(a.role!=='dead')buildActorModel(a);persist();redrawAll();zRender('Renamed to '+nn)}});
+  P.querySelectorAll('[data-ban]').forEach(b=>b.onclick=()=>{const a=live[+b.dataset.ban];if(a.grabbedBy)a.grabbedBy.holding=null;if(a.holding){a.holding.grabbedBy=null;a.holding=null}
+    world.remove(a.mdl.g);actors.splice(actors.indexOf(a),1);burst(a.x,1,a.z,0xffd54a,20,5,true);if(!save.ban.includes(a.name))save.ban.push(a.name);persist();toast(a.name+' WAS BANNED','bad');
+    if(mode==='hunt'&&hunt.on){if(!actors.some(x=>x.role==='monster')&&player.role!=='monster')endHunt('survivors');else if(survivorsLeft()===0)endHunt('monsters')}zRender('Banned '+a.name)});
+}
+$('zx').addEventListener('pointerdown',e=>{if(e.target.id==='zx')zToggle()});
+{let taps=[];$('hName').parentElement.addEventListener('pointerdown',e=>{e.stopPropagation();const t=performance.now();taps=taps.filter(x=>t-x<1400);taps.push(t);if(taps.length>=3){taps=[];zToggle()}})}
+
 /* ================= input ================= */
 const cv=renderer.domElement;
 function lockPointer(){try{const p=cv.requestPointerLock&&cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function activate(){initAudio();active=true;$('touch').hidden=!isTouch}
 addEventListener('keydown',e=>{
+  if(e.code==='Backquote'){zToggle();e.preventDefault();return}
+  if(zOpen)return;
   if(edit){if(e.key.length===1&&/[A-Za-z0-9 ]/.test(e.key)){typeKey(e.key.toUpperCase());e.preventDefault();return}if(e.key==='Backspace'){typeKey('DEL');e.preventDefault();return}if(e.key==='Enter'||e.key==='Escape'){typeKey('DONE');e.preventDefault();return}}
   keys[e.code]=true;if(!active)return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
