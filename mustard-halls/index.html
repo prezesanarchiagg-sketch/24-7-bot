@@ -73,6 +73,11 @@ body.clean #hud>*:not(#screenBlood):not(#blood):not(#flash){visibility:hidden}bo
 #helpBox b{color:#ffd54a}
 #tA1{left:calc(150px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));width:56px;height:56px;font-size:9px;background:rgba(127,231,255,.9)}
 #tA2{left:calc(212px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));width:56px;height:56px;font-size:9px;background:rgba(127,231,255,.9)}
+#tEmote{left:calc(118px + env(safe-area-inset-left,0px));top:calc(84px + env(safe-area-inset-top,0px));width:46px;height:46px;font-size:8px;border-radius:10px}
+#emoteBar{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(560px,92vw);background:rgba(20,18,9,.9);border:2px solid #ff7ad9;padding:8px;border-radius:8px;pointer-events:auto}
+#emoteBar[hidden]{display:none}
+#emoteBar button{font:700 13px 'IBM Plex Mono',monospace;color:#17150c;background:#f3ebb4;border:2px solid #000;padding:8px 10px;border-radius:4px;cursor:pointer}
+#emoteBar button.x{background:#e2452f;color:#fff}
 #tCam{left:calc(14px + env(safe-area-inset-left,0px));top:calc(84px + env(safe-area-inset-top,0px));width:46px;height:46px;font-size:9px;border-radius:10px}
 #camTag{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:11px;letter-spacing:.14em;background:rgba(200,20,10,.85);color:#fff;padding:4px 10px;border-radius:3px}
 #blood{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(120,0,0,0) 35%,rgba(110,0,0,.85));opacity:0;transition:opacity .3s}
@@ -136,6 +141,7 @@ body.clean #hud>*:not(#screenBlood):not(#blood):not(#flash){visibility:hidden}bo
   <div id="flash"></div>
   <canvas id="screenBlood"></canvas>
   <div id="camTag" hidden>● REC</div>
+  <div id="emoteBar" hidden></div>
   <div id="hint">Click to play · hold click and move the mouse to swing your arm</div>
 </div>
 <div id="helpBox" hidden><div class="p"><h3>HOW TO PLAY ON PHONE</h3>
@@ -160,6 +166,7 @@ body.clean #hud>*:not(#screenBlood):not(#blood):not(#flash){visibility:hidden}bo
   <button class="tbtn" id="tItem">ITEM</button>
   <button class="tbtn" id="tAbil" hidden>POWER</button>
   <button class="tbtn" id="tCam">CAM</button>
+  <button class="tbtn" id="tEmote">EMOTE</button>
   <button class="tbtn" id="tHelp">?</button>
   <button class="tbtn" id="tA1" hidden>1</button>
   <button class="tbtn" id="tA2" hidden>2</button>
@@ -234,6 +241,7 @@ const GABS=[
   ['freeze','Freeze Ray',300,22,'Freezes the monster you look at for 4s'],['haste','Haste',120,14,'Faster and full stamina for 4s'],
 ].map(([id,name,cost,cd,d])=>({id:'ab_'+id,key:id,name,cost,cd,d}));
 const MAPS=[{id:'halls',name:'Yellow Halls',theme:'yellow'},{id:'office',name:'Night Office',theme:'office'},{id:'pipes',name:'Pipeworks',theme:'pipes'},{id:'frost',name:'Cold Storage',theme:'frost'}];
+const EMOTES=[['wave','Wave',0],['beat','Chest Beat',150],['dance','Dance',200],['flex','Flex',250],['laugh','Laugh',150],['sit','Sit',100],['spin','Spin',300],['flop','Flop',350],['bow','Bow',120],['point','Point & Laugh',400]].map(([id,name,cost])=>({id:'em_'+id,name,cost}));
 const byId=(list,id)=>list.find(i=>i.id===id)||list[0];
 const DEFAULT_BOTS=['Pickle','Bonk','Mabel','Zed','Toast','Fern','Gus','Noodle'];
 
@@ -242,7 +250,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const save=Object.assign({name:'',level:1,xp:0,gold:0,owned:[],hat:'hat_none',item:'it_none',rgb:[4,3,2],pick:'p_wood',bag:'b_sack',monster:'m_feral',
   settings:{look:5,arm:5,bob:true,sway:true,invert:false},bag_ores:{},bots:5,mode:'hunt',playAs:'gorilla',skill:'normal',roundLen:180,botNames:DEFAULT_BOTS.slice(),last:null},store.get('gorillahalls_v3',{}));
 if(!MONSTERS.some(m=>m.id===save.monster))save.monster='m_feral';
-for(const id of['p_wood','b_sack','hat_none','it_none','m_feral'])if(!save.owned.includes(id))save.owned.push(id);
+for(const id of['p_wood','b_sack','hat_none','it_none','m_feral','em_wave'])if(!save.owned.includes(id))save.owned.push(id);
 if(!save.name)save.name='Gorilla'+((Math.random()*900+100)|0);
 while(save.botNames.length<8)save.botNames.push(DEFAULT_BOTS[save.botNames.length]);
 save.settings=Object.assign({look:5,arm:5,bob:true,sway:true,invert:false,music:6,sfx:8,nugget:false,assist:isTouch},save.settings||{});
@@ -528,7 +536,7 @@ function makeGorilla(o){
   outline(g,.04);
   const parts={L:armL,R:armR,head};
   // animation: knuckle-walk stride with shoulder roll, idle breathing, held flailing, death fall
-  const anim=(t,sp,opt)=>{opt=opt||{};const a=clamp(sp/5,0,1),cyc=t*(5+sp*1.1);
+  const anim=(t,sp,opt)=>{opt=opt||{};body.rotation.y=0;if(opt.emote){if(opt.emote.id==='em_dance'){opt={dance:true};sp=0}else{emoteAnim(opt.emote,body,torso,parts);return}}const a=clamp(sp/5,0,1),cyc=t*(5+sp*1.1);
     if(opt.dead!==undefined){const k=clamp(opt.dead*2.2,0,1),e=1-Math.pow(1-k,3);body.rotation.x=-1.45*e;body.position.y=.12*e;body.rotation.z=.2*e;if(parts.L)parts.L.rotation.x=-1.2*e;if(parts.R)parts.R.rotation.x=-.4*e;if(opt.crushed)body.scale.y=Math.max(.3,1-k*.7);return}
     if(opt.down){body.rotation.x=-1.3+Math.sin(t*8)*.05;body.position.y=.1;if(parts.L)parts.L.rotation.x=-1.6+Math.sin(t*6)*.3;if(parts.R)parts.R.rotation.x=-1.4-Math.sin(t*6)*.3;return}
     body.scale.y=1;
@@ -543,6 +551,23 @@ function makeGorilla(o){
     if(hat.userData.spin)hat.userData.spin.rotation.y+=sp>0?.5:.05};
   return{g,body,torso,parts,anim,height:1.95};
 }
+
+// emote poses for a gorilla body; t is seconds since the emote started
+function emoteAnim(e,body,torso,parts){const t=e.t,k=Math.min(1,t*4),L=parts.L,R=parts.R,hd=parts.head,S=Math.sin;
+  body.position.set(0,0,0);body.rotation.set(0,0,0);body.scale.set(1,1,1);torso.scale.set(1,1,1);
+  for(const [p,s] of[[L,-1],[R,1]])if(p){p.rotation.set(0,0,s*.06);p.userData.fore.rotation.set(0,0,0)}if(hd)hd.rotation.set(0,0,0);
+  switch(e.id){
+    case 'em_wave':if(R){R.rotation.x=-2.9*k;R.rotation.z=.35+S(t*10)*.35*k;R.userData.fore.rotation.x=-.3+S(t*10)*.3}if(hd)hd.rotation.y=S(t*2)*.2;break;
+    case 'em_beat':body.position.y=Math.abs(S(t*7))*.06;if(hd)hd.rotation.x=-.4*k;torso.scale.setScalar(1+Math.abs(S(t*14))*.04);
+      if(L){L.rotation.x=-1.5*k;L.rotation.z=(.55+S(t*14)*.3)*k;L.userData.fore.rotation.x=-1.2*k}if(R){R.rotation.x=-1.5*k;R.rotation.z=(-.55+S(t*14)*.3)*k;R.userData.fore.rotation.x=-1.2*k}break;
+    case 'em_flex':body.position.y=.03*S(t*6);torso.scale.setScalar(1+.05*Math.abs(S(t*6)));
+      if(L){L.rotation.x=-1.4*k;L.rotation.z=-1.3*k;L.userData.fore.rotation.x=(-1.9+S(t*6)*.25)*k}if(R){R.rotation.x=-1.4*k;R.rotation.z=1.3*k;R.userData.fore.rotation.x=(-1.9+S(t*6)*.25)*k}break;
+    case 'em_laugh':body.rotation.x=(-.25+S(t*22)*.06)*k;if(hd)hd.rotation.x=-.5*k;if(L){L.rotation.x=-.6*k;L.rotation.z=.6*k;L.userData.fore.rotation.x=-1.2*k}if(R){R.rotation.x=-.6*k;R.rotation.z=-.6*k;R.userData.fore.rotation.x=-1.2*k}break;
+    case 'em_sit':body.position.y=-.32*k;body.rotation.x=-.2*k;if(L){L.rotation.x=-.9*k;L.userData.fore.rotation.x=-.6*k}if(R){R.rotation.x=-.9*k;R.userData.fore.rotation.x=-.6*k}if(hd)hd.rotation.y=S(t)*.3;break;
+    case 'em_spin':body.rotation.y=t*10;if(L)L.rotation.z=-1.4*k;if(R)R.rotation.z=1.4*k;break;
+    case 'em_flop':{const q=Math.min(1,t*3);body.rotation.x=-1.45*q;body.position.y=.12*q;if(L)L.rotation.x=-2.6+S(t*20)*.5;if(R)R.rotation.x=-2.6-S(t*20)*.5;break}
+    case 'em_bow':{const q=Math.min(1,t*2.5)*(t<2.8?1:Math.max(0,(3.6-t)/.8));body.rotation.x=.9*q;if(R){R.rotation.x=-.8*q;R.rotation.z=-.5*q}if(hd)hd.rotation.x=.3*q;break}
+    case 'em_point':body.rotation.x=(-.2+S(t*24)*.05)*k;if(R){R.rotation.x=-1.55*k;R.rotation.z=.1}if(L){L.rotation.x=-.6*k;L.rotation.z=.5*k;L.userData.fore.rotation.x=-1.2*k}if(hd)hd.rotation.x=-.3*k;break}}
 
 /* ================= monster gorillas ================= */
 // Rotting, blood-soaked gorillas. Each carries its own weapon and attack animation.
@@ -664,7 +689,7 @@ let edit=null;
 function KEYS(b,x,y,w){const rows=['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];const kw=(w-9*6)/10,kh=46;
   rows.forEach((r,ri)=>{const off=(10-r.length)*kw/2;[...r].forEach((ch,i)=>BTN(b,x+off+i*(kw+6),y+ri*(kh+6),kw,kh,ch,()=>typeKey(ch),{size:22}))});
   const yy=y+4*(kh+6);BTN(b,x,yy,w*.3,kh,'DELETE',()=>typeKey('DEL'),{size:20});BTN(b,x+w*.32,yy,w*.36,kh,'SPACE',()=>typeKey(' '),{size:20});BTN(b,x+w*.7,yy,w*.3,kh,'DONE',()=>typeKey('DONE'),{size:20,on:true})}
-function typeKey(k){if(!edit)return;let s=edit.get();if(k==='DONE'){edit=null;redrawAll();sfx.coin();return}if(k==='DEL')s=s.slice(0,-1);else if(s.length<edit.max)s+=s.length?k.toLowerCase():k;edit.set(s);sfx.tick();redrawAll()}
+function typeKey(k){if(!edit)return;let s=edit.get();if(k==='DONE'){const d=edit.done;edit=null;redrawAll();sfx.coin();if(d)d();return}if(k==='DEL')s=s.slice(0,-1);else if(s.length<edit.max)s+=s.length?k.toLowerCase():k;edit.set(s);sfx.tick();redrawAll()}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 let hoverBoard=null,hoverBtn=-1;
 function pickBoard(sx,sy){ndc.set(sx,sy);ray.setFromCamera(ndc,camera);ray.far=7;const hits=ray.intersectObjects(boards.map(b=>b.mesh),false);if(!hits.length||!hits[0].uv)return null;const b=hits[0].object.userData.board;
@@ -882,7 +907,7 @@ function decorateLobby(){
   });
   placeBoard(lb,w/2,2.3,w-iw,Math.PI);
   mannequin=new THREE.Group();mannequin.position.set(w/2-4.2,.48,w-1.6);mannequin.rotation.y=Math.PI;world.add(mannequin);pedestal(w/2-4.2,w-1.6,0x3fc1d4,.7);refreshMe();
-  const cb=makeBoard(6,4.6,drawControl);placeBoard(cb,w/2,2.45,iw,0);
+  const cb=makeBoard(6,4.6,drawControl);placeBoard(cb,w/2,2.45,iw,0);const svb=makeBoard(3.4,2.4,drawServers);placeBoard(svb,5.6,2.75,iw,0);net.boards=[cb,svb];
   const rb=makeBoard(3,2.2,(b,g)=>{HEAD(b,'LAST ROUND','','#bfb27a');const L=save.last;if(!L){T(b,30,140,0,'No rounds played yet.',28);T(b,30,190,0,'Start one on the big board.',24,'#bfb27a');return}
     T(b,30,120,0,L.title,34,L.win?'#7dff8a':'#ff7a66','left','d');T(b,30,170,0,`${L.map} · ${L.mode}`,22,'#bfb27a');L.rows.slice(0,8).forEach((r,i)=>{T(b,30,215+i*44,0,r[0],24,r[2]?'#ffe46b':'#f3ebb4');T(b,b.cw-30,215+i*44,0,r[1],22,'#bfb27a','right')})});
   placeBoard(rb,w/2-5.6,2.2,iw,0);
@@ -940,8 +965,11 @@ function npcSay(text){if(!npcBubble)return;const c=document.createElement('canva
   if(npcBubble.material.map)npcBubble.material.map.dispose();npcBubble.material.map=new THREE.CanvasTexture(c);npcBubble.material.needsUpdate=true;npcT=5}
 function refreshMe(){for(const host of[mannequin,mirror]){if(!host||!host.parent)continue;host.clear();const m=makeGorilla({fur:furColor(),hat:myHat(),item:myItem()});host.add(m.g);host.userData.m=m;const tg=nameTag((save.badge?'★ ':'')+save.name,save.badge?'#ffd54a':'#f3ebb4');tg.position.y=2.35;m.g.add(tg)}buildView()}
 function drawControl(b,g){
-  HEAD(b,'HUNT CONTROL','set up the round, then start','#e2452f');
-  if(voteState){T(b,30,120,0,'VOTE FOR A MAP',40,'#ffffff','left','d');T(b,b.cw-30,120,0,`${Math.max(0,Math.ceil(voteState.t))}s`,40,'#ffd54a','right');
+  if(isPublic()){drawPublicStatus(b,g);return}
+  HEAD(b,'HUNT CONTROL',net.room?'private · code '+net.code:'offline · you and bots','#e2452f');
+  if(net.room&&!amLobbyHost()){if(voteState){drawVote(b,g);return}const h=lobbyIds()[0];T(b,30,150,0,'PRIVATE SERVER · '+net.code,48,'#ffd54a','left','d');T(b,30,215,0,`Waiting for ${h?peerName(h):'the host'} to start the round.`,26,'#f3ebb4');T(b,30,262,0,'The host picks the bots, the mode and the round length.',22,'#bfb27a');return}
+  if(voteState){drawVote(b,g);return}
+  if(false){T(b,30,120,0,'VOTE FOR A MAP',40,'#ffffff','left','d');T(b,b.cw-30,120,0,`${Math.max(0,Math.ceil(voteState.t))}s`,40,'#ffd54a','right');
     voteState.opts.forEach((m,i)=>{const x=30+i*325;BTN(b,x,170,305,300,'',()=>{if(voteState.mine>=0)voteState.counts[voteState.mine]--;voteState.mine=i;voteState.counts[i]++},{on:voteState.mine===i});
       g.fillStyle=hex(THEMES[m.theme].fog);g.fillRect(x+12,182,281,150);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+110,220,85,70);
       T(b,x+152,365,0,m.name,30,voteState.mine===i?'#17150c':'#ffffff','center','d');T(b,x+152,420,0,`${voteState.counts[i]} votes`,26,voteState.mine===i?'#17150c':'#ffd54a','center')});
@@ -986,6 +1014,7 @@ function decorateMall(){
     placeBoard(tb,x,4.1,.25,0,0)});
   ['stone','gold','crystal','voidgem'].forEach((t,i)=>{const x=9.6+i*5.2,z=7.6;const g=makeOre(t);g.position.set(x,0,z);world.add(g);mallRocks.push({x,z,type:t,g,hp:ORES[t].hp,test:true});addSolid(x-.45,x+.45,z-.45,z+.45,0,.7,false)});
   // mirror: you, wearing whatever you are trying on
+  placeBoard(makeBoard(6,3.9,drawEmoteShop),w/2+8.5,2.5,w-WT/2-.03,Math.PI);
   mirror=new THREE.Group();mirror.position.set(w/2,.48,w-6);world.add(mirror);pedestal(w/2,w-6,0x3fc1d4,.7);
   const ms=textPlane(1.6,.4,[{t:'MIRROR · YOU',s:50,f:FD,w:400,c:'#17150c'}],{bg:'#3fc1d4'});ms.position.set(w/2,2.6,w-6);world.add(ms);
   for(const [x,z] of[[8,w-4],[w-8,w-4],[8,12],[w-8,12]]){world.add(mesh(G.cyl,lam(0x8a5a3a),.4,.6,.4,x,.3,z));const leaf=mesh(G.sphere,toon(0x3f8a3a),.7,.9,.7,x,1.2,z);outline(leaf,.03);world.add(leaf);addSolid(x-.4,x+.4,z-.4,z+.4,0,1.5,false)}
@@ -1039,9 +1068,9 @@ function decorateTraining(){
   addCrates(8,W-8,2);addCrates(W/2,W/2+4,3);addCrates(W/2+1.2,W/2+4,1);addBlock(W/2-6,W/2+2,4,.5,1.4,0x6b5a3a);addBlock(W/2+6,W/2-2,.5,4,1.4,0x6b5a3a);
   for(let i=0;i<5;i++){const b=makeBot('Dummy','survivor');b.tagText='DUMMY';b.dummy=true;const p=randomCell((x,y)=>y>0);b.x=p.x;b.z=p.z;actors.push(b);buildActorModel(b)}
 }
-function huntDef(map){
+function huntDef(map,seed){
   const t=MAPS.find(m=>m.id===map).theme;
-  return{M:10,C:7,H:4.6,theme:t,seed:(Math.random()*1e9)|0,
+  return{M:10,C:7,H:4.6,theme:t,seed:seed!=null?seed:(Math.random()*1e9)|0,
     edges(){for(let y=0;y<M;y++)for(let x=0;x<M;x++)for(const isE of[true,false]){if(isE&&x>=M-1)continue;if(!isE&&y>=M-1)continue;const arr=isE?east:south,i=idx(x,y);if(arr[i]!==1)continue;const r=R();if(r<.2)arr[i]=0;else if(r<.4)arr[i]=2;else if(r<.5)arr[i]=3}},
     decorate(){for(let y=0;y<M;y++)for(let x=0;x<M;x++){const r=R();const s=rpick(slotsOfCell(x,y));
         if(r<.2){s.used=true;addCrates(s.x,s.z,1+((R()*3)|0))}else if(t==='office'&&r<.55){s.used=true;addDesk(s.x,s.z,rpick([0,Math.PI/2]))}
@@ -1060,7 +1089,7 @@ const keys={};
 function clearActors(){for(const st of strands)world&&world.remove(st.m);strands=[];slowmo=0;renderer.domElement.style.filter='';for(const d of decoys)world&&world.remove(d.mdl.g);decoys=[];traps=[];pools=[];reveals=[];for(const a of actors)if(a.mdl&&world)world.remove(a.mdl.g);actors=[];for(const s of skitters)world&&world.remove(s.g);skitters=[];chunks=[];stand=null;player.holding=null;player.grabbedBy=null}
 function resetPlayerBody(){Object.assign(player,{invisT:0,frozenT:0,stunT:0,slowT:0,dashT:0,rushT:0,revT:0,downT:0,arms:2});$('blood').style.opacity=0}
 function travel(to){camProp=null;avatar=null;
-  const from=mode;clearActors();hunt.on=false;voteState=null;edit=null;
+  const from=mode;clearActors();hunt.on=false;hunt.rid=null;if(from==='hunt')net.coolT=6;player.specOnly=false;player.emote=null;voteState=null;edit=null;
   if(from==='mall'&&to!=='mall'){trial.hat=trial.item=trial.pick=null}
   const def=PLACE_DEFS[to];place={id:to,label:def.label,sub:def.sub};
   if(!(to==='training'&&player.role==='monster'))player.role='idle';
@@ -1077,28 +1106,6 @@ function setPlayerRole(role){player.role=role;if(role!=='monster'){player.invisT
 function trySpecies(id){player.monster=id;setPlayerRole('monster');const m=byId(MONSTERS,id);banner(m.name.toUpperCase(),'TRIAL · '+m.abName.toUpperCase()+' ON '+(isTouch?'POWER':'Q'),true,2400);sfx.growl(1)}
 
 /* ================= hunt rounds ================= */
-function startVote(){if(save.bots<1){toast('Add at least one bot','bad');return}const opts=[...MAPS].sort(()=>Math.random()-.5).slice(0,3);voteState={opts,counts:[0,0,0],mine:-1,t:8,botsVoted:0};redrawAll()}
-function updateVote(dt){const v=voteState;if(!v)return;const before=Math.ceil(v.t);v.t-=dt;
-  const want=Math.floor(clamp((8-v.t)/6,0,1)*save.bots);let changed=false;while(v.botsVoted<want){v.counts[(Math.random()*3)|0]++;v.botsVoted++;changed=true}
-  if(changed||Math.ceil(v.t)!==before)redrawAll();
-  if(v.t<=0){let best=0;for(let i=1;i<3;i++)if(v.counts[i]>v.counts[best]||(v.counts[i]===v.counts[best]&&i===v.mine))best=i;const map=v.opts[best];voteState=null;toast(map.name.toUpperCase()+' WINS THE VOTE','');startHunt(map.id)}}
-function startHunt(map){
-  clearActors();edit=null;
-  const def=huntDef(map),mp=MAPS.find(m=>m.id===map);place={id:'hunt',label:'HUNT',sub:mp.name.toUpperCase()};
-  buildPlace(def);mode='hunt';
-  Object.assign(hunt,{on:true,map:mp.name,mode:save.mode,time:save.roundLen,release:8,tags:0,startT:el,ending:0,pingT:30});reveals=[];
-  const n=save.bots;const pool=[...save.botNames,...DEFAULT_BOTS,'Rocco','Ivy','Moth','Pip','Olive','Biscuit','Waffles','Juniper'].filter((x,i,a)=>a.indexOf(x)===i&&!(save.ban||[]).includes(x));for(let i=0;i<n;i++)actors.push(makeBot(pool[i]||('Bot'+i),'survivor'));
-  const meMon=save.playAs==='monster'||(save.playAs==='random'&&Math.random()<1/(n+1));
-  const mCell=randomCell();const far=(x,y)=>Math.abs(centerOf(x)-mCell.x)+Math.abs(centerOf(y)-mCell.z)>C*3;
-  resetPlayerBody();Object.assign(player,{speedT:0,itemOn:false,holding:null,grabbedBy:null,y:0,vy:0,stam:100,abCd:0});
-  if(meMon){player.monster=save.monster;player.role='monster';player.x=mCell.x;player.z=mCell.z}
-  else{player.role='survivor';const m=pick(actors);m.role='monster';const p=randomCell(far);player.x=p.x;player.z=p.z}
-  for(const a of actors){if(a.role==='monster'){a.x=mCell.x+rand(-1,1);a.z=mCell.z+rand(-1,1);a.frozenT=hunt.release}else{const p=randomCell(far);a.x=p.x+rand(-1.5,1.5);a.z=p.z+rand(-1.5,1.5)}buildActorModel(a)}
-  player.frozenT=meMon?hunt.release:0;
-  buildView();setHudPlace();
-  if(meMon)banner('YOU ARE THE MONSTER',byId(MONSTERS,player.monster).name.toUpperCase()+' · RELEASED IN 8',true,3000);else banner('SURVIVE','THE MONSTER IS RELEASED IN 8 · RUN AND HIDE',false,3000);
-  netPlaceChanged();
-}
 // every 30 seconds everyone shows through the walls for a few seconds
 let reveals=[],horrorT=8;
 function reveal(){sfx.ping();flashScreen(.22,'#9ff0ff');toast('EVERYONE REVEALED','info');
@@ -1113,7 +1120,7 @@ function survivorsLeft(){let n=player.role==='survivor'?1:0;for(const a of actor
 
 /* ================= violence ================= */
 const weaponOf=a=>byId(MONSTERS,a.monster).weapon;
-function grab(mon,victim){if(victim.isDecoy){popDecoy(victim);return false}if(victim.grabbedBy||victim.role!=='survivor')return false;if(victim.isPlayer&&player.shieldT>0){toast('SHIELD','gold');return false}if(victim.isPlayer&&save.imm){if(!(mon.immT>0)){mon.immT=1.5;toast('IMMORTAL','gold')}return false}victim.grabbedBy=mon;mon.holding=victim;mon.grabT=0;mon.rips=0;victim.downT=0;
+function grab(mon,victim){if(victim.isDecoy){popDecoy(victim);return false}if(victim.grabbedBy||victim.role!=='survivor')return false;if(netIntercept(mon,victim))return false;if(victim.isPlayer&&player.shieldT>0){toast('SHIELD','gold');return false}if(victim.isPlayer&&save.imm){if(!(mon.immT>0)){mon.immT=1.5;toast('IMMORTAL','gold')}return false}victim.grabbedBy=mon;mon.holding=victim;mon.grabT=0;mon.rips=0;victim.downT=0;
   sfx.grab(victim.isPlayer||mon.isPlayer?1:vol(mon.x,mon.z));sfx.scream(victim.isPlayer?1:vol(victim.x,victim.z));if(victim.isPlayer){$('blood').style.opacity=.3;banner('GRABBED','',true,1200)}return true}
 let strands=[],slowmo=0;
 function cheesePull(victim,limb,close){const col=isNug()?0xffd23a:0xb8343e;const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,8),toon(col));m.userData.noOutline=true;world.add(m);
@@ -1125,7 +1132,7 @@ function updateStrands(dt){for(let i=strands.length-1;i>=0;i--){const st=strands
     if(st.t>.9||d>3.2){world.remove(st.m);if(st.a.parent)st.a.parent.remove(st.a);strands.splice(i,1);burst(_p1.x,_p1.y,_p1.z,BLOOD,6,2)}}
   if(slowmo>0){slowmo-=dt;if(slowmo<=0)renderer.domElement.style.filter=''}}
 function detach(obj,v,bleed){world.attach(obj);limbs.push({obj,vx:rand(-3,3),vy:rand(3,6),vz:rand(-3,3),sx:rand(-8,8),sz:rand(-8,8),bleed:bleed||.8})}
-function ripArm(victim,mon){burst(victim.x,1.3,victim.z,BLOOD,40,6);gibs(victim.x,1.3,victim.z,3);
+function ripArm(victim,mon){netFx('rip',victim,mon);burst(victim.x,1.3,victim.z,BLOOD,40,6);gibs(victim.x,1.3,victim.z,3);
   const v=Math.max(.5,victim.isPlayer||(mon&&mon.isPlayer)?1:vol(victim.x,victim.z));sfx.cheese(v);
   if(!victim.isPlayer){const p=victim.mdl.parts;const side=p.L?'L':p.R?'R':null;if(side){const a=p[side];p[side]=null;detach(a,v);cheesePull(victim,a,Math.hypot(victim.x-player.x,victim.z-player.z)<4);const lb=limbs[limbs.length-1];if(lb){lb.vx*=.35;lb.vz*=.35;lb.vy*=.6}victim.mdl.body.add(mesh(G.sphereLo,toon(0x7a0a0a),.17,.17,.17,side==='L'?-.56:.56,1.28,.16));victim.bleed=6}burst(victim.x,1.3,victim.z,BLOOD,14,4)}
   else{player.armsLost=(player.armsLost||0)+1;$('blood').style.opacity=.4;if(view){const s=player.armsLost===1?view.L:view.R;s.a.visible=false}burst(player.x,1.3,player.z,BLOOD,14,4)}
@@ -1148,7 +1155,7 @@ function knockDown(victim,t){if(victim.isPlayer&&save.imm)return;victim.downT=t;
 // one weapon hit from a monster
 function weaponHit(mon,victim){
   if(victim.isDecoy){popDecoy(victim);return}if(victim.isPlayer&&player.shieldT>0)return;
-  if(victim.role!=='survivor'||victim.grabbedBy)return;if(victim.isPlayer&&save.imm)return;
+  if(victim.role!=='survivor'||victim.grabbedBy)return;if(victim.isPlayer&&save.imm)return;if(netIntercept(mon,victim))return;
   if((mon.isPlayer?skinOf(player.monster):mon.skin)==='toy')sfx.squeaky();
   const w=weaponOf(mon);
   if(w==='claws'||w==='jaw'||w==='hook'){if(!mon.holding)grab(mon,victim)}
@@ -1167,7 +1174,7 @@ function finish(mon,victim,how){
   const pd=Math.hypot(victim.x-player.x,victim.z-player.z);if(victim.isPlayer||pd<3.5)screenBlood(victim.isPlayer?26:Math.round(18-pd*4));
   if(!victim.isPlayer){victim.crushed=how==='crush';victim.deadT=0;victim.y=0}
   if(mode==='training'){if(victim.dummy){victim.role='dead';setTimeout(()=>{if(mode!=='training'||!actors.includes(victim))return;const p=randomCell();victim.x=p.x;victim.z=p.z;victim.role='survivor';victim.arms=2;victim.crushed=false;buildActorModel(victim)},3000)}return}
-  hunt.tags++;const byName=mon.isPlayer?save.name:mon.name,vName=victim.isPlayer?save.name:victim.name;
+  netFx('kill',victim,mon,how);hunt.tags++;const byName=mon.isPlayer?save.name:mon.name,vName=victim.isPlayer?save.name:victim.name;
   if(mon.isPlayer){gainGold(15,'KILL');gainXp(20)}
   const convert=hunt.mode==='infection';
   if(victim.isPlayer){if(view){view.L.a.visible=view.R.a.visible=true}player.armsLost=0;flashScreen(.9,'#700');
@@ -1180,8 +1187,8 @@ function finish(mon,victim,how){
 }
 function throwVictim(mon){const v=mon.holding;if(!v)return;mon.holding=null;v.grabbedBy=null;const fx=mon.isPlayer?-Math.sin(player.yaw):Math.sin(mon.face),fz=mon.isPlayer?-Math.cos(player.yaw):Math.cos(mon.face);
   if(v.isPlayer){player.vx=fx*9;player.vz=fz*9;player.vy=4;$('blood').style.opacity=.3}else{v.vy=4;v.flingX=fx*7;v.flingZ=fz*7;v.stunT=1.4}sfx.dash()}
-function endHunt(winner){
-  if(!hunt.on)return;hunt.on=false;
+function endHunt(winner,fromNet){
+  if(!hunt.on)return;if(!hunt.host&&!fromNet&&net.room)return;if(hunt.host)emit('ev',{k:'end',rid:hunt.rid,winner});hunt.on=false;
   const pRole=player.role;let gold=0,xp=0;
   if(pRole==='survivor'){gold+=60;xp+=50}else if(pRole==='caught'){gold+=Math.floor((el-hunt.startT)/30)*8;xp+=15}
   if(pRole==='monster'&&winner==='monsters'){gold+=40;xp+=40}
@@ -1262,6 +1269,7 @@ function updatePlayer(dt){
   if(touch.move){f+=-touch.my;s+=touch.mx}
   if(player.stunT>0||player.frozenT>0||player.downT>0){f=0;s=0}
   const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
+  if(player.emote){player.emote.t+=dt;if(player.emote.t>EMOTE_LEN||len>.15||keys.Space||touch.jumpHeld||player.role==='monster')player.emote=null}
   const isMon=player.role==='monster';
   const wantRun=(!typing&&(keys.ShiftLeft||keys.ShiftRight))||touch.run||(touch.move&&len>.92);
   const running=wantRun&&len>.1&&!player.exhaust&&player.stam>0&&!player.climbing;
@@ -1370,12 +1378,14 @@ function mineHit(o){
     toast(`+1 ${info.name}`,'gold');gainXp(info.xp);setTimeout(()=>{if(mode==='mines')spawnOre()},20000)}
 }
 function spectate(){const alive=actors.filter(a=>a.role==='survivor'||a.role==='monster');if(!alive.includes(player.spec))player.spec=alive[0];const tgt=player.spec;if(!tgt)return;
-  const a=el*.3;camera.position.set(tgt.x+Math.cos(a)*4,3.2,tgt.z+Math.sin(a)*4);camera.lookAt(tgt.x,1,tgt.z);if(view)view.g.visible=false}
+  const bx=tgt.x-Math.sin(tgt.face)*3.4,bz=tgt.z-Math.cos(tgt.face)*3.4;camera.position.lerp(new THREE.Vector3(bx,(tgt.y||0)+2.7,bz),.12);camera.lookAt(tgt.x,(tgt.y||0)+1.2,tgt.z);if(view)view.g.visible=false}
+function cycleSpec(){const alive=actors.filter(a=>a.role==='survivor'||a.role==='monster');if(!alive.length)return;player.spec=alive[(alive.indexOf(player.spec)+1)%alive.length];sfx.tick()}
 
 /* ================= bots ================= */
 function updateActors(dt){
   for(const a of actors){
     a.pvx=((a.x-(a.lx??a.x))/Math.max(dt,1e-3))*.3+(a.pvx||0)*.7;a.pvz=((a.z-(a.lz??a.z))/Math.max(dt,1e-3))*.3+(a.pvz||0)*.7;a.lx=a.x;a.lz=a.z;
+    if(a.remote||a.puppet){netActorStep(a,dt);continue}
     a.t+=dt;for(const k of['slowT','stunT','speedT','invisT','rushT','frozenT','abCd','revT','downT','atkCd','immT','sawCd','roarT'])if(a[k]>0)a[k]=Math.max(0,a[k]-dt);
     if(a.role==='dead'){a.deadT+=dt;a.mdl.anim(a.t,0,{dead:a.deadT,crushed:a.crushed});a.mdl.g.position.set(a.x,0,a.z);continue}
     if(a.bleed>0){a.bleed-=dt;if(Math.random()<dt*8)burst(a.x,1.2,a.z,BLOOD,1,1)}
@@ -1385,7 +1395,7 @@ function updateActors(dt){
     if(a.holding)botHold(a,dt);
     else if(a.downT>0){}
     else if(a.stunT>0||a.frozenT>0){a.mdl.g.rotation.z=a.stunT>0?Math.sin(el*18)*.08:0}
-    else{a.mdl.g.rotation.z=0;if(a.role==='monster')sp=monsterAI(a,dt);else if(a.role==='survivor')sp=survivorAI(a,dt)}
+    else{a.mdl.g.rotation.z=0;if(a.netHoldT>0)a.netHoldT-=dt;else if(a.role==='monster')sp=monsterAI(a,dt);else if(a.role==='survivor')sp=survivorAI(a,dt)}
     if(a.dashT>0){a.dashT-=dt;a.x+=a.dashX*15*dt;a.z+=a.dashZ*15*dt;sp=8}
     if(a.flingX){a.x+=a.flingX*dt;a.z+=a.flingZ*dt;a.flingX*=Math.pow(.05,dt);a.flingZ*=Math.pow(.05,dt);if(Math.abs(a.flingX)<.2)a.flingX=a.flingZ=0}
     const c=resolveBody(a,.38);a.touch=a.touch||c.touch;a.nx=c.nx;a.nz=c.nz;
@@ -1396,7 +1406,7 @@ function updateActors(dt){
     a.touch=false;
     a.mdl.g.position.set(a.x,a.y,a.z);a.mdl.g.rotation.y=a.face;
     if(a.atkT>=0){a.atkT+=dt/.45;if(a.atkT>1)a.atkT=-1}
-    if(a.role==='monster')a.mdl.anim(a.t,sp,{atk:a.atkT>=0?a.atkT:undefined,holding:!!a.holding,bite:a.holding&&a.grabT>.6,rev:a.revT>0,roar:a.roarT>0});
+    if(a.role==='monster')a.mdl.anim(a.t,sp,{atk:a.atkT>=0?a.atkT:undefined,holding:!!a.holding||a.netHoldT>0,bite:a.holding&&a.grabT>.6,rev:a.revT>0,roar:a.roarT>0});
     else a.mdl.anim(a.t,sp,{air:!a.onGround&&a.vy>3,down:a.downT>0})
   }
 }
@@ -1410,7 +1420,7 @@ function botHold(a,dt){const v=a.holding;a.grabT+=dt;
   if(a.grabT>2.1)finish(a,v,'rip')}
 function threatsFor(a){const l=[];if(player.role==='monster'&&player.invisT<=0&&player.frozenT<=0)l.push(player);for(const b of actors)if(b.role==='monster'&&b!==a&&b.invisT<=0)l.push(b);return l}
 function preyFor(){const l=[];if(player.role==='survivor'&&!player.grabbedBy&&!(player.invisT>0)&&!(player.smokeT>0))l.push(player);for(const d of decoys)l.push(d);for(const b of actors)if(b.role==='survivor'&&!b.grabbedBy)l.push(b);return l}
-const skillMul=()=>save.skill==='easy'?.88:save.skill==='hard'?1.12:1;
+const skillMul=()=>{const k=mode==='hunt'&&hunt.skill||save.skill;return k==='easy'?.88:k==='hard'?1.12:1};
 function monsterAI(a,dt){
   const m=byId(MONSTERS,a.monster),w=m.weapon;const prey=preyFor();a.think-=dt;
   if(a.think<=0||!prey.includes(a.target)){a.think=.3;const dc=bfs(cellOf(a.x),cellOf(a.z));let best=null,bd=1e9;
@@ -1504,7 +1514,7 @@ function updateHud(){
   const sw=Math.round(player.stam)+'%';if(hc.sw!==sw){hc.sw=sw;$('hSt').style.width=sw}
   $('placard').classList.toggle('mon',player.role==='monster');
   if(mode==='hunt'){const t=Math.max(0,Math.ceil(hunt.time));setTxt('hTop',hunt.release>0?`RELEASE ${Math.ceil(hunt.release)}`:`${(t/60)|0}:${String(t%60).padStart(2,'0')}`);
-    setTxt('hSub',player.role==='monster'?'HUNT THEM DOWN':player.role==='caught'?'SPECTATING':`${survivorsLeft()} ALIVE`);
+    setTxt('hSub',player.role==='monster'?'HUNT THEM DOWN':player.role==='caught'?`SPECTATING ${player.spec?player.spec.name:''}${isTouch?'':' · CLICK: NEXT · L: LEAVE'}`:`${survivorsLeft()} ALIVE`);
     const rows=[{n:save.name,r:player.role,me:true},...actors.map(a=>({n:a.name,r:a.role}))];
     const html=rows.map(r=>`<li class="${r.me?'me':''} ${r.r==='monster'?'mon':''} ${r.r==='caught'||r.r==='dead'?'out':''}"><span>${esc(r.n)}</span><b>${r.r==='monster'?'MONSTER':r.r==='caught'||r.r==='dead'?'DEAD':'ALIVE'}</b></li>`).join('');
     if(hc.board!==html){hc.board=html;$('board').innerHTML=html}}
@@ -1519,38 +1529,273 @@ function updateHud(){
   $('hint').hidden=active||isTouch;$('armhint').hidden=!arm.active;
 }
 
-/* ================= optional live room ================= */
-const net={room:null,sendT:0,last:''};const remotes=new Map();
-// Online: inside claude.ai the page's room is used; on the public website a peer-to-peer room (Trystero over public Nostr relays) stands in with the same small interface.
-async function p2pRoom(){let T;try{if(!/^https?:$/.test(location.protocol))throw 0;T=await import(new URL('trystero.js',location.href).href)}catch(e){T=await import('https://cdn.jsdelivr.net/npm/trystero@0.26.0/+esm')}
-  const room=T.joinRoom({appId:'gorilla-hunt-public-lobby-v1'},'lobby');const st=room.makeAction('st');
-  const others=new Map(),subs=[];let mine={},snap=[],sentT=0,ok=false;
+/* ================= servers ================= */
+// PUBLIC: one shared lobby. A round starts by itself once 2+ players stand in the lobby; bots fill the empty slots, and a
+// player who walks into the lobby during a round takes over a living bot. PRIVATE: a code you share; the host gets the
+// HUNT CONTROL board and bots. OFFLINE (no connection): you and bots.
+// The player with the lowest id in the lobby runs the vote and starts rounds; the player who started a round runs its bots.
+const net={room:null,sendT:0,last:'',kind:'public',code:'',lib:null,base:null,pub:null,busy:false,rnd:null,rsAt:0,vote:null,emN:0,ui:'',codeDraft:'',bsT:0,rsT:0,swapT:0,coolT:0,uiT:0,asg:{},boards:[]};
+const remotes=new Map();
+const TOPICS=['ev','rs','bs'];
+const netMe=()=>(net.room&&net.room.myId)||'me';
+const isPublic=()=>net.kind==='public'&&!!net.room;
+function emit(t,d){if(net.room)try{net.room.emit(t,d)}catch(e){}}
+async function loadP2P(){try{if(!/^https?:$/.test(location.protocol))throw 0;return await import(new URL('trystero.js',location.href).href)}catch(e){return await import('https://cdn.jsdelivr.net/npm/trystero@0.26.0/+esm')}}
+// peer-to-peer room (Trystero over public Nostr relays) with the same small interface as the claude.ai room
+function p2pJoin(T,name){
+  const room=T.joinRoom({appId:'gorilla-hunt-public-lobby-v1'},name);const acts={};for(const t of['st',...TOPICS])acts[t]=room.makeAction(t);
+  const others=new Map(),subs=[],hand={};let mine={},snap=[],sentT=0,closed=false;
   const rebuild=()=>{snap=Object.freeze([{peer:T.selfId,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:mine,updatedAt:Date.now()},...[...others].filter(([,v])=>v.p).map(([id,v])=>({peer:id,by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:v.p,updatedAt:v.t}))])};
   const tell=(joined,left)=>{rebuild();for(const f of subs)try{f({peers:snap,joined,left,updated:[]})}catch(e){}};
-  room.onPeerJoin=id=>{ok=true;others.set(id,{p:null,t:Date.now()});try{st.send(mine,{target:id})}catch(e){}};
+  room.onPeerJoin=id=>{if(closed)return;others.set(id,{p:null,t:Date.now()});try{acts.st.send(mine,{target:id})}catch(e){}};
   room.onPeerLeave=id=>{const v=others.get(id);others.delete(id);if(v&&v.p)tell([],[{peer:id,presence:v.p}]);else rebuild()};
-  st.onMessage=(d,info)=>{const id=info&&info.peerId||info;if(!d||typeof d!=='object'||Array.isArray(d))return;const v=others.get(id)||{p:null,t:0};const first=!v.p;v.p=Object.freeze({...d});v.t=Date.now();others.set(id,v);if(first)tell([{peer:id,presence:v.p,isMe:false}],[]);else rebuild()};
-  setInterval(()=>{const now=Date.now();if(now-sentT>2000){sentT=now;try{st.send(mine)}catch(e){}}let gone=[];for(const[id,v]of others)if(v.p&&now-v.t>9000){others.delete(id);gone.push({peer:id,presence:v.p})}if(gone.length)tell([],gone)},1000);
+  acts.st.onMessage=(d,info)=>{const id=info&&info.peerId||info;if(closed||!d||typeof d!=='object'||Array.isArray(d))return;const v=others.get(id)||{p:null,t:0};const first=!v.p;v.p=Object.freeze({...d});v.t=Date.now();others.set(id,v);if(first)tell([{peer:id,presence:v.p,isMe:false}],[]);else rebuild()};
+  for(const t of TOPICS)acts[t].onMessage=(d,info)=>{if(closed)return;const id=info&&info.peerId||info;for(const f of(hand[t]||[]))try{f({topic:t,data:d,peer:id,isMe:false,sameTab:false})}catch(e){}};
+  const iv=setInterval(()=>{const now=Date.now();if(now-sentT>2000){sentT=now;try{acts.st.send(mine)}catch(e){}}const gone=[];for(const[id,v]of others)if(v.p&&now-v.t>9000){others.delete(id);gone.push({peer:id,presence:v.p})}if(gone.length)tell([],gone)},1000);
   rebuild();
-  return{presence:async p=>{mine={...mine,...p};sentT=Date.now();try{st.send(mine)}catch(e){}rebuild()},peers:()=>snap,onPeers:f=>{subs.push(f);return()=>{}},connected:()=>true,p2p:true}}
-(async()=>{let r=null;try{if(window.claude&&typeof window.claude.use==='function')r=await window.claude.use('room')}catch(e){}
-  if(!r)try{r=await p2pRoom()}catch(e){r=null}
-  if(r)net.room=r})();
-const placeKey=()=>mode==='hunt'?null:mode;
-function netPlaceChanged(){for(const r of remotes.values())if(world)world.remove(r.mdl.g);remotes.clear()}
+  return{myId:T.selfId,presence:async p=>{mine={...mine,...p};for(const k in mine)if(mine[k]===null)delete mine[k];sentT=Date.now();try{acts.st.send(mine)}catch(e){}rebuild()},
+    peers:()=>snap,onPeers:f=>{subs.push(f);return()=>{}},connected:()=>!closed,
+    emit:async(t,d)=>{if(closed||!acts[t])return;try{acts[t].send(d)}catch(e){}},on:(t,f)=>{(hand[t]=hand[t]||[]).push(f);return()=>{}},
+    leave:async()=>{closed=true;clearInterval(iv);try{room.leave()}catch(e){}}}}
+function wrapClaude(r){const w={presence:p=>r.presence(p).catch(()=>{}),peers:()=>r.peers(),onPeers:f=>r.onPeers(f,()=>{}),connected:()=>r.connected(),
+    emit:(t,d)=>r.emit(t,d).catch(()=>{}),on:(t,f)=>r.on(t,f,()=>{}),leave:()=>r.leave?r.leave().catch(()=>{}):Promise.resolve()};
+  Object.defineProperty(w,'myId',{get(){const me=r.peers().find(p=>p.isMe&&p.sameTab);return me?me.peer:null}});return w}
+function hookRoom(r){if(r.hooked)return;r.hooked=true;
+  r.on('ev',m=>{if(net.room===r&&!m.sameTab)try{onEv(m.data||{})}catch(e){}});
+  r.on('rs',m=>{if(net.room===r&&!m.sameTab)try{onRs(m.data||{},String(m.peer))}catch(e){}});
+  r.on('bs',m=>{if(net.room===r&&!m.sameTab)try{onBs(m.data||{})}catch(e){}});
+  r.onPeers(ch=>{if(net.room!==r)return;if(net.first===undefined)net.first=performance.now();if(performance.now()-net.first>3000)for(const p of ch.joined){if(p.isMe)continue;const n=safeStr((p.presence||{}).n,16);toast((n||'A player')+' joined','info')}})}
+async function joinServer(kind,code){if(net.busy)return;net.busy=true;
+  try{const old=net.room;net.room=null;
+    if(old){if(old===net.pub)old.presence({pl:null});else await old.leave()}
+    for(const r of remotes.values())if(world)world.remove(r.mdl.g);remotes.clear();
+    net.rnd=null;net.vote=null;net.last='';net.first=undefined;voteState=null;net.asg={};
+    let r=null;
+    if(net.base)r=kind==='public'?(net.pub||(net.pub=wrapClaude(net.base))):wrapClaude(await net.base.join('p-'+code.toLowerCase()));
+    else if(net.lib)r=p2pJoin(net.lib,kind==='public'?'lobby':'p-'+code.toLowerCase());
+    net.kind=kind;net.code=code;if(r)hookRoom(r);net.room=r;
+    if(mode==='hunt')travel('lobby');
+    toast(kind==='public'?(r?'PUBLIC SERVER':'OFFLINE · YOU AND BOTS'):'PRIVATE SERVER · CODE '+code,'info');
+  }catch(e){toast('Could not join that server','bad')}finally{net.busy=false;redrawAll()}}
+(async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const r=await window.claude.use('room');if(r)net.base=r}}catch(e){}
+  if(!net.base)try{net.lib=await loadP2P()}catch(e){}
+  joinServer('public','')})();
+const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=A[(Math.random()*A.length)|0];return s};
+const placeKey=()=>mode==='hunt'?(hunt.rid?'h:'+hunt.rid:null):mode;
+function netPlaceChanged(){for(const r of remotes.values())if(world)world.remove(r.mdl.g);remotes.clear();net.last=''}
 const safeStr=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').slice(0,n):'';
 const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
+function lobbyIds(){if(!net.room)return mode==='lobby'?['me']:[];const ids=[];for(const p of net.room.peers()){if(p.kind==='agent')continue;const pl=p.isMe&&p.sameTab?placeKey():(p.presence||{}).pl;if(pl==='lobby')ids.push(String(p.peer))}return ids.sort()}
+const roundElsewhere=()=>!!net.rnd&&Date.now()-net.rsAt<4500;
+function amLobbyHost(){if(mode!=='lobby')return false;return lobbyIds()[0]===netMe()}
+function onlineCount(){return net.room?net.room.peers().filter(p=>p.kind!=='agent').length:1}
+function peerName(id){if(id===netMe())return save.name;const p=net.room&&net.room.peers().find(q=>String(q.peer)===id);return p?safeStr((p.presence||{}).n,16)||'Gorilla':'Gorilla'}
+const botSlots=n=>isPublic()?Math.max(0,8-n):save.bots;
+// ---- rounds ----
+function cleanInfo(i){if(!i||typeof i!=='object')return null;const map=MAPS.find(m=>m.id===i.map);if(!map)return null;
+  const roster=(Array.isArray(i.roster)?i.roster:[]).slice(0,16).filter(r=>r&&typeof r.id==='string').map(r=>({id:r.id.slice(0,64),r:r.r==='monster'?'monster':'survivor'}));
+  const bots=(Array.isArray(i.bots)?i.bots:[]).slice(0,12).filter(b=>b&&typeof b.i==='number').map(b=>({i:b.i|0,n:safeStr(b.n,14)||'Bot',r:b.r==='monster'?'monster':'survivor',m:byId(MONSTERS,b.m).id,s:SKINS.some(x=>x.id===b.s)?b.s:'normal',f:clamp(num(b.f,0x5a3d2b)|0,0,0xffffff),h:byId(HATS,b.h).id,it:byId(ITEMS,b.it).id}));
+  const pos={};if(i.pos&&typeof i.pos==='object')for(const k of Object.keys(i.pos).slice(0,40)){const v=i.pos[k];if(Array.isArray(v))pos[k.slice(0,70)]=[num(v[0],5),num(v[1],5)]}
+  return{rid:safeStr(String(i.rid||''),16),host:safeStr(String(i.host||''),64),map:map.id,seed:num(i.seed,1)|0,mode:i.mode==='infection'?'infection':'hunt',len:clamp(num(i.len,180),60,600),skill:['easy','normal','hard'].includes(i.skill)?i.skill:'normal',roster,bots,pos,gone:(Array.isArray(i.gone)?i.gone:[]).slice(0,12).map(x=>x|0)}}
+function startVote(){
+  if(!isPublic()&&save.bots<1&&lobbyIds().length<2){toast('Add at least one bot','bad');return}
+  const opts=[...MAPS].sort(()=>Math.random()-.5).slice(0,3),dur=isPublic()?15:8;
+  net.vote={id:(Math.random()*1e9)|0,opts:opts.map(m=>m.id),bv:[0,0,0],bvn:0,dur};
+  voteState={opts,counts:[0,0,0],mine:-1,t:dur,id:net.vote.id,host:true};net.rsT=0;redrawAll()}
+function updateVote(dt){const v=voteState;if(!v)return;const before=Math.ceil(v.t);v.t-=dt;
+  if(!v.host){if(Date.now()-net.rsAt>3500){voteState=null;redrawAll();return}if(Math.ceil(v.t)!==before)redrawAll();return}
+  const nv=net.vote;if(!nv){voteState=null;return}const ids=lobbyIds();
+  if(isPublic()&&ids.length<2){voteState=null;net.vote=null;toast('Not enough players · waiting','bad');redrawAll();return}
+  const nb=botSlots(ids.length);const want=Math.floor(clamp((nv.dur-v.t)/(nv.dur-2),0,1)*nb);while(nv.bvn<want){nv.bv[(Math.random()*3)|0]++;nv.bvn++}
+  const c=nv.bv.slice();if(v.mine>=0)c[v.mine]++;
+  if(net.room)for(const p of net.room.peers()){if(p.isMe&&p.sameTab)continue;const vt=(p.presence||{}).vt;if(Array.isArray(vt)&&vt[0]===nv.id&&vt[1]>=0&&vt[1]<3&&ids.includes(String(p.peer)))c[vt[1]|0]++}
+  const changed=c.join()!==v.counts.join();v.counts=c;
+  net.rsT-=dt;if(net.rsT<=0){net.rsT=.5;emit('rs',{k:'vote',id:nv.id,opts:nv.opts,t:v.t,counts:c})}
+  if(changed||Math.ceil(v.t)!==before)redrawAll();
+  if(v.t<=0){let best=0;for(let i=1;i<3;i++)if(c[i]>c[best]||(c[i]===c[best]&&i===v.mine))best=i;const map=v.opts[best];voteState=null;net.vote=null;toast(map.name.toUpperCase()+' WINS THE VOTE','');startNetRound(map.id)}}
+function startNetRound(mapId){
+  const me=netMe();const ids=lobbyIds();if(!ids.includes(me))ids.push(me);
+  const nb=botSlots(ids.length);
+  const pool=[...save.botNames,...DEFAULT_BOTS,'Rocco','Ivy','Moth','Pip','Olive','Biscuit','Waffles','Juniper'].filter((x,i,a)=>a.indexOf(x)===i&&!(save.ban||[]).includes(x));
+  const bots=[];for(let i=0;i<nb;i++){const b=makeBot(pool[i]||('Bot'+i),'survivor');bots.push({i,n:b.name,r:'survivor',m:b.monster,s:b.skin,f:b.look.fur,h:b.look.hat,it:b.look.item})}
+  const roster=ids.map(id=>({id,r:'survivor'}));
+  if(isPublic())roster[(Math.random()*roster.length)|0].r='monster';
+  else{const meR=roster.find(r=>r.id===me),others=roster.filter(r=>r!==meR);
+    if(save.playAs==='monster')meR.r='monster';
+    else if(save.playAs==='random'){const k=(Math.random()*(roster.length+bots.length))|0;if(k<roster.length)roster[k].r='monster';else bots[k-roster.length].r='monster'}
+    else if(bots.length)pick(bots).r='monster';else if(others.length)pick(others).r='monster';else meR.r='monster'}
+  const info={rid:((Math.random()*1e9)|0).toString(36),host:me,map:mapId,seed:(Math.random()*1e9)|0,mode:isPublic()?'hunt':save.mode,len:isPublic()?180:save.roundLen,skill:isPublic()?'normal':save.skill,roster,bots,pos:null,gone:[]};
+  enterRound(info,null);emit('ev',{k:'start',info:hunt.info})}
+function startHunt(map){startNetRound(map||'halls')}
+function enterRound(info,join){camProp=null;avatar=null;
+  clearActors();edit=null;voteState=null;net.vote=null;
+  const mp=MAPS.find(m=>m.id===info.map);place={id:'hunt',label:'HUNT',sub:mp.name.toUpperCase()};
+  buildPlace(huntDef(info.map,info.seed));mode='hunt';reveals=[];net.rsAt=Date.now();
+  const me=netMe(),host=info.host===me;
+  Object.assign(hunt,{on:true,map:mp.name,mode:info.mode,time:join?join.time:info.len,release:join?join.release:8,tags:0,startT:el,ending:0,pingT:30,rid:info.rid,host,info,skill:info.skill});
+  if(host&&!info.pos){const pos={};const mc=randomCell();const far=(x,y)=>Math.abs(centerOf(x)-mc.x)+Math.abs(centerOf(y)-mc.z)>C*3;
+    const put=(key,r)=>{if(r==='monster')pos[key]=[+(mc.x+rand(-1,1)).toFixed(2),+(mc.z+rand(-1,1)).toFixed(2)];else{const p=randomCell(far);pos[key]=[+(p.x+rand(-1.2,1.2)).toFixed(2),+(p.z+rand(-1.2,1.2)).toFixed(2)]}};
+    for(const r of info.roster)put('p'+r.id,r.r);for(const b of info.bots)put('b'+b.i,b.r);info.pos=pos}
+  for(const b of info.bots){if((info.gone||[]).includes(b.i))continue;const a=makeBot(b.n,b.r);Object.assign(a,{bi:b.i,monster:b.m,skin:b.s,look:{fur:b.f,hat:b.h,item:b.it},puppet:!host});
+    const p=info.pos['b'+b.i]||[W/2,W/2];a.x=a.tx=p[0];a.z=a.tz=p[1];a.ty=0;if(a.role==='monster')a.frozenT=hunt.release;buildActorModel(a);actors.push(a)}
+  resetPlayerBody();Object.assign(player,{speedT:0,itemOn:false,holding:null,grabbedBy:null,y:0,vy:0,stam:100,abCd:0,emote:null,spec:null,specOnly:false,armsLost:0});
+  const mine=join?{r:join.r}:info.roster.find(r=>r.id===me)||{r:'spec'};
+  if(mine.r==='spec'){player.role='caught';player.specOnly=true;player.x=W/2;player.z=W/2}
+  else{player.role=mine.r;if(mine.r==='monster')player.monster=save.monster;const p=join&&join.x!=null?[join.x,join.z]:info.pos['p'+me]||[centerOf(0),centerOf(0)];player.x=clamp(p[0],1,W-1);player.z=clamp(p[1],1,W-1)}
+  player.frozenT=player.role==='monster'?hunt.release:0;
+  buildView();setHudPlace();
+  if(player.specOnly)banner('SPECTATING',mp.name.toUpperCase()+' · CLICK TO SWITCH PLAYER',false,2600);
+  else if(player.role==='monster')banner('YOU ARE THE MONSTER',byId(MONSTERS,player.monster).name.toUpperCase()+(hunt.release>0?' · RELEASED IN '+Math.ceil(hunt.release):''),true,3000);
+  else if(join)banner('YOU JOINED',`YOU TOOK A BOT'S PLACE · ${mp.name.toUpperCase()}`,false,2600);
+  else banner('SURVIVE','THE MONSTER IS RELEASED IN 8 · RUN AND HIDE',false,3000);
+  netPlaceChanged()}
+function joinSpectate(){if(!net.rnd){toast('No round to watch','bad');return}enterRound(net.rnd.info,{r:'spec',time:net.rnd.time,release:net.rnd.release})}
+const actorId=a=>!a?'':a.isPlayer?'p:'+netMe():a.remote?'p:'+a.peer:'b:'+a.bi;
+function actorById(id){if(id==='p:'+netMe())return player;if(id.startsWith('p:')){const pid=id.slice(2);return actors.find(a=>a.remote&&a.peer===pid)||null}if(id.startsWith('b:')){const i=+id.slice(2);return actors.find(a=>a.bi===i)||null}return null}
+// a hit on another player's body (or, from a non-host, on a bot) is sent to the game that owns that body
+function netIntercept(mon,victim){if(mode!=='hunt'||!net.room||!hunt.on)return false;
+  if(victim.remote){if(victim.hitCd>0)return true;victim.hitCd=.7;emit('ev',{k:'hit',rid:hunt.rid,to:victim.peer,by:actorId(mon),mx:+mon.x.toFixed(2),mz:+mon.z.toFixed(2)});if(!mon.isPlayer)mon.netHoldT=2.4;netHitSfx(mon);return true}
+  if(victim.puppet){if(victim.hitCd>0)return true;victim.hitCd=.5;emit('ev',{k:'hit',rid:hunt.rid,to:hunt.info.host,b:victim.bi,by:actorId(mon),mx:+mon.x.toFixed(2),mz:+mon.z.toFixed(2)});netHitSfx(mon);return true}
+  return false}
+function netHitSfx(mon){if(!mon.isPlayer)return;const w=weaponOf(mon);if(w==='chainsaw')sfx.saw(1);else if(w==='cleaver')sfx.chop(1);else if(w==='hammer')sfx.slam(1);else sfx.grab(1)}
+function netFx(t,victim,mon,how){if(mode!=='hunt'||!net.room||!hunt.rid)return;if(!(victim.isPlayer||(victim.bi!=null&&!victim.puppet)))return;
+  emit('ev',{k:'fx',rid:hunt.rid,t,x:+victim.x.toFixed(2),z:+victim.z.toFixed(2),how:how||'',by:actorId(mon),bn:mon?(mon.isPlayer?save.name:mon.name||''):'',vn:victim.isPlayer?save.name:victim.name||''})}
+function playFx(d){const x=num(d.x,0),z=num(d.z,0);const v=clamp(1-Math.hypot(x-player.x,z-player.z)/30,.1,1);const mine=d.by==='p:'+netMe();
+  if(d.t==='rip'){burst(x,1.3,z,BLOOD,40,6);gibs(x,1.3,z,3);if(mine)sfx.cheese(1);else sfx.squish(v)}
+  else if(d.t==='kill'){sfx.kill(v);burst(x,1.1,z,BLOOD,110,9);bloodPool(x,z,rand(3,4.2));gibs(x,1.1,z,12);for(let i=0;i<6;i++)addSplat(x+rand(-1.6,1.6),z+rand(-1.6,1.6),rand(.6,1.5));
+    toast(`${safeStr(d.bn,16)||'The monster'} killed ${safeStr(d.vn,16)||'someone'}`,'bad');if(mine){gainGold(15,'KILL');gainXp(20)}}}
+function applyHit(d){if(!hunt.on||hunt.release>0)return;const mon=actorById(String(d.by||''));if(!mon||mon===player||mon.role!=='monster')return;
+  let victim=null;if(d.b!=null){if(!hunt.host)return;victim=actors.find(a=>a.bi===d.b&&!a.puppet)}else victim=player;
+  if(!victim||victim.role!=='survivor'||victim.grabbedBy)return;const mx=num(d.mx,mon.x),mz=num(d.mz,mon.z);if(Math.hypot(mx-victim.x,mz-victim.z)>5)return;if(mon.remote){mon.x=mon.tx=mx;mon.z=mon.tz=mz}
+  weaponHit(mon,victim)}
+function onEv(d){
+  if(d.k==='start'){if(mode!=='lobby')return;const info=cleanInfo(d.info);if(!info||!info.roster.some(r=>r.id===netMe()))return;enterRound(info,null);return}
+  if(d.k==='swap'&&d.id===netMe()){if(mode!=='lobby')return;const info=cleanInfo(d.info);if(info)enterRound(info,{r:'survivor',x:num(d.x,5),z:num(d.z,5),time:num(d.time,120),release:num(d.release,0)});return}
+  if(mode!=='hunt'||d.rid!==hunt.rid)return;
+  if(d.k==='swap'){const a=actors.find(x=>x.puppet&&x.bi===d.b);if(a){world.remove(a.mdl.g);actors.splice(actors.indexOf(a),1)}toast(`A player took over ${safeStr(d.bn,14)||'a bot'}`,'info')}
+  else if(d.k==='hit'){if(d.to===netMe())applyHit(d)}
+  else if(d.k==='fx')playFx(d);
+  else if(d.k==='end'){if(!hunt.host)endHunt(d.winner==='monsters'?'monsters':'survivors',true)}}
+function onRs(d,from){net.rsAt=Date.now();
+  if(d.k==='vote'){net.rnd=null;if(mode!=='lobby')return;
+    if(voteState&&voteState.host){if(from<netMe()){voteState=null;net.vote=null}else return}
+    const opts=(Array.isArray(d.opts)?d.opts:[]).map(id=>MAPS.find(m=>m.id===id)).filter(Boolean);if(opts.length!==3)return;
+    const counts=[0,1,2].map(i=>clamp(num((d.counts||[])[i],0)|0,0,99));
+    if(!voteState||voteState.id!==d.id)voteState={opts,counts,mine:-1,t:num(d.t,10),id:d.id,host:false};else{voteState.counts=counts;voteState.t=num(d.t,voteState.t)}
+    redrawAll();return}
+  if(d.k==='round'){const info=cleanInfo(d.info);if(!info)return;net.rnd={info,time:num(d.time,0),release:num(d.release,0),players:num(d.players,0)|0};
+    if(voteState&&!voteState.host)voteState=null;
+    if(mode==='hunt'&&hunt.rid===info.rid&&!hunt.host){hunt.time=net.rnd.time;hunt.release=Math.max(0,net.rnd.release)}}}
+function onBs(d){if(mode!=='hunt'||d.rid!==hunt.rid||hunt.host||!Array.isArray(d.b))return;
+  for(const r of d.b){if(!Array.isArray(r))continue;const a=actors.find(x=>x.puppet&&x.bi===r[0]);if(!a)continue;
+    a.tx=clamp(num(r[1],a.x),0,W);a.ty=clamp(num(r[2],0),0,H);a.tz=clamp(num(r[3],a.z),0,W);a.tface=num(r[4],a.face);
+    const role=r[5]===1?'monster':r[5]===2?'dead':'survivor';const mm=MONSTERS[r[8]|0];
+    if(role!==a.role){if(role==='dead'){a.role='dead';a.deadT=0}else{a.role=role;if(mm)a.monster=mm.id;buildActorModel(a)}}
+    const f=r[6]|0;a.netHeld=!!(f&1);a.netDown=!!(f&2);a.netAtk=!!(f&4);a.netGrab=!!(f&8);setArms(a,r[7]|0)}}
+function setArms(a,n){const p=a.mdl&&a.mdl.parts;if(!p)return;if(n<2&&p.L)p.L.visible=false;if(n<1&&p.R)p.R.visible=false}
+function roundHostTick(dt){if(!(mode==='hunt'&&hunt.on&&hunt.host))return;
+  net.rsT-=dt;if(net.rsT<=0){net.rsT=1;let n=1;for(const a of actors)if(a.remote)n++;emit('rs',{k:'round',info:hunt.info,time:hunt.time,release:hunt.release,players:n})}
+  net.bsT-=dt;if(net.bsT<=0&&net.room){net.bsT=.1;const b=[];for(const a of actors){if(a.bi==null||a.puppet)continue;
+      b.push([a.bi,Math.round(a.x*20)/20,Math.round((a.y||0)*20)/20,Math.round(a.z*20)/20,Math.round(a.face*100)/100,a.role==='monster'?1:a.role==='dead'?2:0,(a.grabbedBy?1:0)|(a.downT>0?2:0)|(a.atkT>=0?4:0)|(a.holding||a.netHoldT>0?8:0),a.arms||0,MONSTERS.findIndex(m=>m.id===a.monster)])}
+    if(b.length)emit('bs',{rid:hunt.rid,b})}
+  net.swapT-=dt;if(net.swapT<=0){net.swapT=1;doSwaps();checkRoundEnd()}}
+function doSwaps(){if(!net.room||hunt.ending>0||!hunt.on)return;const inRound=new Set();for(const p of net.room.peers()){if((p.presence||{}).pl==='h:'+hunt.rid)inRound.add(String(p.peer))}
+  for(const id of lobbyIds()){if(id===netMe()||inRound.has(id)||hunt.info.roster.some(r=>r.id===id&&el-hunt.startT<8)||(net.asg[id]||0)>Date.now()-6000)continue;
+    const bot=actors.find(a=>a.bi!=null&&!a.puppet&&a.role==='survivor'&&!a.grabbedBy);if(!bot)break;
+    net.asg[id]=Date.now();const x=+bot.x.toFixed(2),z=+bot.z.toFixed(2);world.remove(bot.mdl.g);actors.splice(actors.indexOf(bot),1);hunt.info.gone.push(bot.bi);
+    emit('ev',{k:'swap',rid:hunt.rid,b:bot.bi,bn:bot.name,id,x,z,info:hunt.info,time:hunt.time,release:hunt.release});toast(`${peerName(id)} took over ${bot.name}`,'info')}}
+function checkRoundEnd(){if(!hunt.on||hunt.release>0||hunt.ending>0)return;let mons=player.role==='monster'?1:0;for(const a of actors)if(a.role==='monster')mons++;if(!mons){endHunt('survivors');return}if(survivorsLeft()===0)endHunt('monsters')}
+function hostTick(dt){roundHostTick(dt);
+  if(mode==='hunt'&&hunt.on&&!hunt.host&&net.room&&Date.now()-net.rsAt>7000){toast('The round host left','bad');endHunt('survivors',true)}
+  if(net.coolT>0)net.coolT-=dt;
+  if(isPublic()&&mode==='lobby'&&!voteState&&!(net.coolT>0)&&!roundElsewhere()&&amLobbyHost()&&lobbyIds().length>=2)startVote();
+  net.uiT-=dt;if(net.uiT<=0){net.uiT=1;if(mode==='lobby')for(const b of net.boards)redraw(b)}}
+// ---- other players' bodies ----
+function netActorStep(a,dt){a.t+=dt;for(const k of['hitCd','netHoldT','abCd','atkCd','stunT','frozenT','downT','invisT'])if(a[k]>0)a[k]=Math.max(0,a[k]-dt);
+  const k=Math.min(1,dt*12),ox=a.x,oz=a.z;if(a.tx!=null){a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;a.y+=((a.ty||0)-a.y)*k}if(a.tface!=null)a.face=lerpAngle(a.face,a.tface,k);
+  const sp=Math.min(12,Math.hypot(a.x-ox,a.z-oz)/Math.max(dt,1e-3));
+  if(a.holding)botHold(a,dt);
+  a.mdl.g.position.set(a.x,a.y,a.z);a.mdl.g.rotation.y=a.face;
+  if(a.role==='dead'){a.deadT+=dt;a.mdl.anim(a.t,0,{dead:a.deadT,crushed:a.crushed});a.mdl.g.position.y=0;return}
+  if(a.netHeld){a.mdl.anim(a.t,0,{held:true});return}
+  if(a.role==='monster'){if(a.netAtk&&!(a.atkT>=0))a.atkT=0;if(a.atkT>=0){a.atkT+=dt/.45;if(a.atkT>1)a.atkT=-1}a.mdl.anim(a.t,sp,{atk:a.atkT>=0?a.atkT:undefined,holding:!!a.holding||!!a.netGrab});return}
+  if(a.emote){a.emote.t+=dt;if(a.emote.t>EMOTE_LEN||sp>1.5)a.emote=null}
+  a.mdl.anim(a.t,sp,a.emote?{emote:a.emote}:{air:a.y>.4&&sp>.5,down:!!a.netDown})}
+function readEmote(o,em){if(!Array.isArray(em)||!EMOTES.some(e=>e.id===em[0])){return}if(o.emN!==em[1]){o.emN=em[1];if(o.emN!=null&&o.seenEm)o.emote={id:em[0],t:0};o.seenEm=true}}
+function syncProxies(){const key=placeKey();const seen=new Set();
+  for(const p of net.room.peers()){if(p.isMe&&p.sameTab)continue;const pr=p.presence||{};if(pr.pl!==key||!Array.isArray(pr.p)||pr.rr==='spec')continue;const pid=String(p.peer);seen.add(pid);
+    let a=actors.find(x=>x.remote&&x.peer===pid);
+    const role=pr.rr==='monster'?'monster':pr.rr==='caught'?'dead':'survivor';
+    const mid=byId(MONSTERS,pr.m).id,sk=SKINS.some(x=>x.id===pr.s)?pr.s:'normal';const name=safeStr(pr.n,16)||'Gorilla';
+    if(!a){a=makeBot(name,role);Object.assign(a,{remote:true,peer:pid,isBot:false,monster:mid,skin:sk,look:{fur:clamp(num(pr.c,0x5a3d2b)|0,0,0xffffff),hat:byId(HATS,pr.h).id,item:'it_none'},tagText:name});
+      a.x=a.tx=clamp(num(pr.p[0],W/2),0,W);a.z=a.tz=clamp(num(pr.p[2],W/2),0,W);a.y=a.ty=0;if(role==='dead')a.deadT=9;buildActorModel(a);actors.push(a)}
+    a.tx=clamp(num(pr.p[0],a.tx),0,W);a.ty=clamp(num(pr.p[1],0),0,H);a.tz=clamp(num(pr.p[2],a.tz),0,W);a.tface=num(pr.p[3],0)+Math.PI;
+    if(role!==a.role){if(role==='dead'){a.role='dead';a.deadT=0;a.crushed=false}else{a.role=role;a.monster=mid;a.skin=sk;buildActorModel(a)}}
+    else if(role==='monster'&&(a.monster!==mid||a.skin!==sk)){a.monster=mid;a.skin=sk;buildActorModel(a)}
+    a.netHeld=!!pr.gb;a.netDown=!!pr.dn;a.netAtk=!!pr.at;
+    if(pr.gb&&!a.grabbedBy)a.grabbedBy={netHeld:true,x:a.x,z:a.z,face:0};if(!pr.gb&&a.grabbedBy&&a.grabbedBy.netHeld)a.grabbedBy=null;
+    setArms(a,num(pr.ar,2));readEmote(a,pr.em)}
+  for(let i=actors.length-1;i>=0;i--){const a=actors[i];if(a.remote&&!seen.has(a.peer)){if(a.holding&&a.holding.grabbedBy===a)a.holding.grabbedBy=null;if(player.grabbedBy===a)player.grabbedBy=null;world.remove(a.mdl.g);actors.splice(i,1)}}}
 function netTick(dt){if(!net.room)return;
-  if(!net.hooked){net.hooked=true;try{net.room.onPeers(ch=>{if(net.first===undefined){net.first=performance.now()}if(performance.now()-net.first>3000)for(const p of ch.joined){if(p.isMe)continue;const n=safeStr((p.presence||{}).n,16);toast((n||'A player')+' joined','info')}},()=>{})}catch(e){}}
-  net.cntT=(net.cntT||0)-dt;if(net.cntT<=0){net.cntT=.5;const all=net.room.peers();const n=all.filter(p=>p.kind!=='agent').length;const o=$('hOnline');const on=net.room.connected()&&n>0;o.hidden=!on;if(on)o.textContent='● '+n+' ONLINE'}
-  net.sendT-=dt;if(net.sendT<=0){net.sendT=.1;const pl={v:3,pl:placeKey(),n:(save.badge?'★ ':'')+save.name,l:save.level,c:furColor(),h:save.hat,r:player.role==='monster'?1:0,m:player.monster,s:skinOf(player.monster),p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl).catch(()=>{})}}
+  net.sendT-=dt;if(net.sendT<=0){net.sendT=.1;
+    const pl={v:4,pl:placeKey(),n:(save.badge?'★ ':'')+save.name,l:save.level,c:furColor(),h:save.hat,r:player.role==='monster'?1:0,m:player.monster,s:skinOf(player.monster),
+      rr:player.specOnly?'spec':player.role,gb:player.grabbedBy?1:0,dn:player.downT>0?1:0,at:player.swingT>=0?1:0,ar:player.arms==null?2:player.arms,
+      em:player.emote?[player.emote.id,player.emote.n]:null,vt:voteState&&!voteState.host&&voteState.mine>=0?[voteState.id,voteState.mine]:null,
+      p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};
+    const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl)}}
+  net.cntT=(net.cntT||0)-dt;if(net.cntT<=0){net.cntT=.5;const n=onlineCount();const o=$('hOnline');const on=net.room.connected()&&n>0;o.hidden=!on;if(on)o.textContent=(net.kind==='public'?'● ':'🔒 '+net.code+' · ')+n+' ONLINE'}
+  if(mode==='hunt'){if(hunt.rid)syncProxies();return}
   const seen=new Set();
   for(const p of net.room.peers()){if(p.isMe&&p.sameTab)continue;const pr=p.presence||{};if(!pr.pl||pr.pl!==placeKey()||!Array.isArray(pr.p))continue;seen.add(p.peer);
     let r=remotes.get(p.peer);const name=safeStr(pr.n,14)||'Gorilla';const col=clamp(num(pr.c,0x5a3d2b)|0,0,0xffffff);const isMon=pr.r===1&&MONSTERS.some(m=>m.id===pr.m);const mid=isMon?pr.m:'';const sk=isMon&&SKINS.some(x=>x.id===pr.s)?pr.s:'normal';const look=[col,pr.h,name,mid,sk,isNug()].join('|');
-    if(!r||r.look!==look){if(r)world.remove(r.mdl.g);const mdl=isNug()?(isMon?makeNuggetRex(mid):makeNugget({fur:0,hat:byId(HATS,pr.h).id})):isMon?makeMonster(mid,sk):makeGorilla({fur:col,hat:byId(HATS,pr.h).id});const tg=nameTag(name+' · LV'+(num(pr.l,1)|0),isMon?'#ff8a7a':'#9ff0a8');tg.position.y=(mdl.height||1.95)+.35;mdl.g.add(tg);world.add(mdl.g);r={mdl,look,mon:isMon,x:num(pr.p[0],0),y:num(pr.p[1],0),z:num(pr.p[2],0),face:0,t:0};remotes.set(p.peer,r)}
+    if(!r||r.look!==look){if(r)world.remove(r.mdl.g);const mdl=isNug()?(isMon?makeNuggetRex(mid):makeNugget({fur:0,hat:byId(HATS,pr.h).id})):isMon?makeMonster(mid,sk):makeGorilla({fur:col,hat:byId(HATS,pr.h).id});const tg=nameTag(name+' · LV'+(num(pr.l,1)|0),isMon?'#ff8a7a':'#9ff0a8');tg.position.y=(mdl.height||1.95)+.35;mdl.g.add(tg);world.add(mdl.g);r={mdl,look,mon:isMon,x:num(pr.p[0],0),y:num(pr.p[1],0),z:num(pr.p[2],0),face:0,t:0,emN:r?r.emN:undefined,seenEm:r?r.seenEm:false};remotes.set(p.peer,r)}
     const k=Math.min(1,dt*10),ox=r.x,oz=r.z;r.x+=(clamp(num(pr.p[0],r.x),0,W)-r.x)*k;r.z+=(clamp(num(pr.p[2],r.z),0,W)-r.z)*k;r.y+=(clamp(num(pr.p[1],0),0,H)-r.y)*k;r.face=lerpAngle(r.face,num(pr.p[3],0)+Math.PI,k);r.t+=dt;
-    r.mdl.g.position.set(r.x,r.y,r.z);r.mdl.g.rotation.y=r.face;r.mdl.anim(r.t,Math.min(12,Math.hypot(r.x-ox,r.z-oz)/Math.max(dt,1e-3)))}
+    readEmote(r,pr.em);const sp=Math.min(12,Math.hypot(r.x-ox,r.z-oz)/Math.max(dt,1e-3));if(r.emote){r.emote.t+=dt;if(r.emote.t>EMOTE_LEN||sp>1.5||r.mon)r.emote=null}
+    r.mdl.g.position.set(r.x,r.y,r.z);r.mdl.g.rotation.y=r.face;r.mdl.anim(r.t,r.emote?0:sp,r.emote?{emote:r.emote}:undefined)}
   for(const [k,r] of remotes)if(!seen.has(k)){world.remove(r.mdl.g);remotes.delete(k)}}
+// ---- emotes ----
+const EMOTE_LEN=3.6;
+function playEmote(id){const e=EMOTES.find(x=>x.id===id);if(!e)return;if(!has(id)&&mode!=='mall'){toast('Buy it at the Mall first','bad');return}
+  if(player.role==='monster'||player.role==='caught'||player.grabbedBy){toast('No emotes right now','bad');return}
+  net.emN++;player.emote={id,t:0,n:net.emN};emoteBar(false);sfx.tick()}
+function emoteBar(show){const b=$('emoteBar');if(show===undefined)show=b.hidden;
+  if(show){const own=EMOTES.filter(e=>has(e.id));b.innerHTML=own.map(e=>`<button data-em="${e.id}">${esc(e.name)}</button>`).join('')+'<button data-em="" class="x">✕</button>';b.hidden=false;if(document.pointerLockElement)document.exitPointerLock()}
+  else b.hidden=true}
+// ---- lobby boards ----
+function drawServers(b,g){HEAD(b,'SERVERS',net.room?(net.kind==='public'?'public':'private · '+net.code):'offline','#7fb8ff');
+  if(edit&&edit.label==='code'){T(b,30,122,0,'TYPE THE CODE: '+net.codeDraft+'_',34,'#ffffff');KEYS(b,30,160,964);return}
+  const n=onlineCount();
+  if(!net.room){T(b,30,130,0,'NO CONNECTION',40,'#ff7a66','left','d');T(b,30,182,0,'You can still play with bots on the HUNT CONTROL board.',20,'#bfb27a')}
+  else if(net.kind==='public'){T(b,30,130,0,'PUBLIC SERVER',44,'#7dff8a','left','d');T(b,30,182,0,`${n} online · everyone shares this lobby`,22,'#f3ebb4')}
+  else{T(b,30,130,0,'PRIVATE · '+net.code,44,'#ffd54a','left','d');T(b,30,182,0,`${n} here · friends join with code ${net.code}`,22,'#f3ebb4')}
+  BTN(b,30,226,964,84,'PUBLIC SERVER',()=>{if(net.kind!=='public')joinServer('public','')},{on:net.kind==='public',size:30,color:'#7dff8a'});
+  BTN(b,30,326,474,84,'NEW PRIVATE',()=>{joinServer('private',newCode())},{size:26});
+  BTN(b,520,326,474,84,'JOIN WITH CODE',()=>{net.codeDraft='';edit={label:'code',max:4,get:()=>net.codeDraft,set:s=>{net.codeDraft=s.toUpperCase().replace(/[^A-Z0-9]/g,'')},done:()=>{if(net.codeDraft.length>=3)joinServer('private',net.codeDraft)}}},{size:26});
+  T(b,30,470,0,'Private servers have bots and the HUNT CONTROL board.',19,'#bfb27a');T(b,30,505,0,'Public rounds start by themselves when 2+ players are here.',19,'#bfb27a');
+  T(b,30,540,0,'A player who joins takes a bot\'s place.',19,'#bfb27a')}
+function drawPublicStatus(b,g){
+  HEAD(b,'PUBLIC SERVER',`${onlineCount()} online`,'#7dff8a');
+  if(voteState){drawVote(b,g);return}
+  const ids=lobbyIds();
+  if(roundElsewhere()&&net.rnd){const r=net.rnd,mp=MAPS.find(m=>m.id===r.info.map),t=Math.max(0,Math.ceil(r.time));
+    T(b,30,140,0,'ROUND IN PROGRESS',52,'#ff6b4a','left','d');T(b,30,200,0,`${mp?mp.name:''} · ${(t/60)|0}:${String(t%60).padStart(2,'0')} left · ${r.players} players`,26,'#f3ebb4');
+    T(b,30,250,0,'You join by taking a bot\'s place when one is free.',22,'#bfb27a');
+    BTN(b,30,300,964,100,'SPECTATE',joinSpectate,{on:true,size:38,color:'#3fc1d4'});return}
+  T(b,30,150,0,ids.length<2?'WAITING FOR PLAYERS':'GET READY',58,'#ffffff','left','d');
+  T(b,30,220,0,`${ids.length} / 2 players in the lobby`,30,ids.length<2?'#ffd54a':'#7dff8a');
+  T(b,30,280,0,'The round starts by itself when 2 players are here.',22,'#bfb27a');T(b,30,316,0,'Bots fill the other spots. Send your friends the link!',22,'#bfb27a');
+  ids.slice(0,8).forEach((id,i)=>{const col=i%2,row=(i/2)|0;g.fillStyle='#2b2618';g.fillRect(30+col*490,370+row*62,474,52);T(b,48+col*490,396+row*62,0,peerName(id)+(id===netMe()?' (you)':''),24,id===netMe()?'#ffd54a':'#f3ebb4')});
+  T(b,30,b.ch-30,0,'Want bots and your own settings? Make a private server on the blue board.',18,'#bfb27a')}
+function drawVote(b,g){T(b,30,120,0,'VOTE FOR A MAP',40,'#ffffff','left','d');T(b,b.cw-30,120,0,`${Math.max(0,Math.ceil(voteState.t))}s`,40,'#ffd54a','right');
+  voteState.opts.forEach((m,i)=>{const x=30+i*325;BTN(b,x,170,305,300,'',()=>{if(voteState.mine>=0)voteState.counts[voteState.mine]--;voteState.mine=i;voteState.counts[i]++},{on:voteState.mine===i});
+    g.fillStyle=hex(THEMES[m.theme].fog);g.fillRect(x+12,182,281,150);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+110,220,85,70);
+    T(b,x+152,365,0,m.name,30,voteState.mine===i?'#17150c':'#ffffff','center','d');T(b,x+152,420,0,`${voteState.counts[i]} votes`,26,voteState.mine===i?'#17150c':'#ffd54a','center')});
+  T(b,30,b.ch-40,0,'Point at a map and click to vote. Bots are voting too.',20,'#bfb27a')}
+function drawEmoteShop(b,g){HEAD(b,'EMOTES',isTouch?'use: EMOTE button':'use: press B','#ff7ad9');
+  EMOTES.forEach((e,i)=>{const col=i%2,row=(i/2)|0,x=24+col*500,y=88+row*108,own=has(e.id);
+    g.fillStyle='#211d10';g.fillRect(x,y,484,96);T(b,x+16,y+32,0,e.name.toUpperCase(),e.name.length>10?20:28,'#ffffff','left','d');T(b,x+16,y+72,0,own?'OWNED':`${e.cost} gold`,20,own?'#7dff8a':'#ffd54a');
+    BTN(b,x+214,y+22,120,54,'TRY',()=>playEmote(e.id),{size:20});
+    BTN(b,x+344,y+22,124,54,own?'✓':'BUY',()=>{if(own)return;if(save.gold<e.cost){toast(`Need ${e.cost-save.gold} more gold`,'bad');sfx.deny();return}save.gold-=e.cost;save.owned.push(e.id);persist();sfx.sell();toast('Bought '+e.name,'gold')},{on:own,size:20,color:'#7dff8a'})})}
 
 /* ================= video camera ================= */
 // 0 = first person, 1 = view from a camera you placed, 2 = follow camera behind you. Your gorilla body shows in camera views.
@@ -1564,20 +1809,24 @@ function cycleCam(){if(camMode===0&&!camSpot&&false){}camMode=(camMode+1)%3;if(c
   toast(['FIRST PERSON','PLACED CAMERA','FOLLOW CAMERA'][camMode],'info');$('camTag').hidden=camMode===0;$('tCam').textContent=['CAM','CAM 1','CAM 2'][camMode];redrawAll()}
 function setClean(v){clean=v;document.body.classList.toggle('clean',v);redrawAll()}
 function updateCam(dt){
-  if(camMode===0||player.role==='caught'){if(avatar)avatar.g.visible=false;if(camProp)camProp.visible=true;return camera}
+  const emCam=camMode===0&&!!player.emote&&player.role!=='caught';
+  if((camMode===0&&!emCam)||player.role==='caught'){if(avatar)avatar.g.visible=false;if(camProp)camProp.visible=true;return camera}
   const key=isNug()+'|'+player.role+'|'+player.monster+'|'+skinOf(player.monster)+'|'+furColor()+'|'+myHat()+'|'+myItem()+'|'+save.name+'|'+save.badge;
   if(!avatar||avatarKey!==key||!avatar.g.parent){if(avatar&&avatar.g.parent)avatar.g.parent.remove(avatar.g);avatarKey=key;avatar=isNug()?(player.role==='monster'?makeNuggetRex(player.monster):makeNugget({fur:0,hat:myHat()})):player.role==='monster'?makeMonster(player.monster,skinOf(player.monster)):makeGorilla({fur:furColor(),hat:myHat(),item:myItem()});
     const tg=nameTag((save.badge?'★ ':'')+save.name,save.badge?'#ffd54a':'#f3ebb4');tg.position.y=(avatar.height||1.9)+.35;avatar.g.add(tg);world.add(avatar.g)}
   avatar.g.visible=!player.disguise;avatar.g.position.set(player.x,player.y,player.z);avatar.g.rotation.y=player.yaw+Math.PI;
-  const sp=Math.hypot(player.vx,player.vz);if(player.role==='monster')avatar.anim(el,sp,{atk:player.swingT>=0?player.swingT/.38:undefined,holding:!!player.holding});else avatar.anim(el,sp,{air:!player.onGround&&player.vy>3,down:player.downT>0});
+  const sp=Math.hypot(player.vx,player.vz);if(player.role==='monster')avatar.anim(el,sp,{atk:player.swingT>=0?player.swingT/.38:undefined,holding:!!player.holding});else avatar.anim(el,player.emote?0:sp,player.emote?{emote:player.emote}:{air:!player.onGround&&player.vy>3,down:player.downT>0});
   cineCam.aspect=camera.aspect;cineCam.updateProjectionMatrix();
   if(camProp)camProp.visible=camMode!==1;
-  if(camMode===1&&camSpot){cineCam.position.set(camSpot.x,camSpot.y,camSpot.z);cineCam.rotation.set(camSpot.pitch,camSpot.yaw,0)}
+  if(emCam){const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);cineCam.position.set(player.x+fx*3.4,player.y+2.1,player.z+fz*3.4);cineCam.lookAt(player.x,player.y+1.2,player.z)}
+  else if(camMode===1&&camSpot){cineCam.position.set(camSpot.x,camSpot.y,camSpot.z);cineCam.rotation.set(camSpot.pitch,camSpot.yaw,0)}
   else{const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);const tx=player.x-fx*3.6,tz=player.z-fz*3.6;const c={x:tx,z:tz};
     const d=resolveBody({x:tx,z:tz,y:player.y+1},.3);cineCam.position.lerp(new THREE.Vector3(c.x,player.y+2.6,c.z),Math.min(1,dt*6));cineCam.lookAt(player.x,player.y+1.4,player.z)}
   return cineCam}
 $('tHelp').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();$('helpBox').hidden=false},{passive:false});
 $('helpClose').addEventListener('click',()=>{$('helpBox').hidden=true});
+$('emoteBar').addEventListener('click',e=>{const t=e.target.closest('[data-em]');if(!t)return;e.stopPropagation();const id=t.dataset.em;if(id)playEmote(id);else emoteBar(false);if(!isTouch)lockPointer()});
+$('tEmote').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(!active)activate();emoteBar()},{passive:false});
 $('tCam').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(!active)activate();cycleCam()},{passive:false});
 
 /* ================= z ================= */
@@ -1638,10 +1887,12 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyC'&&!e.repeat)placeCam();
   if(e.code==='KeyV'&&!e.repeat)cycleCam();
   if(e.code==='KeyH'&&!e.repeat)setClean(!clean);
+  if(e.code==='KeyB'&&!e.repeat)emoteBar();
+  if(e.code==='KeyL'&&!e.repeat&&mode==='hunt'&&player.role==='caught')travel('lobby');
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;arm.active=false});
-function click(){if(hoverBtn>=0&&!player.holding){pressBoard({b:hoverBoard,i:hoverBtn});return}player.swingQ=true;clearTimeout(click.t);click.t=setTimeout(()=>player.swingQ=false,700)}
+function click(){if(mode==='hunt'&&player.role==='caught'){cycleSpec();return}if(hoverBtn>=0&&!player.holding){pressBoard({b:hoverBoard,i:hoverBtn});return}player.swingQ=true;clearTimeout(click.t);click.t=setTimeout(()=>player.swingQ=false,700)}
 // mouse: quick click = auto swing; hold + move = you move the arm yourself
 let mdown=null,dragLook=null;
 cv.addEventListener('mousedown',e=>{if(isTouch)return;activate();
@@ -1699,11 +1950,11 @@ function loop(now){
   if(mode==='lobby'){if(mannequin&&mannequin.userData.m)mannequin.userData.m.anim(el,0);if(npc){npc.anim(el,0);npc.parts.head.rotation.y=Math.atan2(player.x-npc.g.position.x,player.z-npc.g.position.z)-npc.g.rotation.y;npc.parts.head.rotation.y=clamp(npc.parts.head.rotation.y,-.9,.9);npcT-=dt;if(npcT<=0){npcLine=(npcLine+1)%NPC_LINES.length;npcSay(NPC_LINES[npcLine])}}}
   for(const p of portals)p.mesh.material.opacity=.7+Math.sin(el*3)*.15;
   hoverT-=dt;if(hoverT<=0){hoverT=.05;updateHover()}
-  updateItems(dt);updatePrompt();netTick(dt);updateChunks(dt);updateDust(dt,el);updateHud();
+  updateItems(dt);updatePrompt();netTick(dt);hostTick(dt);updateChunks(dt);updateDust(dt,el);updateHud();
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};

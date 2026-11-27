@@ -6,7 +6,7 @@
 <meta name="description" content="Gorilla Hunt: a free 3D horror game for PC and phone. Play online in one big public lobby.">
 <meta property="og:title" content="Gorilla Hunt">
 <meta property="og:description" content="Free 3D horror game. Monster gorillas hunt you. Play online with friends.">
-<meta property="og:image" content="art.jpg">
+<meta property="og:image" content="thumbnail.jpg">
 <link rel="icon" href="icon.png">
 <title>Gorilla Hunt</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -64,26 +64,76 @@ kbd{font-family:var(--fm);font-size:12px;background:#2b2618;border:1px solid var
 .monsters b{display:block;font-family:var(--fd);font-weight:400;font-size:16px}
 .monsters span{font-size:13px;color:var(--muted)}
 footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+
+.nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding-top:16px}
+.nav b{font-family:var(--fd);font-weight:400;font-size:20px;color:var(--mustard)}
+.nav nav{display:flex;flex-wrap:wrap;gap:14px;font-family:var(--fm);font-size:13px}
+.nav a{text-decoration:none;color:var(--muted)}.nav a:hover{color:var(--ink)}
+.banner{margin:0;border:3px solid #000;box-shadow:0 30px 80px -24px rgba(200,38,26,.55)}
+.banner img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.xmas{position:relative;overflow:hidden;border:3px solid #1f6b35;background:linear-gradient(160deg,#0e2414,#160b0b 70%);padding:28px 22px;box-shadow:0 0 0 1px #000}
+.xmas h2{color:#f4f1e6;font-size:clamp(28px,5vw,44px);line-height:1;margin:6px 0 10px}
+.xmas h2 span{color:#e5322a}
+.xmas .when{font-family:var(--fm);font-size:13px;letter-spacing:.18em;color:#9fe3a8;text-transform:uppercase}
+.count{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}
+.count div{min-width:76px;text-align:center;background:#000;border:2px solid #1f6b35;padding:8px 10px}
+.count b{display:block;font-family:var(--fd);font-weight:400;font-size:32px;color:#f4f1e6}
+.count small{font-family:var(--fm);font-size:11px;color:#9fe3a8;letter-spacing:.12em}
+.teasers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.teasers div{background:rgba(0,0,0,.45);border:1px dashed #3d6b45;padding:12px 14px}
+.teasers b{display:block;font-family:var(--fd);font-weight:400;font-size:17px;color:#f4f1e6}
+.teasers span{font-size:13px;color:#c9c3a6}
+.teasers i{display:inline-block;margin-top:8px;font-style:normal;font-family:var(--fm);font-size:11px;color:#e5322a;border:1px solid #e5322a;padding:1px 6px}
+.snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#fff 1px,transparent 1.5px);background-size:60px 60px,90px 90px;background-position:0 0,30px 45px;opacity:.18;animation:fall 12s linear infinite}
+@keyframes fall{to{background-position:0 600px,30px 945px}}
+@media (prefers-reduced-motion:reduce){.snow{animation:none}}
+.log{display:grid;gap:12px}
+.log article{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--mustard);padding:16px 18px}
+.log article.new{border-left-color:var(--blood)}
+.log h3{margin:0 0 2px;font-family:var(--fd);font-weight:400;font-size:20px;color:var(--ink)}
+.log time{font-family:var(--fm);font-size:12px;color:var(--muted)}
+.log ul{margin:10px 0 0;padding-left:18px}.log li{margin:3px 0}
+.tag{font-family:var(--fm);font-size:11px;background:var(--blood);color:#fff;padding:1px 6px;margin-left:8px;vertical-align:middle}
 </style>
 
 </head>
 <body>
 <main class="wrap">
+  <header class="nav"><b>GORILLA HUNT</b><nav><a href="play.html">Play</a><a href="#christmas">Christmas update</a><a href="#updates">Update log</a><a href="#controls">Controls</a></nav></header>
+  <figure class="banner"><img src="thumbnail.jpg" alt="Gorilla Hunt: a monster gorilla with glowing red eyes chewing on a ripped-off arm, blood sprayed across a yellow hallway" width="1280" height="720"></figure>
   <section class="hero">
     <div class="poster"><img src="art.jpg" alt="A rotting monster gorilla with glowing red eyes and a bloody grin, standing in a yellow hallway"></div>
     <div>
       <div class="eyebrow">3D horror · PC &amp; phone · free</div>
       <h1>GORILLA <span>HUNT</span></h1>
-      <p class="lede">You're a gorilla with no legs, knuckle-running through endless yellow halls. Something is hunting you. Climb, hide, mine gold, and pray the reveal doesn't show it right behind you.</p>
+      <p class="lede">You're a gorilla with no legs, knuckle-running through endless yellow halls. Something is hunting you, and it rips arms off. Join the public server, or make a private one for your friends.</p>
       <div class="actions">
         <a class="btn play" href="play.html">PLAY ONLINE <small>public lobby</small></a>
         <a class="btn dl" id="dl" href="play.html" download="gorilla-hunt.html">DOWNLOAD <small>gorilla-hunt.html · 225 KB</small></a>
-        <div class="status" id="status">PLAY ONLINE puts you straight into one big public lobby with everyone else playing. Send this page to your friends. The download is one file you can open in any browser.</div>
+        <div class="status" id="status">PLAY ONLINE puts you straight into the public server. Rounds start by themselves when 2 players are in the lobby. Send this page to your friends.</div>
       </div>
-      <div class="facts"><span class="live">● online lobby</span><span>6 monsters</span><span>9 monster skins</span><span>30 abilities</span><span>15 hats</span><span>4 maps</span><span>bots included</span></div>
+      <div class="facts"><span class="live">● public servers</span><span>private servers</span><span>10 emotes</span><span>6 monsters</span><span>9 monster skins</span><span>30 abilities</span><span>15 hats</span><span>4 maps</span><span>bots included</span></div>
     </div>
   </section>
 
+
+  <section class="xmas" id="christmas"><div class="snow"></div>
+    <div class="when">Announcement · arrives December 1</div>
+    <h2>THE <span>CHRISTMAS</span> UPDATE</h2>
+    <p class="lede" style="max-width:60ch;color:#e9e4cf">Snow is piling up in the halls. Something under the tree is still breathing. Here's a first look at what's coming. None of it is in the game yet.</p>
+    <div class="count" id="count" aria-live="off"><div><b id="cd">–</b><small>DAYS</small></div><div><b id="ch">–</b><small>HOURS</small></div><div><b id="cm">–</b><small>MINUTES</small></div><div><b id="cs">–</b><small>SECONDS</small></div></div>
+    <div class="teasers">
+      <div><b>The Nutcracker</b><span>A new monster with a wooden jaw that cracks skulls like walnuts.</span><br><i>COMING DEC 1</i></div>
+      <div><b>Snowed-In Halls</b><span>A new map buried in snow. The lights flicker red and green.</span><br><i>COMING DEC 1</i></div>
+      <div><b>Santa's Butcher skin</b><span>A red-and-white skin for every monster, with a blood-soaked beard.</span><br><i>COMING DEC 1</i></div>
+      <div><b>Gingerbread skin</b><span>Monsters made of cookie that crumble when they swing.</span><br><i>COMING DEC 1</i></div>
+      <div><b>Holiday hats</b><span>Santa hat, reindeer antlers, elf hat and an ugly sweater.</span><br><i>COMING DEC 1</i></div>
+      <div><b>Snowballs</b><span>A new item. Hit the monster in the face to freeze it for a second.</span><br><i>COMING DEC 1</i></div>
+      <div><b>Present ore</b><span>Gift boxes in the Mines with random gold inside.</span><br><i>COMING DEC 1</i></div>
+      <div><b>Advent calendar</b><span>A free gift in the lobby every day from December 1 to 25.</span><br><i>COMING DEC 1</i></div>
+      <div><b>Snow Angel &amp; Jingle emotes</b><span>Two new emotes for the Mall.</span><br><i>COMING DEC 1</i></div>
+    </div>
+  </section>
   <section>
     <h2>SCREENSHOTS</h2>
     <div class="shots">
@@ -106,7 +156,32 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
     </div>
   </section>
 
-  <section class="grid2">
+
+  <section id="updates">
+    <h2>UPDATE LOG</h2>
+    <div class="log">
+      <article class="new"><h3>Servers update <span class="tag">NEW</span></h3><time datetime="2026-11-27">November 27, 2026</time><ul>
+        <li><b>Public server:</b> everyone joins the same server automatically. A round starts by itself once 2 players are in the lobby, after a map vote.</li>
+        <li><b>Real online hunts:</b> one player is the monster and can grab and rip apart the other players. Bots fill the empty spots.</li>
+        <li><b>Players replace bots:</b> if you walk into the lobby during a round, you take over a living bot's place.</li>
+        <li><b>Private servers:</b> make one and share its 4-letter code. The host gets bots and the HUNT CONTROL board (bots, mode, skill, round length).</li>
+        <li><b>Spectate:</b> watch a round from the lobby, or after you die. Click to switch who you're watching.</li>
+        <li><b>Emotes:</b> 10 emotes to buy and try in the Mall: Wave, Chest Beat, Dance, Flex, Laugh, Sit, Spin, Flop, Bow, Point &amp; Laugh. Press B, or the EMOTE button on a phone.</li>
+        <li>The setup board is gone from the public lobby. There's just the vote now.</li>
+        <li>New, bloodier thumbnail.</li></ul></article>
+      <article><h3>Online lobby &amp; website</h3><time datetime="2026-11-27">November 27, 2026</time><ul>
+        <li>The game got its own website with Play and Download buttons.</li>
+        <li>See other players in the Lobby, Mall, Monster Den, Mines and Training Ground, with their names, hats and monsters.</li></ul></article>
+      <article><h3>Gore &amp; abilities update</h3><time datetime="2026-11-26">November 2026</time><ul>
+        <li>Two new monsters: Meathook and The Butcher. Monster skins, including Golden and Toy.</li>
+        <li>30 gorilla abilities, with 2 equipped at once, bought in the Mines.</li>
+        <li>Cheese Nugget Mode: cheese instead of blood, dino nuggets and a nugget T-Rex.</li>
+        <li>More blood and gibs. The cheese-pull sound plays when you rip an arm off.</li></ul></article>
+      <article><h3>Launch</h3><time datetime="2026-11">November 2026</time><ul>
+        <li>Hunt and Infection modes, 4 maps, bots, the Mines, the Mall, the Monster Den and the Training Ground.</li></ul></article>
+    </div>
+  </section>
+  <section class="grid2" id="controls">
     <div class="card">
       <h3>PC controls</h3>
       <ul>
@@ -114,7 +189,8 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
         <li><kbd>Click</kbd> swing · hold and move the mouse to swing your arm yourself</li>
         <li><kbd>Space</kbd> jump · hold at a wall to climb · tap mid-air at a wall to bounce</li>
         <li><kbd>E</kbd> use · <kbd>G</kbd> item · <kbd>Q</kbd> monster power · <kbd>1</kbd><kbd>2</kbd> abilities</li>
-        <li><kbd>C</kbd> place camera · <kbd>V</kbd> camera view · <kbd>H</kbd> hide HUD</li>
+        <li><kbd>B</kbd> emotes · <kbd>C</kbd> place camera · <kbd>V</kbd> camera view · <kbd>H</kbd> hide HUD</li>
+        <li>Spectating: <kbd>Click</kbd> next player · <kbd>L</kbd> leave</li>
       </ul>
     </div>
     <div class="card">
@@ -124,12 +200,19 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
         <li>Drag the right side to look. Tap board buttons to press them.</li>
         <li>Red ARM stick: tap to swing, drag to move your arm.</li>
         <li>Walk into walls to climb (Phone Help, on by default).</li>
+        <li>EMOTE button for emotes. When spectating, tap to switch player.</li>
         <li>The <b>?</b> button in the game shows everything.</li>
       </ul>
     </div>
   </section>
 
-  <footer>Online: everyone who opens PLAY ONLINE joins the same lobby, and you see each other in the Lobby, Mall, Monster Den, Mines and Training Ground. Hunts are still played with bots. · Gorilla Hunt · contains cartoon blood and gore (turn on Cheese Nugget Mode in Settings for cheese instead). Your progress is saved in the browser you play in.</footer>
+  <footer>Gorilla Hunt · free · contains cartoon blood and gore (turn on Cheese Nugget Mode in Settings for cheese instead). Your progress is saved in the browser you play in. Online play connects players directly to each other.</footer>
 </main>
+<script>
+(()=>{const end=new Date(2026,11,1,0,0,0).getTime();const $=id=>document.getElementById(id);
+  const tick=()=>{let d=Math.max(0,end-Date.now());if(d===0){$('count').innerHTML='<div><b>OUT NOW</b><small>UPDATE GAME</small></div>';return}
+    const D=Math.floor(d/864e5);d-=D*864e5;const H=Math.floor(d/36e5);d-=H*36e5;const M=Math.floor(d/6e4);d-=M*6e4;const S=Math.floor(d/1e3);
+    $('cd').textContent=D;$('ch').textContent=String(H).padStart(2,'0');$('cm').textContent=String(M).padStart(2,'0');$('cs').textContent=String(S).padStart(2,'0');setTimeout(tick,1000)};tick()})();
+</script>
 </body>
 </html>
