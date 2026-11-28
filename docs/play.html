@@ -431,7 +431,7 @@ function buildPlace(def){
   M=def.M;C=def.C;H=def.H;W=M*C;theme=THEMES[def.theme];
   R=def.seed!=null?mulberry(def.seed):Math.random;
   world=new THREE.Group();scene.add(world);
-  solids=[];walls=[];hash=new Map();bfsCache=new Map();slots=[];portals=[];ores=[];showcase=[];boards=[];decals=[];limbs=[];stacks=[];spinners=[];stands2=[];
+  grinders=[];solids=[];walls=[];hash=new Map();bfsCache=new Map();slots=[];portals=[];ores=[];showcase=[];boards=[];decals=[];limbs=[];stacks=[];spinners=[];stands2=[];
   genMaze(def.open);if(def.edges)def.edges();
   const P={pos:[],nor:[],uv:[],idx:[]};
   function addBox(x0,y0,z0,x1,y1,z1,collide,isWall){
@@ -982,7 +982,7 @@ function decorateLobby(){
   const xb=makeBoard(3.6,2.6,(b,g)=>{HEAD(b,'ORE EXCHANGE','ore → gold','#ffd54a');let total=0;
     ORE_KEYS.forEach((k,i)=>{const o=ORES[k],n=save.bag_ores[k]||0;total+=n*o.val;const y=110+i*56;g.fillStyle=hex(o.color);g.beginPath();g.arc(42,y,13,0,7);g.fill();T(b,70,y,0,o.name,26,n?'#ffffff':'#6d6330');T(b,560,y,0,`×${n}`,26,'#f3ebb4','right');T(b,b.cw-30,y,0,`${o.val}g each`,20,'#bfb27a','right')});
     BTN(b,30,b.ch-110,b.cw-60,80,total?`SELL ALL · ${total} GOLD`:'BAG IS EMPTY',()=>{const n=bagCount();save.bag_ores={};save.gold+=total;persist();sfx.sell();toast(`+${total} gold`,'gold');gainXp(Math.ceil(total*.4),'SOLD '+n+' ORES')},{disabled:!total,on:!!total,size:32})});
-  placeBoard(xb,w-iw,2.2,w-7,-Math.PI/2);
+  placeBoard(xb,w-iw,2.2,w-7,-Math.PI/2);oreGrinder(w-1.6,w-9.6,-Math.PI/2);
   portalDoor(w-iw-.12,w/2,-Math.PI/2,'MINES →','mines',0x2a1d12);
   portalDoor(iw+.12,w/2,Math.PI/2,'← TRAINING','training',0x1f3a22);
   portalDoor(w-6,w-iw-.12,Math.PI,'MALL','mall',0x2a5a6a);
@@ -1138,8 +1138,8 @@ function decorateMines(){
   const ey=(M/2)|0;mineDepth=bfs(0,ey);let maxD=0;for(const v of mineDepth)maxD=Math.max(maxD,v);place.maxD=maxD;
   portalDoor(WT/2+.17,centerOf(ey),Math.PI/2,'← LOBBY','lobby',0x3a3420);
   caveRocks();
-  const ab=makeBoard(4.6,3.4,drawAbShop);placeBoard(ab,centerOf(0)+2.4,2.1,centerOf(ey),-Math.PI/2,0);
-  for(let i=0;i<30;i++)spawnOre();for(let i=0;i<3;i++)spawnSkitter();
+  oreGrinder(centerOf(0)+.4,centerOf(ey)-2.1,0);
+  for(let i=0;i<30;i++)spawnOre();
 }
 function oreForDepth(d){const f=d/Math.max(1,place.maxD),r=Math.random();
   if(f<.25)return r<.7?'stone':'copper';if(f<.5)return r<.4?'stone':r<.8?'copper':'gold';if(f<.75)return r<.3?'copper':r<.75?'gold':'crystal';return r<.35?'gold':r<.8?'crystal':'voidgem'}
@@ -1291,7 +1291,8 @@ function endHunt(winner,fromNet){
 
 /* ================= gorilla abilities ================= */
 save.abil=save.abil||[null,null];let decoys=[],traps=[],lastAb=null;
-function useGab(slot){const id=save.abil[slot];if(!id||player.role==='monster'||player.role==='caught')return;const ab=GABS.find(x=>x.id===id);const ck='cd'+(slot+1);
+save.abil=[null,null];
+function useGab(slot){return;const id=save.abil[slot];if(!id||player.role==='monster'||player.role==='caught')return;const ab=GABS.find(x=>x.id===id);const ck='cd'+(slot+1);
   if(player[ck]>0){toast(`${ab.name} in ${Math.ceil(player[ck])}s`,'info');return}
   if(player.grabbedBy&&ab.key!=='escape'&&ab.key!=='teleport'&&ab.key!=='blink'){toast('Can\'t do that while grabbed','bad');return}
   player[ck]=ab.cd;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);const mons=[...actors.filter(a=>a.role==='monster')];const k=ab.key;sfx.power();
@@ -2196,6 +2197,44 @@ function updateTV(dt){if(!tv.ctx||mode!=='lobby')return;tv.t+=dt;tv.acc=(tv.acc|
     if(t>2.2&&!save.tvSecret){save.tvSecret=true;gainGold(50,'SECRET');toast('📺 SECRET FOUND · CHANNEL 13','gold');persist()}if(t>6){tv.flip=.5;tv.t=0;tv.ch=0}}
   txt(tv.ch===13?'':'CH '+(tv.ch+1),W2-8,16,10,'rgba(255,255,255,.7)','right');tv.tex.needsUpdate=true}
 
+/* ================= ore grinder ================= */
+// Dump your bag into the hopper: each ore drops in, gets shredded into sparks, and the screen counts up the gold.
+let grinders=[],grindHazard=null;
+function hazardTex(){if(grindHazard)return grindHazard;const c=document.createElement('canvas');c.width=128;c.height=32;const g=c.getContext('2d');g.fillStyle='#ffd21f';g.fillRect(0,0,128,32);g.fillStyle='#111';for(let x=-32;x<160;x+=32){g.beginPath();g.moveTo(x,32);g.lineTo(x+16,32);g.lineTo(x+32,0);g.lineTo(x+16,0);g.fill()}
+  grindHazard=new THREE.CanvasTexture(c);grindHazard.wrapS=THREE.RepeatWrapping;return grindHazard}
+function oreGrinder(x,z,a){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=a;
+  const body=lam(0x1f4a2a),dark=lam(0x14301c),metal=lam(0x3a3a3a),hz=new THREE.MeshLambertMaterial({map:hazardTex()});
+  g.add(mesh(G.box,body,1.9,1.15,1.3,0,.575,0),mesh(G.box,hz,1.92,.16,1.32,0,.08,0),mesh(G.box,hz,1.92,.12,1.32,0,1.1,0));
+  // hopper: an open box with slanted walls and a warm glow inside
+  const hop=new THREE.Group();hop.position.set(0,1.16,0);g.add(hop);const hw=lam(0x6b4a2a);
+  for(const[px,pz,rx,rz,w2,d2]of[[0,.58,.35,0,1.7,.08],[0,-.58,-.35,0,1.7,.08],[.82,0,0,-.35,.08,1.2],[-.82,0,0,.35,.08,1.2]]){const p=mesh(G.box,hw,w2,.7,d2,px,.35,pz);p.rotation.x=rx;p.rotation.z=rz;hop.add(p)}
+  hop.add(mesh(G.box,lam(0x2a1a10),1.5,.04,1.05,0,.02,0));const glow=noOL(mesh(G.plane,new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:.55}),1.4,.95,1,0,.05,0));glow.rotation.x=-Math.PI/2;hop.add(glow);
+  const rollers=[];for(const s of[-.22,.22]){const r=mesh(G.cyl,metal,.12,1.3,.12,0,.12,s);r.rotation.z=Math.PI/2;hop.add(r);rollers.push(r)}
+  const light=new THREE.PointLight(0xff8a2a,.6,4.5);light.position.set(0,1.5,0);g.add(light);
+  // control panel with a green screen and lamps
+  const sc=document.createElement('canvas');sc.width=256;sc.height=96;const sg=sc.getContext('2d');const tex=new THREE.CanvasTexture(sc);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.95,.36),new THREE.MeshBasicMaterial({map:tex}));scr.position.set(-.35,.78,.66);g.add(scr);g.add(mesh(G.box,dark,1.05,.46,.04,-.35,.78,.64));
+  for(const[i,c]of[[0,0xff3a1a],[1,0x7dff8a],[2,0x7dff8a]].map(v=>v)){g.add(noOL(mesh(G.sphereLo,new THREE.MeshBasicMaterial({color:c}),.05,.05,.05,.35+i*.16,.78,.67)))}
+  const sign=textPlane(1.5,.3,[{t:'ORE GRINDER',s:56,f:FD,w:400,c:'#7dff8a'}],{bg:'#0d1a10',border:'#7dff8a'});sign.position.set(0,.36,.67);g.add(sign);
+  world.add(outline(g,.02));
+  const sw=Math.abs(Math.sin(a))>.5;addSolid(x-(sw?.65:.95),x+(sw?.65:.95),z-(sw?.95:.65),z+(sw?.95:.65),0,1.5,false);
+  const gr={x,z,a,g,rollers,light,sg,tex,total:0,queue:[],t:0,busy:false};grinders.push(gr);drawGrindScreen(gr);
+  stands2.push({x:x+Math.sin(a)*1.4,z:z+Math.cos(a)*1.4,r:1.6,label:()=>{const n=bagCount();return n?`${isTouch?'USE':'E'} dump your bag into the grinder · ${n} ores`:'Your bag is empty · mine some ore'},use:()=>feedGrinder(gr)});return gr}
+function drawGrindScreen(gr){const g=gr.sg;g.fillStyle='#03140a';g.fillRect(0,0,256,96);g.fillStyle='#7dff8a';g.font='700 18px monospace';g.textAlign='left';g.fillText('GOLD',12,24);g.font='700 44px monospace';g.textAlign='right';g.fillText('+'+gr.total,244,76);
+  g.fillStyle='rgba(125,255,138,.15)';for(let y=0;y<96;y+=4)g.fillRect(0,y,256,1);gr.tex.needsUpdate=true}
+function feedGrinder(gr){if(gr.busy)return;const q=[];for(const k of ORE_KEYS){const n=save.bag_ores[k]||0;for(let i=0;i<n;i++)q.push(k)}if(!q.length){sfx.deny();toast('Your bag is empty','bad');return}
+  q.sort(()=>Math.random()-.5);let val=0;for(const k of q)val+=ORES[k].val;save.gold+=val;save.bag_ores={};persist();gr.payout=val;gr.queue=q;gr.busy=true;gr.total=0;gr.earned=0;gr.t=0;drawGrindScreen(gr);noise(.4,.2,300,1,'lowpass')}
+const grindChunks=[];
+function updateGrinders(dt){for(const gr of grinders){if(!gr.g.parent)continue;const spin=gr.busy?14:1.2;for(const r of gr.rollers)r.rotation.x+=dt*spin*(r.position.z>0?1:-1);gr.light.intensity=gr.busy?.9+Math.random()*.5:.5;
+    if(!gr.busy)continue;gr.t-=dt;
+    if(gr.t<=0&&gr.queue.length){gr.t=gr.queue.length>40?.06:.13;const k=gr.queue.pop(),info=ORES[k];
+      const m=info.tier>=3?mesh(G.oct,new THREE.MeshBasicMaterial({color:info.color}),.13,.2,.13):mesh(G.dodec,lam(info.color),.14,.12,.14);const fx=-Math.sin(gr.a),fz=-Math.cos(gr.a);
+      m.position.set(gr.x-fx*1.3+rand(-.3,.3),2.2,gr.z-fz*1.3+rand(-.3,.3));world.add(m);grindChunks.push({m,gr,info,t:0,sx:m.position.x,sz:m.position.z})}
+    if(!gr.queue.length&&!grindChunks.some(c=>c.gr===gr)){gr.busy=false;gainXp(Math.ceil(gr.payout*.4),'GRINDER');sfx.sell();toast(`+${gr.payout} gold`,'gold');redrawAll()}}
+  for(let i=grindChunks.length-1;i>=0;i--){const c=grindChunks[i];c.t+=dt/.35;const k=Math.min(1,c.t);c.m.position.set(c.sx+(c.gr.x-c.sx)*k,2.2-1.05*k*k,c.sz+(c.gr.z-c.sz)*k);c.m.rotation.x+=dt*8;c.m.rotation.y+=dt*6;
+    if(c.t>=1){world.remove(c.m);grindChunks.splice(i,1);const gr=c.gr;gr.earned+=c.info.val;gr.total+=c.info.val;drawGrindScreen(gr);
+      burst(gr.x,1.4,gr.z,0xffc21a,7,4,true);if(c.info.tier>=3)shardBurst(gr.x,1.3,gr.z,c.info.color,3);noise(.12,.18,1400+Math.random()*900,2,'bandpass');tone(140+Math.random()*60,.08,'sawtooth',.05)}}}
+
 /* ================= arcade (in the Mall) ================= */
 // Three tiny games on a 400×300 screen. Score gives a little gold (capped), best scores are saved.
 save.arcade=save.arcade||{};
@@ -2414,11 +2453,11 @@ function loop(now){
   if(mirror&&mirror.userData.m){mirror.userData.m.anim(el,0);mirror.rotation.y=Math.atan2(player.x-mirror.position.x,player.z-mirror.position.z)}
   if(mode==='lobby'){if(mannequin&&mannequin.userData.m)mannequin.userData.m.anim(el,0);if(npc){npc.anim(el,0);npc.parts.head.rotation.y=Math.atan2(player.x-npc.g.position.x,player.z-npc.g.position.z)-npc.g.rotation.y;npc.parts.head.rotation.y=clamp(npc.parts.head.rotation.y,-.9,.9);npcT-=dt;if(npcT<=0){npcLine=(npcLine+1)%NPC_LINES.length;npcSay(NPC_LINES[npcLine])}}}
   hoverT-=dt;if(hoverT<=0){hoverT=.05;updateHover()}
-  updateItems(dt);updatePrompt();netTick(dt);hostTick(dt);updateScares(dt);updateLobbyFx(dt);updateChunks(dt);updateDust(dt,el);updateHud();
+  updateItems(dt);updatePrompt();netTick(dt);hostTick(dt);updateScares(dt);updateLobbyFx(dt);updateGrinders(dt);updateChunks(dt);updateDust(dt,el);updateHud();
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};
