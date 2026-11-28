@@ -57,6 +57,7 @@ const LAYOUT = [
     { name: '📣-announcements', topic: 'Big news about Gorilla Hunt.', lock: true, key: 'news' },
     { name: '🛠-update-log', topic: 'Every game update, posted by the bot.', lock: true, key: 'log' },
     { name: '🎉-events', topic: 'Upcoming events and updates.', lock: true, key: 'events' },
+    { name: '📱-tiktok-proof', topic: 'Follow Gorilla Hunt on TikTok, then post a screenshot + your game code (GH-XXXXXX) here. An admin approves it.', key: 'tiktok', slow: 60 },
     { name: '✅-verify', topic: 'Post your code from the DISCORD board in the game lobby (looks like GH-AB12CD) to get Verified and free rewards.', key: 'verify', slow: 15 },
   ]},
   { category: '🦍 GORILLA HUNT', channels: [
@@ -70,6 +71,9 @@ const LAYOUT = [
     { name: '🔴-live-now', topic: 'Media: post here when you go live.', mediaPost: true },
     { name: '🎥-media-chat', topic: 'For Media only.', mediaOnly: true },
   ]},
+  { category: '🛡 STAFF', channels: [
+    { name: '🛡-admin-approvals', topic: 'TikTok screenshots to approve. React ✅ to approve or ❌ to deny.', key: 'approvals', staffOnly: true },
+  ]},
   { category: '🔊 VOICE', channels: [
     { name: 'Lobby', voice: true },
     { name: 'Hunt Squad', voice: true },
@@ -79,6 +83,7 @@ const ROLES = [
   { name: '🎥 Media', color: PINK, hoist: true, key: 'media' },
   { name: '🪙 Token Holder', color: 0xffd54a, hoist: true, key: 'token' },
   { name: '✅ Verified', color: 0x5865f2, hoist: true, key: 'verified' },
+  { name: '📱 TikTok Fan', color: 0xfe2c55, hoist: false, key: 'tiktok' },
   { name: '🦍 Player', color: 0x9ff0a8, hoist: false, key: 'player' },
 ];
 
@@ -118,6 +123,7 @@ for (const group of LAYOUT) {
     const overwrites = [{ id: me.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ReadMessageHistory] }];
     if (c.lock) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.SendMessages, PermissionFlagsBits.CreatePublicThreads] });
     if (c.mediaPost) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.SendMessages] }, { id: roles.media.id, allow: [PermissionFlagsBits.SendMessages] });
+    if (c.staffOnly) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] });
     if (c.mediaOnly) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] }, { id: roles.media.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] });
     if (!chan) {
       chan = await guild.channels.create({ name: c.name, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' });
@@ -164,7 +170,7 @@ await upsert(ch.rules, 'punishments', new EmbedBuilder().setColor(0x2b2618)
   .setDescription('**1st time:** a warning.\n**2nd time:** a timeout (1 hour to 1 day).\n**3rd time:** a kick, or losing Media and items in the game.\n**Serious things** (hate, threats, cheating, sharing personal info, scams): an instant ban.\n\nStaff can skip steps when it\'s needed. By being here you agree to these rules.'));
 await upsert(ch.rules, 'roles', new EmbedBuilder().setColor(PINK)
   .setTitle('🏷️ Roles')
-  .setDescription(`${roles.media} **Media:** creators. You need at least 100 followers on TikTok and 100 subscribers on YouTube, and you post Gorilla Hunt videos or streams. Only the owner can make you Media.\n${roles.token} **Token Holder:** you found one of the 3 Gorilla Tokens in the game.\n${roles.verified} **Verified:** you linked the game to Discord in ${ch.verify}. Comes with free rewards in the game.\n${roles.player} **Player:** everyone who plays.`));
+  .setDescription(`${roles.media} **Media:** creators. You need at least 100 followers on TikTok and 100 subscribers on YouTube, and you post Gorilla Hunt videos or streams. Only the owner can make you Media.\n${roles.token} **Token Holder:** you found one of the 3 Gorilla Tokens in the game.\n${roles.verified} **Verified:** you linked the game to Discord in ${ch.verify}. Comes with free rewards in the game.\n${roles.tiktok} **TikTok Fan:** you follow Gorilla Hunt on TikTok (proof in ${ch.tiktok}).\n${roles.player} **Player:** everyone who plays.`));
 
 await upsert(ch.verify, 'verify', new EmbedBuilder().setColor(0x5865f2)
   .setTitle('✅ Get Verified, get free rewards')
@@ -179,6 +185,22 @@ await upsert(ch.verify, 'verify', new EmbedBuilder().setColor(0x5865f2)
     '_It can take a couple of minutes. One Discord account can verify up to 3 devices._',
   ].join('\n'))
   .setImage(SITE + 'banners/discord.jpg'));
+
+await upsert(ch.tiktok, 'tiktok', new EmbedBuilder().setColor(0xfe2c55)
+  .setTitle('📱 Follow us on TikTok, get rewards')
+  .setDescription([
+    '**1.** Follow Gorilla Hunt on TikTok: https://vm.tiktok.com/ZN8H5PTMK/',
+    '**2.** Take a screenshot that shows you follow.',
+    '**3.** Post the screenshot here **with your game code** in the same message (it\'s on the SOCIALS board in the lobby, TIKTOK tab, like `GH-AB12CD`).',
+    '**4.** An admin checks it. When it\'s approved, press **CHECK** on the board in the game.',
+    '',
+    '**🎁 Rewards:** TikTok Glitch fur (hacker effect) · TikTok Glitch Cap · 📱 TikTok Fan badge · **2000 gold** · ' + roles.tiktok + ' role',
+    '',
+    '_Fake or edited screenshots = no rewards and a ban._',
+  ].join('\n')));
+await upsert(ch.approvals, 'approvals', new EmbedBuilder().setColor(0x2b2618)
+  .setTitle('🛡 Admin approvals')
+  .setDescription('The bot posts every TikTok screenshot from ' + ch.tiktok + ' here.\nCheck it shows the account **follows Gorilla Hunt**, then react **✅** to approve (2000 gold, fur, cap, badge, role) or **❌** to deny. Only admins count.'));
 
 // ---- take back posts the owner asked to remove ----
 for (const id of data.retracted || []) {

@@ -32,9 +32,13 @@ async function api(method, p, body) {
 const bot = await api('GET', '/users/@me');
 const gid = process.env.GUILD_ID || (await api('GET', '/users/@me/guilds'))[0]?.id;
 if (!gid) { console.log('The bot is not in a server.'); process.exit(0); }
+let tt = {}, roleList = [];
+const guildInfo = await api('GET', `/guilds/${gid}`);
 const find = async () => {
   const chans = await api('GET', `/guilds/${gid}/channels`);
   const roles = await api('GET', `/guilds/${gid}/roles`);
+  tt = { chan: chans.find(c => c.name === '📱-tiktok-proof'), admin: chans.find(c => c.name === '🛡-admin-approvals'), role: roles.find(r => r.name === '📱 TikTok Fan') };
+  roleList = roles;
   return { chan: chans.find(c => c.name === '✅-verify'), role: roles.find(r => r.name === '✅ Verified') };
 };
 let { chan, role } = await find();
@@ -43,6 +47,7 @@ if (!chan || !role) { console.log('No #✅-verify channel or ✅ Verified role y
 
 const list = existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')) : { v: [] };
 list.v = Array.isArray(list.v) ? list.v : [];
+list.tt = Array.isArray(list.tt) ? list.tt : [];
 const hash = code => createHash('sha256').update('gh-verify|' + code).digest('hex').slice(0, 32);
 const CODE = /\bGH-?([A-HJ-NP-Z2-9]{6})\b/i;
 let warned = false;
@@ -93,9 +98,89 @@ async function tick() {
   if (changed) save();
 }
 
+// ---- TikTok follow proof: screenshot + code -> admin chat -> ✅ / ❌ ----
+async function isAdmin(uid) {
+  if (uid === guildInfo.owner_id) return true;
+  try {
+    const m = await api('GET', `/guilds/${gid}/members/${uid}`);
+    return roleList.some(r => (m.roles.includes(r.id) || r.id === gid) && (BigInt(r.permissions) & 0x28n) !== 0n);
+  } catch { return false; }
+}
+async function postWithFile(channelId, payload, url, name) {
+  const fd = new FormData();
+  const img = await fetch(url).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  if (img) { fd.append('files[0]', new Blob([img]), name); payload.attachments = [{ id: 0, filename: name }]; payload.embeds[0].image = { url: 'attachment://' + name }; }
+  fd.append('payload_json', JSON.stringify(payload));
+  for (let i = 0; i < 5; i++) {
+    const r = await fetch(`${API}/channels/${channelId}/messages`, { method: 'POST', headers: { Authorization: 'Bot ' + token }, body: fd });
+    if (r.status === 429) { const j = await r.json().catch(() => ({})); await sleep((j.retry_after || 1) * 1000 + 100); continue; }
+    if (!r.ok) throw new Error('upload ' + r.status + ' ' + (await r.text()).slice(0, 200));
+    return r.json();
+  }
+}
+const say = (c, uid, text) => api('POST', `/channels/${c}/messages`, { content: `<@${uid}> ${text}`, allowed_mentions: { users: [uid] } });
+async function tiktokTick() {
+  if (!tt.chan || !tt.admin) return;
+  let changed = false;
+  // new screenshots
+  const msgs = (await api('GET', `/channels/${tt.chan.id}/messages?limit=50`)).reverse();
+  for (const m of msgs) {
+    if (m.pinned) continue;
+    const age = Date.now() - Date.parse(m.timestamp);
+    if (m.author.id === bot.id) { if (age > 30 * 60e3) await api('DELETE', `/channels/${tt.chan.id}/messages/${m.id}`).catch(() => {}); continue; }
+    if (m.author.bot || (m.type !== 0 && m.type !== 19)) continue;
+    const img = (m.attachments || []).find(a => /^image\//.test(a.content_type || '') || /\.(png|jpe?g|webp|gif)$/i.test(a.filename || ''));
+    const k = (m.content || '').match(CODE);
+    if (!m.content && !m.attachments?.length) continue;
+    if (!img || !k) {
+      await say(tt.chan.id, m.author.id, !img ? 'post a **screenshot** that shows you follow Gorilla Hunt on TikTok, with your game code in the same message.' : 'add your **game code** (like `GH-AB12CD`, on the SOCIALS board in the lobby, TIKTOK tab) in the same message as the screenshot.');
+      await api('DELETE', `/channels/${tt.chan.id}/messages/${m.id}`).catch(() => {});
+      continue;
+    }
+    const code = 'GH-' + k[1].toUpperCase(), h = hash(code);
+    if (list.tt.some(e => e.h === h)) { await say(tt.chan.id, m.author.id, 'this code already has its TikTok rewards. Press **CHECK** in the game.'); await api('DELETE', `/channels/${tt.chan.id}/messages/${m.id}`).catch(() => {}); continue; }
+    const name = (m.author.global_name || m.author.username || 'someone').slice(0, 32);
+    const sent = await postWithFile(tt.admin.id, { content: '', embeds: [{ title: '📱 TikTok proof: waiting', color: 0xfe2c55,
+      description: `From <@${m.author.id}> (${name})\nCheck the screenshot shows they **follow Gorilla Hunt**, then react ✅ to approve or ❌ to deny.`,
+      footer: { text: `tiktok|${h}|${m.author.id}` }, timestamp: new Date().toISOString() }], allowed_mentions: { parse: [] } }, img.url, 'proof.' + ((img.filename || 'x.png').split('.').pop() || 'png'));
+    for (const e of ['✅', '❌']) await api('PUT', `/channels/${tt.admin.id}/messages/${sent.id}/reactions/${encodeURIComponent(e)}/@me`).catch(() => {});
+    await api('DELETE', `/channels/${tt.chan.id}/messages/${m.id}`).catch(() => {});
+    await say(tt.chan.id, m.author.id, 'got it! 👀 An admin will check your screenshot. You\'ll get a ping here when it\'s approved.');
+    console.log('tiktok proof from', m.author.id);
+  }
+  // admin decisions
+  const adm = await api('GET', `/channels/${tt.admin.id}/messages?limit=50`);
+  for (const m of adm) {
+    const e = m.embeds?.[0];
+    if (m.author.id !== bot.id || !e?.footer?.text?.startsWith('tiktok|') || !e.title?.startsWith('📱')) continue;
+    const [, h, uid] = e.footer.text.split('|');
+    let verdict = null, by = null;
+    for (const [emoji, v] of [['✅', 'yes'], ['❌', 'no']]) {
+      const r = (m.reactions || []).find(x => x.emoji?.name === emoji);
+      if (!r || r.count < 2) continue;
+      const users = await api('GET', `/channels/${tt.admin.id}/messages/${m.id}/reactions/${encodeURIComponent(emoji)}?limit=20`);
+      for (const u of users) if (u.id !== bot.id && await isAdmin(u.id)) { verdict = v; by = u; break; }
+      if (verdict) break;
+    }
+    if (!verdict) continue;
+    const who = by.global_name || by.username;
+    if (verdict === 'yes') {
+      if (!list.tt.some(x => x.h === h)) { list.tt.push({ h, t: Date.now() }); changed = true; }
+      if (tt.role) await api('PUT', `/guilds/${gid}/members/${uid}/roles/${tt.role.id}`).catch(err => console.log('role:', err.message));
+      await say(tt.chan.id, uid, '✅ your TikTok follow was **approved**! Go to the SOCIALS board in the game (TIKTOK tab) and press **CHECK** for 2000 gold, the Glitch fur and the Glitch Cap. 🎉');
+    } else {
+      await say(tt.chan.id, uid, '❌ your screenshot was not approved. Make sure it clearly shows you **follow Gorilla Hunt** on TikTok, then post it again with your code.');
+    }
+    await api('PATCH', `/channels/${tt.admin.id}/messages/${m.id}`, { embeds: [{ description: e.description, footer: { text: e.footer.text }, image: e.image ? { url: e.image.url } : undefined, timestamp: e.timestamp, title: verdict === 'yes' ? `✅ Approved by ${who}` : `❌ Denied by ${who}`, color: verdict === 'yes' ? 0x2ecc71 : 0x555555 }] });
+    console.log('tiktok', verdict, uid);
+  }
+  if (changed) save();
+}
+
 if (!existsSync(LIST)) save();
 while (Date.now() - start < RUN_MS) {
   try { await tick(); } catch (e) { console.log('tick:', e.message); try { ({ chan, role } = await find()); } catch {} }
+  try { await tiktokTick(); } catch (e) { console.log('tiktok:', e.message); try { ({ chan, role } = await find()); } catch {} }
   await sleep(20e3);
 }
 // hand over to the next run so verification keeps working
