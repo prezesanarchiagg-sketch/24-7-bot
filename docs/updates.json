@@ -1,124 +1,136 @@
 {
-  "site": "https://prezesanarchiagg-sketch.github.io/24-7-bot/",
-  "updates": [
-    {
-      "id": "launch",
-      "date": "2026-11-26",
-      "title": "Launch",
-      "items": [
-        "Hunt and Infection modes, 4 maps and bots.",
-        "The Mines, the Mall, the Monster Den and the Training Ground."
-      ]
-    },
-    {
-      "id": "gore",
-      "date": "2026-11-27",
-      "title": "Gore & abilities update",
-      "items": [
-        "Two new monsters: Meathook and The Butcher, plus monster skins.",
-        "30 gorilla abilities, 2 at a time.",
-        "Cheese Nugget Mode."
-      ]
-    },
-    {
-      "id": "servers",
-      "date": "2026-11-27",
-      "title": "Servers update",
-      "items": [
-        "Public server with real online hunts. Rounds start when 2 players are in the lobby.",
-        "Players take over bots. Private servers with codes.",
-        "Spectate and 10 emotes in the Mall."
-      ]
-    },
-    {
-      "id": "tokens",
-      "date": "2026-11-28",
-      "title": "Token, Media & chat update",
-      "items": [
-        "Gorilla Token: 0.5% from any ore, only 3 in the whole game. It unlocks everything.",
-        "Media role for creators. Text chat and voice chat."
-      ]
-    },
-    {
-      "id": "caves",
-      "date": "2026-11-28",
-      "title": "Caves & secrets update",
-      "items": [
-        "The Mines are now dark caves with a flashlight and glowing crystal clusters.",
-        "Plain dark doorways instead of portals.",
-        "Something might be in the halls with you."
-      ]
-    },
-    {
-      "id": "lobby",
-      "date": "2026-11-28",
-      "title": "New lobby",
-      "items": [
-        "New lobby with a golden statue, a chandelier, pillars, carpets, plants and lamps.",
-        "The creator's own song plays everywhere except hunts.",
-        "Fixed: you can now delete every letter of your name and type a new one."
-      ]
-    },
-    {
-      "id": "lights",
-      "date": "2026-11-28",
-      "title": "Lights out update",
-      "items": [
-        "Light switch in the lobby: lights off = dark with pink LEDs everywhere.",
-        "A TV with cartoons, weather, cooking, nature and news. There might be a secret channel...",
-        "Arcade machines in the lobby, more bean bags, and a cozy lobby with a campfire, a loft and a bouncy ball."
-      ]
-    },
-    {
-      "id": "grinder",
-      "date": "2026-11-28",
-      "title": "Mining update",
-      "items": [
-        "New ORE GRINDER machine in the Mines and in the lobby: dump your whole bag into the hopper and watch the gold count up.",
-        "The gorilla abilities are gone.",
-        "No more skitter monsters biting you in the Mines."
-      ]
-    },
-    {
-      "id": "style",
-      "date": "2026-11-28",
-      "title": "Style & badges update",
-      "items": [
-        "Color Studio in the Mall: 20 fur colours to buy. Solid, metallic (gold, chrome...), neon glow and animated chroma (rainbow, fire, ice, void, galaxy).",
-        "New Skin Showroom in the Monster Den: every skin of a monster side by side, right as you walk in.",
-        "23 badges to collect (press the BADGES button or K), including 8 secret ones."
-      ]
-    },
-    {
-      "id": "caves2",
-      "date": "2026-11-28",
-      "title": "Cave expansion",
-      "items": [
-        "The Mines are twice as big, with a new random cave every hour.",
-        "Big open caverns, rock ledges to climb, hills and slopes, and lanterns to find your way.",
-        "Way more ore (about 80 per cave), it comes back in 5 seconds and breaks in fewer hits.",
-        "A much brighter and wider flashlight."
-      ]
-    },
-    {
-      "id": "valves",
-      "date": "2026-11-28",
-      "title": "Valves update",
-      "items": [
-        "Every hunt now has 5 valves. Survivors close one by standing at it for 4 seconds, and each closed valve takes 36 seconds off the timer. A valve can even drop a Gorilla Token.",
-        "Every round is 5 minutes.",
-        "Monsters can't climb anymore. Survivors can only hang on a wall for 3 seconds and get kicked off high spots after 6 seconds, so no more camping.",
-        "Every map has a big room in the middle with tables, chairs, couches and a balcony with stairs."
-      ]
-    }
-  ],
-  "event": {
-    "name": "🎄 Christmas Update",
-    "start": "2026-12-01T00:00:00+01:00",
-    "end": "2026-12-01T03:00:00+01:00",
-    "description": "The Christmas update drops! The Nutcracker monster, the Snowed-In Halls map, Santa's Butcher and Gingerbread skins, holiday hats, snowballs, present ore, an advent calendar and two new emotes."
+ "site": "https://prezesanarchiagg-sketch.github.io/24-7-bot/",
+ "updates": [
+  {
+   "id": "launch",
+   "date": "2026-11-26",
+   "title": "Launch",
+   "items": [
+    "Hunt and Infection modes, 4 maps and bots.",
+    "The Mines, the Mall, the Monster Den and the Training Ground."
+   ]
   },
-  "retracted": [
-    "lobbybots"
-  ]
+  {
+   "id": "gore",
+   "date": "2026-11-27",
+   "title": "Gore & abilities update",
+   "items": [
+    "Two new monsters: Meathook and The Butcher, plus monster skins.",
+    "30 gorilla abilities, 2 at a time.",
+    "Cheese Nugget Mode."
+   ]
+  },
+  {
+   "id": "servers",
+   "date": "2026-11-27",
+   "title": "Servers update",
+   "items": [
+    "Public server with real online hunts. Rounds start when 2 players are in the lobby.",
+    "Players take over bots. Private servers with codes.",
+    "Spectate and 10 emotes in the Mall."
+   ]
+  },
+  {
+   "id": "tokens",
+   "date": "2026-11-28",
+   "title": "Token, Media & chat update",
+   "items": [
+    "Gorilla Token: 0.5% from any ore, only 3 in the whole game. It unlocks everything.",
+    "Media role for creators. Text chat and voice chat."
+   ]
+  },
+  {
+   "id": "caves",
+   "date": "2026-11-28",
+   "title": "Caves & secrets update",
+   "items": [
+    "The Mines are now dark caves with a flashlight and glowing crystal clusters.",
+    "Plain dark doorways instead of portals.",
+    "Something might be in the halls with you."
+   ]
+  },
+  {
+   "id": "lobby",
+   "date": "2026-11-28",
+   "title": "New lobby",
+   "items": [
+    "New lobby with a golden statue, a chandelier, pillars, carpets, plants and lamps.",
+    "The creator's own song plays everywhere except hunts.",
+    "Fixed: you can now delete every letter of your name and type a new one."
+   ]
+  },
+  {
+   "id": "lights",
+   "date": "2026-11-28",
+   "title": "Lights out update",
+   "items": [
+    "Light switch in the lobby: lights off = dark with pink LEDs everywhere.",
+    "A TV with cartoons, weather, cooking, nature and news. There might be a secret channel...",
+    "Arcade machines in the lobby, more bean bags, and a cozy lobby with a campfire, a loft and a bouncy ball."
+   ]
+  },
+  {
+   "id": "grinder",
+   "date": "2026-11-28",
+   "title": "Mining update",
+   "items": [
+    "New ORE GRINDER machine in the Mines and in the lobby: dump your whole bag into the hopper and watch the gold count up.",
+    "The gorilla abilities are gone.",
+    "No more skitter monsters biting you in the Mines."
+   ]
+  },
+  {
+   "id": "style",
+   "date": "2026-11-28",
+   "title": "Style & badges update",
+   "items": [
+    "Color Studio in the Mall: 20 fur colours to buy. Solid, metallic (gold, chrome...), neon glow and animated chroma (rainbow, fire, ice, void, galaxy).",
+    "New Skin Showroom in the Monster Den: every skin of a monster side by side, right as you walk in.",
+    "23 badges to collect (press the BADGES button or K), including 8 secret ones."
+   ]
+  },
+  {
+   "id": "caves2",
+   "date": "2026-11-28",
+   "title": "Cave expansion",
+   "items": [
+    "The Mines are twice as big, with a new random cave every hour.",
+    "Big open caverns, rock ledges to climb, hills and slopes, and lanterns to find your way.",
+    "Way more ore (about 80 per cave), it comes back in 5 seconds and breaks in fewer hits.",
+    "A much brighter and wider flashlight."
+   ]
+  },
+  {
+   "id": "valves",
+   "date": "2026-11-28",
+   "title": "Valves update",
+   "items": [
+    "Every hunt now has 5 valves. Survivors close one by standing at it for 4 seconds, and each closed valve takes 36 seconds off the timer. A valve can even drop a Gorilla Token.",
+    "Every round is 5 minutes.",
+    "Monsters can't climb anymore. Survivors can only hang on a wall for 3 seconds and get kicked off high spots after 6 seconds, so no more camping.",
+    "Every map has a big room in the middle with tables, chairs, couches and a balcony with stairs."
+   ]
+  },
+  {
+   "id": "shapeshifter",
+   "date": "2026-11-28",
+   "title": "Shapeshifter & mode voting",
+   "items": [
+    "New mode: Shapeshifter. The monster looks exactly like one of the players, with their name, fur and hat. The only giveaway is its glowing red eyes.",
+    "When the Shapeshifter attacks, it shows its true form. A few seconds later it can disguise itself again. If you're the Shapeshifter, press Q (or POWER on phone) to copy someone else.",
+    "Mode voting: the vote board now has a map vote AND a mode vote: Normal, Infection or Shapeshifter.",
+    "Private servers can pick Normal, Infection, Shapeshifter or Vote on the Hunt Control board.",
+    "Arcade machines now fit on phone screens."
+   ]
+  }
+ ],
+ "event": {
+  "name": "🎄 Christmas Update",
+  "start": "2026-12-01T00:00:00+01:00",
+  "end": "2026-12-01T03:00:00+01:00",
+  "description": "The Christmas update drops! The Nutcracker monster, the Snowed-In Halls map, Santa's Butcher and Gingerbread skins, holiday hats, snowballs, present ore, an advent calendar and two new emotes."
+ },
+ "retracted": [
+  "lobbybots"
+ ]
 }
