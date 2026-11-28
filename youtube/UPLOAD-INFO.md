@@ -20,7 +20,8 @@
 ---
 
 ## Video 1: gameplay (16:9)
-**File:** gorilla-hunt-gameplay.mp4
+**File:** gorilla-hunt-gameplay.mp4 (40 s, 720p)
+**Thumbnail:** video-thumbnail.jpg (upload it as the custom thumbnail)
 
 **Title:** The Monster Looks Like My Friend… 😳 Gorilla Hunt Shapeshifter Gameplay
 
@@ -32,8 +33,7 @@
 > 📱 TikTok: https://vm.tiktok.com/ZN8H5PTMK/
 >
 > 0:00 The lobby
-> 0:08 Shapeshifter round
-> 0:40 The Mines
+> 0:06 Shapeshifter round
 >
 > #gorillahunt #horrorgame #gorilla #shapeshifter #indiegame
 
@@ -44,7 +44,7 @@
 ---
 
 ## Video 2: Short (9:16)
-**File:** gorilla-hunt-short.mp4
+**File:** gorilla-hunt-short.mp4 (22 s, 1080×1920; Shorts use the first frame, no custom thumbnail needed)
 
 **Title:** Check the eyes… 👀 #shorts #gorillahunt
 
