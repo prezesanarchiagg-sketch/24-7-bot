@@ -24,13 +24,29 @@ if (!token) { console.log('No DISCORD_TOKEN secret yet, nothing to do.'); proces
 
 const RULES = [
   'No duping gold, items or Gorilla Tokens.',
-  'No cheating, hacks, exploits or editing your save.',
+  'No cheating, hacks, mods, exploits or editing your save.',
+  'Found a bug that gives you an advantage? Report it in #bug-reports, don\'t use it.',
   'No promoting other games.',
-  'Be respectful: no bullying, hate or harassment.',
+  'Be respectful in chat and voice: no bullying, hate or harassment.',
   'Never share personal info, yours or anyone\'s.',
-  'No spamming, in the game or here.',
+  'No spamming the chat or voice chat.',
+  'No offensive names.',
   'Don\'t pretend to be the owner or Media.',
-  'If you break the rules, you can lose Media, items or access.',
+  'No trading items or accounts for real money.',
+];
+const DISCORD_RULES = [
+  'Follow Discord\'s Terms of Service and Community Guidelines. You must be 13 or older.',
+  'Be kind. No hate speech, slurs, bullying, threats or drama.',
+  'No NSFW, gore outside the game, or shock content.',
+  'No spam, walls of text, emoji spam or mass pinging.',
+  'No advertising other servers, games or channels, here or in DMs. Media share their own Gorilla Hunt content in #live-now.',
+  'Use the right channel: clips in #clips, bugs in #bug-reports, ideas in #suggestions, private codes in #find-players.',
+  'Keep it in English or Polish so everyone can understand.',
+  'No begging for Media, gold, items or roles.',
+  'No impersonating staff, Media or the bot.',
+  'Don\'t share private server codes of people who didn\'t ask you to.',
+  'Listen to staff. If you think a decision is wrong, ask in a calm DM.',
+  'Ban evasion with another account = permanent ban.',
 ];
 
 // What the server should look like. `lock` = only staff can post.
@@ -113,6 +129,9 @@ for (const group of LAYOUT) {
   }
 }
 
+// ---- the bot's own profile ----
+try { if (!client.user.avatar) { await client.user.setAvatar(readFileSync(ICON)); console.log('bot avatar set'); } } catch (e) { console.log('avatar skipped:', e.message); }
+try { await client.application.fetch(); const about = '🦍 The official Gorilla Hunt bot. Posts every game update, events and news.\n▶ Play free: ' + PLAY; if (client.application.description !== about) { await client.application.edit({ description: about }); console.log('bot about-me set'); } } catch (e) { console.log('about skipped:', e.message); }
 // ---- server look ----
 try { await guild.setSystemChannel(ch.welcome.id); } catch {}
 try { if (!guild.icon) await guild.setIcon(readFileSync(ICON), 'Gorilla Hunt icon'); } catch (e) { console.log('icon skipped:', e.message); }
@@ -132,9 +151,17 @@ await upsert(ch.welcome, 'welcome', new EmbedBuilder().setColor(MUSTARD)
   .setDescription(`A free 3D horror game for PC and phone. Monster gorillas hunt you through endless yellow halls, and they rip your arms off.\n\n**▶ Play:** ${PLAY}\n**🌐 Website:** ${SITE}\n\nRead ${ch.rules} first, then say hi in the general chat.`)
   .setImage(THUMB));
 await upsert(ch.rules, 'rules', new EmbedBuilder().setColor(BLOOD)
-  .setTitle('📜 Rules')
-  .setDescription(RULES.map((r, i) => `**${i + 1}.** ${r}`).join('\n') +
-    '\n\n**🎥 Media:** at least 100 followers on TikTok and 100 subscribers on YouTube, and you post Gorilla Hunt videos or streams. Only the owner can make you Media.'));
+  .setTitle('🎮 Game rules')
+  .setDescription(RULES.map((r, i) => `**${i + 1}.** ${r}`).join('\n')));
+await upsert(ch.rules, 'discord-rules', new EmbedBuilder().setColor(0x5865f2)
+  .setTitle('💬 Discord rules')
+  .setDescription(DISCORD_RULES.map((r, i) => `**${i + 1}.** ${r}`).join('\n')));
+await upsert(ch.rules, 'punishments', new EmbedBuilder().setColor(0x2b2618)
+  .setTitle('⚖️ What happens if you break them')
+  .setDescription('**1st time:** a warning.\n**2nd time:** a timeout (1 hour to 1 day).\n**3rd time:** a kick, or losing Media and items in the game.\n**Serious things** (hate, threats, cheating, sharing personal info, scams): an instant ban.\n\nStaff can skip steps when it\'s needed. By being here you agree to these rules.'));
+await upsert(ch.rules, 'roles', new EmbedBuilder().setColor(PINK)
+  .setTitle('🏷️ Roles')
+  .setDescription(`${roles.media} **Media:** creators. You need at least 100 followers on TikTok and 100 subscribers on YouTube, and you post Gorilla Hunt videos or streams. Only the owner can make you Media.\n${roles.token} **Token Holder:** you found one of the 3 Gorilla Tokens in the game.\n${roles.player} **Player:** everyone who plays.`));
 
 // ---- update log: post every entry that is not posted yet ----
 const logMsgs = await ch.log.messages.fetch({ limit: 100 });
@@ -176,7 +203,8 @@ if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
   const keepNames = new Set(LAYOUT.flatMap(g => [g.category, ...g.channels.map(c => c.voice ? c.name : c.name.toLowerCase())]));
   const keepIds = new Set((cleanup.keep || []).map(String));
   const now = await guild.channels.fetch();
-  const old = [...now.values()].filter(c => c && !keepNames.has(c.name) && !keepIds.has(c.id) && c.id !== guild.rulesChannelId && c.id !== guild.publicUpdatesChannelId);
+  const only = (cleanup.only || []).map(x => x.toLowerCase());
+  const old = [...now.values()].filter(c => c && !keepNames.has(c.name) && !keepIds.has(c.id) && c.id !== guild.rulesChannelId && c.id !== guild.publicUpdatesChannelId && (!only.length || only.some(o => c.name.toLowerCase().includes(o))));
   // delete channels before their (now empty) categories
   old.sort((a, b) => (a.type === ChannelType.GuildCategory) - (b.type === ChannelType.GuildCategory));
   for (const c of old) {
