@@ -214,6 +214,19 @@
     "The blood fountain from the body lasts twice as long.",
     "Cheese Nugget Mode turns it all into cheese, as always."
    ]
+  },
+  {
+   "id": "seal",
+   "date": "2026-11-28",
+   "title": "Be a seal!",
+   "items": [
+    "🦭 New body: the SEAL. Pick it on the BODY board in the Wardrobe. It bounces around on its belly, wears your hats, fur colour and held item, and some bots are seals too.",
+    "The lobby is bigger (40 × 40), with more room to chill, two new bean bag corners and more plants.",
+    "15 new badges: Regular, Veteran, Untouchable, Slaughter, Plumber, Deep Miner, Pack Rat, Sky High, Zipliner, Bouncy, Stylist, Explorer, Lucky Winner, Gold Hoarder and Seal Mode.",
+    "New bags at the Pick Shop: Mine Truck (250), Gorilla Vault (400) and the Void Pouch (999 slots).",
+    "Mines: a 📍 SPAWN button (top right) shows how far the entrance is and takes you back there after 2.5 seconds of holding still.",
+    "Owner giveaways: the owner can now give out gold, hats, furs, plushes, bags and even Gorilla Tokens to players. Be online, you might win."
+   ]
   }
  ],
  "event": {
