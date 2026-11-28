@@ -132,6 +132,12 @@ try {
   const top = me.roles.highest.position;
   await guild.roles.setPositions(ROLES.map((r, i) => ({ role: roles[r.key].id, position: Math.max(1, top - 1 - i) })));
 } catch (e) { console.log('role order skipped:', e.message); }
+// normal members can't ping @everyone / @here (staff with Administrator still can)
+try {
+  for (const r of [everyone, roles.player, roles.verified, roles.tiktok, roles.media, roles.token, roles.winner, roles.bug, roles.clipper, roles.beta].filter(Boolean)) {
+    if (r.permissions.has(PermissionFlagsBits.MentionEveryone)) { await r.setPermissions(r.permissions.remove(PermissionFlagsBits.MentionEveryone), 'No @everyone pings for normal members'); console.log('removed @everyone pings from', r.name); }
+  }
+} catch (e) { console.log('::warning::Could not remove @everyone pings from the roles:', e.message); }
 // the server owner always gets the Owner rank
 try { const owner = await guild.fetchOwner(); if (!owner.roles.cache.has(roles.owner.id)) { await owner.roles.add(roles.owner); console.log('gave the owner rank'); } } catch (e) { console.log('owner rank:', e.message); }
 
@@ -159,15 +165,18 @@ for (const group of LAYOUT) {
     // the gate: until you press ✅ in #start-here you only see that one channel
     if (c.gate) put(everyone.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions], [PermissionFlagsBits.SendMessages]);
     else if (!c.staffOnly && !c.mediaOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); put(roles.player.id, [PermissionFlagsBits.ViewChannel]); }
+    if (!c.voice) put(everyone.id, [], [PermissionFlagsBits.MentionEveryone]);
     const overwrites = [...ow.values()];
     if (!chan) {
-      chan = await guild.channels.create({ name: c.name, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' });
+      try { chan = await guild.channels.create({ name: c.name, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' }); }
+      catch (e) { for (const o of overwrites) o.deny = o.deny.filter(x => x !== PermissionFlagsBits.MentionEveryone); chan = await guild.channels.create({ name: c.name, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' }); }
       console.log('created', c.name);
     } else {
       if (chan.parentId !== cat.id) await chan.setParent(cat.id, { lockPermissions: false });
       if (!c.voice && c.topic && chan.topic !== c.topic) await chan.setTopic(c.topic);
       if (c.slow && chan.rateLimitPerUser !== c.slow) await chan.setRateLimitPerUser(c.slow).catch(() => {});
-      await chan.permissionOverwrites.set(overwrites);
+      try { await chan.permissionOverwrites.set(overwrites); }
+      catch (e) { console.log('overwrites for', c.name, e.message, '- retrying without the ping rule'); for (const o of overwrites) o.deny = o.deny.filter(x => x !== PermissionFlagsBits.MentionEveryone); await chan.permissionOverwrites.set(overwrites); }
     }
     if (c.key) ch[c.key] = chan;
   }
