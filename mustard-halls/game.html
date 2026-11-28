@@ -2011,6 +2011,7 @@ function zMediaWire(P){
   P.querySelectorAll('[data-unmedia]').forEach(bt=>bt.onclick=async()=>{const p=net.room.peers().find(q=>String(q.peer)===bt.dataset.unmedia);if(!p)return;const pr=p.presence;const d=String(pr.did).slice(0,16),t=Date.now();
     try{emit('ev',{k:'revoke',to:String(p.peer),d,t,s:await ownerSign(`revoke|${d}|${t}`)});zRender(`Removed Media from ${safeStr(pr.nn,16)}`)}catch(e){zRender('Could not sign · re-enter the code')}})}
 function onSocialEv(d){
+  if(d.k==='lights'){setLobbyLights(!!d.on,true);return true}
   if(d.k==='ball'){if(mode==='lobby'&&ball.on&&Array.isArray(d.p)&&d.p.length===6){const v=d.p.map(x=>num(x,0));ball.x=clamp(v[0],.5,W-.5);ball.y=clamp(v[1],.4,H);ball.z=clamp(v[2],.5,W-.5);ball.vx=clamp(v[3],-30,30);ball.vy=clamp(v[4],-30,30);ball.vz=clamp(v[5],-30,30)}return true}
   if(d.k==='token'){if(d.e&&!save.tokens.some(t=>t.id===d.e.id)){mergeTokens([d.e]);toast(`🪙 ${safeStr(d.e.n,16)} found a GORILLA TOKEN! ${Math.max(0,TOKEN_MAX-save.tokens.length)} left`,'gold')}return true}
   if(d.k==='grant'){if(d.to!==netMe()||!d.c||d.c.d!==save.did)return true;const c={k:'media',d:save.did,t:num(d.c.t,0),s:String(d.c.s||'')};
@@ -2091,7 +2092,7 @@ function lobbyCozy(){const w=W,c=w/2,iw=WT/2+.04;lobbyFx={flames:[],fire:null,le
   for(const r of[.6,-.6]){const l=mesh(G.cyl,lam(0x5a3a1e),.09,1.1,.09,fx,.14,fz);l.rotation.z=Math.PI/2;l.rotation.y=r;world.add(l)}
   for(let i=0;i<4;i++){const fl=new THREE.Mesh(G.cone,new THREE.MeshBasicMaterial({color:[0xff5a1a,0xff9a2a,0xffd24a,0xff7a1a][i],transparent:true,opacity:.9}));fl.position.set(fx+rand(-.15,.15),.5,fz+rand(-.15,.15));fl.scale.set(.25,.8,.25);world.add(fl);lobbyFx.flames.push(fl)}
   const fire=new THREE.PointLight(0xff8a3a,1.3,10,1.6);fire.position.set(fx,1.1,fz);world.add(fire);lobbyFx.fire=fire;addSolid(fx-.6,fx+.6,fz-.6,fz+.6,0,.3,false);
-  couch(fx-2.7,fz,'e',0x7a3a2a);couch(fx+2.7,fz,'w',0x2a4a6a);beanBag(fx-1.3,fz+2.3,'n',0xe2452f);beanBag(fx+1.3,fz+2.3,'n',0x3fc1d4);
+  couch(fx-2.7,fz,'e',0x7a3a2a);couch(fx+2.7,fz,'w',0x2a4a6a);beanBag(fx-1.3,fz+2.3,'n',0xe2452f);beanBag(fx+1.3,fz+2.3,'n',0x3fc1d4);beanBag(fx,fz+2.7,'n',0xb14bff);beanBag(fx-2.4,fz-2,'s',0x7dff8a);beanBag(fx+2.4,fz-2,'s',0xffd54a);
   // couches by the statue, facing it
   couch(c-3.4,c,'e',0xc9bd9a);couch(c+3.4,c,'w',0xc9bd9a);
   // cozy loft up near the ceiling in the south-east corner, with a ladder
@@ -2111,13 +2112,16 @@ function lobbyCozy(){const w=W,c=w/2,iw=WT/2+.04;lobbyFx={flames:[],fire:null,le
   const led=new THREE.MeshBasicMaterial({color:0xff3a8a});lobbyFx.led=led;for(const[x,z,lx,lz]of[[c,iw,w,.05],[c,w-iw,w,.05],[iw,c,.05,w],[w-iw,c,.05,w]])world.add(noOL(mesh(G.box,led,lx,.06,lz,x,H-.1,z)));
   // posters
   poster(0,21.6,2.3,w-iw,Math.PI);poster(1,iw,3.75,24.2,Math.PI/2);poster(4,iw,3.75,28.2,Math.PI/2);poster(3,w-iw,2.3,20.3,-Math.PI/2);poster(2,10.6,2.7,w-iw,Math.PI);
+  ARCADE.forEach((d,i)=>arcadeCab(26.2,18.8+i*1.6,i,-Math.PI/2));
+  const asign=textPlane(3,.55,[{t:'ARCADE',s:80,f:FD,w:400,c:'#ff7ad9'}],{bg:'#0d0b06',border:'#ff7ad9'});asign.position.set(26.25,2.45,20.4);asign.rotation.y=-Math.PI/2;world.add(asign);
+  tvLobby();lobbyNightDecor();lobbyNight=false;
   spawnBall(20.5,22)}
 function updateLobbyFx(dt){if(mode!=='lobby'||!lobbyFx)return;
   for(const[i,f]of lobbyFx.flames.entries()){const k=1+Math.sin(el*(9+i*2.3)+i)*.18+Math.random()*.08;f.scale.set(.22*k,.75*k+i*.06,.22*k);f.material.opacity=.75+Math.random()*.2}
   if(lobbyFx.fire)lobbyFx.fire.intensity=1.15+Math.sin(el*13)*.12+Math.random()*.15;
   if(lobbyFx.led)lobbyFx.led.color.setHSL((el*.04)%1,.95,.55);
   for(const[i,b]of lobbyFx.fairy.entries())b.visible=Math.sin(el*2+i*1.7)>-.6;
-  updateBall(dt)}
+  updateBall(dt);updateTV(dt);if(lobbyFx.toggle)lobbyFx.toggle.position.y=lobbyNight?1.41:1.49;if(lobbyNight&&lobbyFx.led)lobbyFx.led.color.setHex(0xff2fa8)}
 // ---- the ball ----
 const ball={on:false,x:0,y:.4,z:0,vx:0,vy:0,vz:0,m:null,netT:0};
 function spawnBall(x,z){const g=new THREE.Group();g.add(mesh(G.sphere,toon(0xe2452f),.4,.4,.4));const band=noOL(new THREE.Mesh(new THREE.TorusGeometry(.4,.05,6,24),toon(0xffffff)));g.add(band);const b2=band.clone();b2.rotation.y=Math.PI/2;g.add(b2);world.add(outline(g,.025));
@@ -2136,6 +2140,53 @@ function updateBall(dt){if(!ball.on||!ball.m||!ball.m.parent)return;const R2=.4;
   if(d<R2+.5&&ball.y<player.y+1.9&&ball.y>player.y-.3){const sp=Math.hypot(player.vx,player.vz);ball.x=player.x+dx/(d||1)*(R2+.5);ball.z=player.z+dz/(d||1)*(R2+.5);if(sp>.5)kickBall(dx,dz,sp*1.5+1,2+sp*.35)}
   ball.m.position.set(ball.x,ball.y,ball.z);ball.m.rotation.x+=ball.vz*dt/R2;ball.m.rotation.z-=ball.vx*dt/R2}
 function hitBall(){if(mode!=='lobby'||!ball.on)return false;if(!inFront(ball,2.6)||Math.abs(ball.y-(player.y+1))>1.8)return false;kickBall(-Math.sin(player.yaw),-Math.cos(player.yaw),13,6.5);return true}
+
+/* ================= lobby: light switch, TV ================= */
+let lobbyNight=false;
+function setLobbyLights(on,fromNet){if(mode!=='lobby'||!lobbyFx)return;lobbyNight=!on;const n=lobbyNight;
+  ambient.intensity=n?.05:theme.amb;hemi.intensity=n?.04:.45;sun.intensity=n?0:.55;if(panels)panels.visible=!n;
+  scene.fog.color.setHex(n?0x0a0410:theme.fog);scene.background.setHex(n?0x0a0410:theme.fog);
+  if(lobbyFx.night)lobbyFx.night.visible=n;for(const l of lobbyFx.pinkLights||[])l.intensity=n?1.1:0;
+  sfx.tick();noise(.05,.3,2000,1,'highpass');if(!fromNet)emit('ev',{k:'lights',on})}
+function lobbyNightDecor(){const w=W,c=w/2,pink=new THREE.MeshBasicMaterial({color:0xff2fa8}),g=new THREE.Group();g.visible=false;
+  for(const y of[.05,2.6])for(const[x,z,lx,lz]of[[c,.24,w,.04],[c,w-.24,w,.04],[.24,c,.04,w],[w-.24,c,.04,w]])g.add(noOL(mesh(G.box,pink,lx,.05,lz,x,y,z)));
+  for(const[x,z]of[[c-7.5,c-7.5],[c+7.5,c-7.5],[c-7.5,c+6],[c+7.5,c+6]])for(const y of[.6,1.6,3.2,4.2]){const r=noOL(new THREE.Mesh(new THREE.TorusGeometry(.42,.025,6,20),pink));r.rotation.x=Math.PI/2;r.position.set(x,y,z);g.add(r)}
+  for(const z of[8,16,24])g.add(noOL(mesh(G.box,pink,w-1,.04,.04,c,H-.05,z)));
+  const ring=noOL(new THREE.Mesh(new THREE.TorusGeometry(1.1,.04,6,32),pink));ring.rotation.x=Math.PI/2;ring.position.set(c,.97,c);g.add(ring);
+  world.add(g);lobbyFx.night=g;lobbyFx.pinkLights=[];for(const[x,z]of[[c,8],[c,c+6],[8,c],[w-8,c]]){const l=new THREE.PointLight(0xff2fa8,0,14,1.5);l.position.set(x,H-.6,z);world.add(l);lobbyFx.pinkLights.push(l)}
+  // the switch
+  const sx=19.4,sz=w-WT/2-.03;const plate=mesh(G.box,lam(0xf3ebb4),.22,.34,.04,sx,1.45,sz);const tog=mesh(G.box,lam(0x2b2618),.06,.12,.06,sx,1.47,sz-.04);world.add(plate,tog);lobbyFx.toggle=tog;
+  const lab=textPlane(.9,.22,[{t:'LIGHTS',s:60,f:FD,w:400,c:'#17150c'}],{bg:'#f3ebb4'});lab.position.set(sx,1.82,sz-.01);lab.rotation.y=Math.PI;world.add(lab);
+  stands2.push({x:sx,z:w-1.3,r:1.5,label:()=>`${isTouch?'USE':'E'} ${lobbyNight?'turn the lights on':'turn the lights off'}`,use:()=>setLobbyLights(lobbyNight)})}
+// ---- TV ----
+const TV_CH=['GORILLA TOONS','WEATHER','COOKING WITH MORTIMER','NATURE','NEWS'];
+const tv={ch:0,flip:0,secret:0,t:0,ctx:null,tex:null};
+function tvLobby(){const w=W,x=11.5,z=26.3;const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.PI;
+  g.add(mesh(G.box,lam(0x3a2a1a),2.6,.6,.7,0,.3,0),mesh(G.box,lam(0x111111),2.5,1.5,.14,0,1.42,0),mesh(G.box,lam(0x111111),.3,.28,.2,0,.73,0));
+  const c=document.createElement('canvas');c.width=256;c.height=144;tv.ctx=c.getContext('2d');tv.tex=new THREE.CanvasTexture(c);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.32,1.32),new THREE.MeshBasicMaterial({map:tv.tex}));scr.position.set(0,1.42,.075);g.add(scr);g.add(noOL(mesh(G.sphereLo,new THREE.MeshBasicMaterial({color:0xff3a1a}),.025,.025,.025,1.1,.78,.1)));
+  world.add(outline(g,.02));addSolid(x-1.3,x+1.3,z-.35,z+.35,0,2.2,false);
+  stands2.push({x,z:z-2.2,r:2.2,label:()=>`${isTouch?'USE':'E'} change the channel`,use:tvFlip});
+  const rug=mesh(G.plane,lam(0x3a2a5a),5,3.6,1,x,.008,z-3.2);rug.rotation.x=-Math.PI/2;world.add(rug);
+  beanBag(x-1.6,z-3.6,'s',0xff7ad9);beanBag(x,z-4,'s',0x7dff8a);beanBag(x+1.6,z-3.6,'s',0xffd54a)}
+function tvFlip(){tv.flip=.35;tv.t=0;sfx.tick();
+  // the secret: sometimes channel 13 comes on, and far more often with the lights off
+  if(Math.random()<(lobbyNight?.15:.03)){tv.ch=13;whisperSfx(1);return}
+  tv.ch=(tv.ch===13?0:(tv.ch+1)%TV_CH.length)}
+function updateTV(dt){if(!tv.ctx||mode!=='lobby')return;tv.t+=dt;tv.acc=(tv.acc||0)+dt;if(tv.acc<.08)return;tv.acc=0;const c=tv.ctx,t=tv.t,W2=256,H2=144;
+  if(tv.flip>0){tv.flip-=.08;const im=c.createImageData(W2,H2);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}c.putImageData(im,0,0);tv.tex.needsUpdate=true;return}
+  const txt=(s,x,y,sz,col,al)=>{c.font=`700 ${sz}px monospace`;c.fillStyle=col;c.textAlign=al||'left';c.fillText(s,x,y)};
+  if(tv.ch===0){c.fillStyle='#7ec8f0';c.fillRect(0,0,W2,H2);c.fillStyle='#4caf50';c.beginPath();c.ellipse(128,150,200,50,0,0,7);c.fill();const gx=(t*60)%340-50,bx=gx+40+Math.sin(t*3)*6;
+    c.fillStyle='#ffd54a';c.beginPath();c.ellipse(bx,100-Math.abs(Math.sin(t*6))*14,6,14,.5,0,7);c.fill();const gy=104-Math.abs(Math.sin(t*8))*10;c.fillStyle='#5a3d2b';c.beginPath();c.arc(gx,gy,15,0,7);c.fill();c.beginPath();c.arc(gx+4,gy-18,10,0,7);c.fill();c.fillStyle='#fff';c.fillRect(gx+6,gy-21,4,4);c.fillStyle='#000';c.fillRect(gx+8,gy-20,2,2);txt('GORILLA TOONS',8,16,11,'#17150c')}
+  else if(tv.ch===1){c.fillStyle='#1a3a6a';c.fillRect(0,0,W2,H2);c.fillStyle='#ffd54a';c.beginPath();c.arc(70,60,22+Math.sin(t*2)*2,0,7);c.fill();c.fillStyle='#eee';c.beginPath();c.arc(100+Math.sin(t)*10,70,16,0,7);c.arc(118+Math.sin(t)*10,66,20,0,7);c.fill();txt('TODAY: 100% CHANCE',140,50,11,'#fff');txt('OF MONSTERS',140,66,11,'#ff6b4a');txt('stay inside',140,90,10,'#bfd');txt('WEATHER',8,16,11,'#ffd54a')}
+  else if(tv.ch===2){c.fillStyle='#3a2a1a';c.fillRect(0,0,W2,H2);c.fillStyle='#777';c.fillRect(88,70,80,46);c.fillStyle='#ccc';c.fillRect(84,66,88,8);for(let i=0;i<6;i++){c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(100+i*12,62-((t*20+i*9)%30),3+(i%2),0,7);c.fill()}txt('BANANA SOUP',128,30,13,'#ffd54a','center');txt('with Mortimer',128,46,10,'#f3ebb4','center');txt('COOKING',8,16,11,'#ffd54a')}
+  else if(tv.ch===3){c.fillStyle='#0a3a5a';c.fillRect(0,0,W2,H2);for(let i=0;i<5;i++){const fx=(t*(20+i*8)+i*70)%300-20,fy=30+i*22+Math.sin(t*2+i)*6;c.fillStyle=['#ff9a3a','#ffd54a','#7dff8a','#ff7ad9','#7fb8ff'][i];c.beginPath();c.ellipse(fx,fy,12,6,0,0,7);c.fill();c.beginPath();c.moveTo(fx-12,fy);c.lineTo(fx-20,fy-6);c.lineTo(fx-20,fy+6);c.fill()}c.fillStyle='#2a6a3a';for(let i=0;i<8;i++)c.fillRect(i*34,H2-14-Math.sin(t+i)*4,6,20);txt('NATURE',8,16,11,'#bfe')}
+  else if(tv.ch===4){c.fillStyle='#202020';c.fillRect(0,0,W2,H2);c.fillStyle='#c8261a';c.fillRect(0,96,W2,18);txt('BREAKING',6,110,11,'#fff');c.fillStyle='#111';c.fillRect(0,114,W2,30);const tk='GORILLA LOSES BOTH ARMS, STILL SMILING  ·  MINES "TOO DARK", SAYS MINER  ·  LOCAL MONKEY WINS ARCADE  ·  ';txt(tk+tk,W2-((t*40)%(tk.length*7)),132,11,'#ffd54a');c.fillStyle='#5a3d2b';c.beginPath();c.arc(128,58,22,0,7);c.fill();c.fillStyle='#ddd';c.fillRect(110,80,36,16);txt('NEWS',8,16,11,'#fff')}
+  else if(tv.ch===13){c.fillStyle='#000';c.fillRect(0,0,W2,H2);const k=Math.min(1,t/3);for(let i=0;i<300;i++){c.fillStyle=`rgba(255,255,255,${Math.random()*.25})`;c.fillRect(Math.random()*W2,Math.random()*H2,2,2)}
+    c.globalAlpha=k*.8;c.fillStyle='#d8d8e0';c.beginPath();c.ellipse(128,70,38,46,0,0,7);c.fill();c.fillStyle='#000';c.beginPath();c.ellipse(112,62,9,12,0,0,7);c.ellipse(144,62,9,12,0,0,7);c.fill();c.fillStyle='#ff1a1a';c.beginPath();c.arc(112,64,3,0,7);c.arc(144,64,3,0,7);c.fill();c.fillStyle='#000';c.fillRect(108,92,40,6);c.globalAlpha=1;
+    txt('CH 13',8,16,11,'#ff3a1a');if(t>2)txt('I SEE YOU '+save.name.toUpperCase(),128,134,12,'#ff3a1a','center');
+    if(t>2.2&&!save.tvSecret){save.tvSecret=true;gainGold(50,'SECRET');toast('📺 SECRET FOUND · CHANNEL 13','gold');persist()}if(t>6){tv.flip=.5;tv.t=0;tv.ch=0}}
+  txt(tv.ch===13?'':'CH '+(tv.ch+1),W2-8,16,10,'rgba(255,255,255,.7)','right');tv.tex.needsUpdate=true}
 
 /* ================= arcade (in the Mall) ================= */
 // Three tiny games on a 400×300 screen. Score gives a little gold (capped), best scores are saved.
@@ -2170,14 +2221,14 @@ function arcLoop(now){if(!arc)return;requestAnimationFrame(arcLoop);const a=arc,
   if(a.id==='bat'){c.fillStyle='#3a2a4a';for(const p of g.pipes){c.fillRect(p.x,0,40,p.gap-48);c.fillRect(p.x,p.gap+48,40,300)}c.fillStyle='#b14bff';c.beginPath();c.arc(100,g.y,12,0,7);c.fill();c.fillStyle='#fff';c.fillRect(104,g.y-4,3,3)}
   c.fillStyle='#f3ebb4';c.font='700 16px monospace';c.textAlign='left';c.fillText('SCORE '+Math.floor(a.score),12,22);c.textAlign='center';
   if(a.state!=='play'){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,110,400,80);c.fillStyle=a.def.color;c.font='700 22px monospace';c.fillText(a.state==='over'?'GAME OVER':a.def.name,200,142);c.fillStyle='#f3ebb4';c.font='700 13px monospace';c.fillText(isTouch?'TAP TO PLAY':'SPACE OR CLICK TO PLAY',200,170)}}
-function arcadeCab(x,z,idx){const d=ARCADE[idx],col=new THREE.Color(d.color).getHex(),body=lam(0x1c1430),g=new THREE.Group();g.position.set(x,0,z);
+function arcadeCab(x,z,idx,a){a=a||0;const d=ARCADE[idx],col=new THREE.Color(d.color).getHex(),body=lam(0x1c1430),g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=a;
   g.add(mesh(G.box,body,1,1.9,.85,0,.95,0),mesh(G.box,lam(0x2b2140),1.02,.12,.5,0,1.08,.36),mesh(G.box,lam(col),1.04,.08,.88,0,1.92,0));
   const sc=document.createElement('canvas');sc.width=256;sc.height=192;const s=sc.getContext('2d');s.fillStyle='#07060a';s.fillRect(0,0,256,192);s.fillStyle=d.color;s.font='700 26px monospace';s.textAlign='center';s.fillText(d.name,128,80);s.font='700 14px monospace';s.fillStyle='#f3ebb4';s.fillText('PRESS START',128,130);s.fillText('BEST '+(save.arcade[d.id]||0),128,160);
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(.78,.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc)}));scr.position.set(0,1.5,.43);scr.rotation.x=-.18;g.add(scr);
   const mq=textPlane(.96,.26,[{t:d.name,s:56,f:FD,w:400,c:d.color}],{bg:'#07060a'});mq.position.set(0,1.78,.44);g.add(mq);
   g.add(mesh(G.cyl,lam(0x111111),.03,.12,.03,-.2,1.2,.42),mesh(G.sphereLo,toon(0xe2452f),.05,.05,.05,-.2,1.27,.42));for(let i=0;i<3;i++)g.add(mesh(G.cyl,toon([0xffd54a,0x3fc1d4,0x7dff8a][i]),.04,.03,.04,.05+i*.12,1.16,.42));
-  world.add(outline(g,.02));addSolid(x-.5,x+.5,z-.42,z+.42,0,1.95,false);
-  stands2.push({x,z:z+1.1,r:1.3,label:()=>`${isTouch?'USE':'E'} play ${d.name}`,use:()=>openArcade(d.id)})}
+  world.add(outline(g,.02));const sw=Math.abs(Math.sin(a))>.5;addSolid(x-(sw?.42:.5),x+(sw?.42:.5),z-(sw?.5:.42),z+(sw?.5:.42),0,1.95,false);
+  stands2.push({x:x+Math.sin(a)*1.1,z:z+Math.cos(a)*1.1,r:1.3,label:()=>`${isTouch?'USE':'E'} play ${d.name}`,use:()=>openArcade(d.id)})}
 function decorateArcade(){const z=20;ARCADE.forEach((d,i)=>arcadeCab(24+i*1.6,z,i));
   const sign=textPlane(4.6,.8,[{t:'ARCADE',s:90,f:FD,w:400,c:'#ff7ad9'}],{bg:'#0d0b06',border:'#ff7ad9'});sign.position.set(25.6,3.1,z-.45);world.add(sign);
   for(const x of[23.2,28])world.add(mesh(G.cyl,lam(0x2b2618),.05,3.1,.05,x,1.55,z-.45));
@@ -2359,7 +2410,7 @@ function loop(now){
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};

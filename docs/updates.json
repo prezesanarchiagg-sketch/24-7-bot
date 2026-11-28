@@ -1,12 +1,74 @@
 {
   "site": "https://prezesanarchiagg-sketch.github.io/24-7-bot/",
   "updates": [
-    {"id": "launch", "date": "2026-11-26", "title": "Launch", "items": ["Hunt and Infection modes, 4 maps and bots.", "The Mines, the Mall, the Monster Den and the Training Ground."]},
-    {"id": "gore", "date": "2026-11-27", "title": "Gore & abilities update", "items": ["Two new monsters: Meathook and The Butcher, plus monster skins.", "30 gorilla abilities, 2 at a time.", "Cheese Nugget Mode."]},
-    {"id": "servers", "date": "2026-11-27", "title": "Servers update", "items": ["Public server with real online hunts. Rounds start when 2 players are in the lobby.", "Players take over bots. Private servers with codes.", "Spectate and 10 emotes in the Mall."]},
-    {"id": "tokens", "date": "2026-11-28", "title": "Token, Media & chat update", "items": ["Gorilla Token: 0.5% from any ore, only 3 in the whole game. It unlocks everything.", "Media role for creators. Text chat and voice chat."]},
-    {"id": "caves", "date": "2026-11-28", "title": "Caves & secrets update", "items": ["The Mines are now dark caves with a flashlight and glowing crystal clusters.", "Plain dark doorways instead of portals.", "Something might be in the halls with you."]},
-    {"id": "lobby", "date": "2026-11-28", "title": "New lobby", "items": ["New lobby with a golden statue, a chandelier, pillars, carpets, plants and lamps.", "The creator's own song plays everywhere except hunts.", "Fixed: you can now delete every letter of your name and type a new one."]}
+    {
+      "id": "launch",
+      "date": "2026-11-26",
+      "title": "Launch",
+      "items": [
+        "Hunt and Infection modes, 4 maps and bots.",
+        "The Mines, the Mall, the Monster Den and the Training Ground."
+      ]
+    },
+    {
+      "id": "gore",
+      "date": "2026-11-27",
+      "title": "Gore & abilities update",
+      "items": [
+        "Two new monsters: Meathook and The Butcher, plus monster skins.",
+        "30 gorilla abilities, 2 at a time.",
+        "Cheese Nugget Mode."
+      ]
+    },
+    {
+      "id": "servers",
+      "date": "2026-11-27",
+      "title": "Servers update",
+      "items": [
+        "Public server with real online hunts. Rounds start when 2 players are in the lobby.",
+        "Players take over bots. Private servers with codes.",
+        "Spectate and 10 emotes in the Mall."
+      ]
+    },
+    {
+      "id": "tokens",
+      "date": "2026-11-28",
+      "title": "Token, Media & chat update",
+      "items": [
+        "Gorilla Token: 0.5% from any ore, only 3 in the whole game. It unlocks everything.",
+        "Media role for creators. Text chat and voice chat."
+      ]
+    },
+    {
+      "id": "caves",
+      "date": "2026-11-28",
+      "title": "Caves & secrets update",
+      "items": [
+        "The Mines are now dark caves with a flashlight and glowing crystal clusters.",
+        "Plain dark doorways instead of portals.",
+        "Something might be in the halls with you."
+      ]
+    },
+    {
+      "id": "lobby",
+      "date": "2026-11-28",
+      "title": "New lobby",
+      "items": [
+        "New lobby with a golden statue, a chandelier, pillars, carpets, plants and lamps.",
+        "The creator's own song plays everywhere except hunts.",
+        "Fixed: you can now delete every letter of your name and type a new one."
+      ]
+    },
+    {
+      "id": "lights",
+      "date": "2026-11-28",
+      "title": "Lights out update",
+      "items": [
+        "Light switch in the lobby: lights off = dark with pink LEDs everywhere.",
+        "A TV with cartoons, weather, cooking, nature and news. There might be a secret channel...",
+        "Arcade machines in the lobby, more bean bags, and a cozy lobby with a campfire, a loft and a bouncy ball."
+      ]
+    }
   ],
   "event": {
     "name": "🎄 Christmas Update",

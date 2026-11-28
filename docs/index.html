@@ -71,6 +71,9 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
 .nav a{text-decoration:none;color:var(--muted)}.nav a:hover{color:var(--ink)}
 .banner{margin:0;border:3px solid #000;box-shadow:0 30px 80px -24px rgba(200,38,26,.55)}
 .banner img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.slides{position:relative;aspect-ratio:16/9;overflow:hidden}.slides img{position:absolute;inset:0;opacity:0;transition:opacity .8s}.slides img.on{opacity:1}
+.dots{position:absolute;right:12px;bottom:10px;display:flex;gap:8px}.dots button{width:12px;height:12px;border-radius:50%;border:2px solid #000;background:rgba(255,255,255,.5);padding:0;cursor:pointer}.dots button.on{background:var(--mustard)}
+@media (prefers-reduced-motion:reduce){.slides img{transition:none}}
 .xmas{position:relative;overflow:hidden;border:3px solid #1f6b35;background:linear-gradient(160deg,#0e2414,#160b0b 70%);padding:28px 22px;box-shadow:0 0 0 1px #000}
 .xmas h2{color:#f4f1e6;font-size:clamp(28px,5vw,44px);line-height:1;margin:6px 0 10px}
 .xmas h2 span{color:#e5322a}
@@ -100,7 +103,13 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
 <body>
 <main class="wrap">
   <header class="nav"><b>GORILLA HUNT</b><nav><a href="play.html">Play</a><a href="#christmas">Christmas update</a><a href="#updates">Update log</a><a href="#media">Media</a><a href="#rules">Rules</a><a href="#controls">Controls</a></nav></header>
-  <figure class="banner"><img src="thumbnail.jpg" alt="Gorilla Hunt: a monster gorilla with glowing red eyes chewing on a ripped-off arm, blood sprayed across a yellow hallway" width="1280" height="720"></figure>
+  <figure class="banner slides" id="slides">
+    <img class="on" src="thumbnail.jpg" alt="Gorilla Hunt: a monster gorilla with glowing red eyes chewing on a ripped-off arm, blood sprayed across a yellow hallway" width="1280" height="720">
+    <img src="thumb-chill.jpg" alt="Chill Zone: bean bags around a campfire in the lobby" width="1280" height="720" loading="lazy">
+    <img src="thumb-night.jpg" alt="Lights Out: the lobby in the dark with pink LED lights" width="1280" height="720" loading="lazy">
+    <img src="thumb-arcade.jpg" alt="Arcade: three arcade machines in the lobby" width="1280" height="720" loading="lazy">
+    <div class="dots" id="dots"></div>
+  </figure>
   <section class="hero">
     <div class="poster"><img src="art.jpg" alt="A rotting monster gorilla with glowing red eyes and a bloody grin, standing in a yellow hallway"></div>
     <div>
@@ -160,7 +169,12 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
   <section id="updates">
     <h2>UPDATE LOG</h2>
     <div class="log">
-      <article class="new"><h3>Cozy lobby &amp; arcade update <span class="tag">NEW</span></h3><time datetime="2026-11-28">November 28, 2026</time><ul>
+      <article class="new"><h3>Lights out update <span class="tag">NEW</span></h3><time datetime="2026-11-28">November 28, 2026</time><ul>
+        <li><b>Light switch</b> in the lobby (next to the locker). Flip it and the lobby goes dark with pink LEDs everywhere. Everyone in the lobby sees it.</li>
+        <li><b>TV</b> with cartoon, weather, cooking, nature and news channels. Press E to change the channel. Some say there's a channel that isn't on the list…</li>
+        <li><b>Arcade machines in the lobby</b> too, next to the MINES door.</li>
+        <li>More bean bags: around the campfire and in front of the TV.</li></ul></article>
+      <article><h3>Cozy lobby &amp; arcade update</h3><time datetime="2026-11-28">November 28, 2026</time><ul>
         <li><b>New lobby:</b> a golden gorilla statue, a chandelier, pillars, red carpets to every door, posters, plants, wall lamps and color-changing LED lights.</li>
         <li><b>Campfire</b> with couches and bean bags. Press E (or USE) to sit and chill.</li>
         <li><b>Chill Zone:</b> climb the ladder to a cozy loft up by the ceiling, with fairy lights and bean bags.</li>
@@ -262,6 +276,12 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
   const tick=()=>{let d=Math.max(0,end-Date.now());if(d===0){$('count').innerHTML='<div><b>OUT NOW</b><small>UPDATE GAME</small></div>';return}
     const D=Math.floor(d/864e5);d-=D*864e5;const H=Math.floor(d/36e5);d-=H*36e5;const M=Math.floor(d/6e4);d-=M*6e4;const S=Math.floor(d/1e3);
     $('cd').textContent=D;$('ch').textContent=String(H).padStart(2,'0');$('cm').textContent=String(M).padStart(2,'0');$('cs').textContent=String(S).padStart(2,'0');setTimeout(tick,1000)};tick()})();
+</script>
+<script>
+(()=>{const imgs=[...document.querySelectorAll('#slides img')],dots=document.getElementById('dots');let i=0,t;
+  imgs.forEach((im,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show picture '+(k+1));b.onclick=()=>{show(k);restart()};dots.appendChild(b)});
+  const show=k=>{i=k;imgs.forEach((im,j)=>im.classList.toggle('on',j===k));[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===k))};
+  const restart=()=>{clearInterval(t);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)t=setInterval(()=>show((i+1)%imgs.length),4500)};show(0);restart()})();
 </script>
 </body>
 </html>
