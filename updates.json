@@ -98,6 +98,17 @@
         "They chat, play the arcade machines, watch TV and step aside when real players join.",
         "Alone in the public server? A round with bots starts after 30 seconds."
       ]
+    },
+    {
+      "id": "caves2",
+      "date": "2026-11-28",
+      "title": "Cave expansion",
+      "items": [
+        "The Mines are twice as big, with a new random cave every hour.",
+        "Big open caverns, rock ledges to climb, hills and slopes, and lanterns to find your way.",
+        "Way more ore (about 80 per cave), it comes back in 5 seconds and breaks in fewer hits.",
+        "A much brighter and wider flashlight."
+      ]
     }
   ],
   "event": {
