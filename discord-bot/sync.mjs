@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
   Client, GatewayIntentBits, ChannelType, PermissionFlagsBits, EmbedBuilder,
-  GuildScheduledEventEntityType, GuildScheduledEventPrivacyLevel,
+  GuildScheduledEventEntityType, GuildScheduledEventPrivacyLevel, ActionRowBuilder, ButtonBuilder, ButtonStyle,
 } from 'discord.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -171,16 +171,27 @@ for (const id of data.retracted || []) {
     for (const m of msgs.values()) if (m.author.id === client.user.id && m.embeds[0]?.footer?.text === tag) { await m.delete().catch(() => {}); console.log('removed', id, 'from', c.name); }
   }
 }
-// ---- update log: post every entry that is not posted yet ----
+// ---- update log: every entry gets a banner, buttons and W / L voting ----
+const buttons = () => [new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('▶ Play').setURL(PLAY),
+  new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('🌐 Website').setURL(SITE),
+  new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('📜 Update log').setURL(SITE + '#updates'))];
 const logMsgs = await ch.log.messages.fetch({ limit: 100 });
-const posted = new Set(logMsgs.filter(m => m.author.id === client.user.id).map(m => m.embeds[0]?.footer?.text).filter(Boolean));
+const mineByTag = new Map(logMsgs.filter(m => m.author.id === client.user.id).map(m => [m.embeds[0]?.footer?.text, m]));
+const updEmbed = (u, tag) => new EmbedBuilder().setColor(MUSTARD).setTitle('🛠 ' + u.title)
+  .setDescription(u.items.map(i => '• ' + i).join('\n') + '\n\n**Is this update a W or an L?** Vote below 👇')
+  .setImage(SITE + 'banners/' + u.id + '.jpg').setFooter({ text: tag }).setTimestamp(new Date(u.date + 'T12:00:00Z'));
+async function wl(m) { for (const e of ['🇼', '🇱']) if (!m.reactions.cache.get(e)?.me) await m.react(e).catch(() => {}); }
 for (const u of data.updates) {
   const tag = 'Gorilla Hunt · update:' + u.id;
-  if (posted.has(tag)) continue;
-  const e = new EmbedBuilder().setColor(MUSTARD).setTitle('🛠 ' + u.title)
-    .setDescription(u.items.map(i => '• ' + i).join('\n') + `\n\n[Play now](${PLAY})`)
-    .setFooter({ text: tag }).setTimestamp(new Date(u.date + 'T12:00:00Z'));
-  await ch.log.send({ embeds: [e] });
+  const old = mineByTag.get(tag);
+  if (old) {
+    if (!old.embeds[0]?.image || !old.components?.length) { await old.edit({ embeds: [updEmbed(u, tag)], components: buttons() }); console.log('upgraded', u.id); }
+    await wl(old);
+    continue;
+  }
+  const m = await ch.log.send({ embeds: [updEmbed(u, tag)], components: buttons() });
+  await wl(m);
   console.log('posted update', u.id);
 }
 
@@ -198,7 +209,7 @@ if (ev && new Date(ev.end) > new Date()) {
   if (!se) { se = await guild.scheduledEvents.create({ ...fields, image: THUMB, reason: 'Gorilla Hunt event' }); console.log('created event'); }
   else await se.edit(fields);
   await upsert(ch.events, 'event:' + ev.name, new EmbedBuilder().setColor(GREEN)
-    .setTitle(ev.name)
+    .setTitle(ev.name).setImage(SITE + 'banners/christmas.jpg')
     .setDescription(`${ev.description}\n\n🕛 <t:${Math.floor(new Date(ev.start) / 1000)}:F> (<t:${Math.floor(new Date(ev.start) / 1000)}:R>)\n🔔 Press **Interested** on the event so Discord reminds you.\n${se.url}`));
 }
 
