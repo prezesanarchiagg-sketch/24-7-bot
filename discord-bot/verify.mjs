@@ -73,7 +73,10 @@ async function tick() {
     if (m.author.id === bot.id) { if (age > 10 * 60e3) await api('DELETE', `/channels/${chan.id}/messages/${m.id}`).catch(() => {}); continue; }
     if (m.author.bot || (m.type !== 0 && m.type !== 19)) continue;
     if (!m.content && !m.attachments?.length) {
-      if (!warned) { console.log('::warning::Messages come in empty. Turn on MESSAGE CONTENT INTENT for the bot in the Discord Developer Portal (Bot page).'); warned = true; }
+      if (!warned) { console.log('::warning::Messages come in empty. Turn on MESSAGE CONTENT INTENT for the bot in the Discord Developer Portal (Bot page). Until then people must @mention the bot.'); warned = true; }
+      // without that setting Discord only shows the bot messages that mention it
+      await api('POST', `/channels/${chan.id}/messages`, { content: `<@${m.author.id}> I can't read that. Start your message with <@${bot.id}> and then your code, like: <@${bot.id}> GH-AB12CD`, allowed_mentions: { users: [m.author.id] } });
+      await api('DELETE', `/channels/${chan.id}/messages/${m.id}`).catch(() => {});
       continue;
     }
     const k = m.content.match(CODE);
@@ -133,7 +136,11 @@ async function tiktokTick() {
     if (m.author.bot || (m.type !== 0 && m.type !== 19)) continue;
     const img = (m.attachments || []).find(a => /^image\//.test(a.content_type || '') || /\.(png|jpe?g|webp|gif)$/i.test(a.filename || ''));
     const k = (m.content || '').match(CODE);
-    if (!m.content && !m.attachments?.length) continue;
+    if (!m.content && !m.attachments?.length) {
+      await say(tt.chan.id, m.author.id, `I can't see that message. Post your screenshot again and start the message with <@${bot.id}> and your code, like: <@${bot.id}> GH-AB12CD`);
+      await api('DELETE', `/channels/${tt.chan.id}/messages/${m.id}`).catch(() => {});
+      continue;
+    }
     if (!img || !k) {
       await say(tt.chan.id, m.author.id, !img ? 'post a **screenshot** that shows you follow Gorilla Hunt on TikTok, with your game code in the same message.' : 'add your **game code** (like `GH-AB12CD`, on the SOCIALS board in the lobby, TIKTOK tab) in the same message as the screenshot.');
       await api('DELETE', `/channels/${tt.chan.id}/messages/${m.id}`).catch(() => {});

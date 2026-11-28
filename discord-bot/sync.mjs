@@ -229,7 +229,7 @@ await upsert(ch.verify, 'verify', new EmbedBuilder().setColor(0x5865f2)
   .setTitle('✅ Get Verified, get free rewards')
   .setDescription([
     '**1.** Open Gorilla Hunt and go to the **DISCORD** board in the lobby (front wall, right side).',
-    '**2.** Post the code it shows here, like `GH-AB12CD`. Just the code.',
+    '**2.** Post the code it shows here, and start the message with ' + `${client.user}` + ', like: ' + `${client.user}` + ' `GH-AB12CD`',
     '**3.** The bot gives you the ' + roles.verified + ' role and deletes your message so nobody copies your code.',
     '**4.** Back in the game, press **CHECK** on the board.',
     '',
@@ -244,7 +244,7 @@ await upsert(ch.tiktok, 'tiktok', new EmbedBuilder().setColor(0xfe2c55)
   .setDescription([
     '**1.** Follow Gorilla Hunt on TikTok: https://vm.tiktok.com/ZN8H5PTMK/',
     '**2.** Take a screenshot that shows you follow.',
-    '**3.** Post the screenshot here **with your game code** in the same message (it\'s on the SOCIALS board in the lobby, TIKTOK tab, like `GH-AB12CD`).',
+    '**3.** Post the screenshot here. In the same message write ' + `${client.user}` + ' and **your game code** (it\'s on the SOCIALS board in the lobby, TIKTOK tab), like: ' + `${client.user}` + ' `GH-AB12CD`',
     '**4.** An admin checks it. When it\'s approved, press **CHECK** on the board in the game.',
     '',
     '**🎁 Rewards:** TikTok Glitch fur (hacker effect) · TikTok Glitch Cap · 📱 TikTok Fan badge · **2000 gold** · ' + roles.tiktok + ' role',

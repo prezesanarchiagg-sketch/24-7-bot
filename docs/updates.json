@@ -153,6 +153,19 @@
     "The CritP Plush: a rare drop from any ore. Hold it and press G (ITEM on phone) to hug it for gold, XP, speed, double ore or luck. Every plush you find sits on the shelf in the Wardrobe.",
     "Fixed: when you climbed up high, the camera could poke through the ceiling. That can't happen on any map now."
    ]
+  },
+  {
+   "id": "smartbots",
+   "date": "2026-11-28",
+   "title": "Smarter bots, new maps every round & AFK",
+   "items": [
+    "Every round builds a different map now: different size, ceiling height and layout (tight maze, open warehouse, rooms, long corridors, pillar halls or a mix).",
+    "Bots are a lot smarter: they only react to a monster they can see or hear, sprint while they have stamina, run along the maze instead of into dead ends, juke when it's close, and close valves when it's safe. No more running straight onto crates to die.",
+    "Mining: broken ore and crystals drop pieces on the floor. Walk over them to put them in your bag (each break drops 3 pieces).",
+    "New 💤 AFK button (top right). While it's on you skip rounds and never get pulled into one.",
+    "Camping on crates: you get pushed off after 4.5 seconds, and if you jump straight back up you get pushed off again after 1 second.",
+    "Bots no longer vote on the map and mode. Fixed cave ledges blocking tunnels. The CritP Plush is much rarer. Phones can't zoom in by accident anymore, and the game tells you when there's a new update."
+   ]
   }
  ],
  "event": {
