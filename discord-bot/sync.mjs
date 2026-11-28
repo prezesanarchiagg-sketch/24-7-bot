@@ -1,0 +1,173 @@
+// Gorilla Hunt Discord bot: one run sets up and tidies the server, then exits.
+// Safe to run again and again: it only creates what is missing, edits its own messages,
+// and posts each update-log entry once. It never deletes channels, roles or messages.
+//
+// Needs the env var DISCORD_TOKEN (the bot's token). Optional: GUILD_ID (otherwise the first server the bot is in).
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import {
+  Client, GatewayIntentBits, ChannelType, PermissionFlagsBits, EmbedBuilder,
+  GuildScheduledEventEntityType, GuildScheduledEventPrivacyLevel,
+} from 'discord.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const data = JSON.parse(readFileSync(path.join(here, '..', 'docs', 'updates.json'), 'utf8'));
+const SITE = data.site;
+const PLAY = SITE + 'play.html';
+const THUMB = SITE + 'thumbnail.jpg';
+const ICON = path.join(here, '..', 'mustard-halls', 'gorilla-hunt-icon.png');
+const MUSTARD = 0xd6c55c, BLOOD = 0xc8261a, PINK = 0xff4f7a, GREEN = 0x1f6b35;
+
+const token = process.env.DISCORD_TOKEN;
+if (!token) { console.error('Set DISCORD_TOKEN'); process.exit(1); }
+
+const RULES = [
+  'No duping gold, items or Gorilla Tokens.',
+  'No cheating, hacks, exploits or editing your save.',
+  'No promoting other games.',
+  'Be respectful: no bullying, hate or harassment.',
+  'Never share personal info, yours or anyone\'s.',
+  'No spamming, in the game or here.',
+  'Don\'t pretend to be the owner or Media.',
+  'If you break the rules, you can lose Media, items or access.',
+];
+
+// What the server should look like. `lock` = only staff can post.
+const LAYOUT = [
+  { category: '📢 INFO', channels: [
+    { name: '👋-welcome', topic: 'Start here.', lock: true, key: 'welcome' },
+    { name: '📜-rules', topic: 'Read these before you play.', lock: true, key: 'rules' },
+    { name: '📣-announcements', topic: 'Big news about Gorilla Hunt.', lock: true, key: 'news' },
+    { name: '🛠-update-log', topic: 'Every game update, posted by the bot.', lock: true, key: 'log' },
+    { name: '🎉-events', topic: 'Upcoming events and updates.', lock: true, key: 'events' },
+  ]},
+  { category: '🦍 GORILLA HUNT', channels: [
+    { name: '💬-general', topic: 'Talk about anything (follow the rules).' },
+    { name: '🎮-find-players', topic: 'Looking for people to hunt with? Post your private server code here.' },
+    { name: '🎬-clips', topic: 'Your best kills, escapes and scares.' },
+    { name: '🐛-bug-reports', topic: 'Something broken? Say what happened and on which device.' },
+    { name: '💡-suggestions', topic: 'Ideas for the game.' },
+  ]},
+  { category: '🎥 MEDIA', channels: [
+    { name: '🔴-live-now', topic: 'Media: post here when you go live.', mediaPost: true },
+    { name: '🎥-media-chat', topic: 'For Media only.', mediaOnly: true },
+  ]},
+  { category: '🔊 VOICE', channels: [
+    { name: 'Lobby', voice: true },
+    { name: 'Hunt Squad', voice: true },
+  ]},
+];
+const ROLES = [
+  { name: '🎥 Media', color: PINK, hoist: true, key: 'media' },
+  { name: '🪙 Token Holder', color: 0xffd54a, hoist: true, key: 'token' },
+  { name: '🦍 Player', color: 0x9ff0a8, hoist: false, key: 'player' },
+];
+
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+await client.login(token);
+await new Promise(r => client.once('clientReady', r).once('ready', r));
+
+const guilds = await client.guilds.fetch();
+const gid = process.env.GUILD_ID || guilds.first()?.id;
+if (!gid) { console.error('The bot is not in any server yet. Invite it first.'); await client.destroy(); process.exit(1); }
+const guild = await client.guilds.fetch(gid);
+console.log('Server:', guild.name);
+const me = await guild.members.fetchMe();
+const everyone = guild.roles.everyone;
+
+// ---- roles ----
+await guild.roles.fetch();
+const roles = {};
+for (const r of ROLES) {
+  roles[r.key] = guild.roles.cache.find(x => x.name === r.name)
+    || await guild.roles.create({ name: r.name, color: r.color, hoist: r.hoist, reason: 'Gorilla Hunt setup' });
+}
+
+// ---- channels ----
+const all = await guild.channels.fetch();
+const byName = (name, type) => all.find(c => c && c.name === name && (type === undefined || c.type === type));
+const ch = {};
+let pos = 0;
+for (const group of LAYOUT) {
+  let cat = byName(group.category, ChannelType.GuildCategory);
+  if (!cat) cat = await guild.channels.create({ name: group.category, type: ChannelType.GuildCategory, reason: 'Gorilla Hunt setup' });
+  try { await cat.setPosition(pos++); } catch {}
+  for (const c of group.channels) {
+    const type = c.voice ? ChannelType.GuildVoice : ChannelType.GuildText;
+    const lowered = c.name.toLowerCase();
+    let chan = byName(c.voice ? c.name : lowered, type);
+    const overwrites = [{ id: me.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages] }];
+    if (c.lock) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.SendMessages, PermissionFlagsBits.CreatePublicThreads] });
+    if (c.mediaPost) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.SendMessages] }, { id: roles.media.id, allow: [PermissionFlagsBits.SendMessages] });
+    if (c.mediaOnly) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] }, { id: roles.media.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] });
+    if (!chan) {
+      chan = await guild.channels.create({ name: c.name, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, reason: 'Gorilla Hunt setup' });
+      console.log('created', c.name);
+    } else {
+      if (chan.parentId !== cat.id) await chan.setParent(cat.id, { lockPermissions: false });
+      if (!c.voice && c.topic && chan.topic !== c.topic) await chan.setTopic(c.topic);
+      await chan.permissionOverwrites.set(overwrites);
+    }
+    if (c.key) ch[c.key] = chan;
+  }
+}
+
+// ---- server look ----
+try { await guild.setSystemChannel(ch.welcome.id); } catch {}
+try { if (!guild.icon) await guild.setIcon(readFileSync(ICON), 'Gorilla Hunt icon'); } catch (e) { console.log('icon skipped:', e.message); }
+
+// ---- the bot's own pinned messages (edited in place, never duplicated) ----
+async function upsert(channel, tag, embed) {
+  embed.setFooter({ text: 'Gorilla Hunt · ' + tag });
+  const msgs = await channel.messages.fetch({ limit: 50 });
+  const mine = msgs.find(m => m.author.id === client.user.id && m.embeds[0]?.footer?.text === 'Gorilla Hunt · ' + tag);
+  if (mine) { await mine.edit({ embeds: [embed] }); return mine; }
+  const sent = await channel.send({ embeds: [embed] });
+  try { await sent.pin(); } catch {}
+  return sent;
+}
+await upsert(ch.welcome, 'welcome', new EmbedBuilder().setColor(MUSTARD)
+  .setTitle('🦍 Welcome to GORILLA HUNT')
+  .setDescription(`A free 3D horror game for PC and phone. Monster gorillas hunt you through endless yellow halls, and they rip your arms off.\n\n**▶ Play:** ${PLAY}\n**🌐 Website:** ${SITE}\n\nRead ${ch.rules} first, then say hi in the general chat.`)
+  .setImage(THUMB));
+await upsert(ch.rules, 'rules', new EmbedBuilder().setColor(BLOOD)
+  .setTitle('📜 Rules')
+  .setDescription(RULES.map((r, i) => `**${i + 1}.** ${r}`).join('\n') +
+    '\n\n**🎥 Media:** at least 100 followers on TikTok and 100 subscribers on YouTube, and you post Gorilla Hunt videos or streams. Only the owner can make you Media.'));
+
+// ---- update log: post every entry that is not posted yet ----
+const logMsgs = await ch.log.messages.fetch({ limit: 100 });
+const posted = new Set(logMsgs.filter(m => m.author.id === client.user.id).map(m => m.embeds[0]?.footer?.text).filter(Boolean));
+for (const u of data.updates) {
+  const tag = 'Gorilla Hunt · update:' + u.id;
+  if (posted.has(tag)) continue;
+  const e = new EmbedBuilder().setColor(MUSTARD).setTitle('🛠 ' + u.title)
+    .setDescription(u.items.map(i => '• ' + i).join('\n') + `\n\n[Play now](${PLAY})`)
+    .setFooter({ text: tag }).setTimestamp(new Date(u.date + 'T12:00:00Z'));
+  await ch.log.send({ embeds: [e] });
+  console.log('posted update', u.id);
+  // the newest one also goes to announcements
+  if (u === data.updates[data.updates.length - 1]) await ch.news.send({ content: '📣 **New update!**', embeds: [e] });
+}
+
+// ---- the upcoming event ----
+const ev = data.event;
+if (ev && new Date(ev.end) > new Date()) {
+  const events = await guild.scheduledEvents.fetch();
+  let se = events.find(x => x.name === ev.name);
+  const fields = {
+    name: ev.name, description: ev.description,
+    scheduledStartTime: new Date(ev.start), scheduledEndTime: new Date(ev.end),
+    privacyLevel: GuildScheduledEventPrivacyLevel.GuildOnly,
+    entityType: GuildScheduledEventEntityType.External, entityMetadata: { location: SITE },
+  };
+  if (!se) { se = await guild.scheduledEvents.create({ ...fields, image: THUMB, reason: 'Gorilla Hunt event' }); console.log('created event'); }
+  else await se.edit(fields);
+  await upsert(ch.events, 'event:' + ev.name, new EmbedBuilder().setColor(GREEN)
+    .setTitle(ev.name)
+    .setDescription(`${ev.description}\n\n🕛 <t:${Math.floor(new Date(ev.start) / 1000)}:F> (<t:${Math.floor(new Date(ev.start) / 1000)}:R>)\n🔔 Press **Interested** on the event so Discord reminds you.\n${se.url}`));
+}
+
+console.log('Done.');
+await client.destroy();
