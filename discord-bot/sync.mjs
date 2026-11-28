@@ -174,8 +174,6 @@ for (const u of data.updates) {
     .setFooter({ text: tag }).setTimestamp(new Date(u.date + 'T12:00:00Z'));
   await ch.log.send({ embeds: [e] });
   console.log('posted update', u.id);
-  // the newest one also goes to announcements
-  if (u === data.updates[data.updates.length - 1]) await ch.news.send({ content: '📣 **New update!**', embeds: [e] });
 }
 
 // ---- the upcoming event ----
