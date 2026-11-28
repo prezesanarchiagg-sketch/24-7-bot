@@ -101,6 +101,9 @@ body.clean #chat{display:none}
 @media (max-height:460px){#board{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(76px + env(safe-area-inset-top,0px));grid-template-columns:1fr 1fr;column-gap:12px;min-width:0;max-width:34vw;font-size:9px;padding:4px 7px}}
 @media (max-width:640px),(max-height:460px){.tl{min-width:0;max-width:30vw}.tl .nm{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hXpTxt{display:none}.placard{min-width:0;padding:3px 8px}.placard b{font-size:14px}.placard small{font-size:7px}.stat b{font-size:13px}#board{min-width:120px;font-size:10px}.bl{width:min(200px,30vw)}}
 #touch{position:fixed;inset:0;z-index:2}
+#hud .tl,#hud .tr,#hud .placard,#hud .bl,#chat,.tbtn,#armPad,#stickBase{transition:opacity .25s}
+body.bview #hud .tl,body.bview #hud .tr,body.bview #hud .placard,body.bview #hud .bl,body.bview #chat{opacity:.12}
+body.bview .tbtn,body.bview #armPad,body.bview #stickBase{opacity:.3}
 #stickBase{position:absolute;left:calc(90px + env(safe-area-inset-left,0px));top:calc(100% - 120px);width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);pointer-events:none;opacity:.25;transition:opacity .15s}
 #stickKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.55)}
 .tbtn{position:absolute;border:2px solid rgba(0,0,0,.4);border-radius:50%;background:rgba(243,235,180,.85);color:var(--ink);font-family:var(--fd);display:grid;place-items:center;touch-action:none;text-align:center;line-height:1.05}
@@ -756,8 +759,10 @@ function typeKey(k){if(!edit)return;let s=edit.get();if(k==='DONE'){const d=edit
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 let hoverBoard=null,hoverBtn=-1;
 function pickBoard(sx,sy){ndc.set(sx,sy);ray.setFromCamera(ndc,camera);ray.far=7;const hits=ray.intersectObjects(boards.map(b=>b.mesh),false);if(!hits.length||!hits[0].uv)return null;const b=hits[0].object.userData.board;
-  const px=hits[0].uv.x*b.cw,py=(1-hits[0].uv.y)*b.ch;const i=b.buttons.findIndex(q=>px>=q.x&&px<=q.x+q.w&&py>=q.y&&py<=q.y+q.h&&q.fn);return{b,i}}
-function updateHover(){if(!boards.length||player.role==='caught'||arm.active){setHover(null,-1);return}const r=pickBoard(0,0);setHover(r?r.b:null,r?r.i:-1)}
+  const px=hits[0].uv.x*b.cw,py=(1-hits[0].uv.y)*b.ch;const i=b.buttons.findIndex(q=>px>=q.x&&px<=q.x+q.w&&py>=q.y&&py<=q.y+q.h&&q.fn);return{b,i,d:hits[0].distance}}
+let bview=false;
+function updateHover(){let r=null;if(boards.length&&player.role!=='caught'&&!arm.active)r=pickBoard(0,0);setHover(r?r.b:null,r?r.i:-1);
+  const v=isTouch&&!!r&&r.d<3.2&&mode!=='hunt';if(v!==bview){bview=v;document.body.classList.toggle('bview',v)}}
 function setHover(b,i){if(b===hoverBoard&&i===hoverBtn)return;const ob=hoverBoard;hoverBoard=b;hoverBtn=i;if(ob&&ob!==b){ob.hover=-1;redraw(ob)}if(b){b.hover=i;redraw(b)}$('cross').classList.toggle('ui',i>=0)}
 function pressBoard(r){if(r&&r.i>=0){const fn=r.b.buttons[r.i].fn;if(fn){fn();sfx.tick();redrawAll()}return true}return false}
 
@@ -2632,7 +2637,10 @@ save.arcade=save.arcade||{};
 const ARCADE=[{id:'run',name:'JUNGLE DASH',color:'#7dff8a',help:'SPACE / tap: jump over the crates'},{id:'catch',name:'BANANA DROP',color:'#ffd54a',help:'← → / drag: catch bananas, dodge bombs'},{id:'bat',name:'CAVE FLAP',color:'#ff7ad9',help:'SPACE / tap: flap through the gaps'}];
 let arc=null;
 function openArcade(id){const def=ARCADE.find(a=>a.id===id);if(!def)return;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;
-  $('arcade').hidden=false;$('acT').textContent=def.name;$('acT').style.color=def.color;$('acH').textContent=def.help+' · best '+(save.arcade[id]||0);arc={id,def,state:'ready',t:0,score:0,last:performance.now(),g:null,input:{act:false,x:200}};arcReset();requestAnimationFrame(arcLoop)}
+  $('arcade').hidden=false;$('acT').textContent=def.name;$('acT').style.color=def.color;$('acH').textContent=def.help+' · best '+(save.arcade[id]||0);arc={id,def,state:'ready',t:0,score:0,last:performance.now(),g:null,input:{act:false,x:200}};arcReset();fitArcade();requestAnimationFrame(arcLoop)}
+function fitArcade(){const ac=document.querySelector('#arcade .ac');if(!ac||$('arcade').hidden)return;const vv=window.visualViewport,h=vv?vv.height:innerHeight,w=vv?vv.width:innerWidth,pad=h<520?64:110;
+  ac.style.width=Math.max(220,Math.min(640,w*.94,(h-pad)*4/3))+'px';$('arcade').style.height=h+'px';$('arcade').style.top=(vv?vv.offsetTop:0)+'px'}
+addEventListener('resize',fitArcade);if(window.visualViewport)visualViewport.addEventListener('resize',fitArcade);
 function closeArcade(){if(!arc)return;arcEnd(true);arc=null;$('arcade').hidden=true;if(!isTouch)lockPointer()}
 function arcReset(){const a=arc;a.score=0;a.t=0;
   if(a.id==='run')a.g={y:0,vy:0,obs:[],spd:180,next:1};

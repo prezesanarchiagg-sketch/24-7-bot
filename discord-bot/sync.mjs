@@ -66,8 +66,8 @@ const LAYOUT = [
   { category: '🦍 GORILLA HUNT', channels: [
     { name: '💬-general', topic: 'Talk about anything (follow the rules).' },
     { name: '🎮-find-players', topic: 'Looking for people to hunt with? Post your private server code here.' },
-    { name: '🎬-clips', topic: 'Your best kills, escapes and scares.' },
-    { name: '🐛-bug-reports', topic: 'Something broken? Say what happened and on which device.' },
+    { name: '🎬-clips', topic: 'Your best kills, escapes and scares.', key: 'clips' },
+    { name: '🐛-bug-reports', topic: 'Something broken? Say what happened and on which device.', key: 'bugs' },
     { name: '💡-suggestions', topic: 'Ideas for the game.' },
   ]},
   { category: '🎥 MEDIA', channels: [
@@ -75,6 +75,7 @@ const LAYOUT = [
     { name: '🎥-media-chat', topic: 'For Media only.', mediaOnly: true },
   ]},
   { category: '🛡 STAFF', channels: [
+    { name: '🛡-staff-chat', topic: 'Owner, Admins and Moderators only.', staffOnly: true },
     { name: '🛡-admin-approvals', topic: 'TikTok screenshots to approve. React ✅ to approve or ❌ to deny.', key: 'approvals', staffOnly: true },
   ]},
   { category: '🔊 VOICE', channels: [
@@ -82,13 +83,24 @@ const LAYOUT = [
     { name: 'Hunt Squad', voice: true },
   ]},
 ];
+// Ranks, highest first. `old` = earlier names, renamed in place so nobody loses a role.
+const P = PermissionFlagsBits;
+const MOD_PERMS = [P.KickMembers, P.ModerateMembers, P.ManageMessages, P.MuteMembers, P.DeafenMembers, P.MoveMembers, P.ManageNicknames, P.ViewAuditLog, P.ManageThreads];
 const ROLES = [
+  { name: '👑 Owner', color: 0xffd54a, hoist: true, key: 'owner', perms: [P.Administrator] },
+  { name: '⚔️ Admin', color: 0xe2452f, hoist: true, key: 'admin', perms: [P.Administrator] },
+  { name: '🛡 Moderator', color: 0x3fc1d4, hoist: true, key: 'mod', perms: MOD_PERMS },
   { name: '🎥 Media', color: PINK, hoist: true, key: 'media' },
   { name: '🪙 Token Holder', color: 0xffd54a, hoist: true, key: 'token' },
-  { name: '✅ Verified', color: 0x5865f2, hoist: true, key: 'verified' },
-  { name: '📱 TikTok Fan', color: 0xfe2c55, hoist: false, key: 'tiktok' },
+  { name: '🏆 Event Winner', color: 0xff9f1a, hoist: true, key: 'winner' },
+  { name: '✅ Verified Gamer', old: ['✅ Verified'], color: 0x5865f2, hoist: true, key: 'verified' },
+  { name: '📱 TikTok Follower', old: ['📱 TikTok Fan'], color: 0xfe2c55, hoist: true, key: 'tiktok' },
+  { name: '🐛 Bug Hunter', color: 0x7dff8a, hoist: false, key: 'bug' },
+  { name: '🎬 Clipper', color: 0xb14bff, hoist: false, key: 'clipper' },
+  { name: '🧪 Beta Tester', color: 0x2affd5, hoist: false, key: 'beta' },
   { name: '🦍 Player', color: 0x9ff0a8, hoist: false, key: 'player' },
 ];
+const STAFF = ['owner', 'admin', 'mod'];
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 await client.login(token);
@@ -106,9 +118,22 @@ const everyone = guild.roles.everyone;
 await guild.roles.fetch();
 const roles = {};
 for (const r of ROLES) {
-  roles[r.key] = guild.roles.cache.find(x => x.name === r.name)
-    || await guild.roles.create({ name: r.name, color: r.color, hoist: r.hoist, reason: 'Gorilla Hunt setup' });
+  let role = guild.roles.cache.find(x => x.name === r.name) || guild.roles.cache.find(x => (r.old || []).includes(x.name));
+  if (role && role.name !== r.name) { await role.setName(r.name).catch(e => console.log('rename', r.name, e.message)); console.log('renamed to', r.name); }
+  if (!role) {
+    try { role = await guild.roles.create({ name: r.name, color: r.color, hoist: r.hoist, permissions: r.perms || [], reason: 'Gorilla Hunt ranks' }); }
+    catch (e) { console.log(`::warning::${r.name}: made without its permissions (${e.message}). Give it permissions in Server Settings > Roles.`); role = await guild.roles.create({ name: r.name, color: r.color, hoist: r.hoist, permissions: [], reason: 'Gorilla Hunt ranks' }); }
+    console.log('created role', r.name);
+  }
+  roles[r.key] = role;
 }
+// order them under the bot's own role, highest rank first
+try {
+  const top = me.roles.highest.position;
+  await guild.roles.setPositions(ROLES.map((r, i) => ({ role: roles[r.key].id, position: Math.max(1, top - 1 - i) })));
+} catch (e) { console.log('role order skipped:', e.message); }
+// the server owner always gets the Owner rank
+try { const owner = await guild.fetchOwner(); if (!owner.roles.cache.has(roles.owner.id)) { await owner.roles.add(roles.owner); console.log('gave the owner rank'); } } catch (e) { console.log('owner rank:', e.message); }
 
 // ---- channels ----
 const all = await guild.channels.fetch();
@@ -129,7 +154,7 @@ for (const group of LAYOUT) {
     put(me.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions]);
     if (c.lock) put(everyone.id, [], [PermissionFlagsBits.SendMessages, PermissionFlagsBits.CreatePublicThreads]);
     if (c.mediaPost) { put(everyone.id, [], [PermissionFlagsBits.SendMessages]); put(roles.media.id, [PermissionFlagsBits.SendMessages]); }
-    if (c.staffOnly) put(everyone.id, [], [PermissionFlagsBits.ViewChannel]);
+    if (c.staffOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); for (const k of STAFF) put(roles[k].id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions]); }
     if (c.mediaOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); put(roles.media.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages]); }
     // the gate: until you press ✅ in #start-here you only see that one channel
     if (c.gate) put(everyone.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions], [PermissionFlagsBits.SendMessages]);
@@ -179,8 +204,26 @@ await upsert(ch.rules, 'punishments', new EmbedBuilder().setColor(0x2b2618)
   .setTitle('⚖️ What happens if you break them')
   .setDescription('**1st time:** a warning.\n**2nd time:** a timeout (1 hour to 1 day).\n**3rd time:** a kick, or losing Media and items in the game.\n**Serious things** (hate, threats, cheating, sharing personal info, scams): an instant ban.\n\nStaff can skip steps when it\'s needed. By being here you agree to these rules.'));
 await upsert(ch.rules, 'roles', new EmbedBuilder().setColor(PINK)
-  .setTitle('🏷️ Roles')
-  .setDescription(`${roles.media} **Media:** creators. You need at least 100 followers on TikTok and 100 subscribers on YouTube, and you post Gorilla Hunt videos or streams. Only the owner can make you Media.\n${roles.token} **Token Holder:** you found one of the 3 Gorilla Tokens in the game.\n${roles.verified} **Verified:** you linked the game to Discord in ${ch.verify}. Comes with free rewards in the game.\n${roles.tiktok} **TikTok Fan:** you follow Gorilla Hunt on TikTok (proof in ${ch.tiktok}).\n${roles.player} **Player:** everyone who plays.`));
+  .setTitle('🏷️ Ranks')
+  .setDescription([
+    '**Staff**',
+    `${roles.owner} the owner of Gorilla Hunt.`,
+    `${roles.admin} runs the server with the owner.`,
+    `${roles.mod} keeps chat safe: warnings, timeouts, kicks. Can approve TikTok screenshots.`,
+    '',
+    '**Earned**',
+    `${roles.media} creators: 100+ TikTok followers and 100+ YouTube subscribers, posting Gorilla Hunt. Only the owner gives it.`,
+    `${roles.token} found one of the 3 Gorilla Tokens.`,
+    `${roles.winner} won a server event.`,
+    `${roles.verified} linked the game to Discord in ${ch.verify}. Free rewards in the game.`,
+    `${roles.tiktok} follows Gorilla Hunt on TikTok (proof in ${ch.tiktok}). Free rewards in the game.`,
+    `${roles.bug} reported a real bug in ${ch.bugs || '#bug-reports'}.`,
+    `${roles.clipper} posts great clips in ${ch.clips || '#clips'}.`,
+    `${roles.beta} tests new updates early.`,
+    `${roles.player} everyone who pressed ✅ in ${ch.gate}.`,
+    '',
+    '_Ask staff in DMs if you think you earned a rank. Begging for ranks = no rank._',
+  ].join('\n')));
 
 await upsert(ch.verify, 'verify', new EmbedBuilder().setColor(0x5865f2)
   .setTitle('✅ Get Verified, get free rewards')
@@ -210,7 +253,7 @@ await upsert(ch.tiktok, 'tiktok', new EmbedBuilder().setColor(0xfe2c55)
   ].join('\n')));
 await upsert(ch.approvals, 'approvals', new EmbedBuilder().setColor(0x2b2618)
   .setTitle('🛡 Admin approvals')
-  .setDescription('The bot posts every TikTok screenshot from ' + ch.tiktok + ' here.\nCheck it shows the account **follows Gorilla Hunt**, then react **✅** to approve (2000 gold, fur, cap, badge, role) or **❌** to deny. Only admins count.'));
+  .setDescription('The bot posts every TikTok screenshot from ' + ch.tiktok + ' here.\nCheck it shows the account **follows Gorilla Hunt**, then react **✅** to approve (2000 gold, fur, cap, badge, role) or **❌** to deny. Only the Owner, Admins and Moderators count.'));
 
 const gateMsg = await upsert(ch.gate, 'gate', new EmbedBuilder().setColor(MUSTARD)
   .setTitle('🦍 Welcome to the Gorilla Hunt Discord!')

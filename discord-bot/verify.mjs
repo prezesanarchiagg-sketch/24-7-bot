@@ -38,9 +38,9 @@ const find = async () => {
   const chans = await api('GET', `/guilds/${gid}/channels`);
   const roles = await api('GET', `/guilds/${gid}/roles`);
   gate = { chan: chans.find(c => c.name === '🔓-start-here'), role: roles.find(r => r.name === '🦍 Player') };
-  tt = { chan: chans.find(c => c.name === '📱-tiktok-proof'), admin: chans.find(c => c.name === '🛡-admin-approvals'), role: roles.find(r => r.name === '📱 TikTok Fan') };
+  tt = { chan: chans.find(c => c.name === '📱-tiktok-proof'), admin: chans.find(c => c.name === '🛡-admin-approvals'), role: roles.find(r => r.name === '📱 TikTok Follower' || r.name === '📱 TikTok Fan') };
   roleList = roles;
-  return { chan: chans.find(c => c.name === '✅-verify'), role: roles.find(r => r.name === '✅ Verified') };
+  return { chan: chans.find(c => c.name === '✅-verify'), role: roles.find(r => r.name === '✅ Verified Gamer' || r.name === '✅ Verified') };
 };
 let { chan, role } = await find();
 for (let i = 0; i < 15 && (!chan || !role); i++) { await sleep(20e3); ({ chan, role } = await find()); }
@@ -104,7 +104,8 @@ async function isAdmin(uid) {
   if (uid === guildInfo.owner_id) return true;
   try {
     const m = await api('GET', `/guilds/${gid}/members/${uid}`);
-    return roleList.some(r => (m.roles.includes(r.id) || r.id === gid) && (BigInt(r.permissions) & 0x28n) !== 0n);
+    const staff = ['👑 Owner', '⚔️ Admin', '🛡 Moderator'];
+    return roleList.some(r => (m.roles.includes(r.id) || r.id === gid) && ((BigInt(r.permissions) & 0x28n) !== 0n || (r.id !== gid && staff.includes(r.name))));
   } catch { return false; }
 }
 async function postWithFile(channelId, payload, url, name) {
