@@ -227,6 +227,18 @@
     "Mines: a 📍 SPAWN button (top right) shows how far the entrance is and takes you back there after 2.5 seconds of holding still.",
     "Owner giveaways: the owner can now give out gold, hats, furs, plushes, bags and even Gorilla Tokens to players. Be online, you might win."
    ]
+  },
+  {
+   "id": "mines2",
+   "date": "2026-11-28",
+   "title": "Mine monsters, loot & voice fix",
+   "items": [
+    "⛏ The Mines are dangerous now: 🧟 Cave Ghouls, 🦇 Cave Bats and a giant 🗿 Rock Golem deep down. They hunt you and hit hard. You have ❤ HP in the mines; if it hits 0 you get knocked out, drop half your ores and wake up at the entrance. The entrance is a safe zone.",
+    "🎁 Loot drops: every monster drops gold coins you pick up, plus a chance at ores, XP, buffs, rare hats, furs and even a CritP Plush. Press 🎁 LOOT (top right) to see the whole loot pool with drop chances.",
+    "🎤 Voice chat fixed: you can hear others even with your own mic off. A green ring on your VOICE button and a 🔊 over players show who's talking. The ⚙ next to VOICE lets you pick your microphone, test it, and change the volume.",
+    "📢 Owner announcements and 🎉 live events: Double Gold, Double XP, Double Ore, Gold Rain, Disco Party, Low Gravity and Speed Rush. Be online to join them.",
+    "New badges: Met the Admin, Admin Slayer, Party Animal, Cave Hunter and Golem Breaker."
+   ]
   }
  ],
  "event": {
