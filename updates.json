@@ -190,6 +190,18 @@
     "Every map starts with twice as much blood. Blood stays on the floor longer too.",
     "Don't like it? Cheese Nugget Mode in Settings turns all of it into cheese."
    ]
+  },
+  {
+   "id": "playground",
+   "date": "2026-11-28",
+   "title": "The Playground",
+   "items": [
+    "A huge new area next to the lobby: go through the PLAYGROUND door on the front wall (left corner).",
+    "Swings: hop on, swing higher and higher, and press JUMP to launch yourself off.",
+    "A treehouse on a giant tree with climbing ropes and a climbing net, a wobbly rope bridge to a tall tower, a long zipline across the park and a big yellow slide.",
+    "A high beam with climbing ropes you can balance on, monkey bars, trampolines that bounce you sky high, and little trees to climb everywhere. Climbing is free here (no stamina).",
+    "Chill spots with bean bags, couches and picnic blankets. Rounds still start for you from the Playground, just like in the lobby."
+   ]
   }
  ],
  "event": {
