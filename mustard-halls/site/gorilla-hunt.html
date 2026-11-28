@@ -1182,7 +1182,7 @@ let stand=null,voteState=null;
 const keys={};
 function clearActors(){for(const st of strands)world&&world.remove(st.m);strands=[];slowmo=0;renderer.domElement.style.filter='';for(const d of decoys)world&&world.remove(d.mdl.g);decoys=[];traps=[];pools=[];reveals=[];for(const a of actors)if(a.mdl&&world)world.remove(a.mdl.g);actors=[];for(const s of skitters)world&&world.remove(s.g);skitters=[];chunks=[];stand=null;player.holding=null;player.grabbedBy=null}
 function resetPlayerBody(){Object.assign(player,{invisT:0,frozenT:0,stunT:0,slowT:0,dashT:0,rushT:0,revT:0,downT:0,arms:2});$('blood').style.opacity=0}
-function travel(to){camProp=null;avatar=null;ball.on=false;lobbyFx=null;
+function travel(to){camProp=null;avatar=null;ball.on=false;lobbyFx=null;lobbyBots.clear();
   const from=mode;clearActors();hunt.on=false;hunt.rid=null;if(from==='hunt')net.coolT=6;player.specOnly=false;player.emote=null;voteState=null;edit=null;
   if(from==='mall'&&to!=='mall'){trial.hat=trial.item=trial.pick=trial.fur=null}
   const def=PLACE_DEFS[to];place={id:to,label:def.label,sub:def.sub};
@@ -1704,7 +1704,7 @@ function startVote(){
 function updateVote(dt){const v=voteState;if(!v)return;const before=Math.ceil(v.t);v.t-=dt;
   if(!v.host){if(Date.now()-net.rsAt>3500){voteState=null;redrawAll();return}if(Math.ceil(v.t)!==before)redrawAll();return}
   const nv=net.vote;if(!nv){voteState=null;return}const ids=lobbyIds();
-  if(isPublic()&&ids.length<2){voteState=null;net.vote=null;toast('Not enough players · waiting','bad');redrawAll();return}
+  if(isPublic()&&ids.length<2&&!nv.solo){voteState=null;net.vote=null;toast('Not enough players · waiting','bad');redrawAll();return}
   const nb=botSlots(ids.length);const want=Math.floor(clamp((nv.dur-v.t)/(nv.dur-2),0,1)*nb);while(nv.bvn<want){nv.bv[(Math.random()*3)|0]++;nv.bvn++}
   const c=nv.bv.slice();if(v.mine>=0)c[v.mine]++;
   if(net.room)for(const p of net.room.peers()){if(p.isMe&&p.sameTab)continue;const vt=(p.presence||{}).vt;if(Array.isArray(vt)&&vt[0]===nv.id&&vt[1]>=0&&vt[1]<3&&ids.includes(String(p.peer)))c[vt[1]|0]++}
@@ -1718,7 +1718,7 @@ function startNetRound(mapId){
   const pool=[...save.botNames,...DEFAULT_BOTS,'Rocco','Ivy','Moth','Pip','Olive','Biscuit','Waffles','Juniper'].filter((x,i,a)=>a.indexOf(x)===i&&!(save.ban||[]).includes(x));
   const bots=[];for(let i=0;i<nb;i++){const b=makeBot(pool[i]||('Bot'+i),'survivor');bots.push({i,n:b.name,r:'survivor',m:b.monster,s:b.skin,f:b.look.fur,h:b.look.hat,it:b.look.item})}
   const roster=ids.map(id=>({id,r:'survivor'}));
-  if(isPublic())roster[(Math.random()*roster.length)|0].r='monster';
+  if(isPublic()){if(roster.length<2&&bots.length&&Math.random()<.5)pick(bots).r='monster';else roster[(Math.random()*roster.length)|0].r='monster'}
   else{const meR=roster.find(r=>r.id===me),others=roster.filter(r=>r!==meR);
     if(save.playAs==='monster')meR.r='monster';
     else if(save.playAs==='random'){const k=(Math.random()*(roster.length+bots.length))|0;if(k<roster.length)roster[k].r='monster';else bots[k-roster.length].r='monster'}
@@ -1807,7 +1807,8 @@ function checkRoundEnd(){if(!hunt.on||hunt.release>0||hunt.ending>0)return;let m
 function hostTick(dt){roundHostTick(dt);
   if(mode==='hunt'&&hunt.on&&!hunt.host&&net.room&&Date.now()-net.rsAt>7000){toast('The round host left','bad');endHunt('survivors',true)}
   if(net.coolT>0)net.coolT-=dt;
-  if(isPublic()&&mode==='lobby'&&!voteState&&!(net.coolT>0)&&!roundElsewhere()&&amLobbyHost()&&lobbyIds().length>=2)startVote();
+  if(mode==='lobby'&&isPublic()&&lobbyIds().length<2&&!voteState&&!roundElsewhere())net.soloT=(net.soloT||0)+dt;else net.soloT=0;
+  if(isPublic()&&mode==='lobby'&&!voteState&&!(net.coolT>0)&&!roundElsewhere()&&amLobbyHost()&&(lobbyIds().length>=2||net.soloT>30)){startVote();if(net.vote)net.vote.solo=lobbyIds().length<2}
   net.uiT-=dt;if(net.uiT<=0){net.uiT=1;if(mode==='lobby')for(const b of net.boards)redraw(b)}}
 // ---- other players' bodies ----
 function netActorStep(a,dt){a.t+=dt;for(const k of['hitCd','netHoldT','abCd','atkCd','stunT','frozenT','downT','invisT'])if(a[k]>0)a[k]=Math.max(0,a[k]-dt);
@@ -1886,7 +1887,7 @@ function drawPublicStatus(b,g){
     BTN(b,30,300,964,100,'SPECTATE',joinSpectate,{on:true,size:38,color:'#3fc1d4'});return}
   T(b,30,150,0,ids.length<2?'WAITING FOR PLAYERS':'GET READY',58,'#ffffff','left','d');
   T(b,30,220,0,`${ids.length} / 2 players in the lobby`,30,ids.length<2?'#ffd54a':'#7dff8a');
-  T(b,30,280,0,'The round starts by itself when 2 players are here.',22,'#bfb27a');T(b,30,316,0,'Bots fill the other spots. Send your friends the link!',22,'#bfb27a');
+  T(b,30,280,0,ids.length<2?`Alone? A round with bots starts in ${Math.max(0,Math.ceil(30-(net.soloT||0)))}s.`:'The round starts by itself when 2 players are here.',22,'#bfb27a');T(b,30,316,0,'Bots fill the other spots. Send your friends the link!',22,'#bfb27a');
   ids.slice(0,8).forEach((id,i)=>{const col=i%2,row=(i/2)|0;g.fillStyle='#2b2618';g.fillRect(30+col*490,370+row*62,474,52);T(b,48+col*490,396+row*62,0,peerName(id)+(id===netMe()?' (you)':''),24,id===netMe()?'#ffd54a':'#f3ebb4')});
   T(b,30,b.ch-30,0,'Want bots and your own settings? Make a private server on the blue board.',18,'#bfb27a')}
 function drawVote(b,g){T(b,30,120,0,'VOTE FOR A MAP',40,'#ffffff','left','d');T(b,b.cw-30,120,0,`${Math.max(0,Math.ceil(voteState.t))}s`,40,'#ffd54a','right');
@@ -2314,6 +2315,55 @@ function badgePanel(show){const P=$('badgeBox');if(show===undefined)show=P.hidde
   $('badgeCount').textContent=`${got} / ${BADGES.length}`;P.hidden=false;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false}
 function badgeTick(){if(save.gold>=10000)award('rich');if(save.level>=10)award('level10');if(save.myToken)award('token')}
 
+/* ================= lobby bots ================= */
+// Fill the public lobby when it's quiet. Every client computes the same bots from the clock (names, looks and
+// who is online change every hour), so everyone sees the same people. They walk curvy paths with stops, look
+// around in small jerky turns like phone players, hop, wave, dance and sit. They leave to make room for real players.
+// The ONLINE counter still counts only real people.
+const BOT_POOL=['xXJakeXx','mila_2012','BananaKing77','lil_kev','monkeyboi','zoe.vr','Skyy','toby_ttv','NoahPlays','kaylaa','gorillaGOD','Ruby_x','benji123','Leo','ItsMaxx','sophiee','KingKong09','frostyy','emmaa_','DankMonke','Liam2013','juju','Pixel','Ethan_VR','ava.xo','Bruh_Moment','sam','CoolGuy44','nina','oscarr','Mia_ttv','dexter','luckyy','ZACH','ellie__','Ghosty','tyler.vr','Coco','Zayn','monke_lord','harper','Kai','yoyo','rileyy','theo_77','Bella','jaxon','lunaa','PotatoKid','ollie'];
+const BOT_SPOTS=[[16,24.5],[20.5,22.5],[11.5,20.5],[22.5,12.5],[9.5,12],[16,4.4],[24,14.5],[6,16],[20,28],[14,28.5],[22.5,19],[9,24],[16,11.2],[12.2,9.6],[19.8,9.6],[25,24.5],[5.5,11]];
+const BOT_DOORS=[[30.8,16],[1.2,16],[26,30.8],[7.6,30.8]];
+const BOT_SEATS=[[14.7,10.3],[17.3,10.3],[16,10.7],[13.6,5.6],[18.4,5.6],[9.9,22.7],[11.5,22.3],[13.1,22.7]];
+const LB_MAX=6,LB_SLOT_SECS=60;
+const lobbyBots=new Map();
+const lbRand=(...k)=>mulberry(k.reduce((a,b)=>(a*131+b)|0,7))();
+const lbCache=new Map();
+function lbSpec(slot,hour){const key=slot+':'+hour;if(lbCache.has(key))return lbCache.get(key);if(lbCache.size>60)lbCache.clear();const v=lbSpec2(slot,hour);lbCache.set(key,v);return v}
+function lbSpec2(slot,hour){const r=mulberry(hour*7919+slot*104729);const R2=()=>r();
+  const name=BOT_POOL[Math.floor(R2()*BOT_POOL.length)]+(R2()<.25?String(Math.floor(R2()*90+10)):'');
+  const fur=new THREE.Color().setHSL(R2(),.2+R2()*.45,.15+R2()*.35).getHex();
+  const style=R2()<.3?FURS[Math.floor(R2()*FURS.length)].id:null;const hat=HATS[Math.floor(R2()*(HATS.length-2))].id;
+  return{name,fur,style,hat,lvl:1+Math.floor(Math.pow(R2(),1.6)*38),phase:Math.floor(R2()*20)}}
+// online for 14 of every 20 minutes, each slot shifted, so people come and go
+function lbOnline(slot,now){const hour=Math.floor(now/3600e3),sp=lbSpec(slot,hour),m=Math.floor(now/60e3);return((m+sp.phase+slot*3)%20)<14}
+function lbPos(slot,now){// where this bot is: curvy walk between spots, with pauses
+  const hour=Math.floor(now/3600e3),t=now/1000,seg=Math.floor(t/12),u=(t/12)-seg;
+  const sessionStart=(()=>{let m=Math.floor(now/60e3);while(lbOnline(slot,(m-1)*60e3))m--;return m*60e3})();const first=Math.floor(sessionStart/12000);
+  const pick=k=>{if(k<=first){const d=BOT_DOORS[Math.floor(lbRand(slot,hour,first,3)*BOT_DOORS.length)];return d}const r=lbRand(slot,hour,k,1);if(r<.18){return BOT_SEATS[Math.floor(lbRand(slot,k,9)*BOT_SEATS.length)]}return BOT_SPOTS[Math.floor(r*BOT_SPOTS.length)]};
+  const a=pick(seg-1),b=pick(seg);const walk=.35+lbRand(slot,seg,2)*.4;const k=clamp((u-0)/walk,0,1),e=k*k*(3-2*k);
+  const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1,bend=Math.sin(e*Math.PI)*(lbRand(slot,seg,4)-.5)*len*.35;
+  const x=a[0]+dx*e-dz/len*bend,z=a[1]+dz*e+dx/len*bend;const seat=BOT_SEATS.some(s=>s[0]===b[0]&&s[1]===b[1]);
+  return{x,z,moving:k<1,seat:seat&&k>=1,seg,dir:Math.atan2(dx,dz),u,walk}}
+function updateLobbyBots(dt){
+  if(mode!=='lobby'||!isPublic()){if(lobbyBots.size){for(const b of lobbyBots.values())world.remove(b.mdl.g);lobbyBots.clear()}return}
+  const now=Date.now(),hour=Math.floor(now/3600e3),real=Math.max(1,lobbyIds().length),room=Math.max(0,LB_MAX-real);
+  const want=new Set();for(let s=0;s<LB_MAX&&want.size<room;s++)if(lbOnline(s,now))want.add(s);
+  for(const[s,b]of lobbyBots)if(!want.has(s)||b.hour!==hour){world.remove(b.mdl.g);lobbyBots.delete(s)}
+  for(const s of want){let b=lobbyBots.get(s);
+    if(!b){const sp=lbSpec(s,hour);const mdl=makeGorilla({fur:sp.fur,hat:sp.hat,style:sp.style});const tg=nameTag(sp.name+' · LV'+sp.lvl,'#9ff0a8');tg.position.y=2.3;mdl.g.add(tg);world.add(mdl.g);
+      const p=lbPos(s,now);b={sp,mdl,hour,x:p.x,z:p.z,y:0,vy:0,face:0,t:Math.random()*9,emote:null,look:0,lookT:0,hopT:2+Math.random()*4,seg:-1};lobbyBots.set(s,b)}
+    const p=lbPos(s,now);const ox=b.x,oz=b.z;const k=Math.min(1,dt*6);b.x+=(p.x-b.x)*k;b.z+=(p.z-b.z)*k;
+    const body={x:b.x,z:b.z,y:b.y};const c=resolveBody(body,.38);b.x=body.x;b.z=body.z;
+    b.vy-=18*dt;b.y+=b.vy*dt;if(b.y<=c.ground){b.y=c.ground;b.vy=0}
+    const sp=Math.min(8,Math.hypot(b.x-ox,b.z-oz)/Math.max(dt,1e-3));b.t+=dt;
+    if(p.moving){b.emote=null;if(sp>.3)b.face=lerpAngle(b.face,Math.atan2(b.x-ox,b.z-oz),Math.min(1,dt*7));b.hopT-=dt;if(b.hopT<=0&&b.y<=c.ground+.01){b.vy=5.6;b.hopT=2+lbRand(s,p.seg,7)*6}}
+    else{// standing still: phone-style look-around in little steps, sometimes an emote or a sit
+      b.lookT-=dt;if(b.lookT<=0){b.lookT=.35+Math.random()*1.4;b.look=b.face+(Math.random()-.5)*2.4}b.face=lerpAngle(b.face,b.look,Math.min(1,dt*9));
+      if(b.seg!==p.seg){b.seg=p.seg;const r=lbRand(s,p.seg,5);b.emote=p.seat?{id:'em_sit',t:0}:r<.22?{id:'em_wave',t:0}:r<.34?{id:'em_dance',t:0}:r<.42?{id:'em_flex',t:0}:null}}
+    if(b.emote)b.emote.t+=dt;
+    b.mdl.g.position.set(b.x,b.y+(b.emote&&b.emote.id==='em_sit'?.4:0),b.z);b.mdl.g.rotation.y=b.face;
+    b.mdl.anim(b.t,b.emote?0:sp,b.emote&&(b.emote.id==='em_sit'||b.emote.t<EMOTE_LEN)?{emote:b.emote}:{air:b.y>c.ground+.3})}}
+
 /* ================= arcade (in the Mall) ================= */
 // Three tiny games on a 400×300 screen. Score gives a little gold (capped), best scores are saved.
 save.arcade=save.arcade||{};
@@ -2534,11 +2584,11 @@ function loop(now){
   if(mirror&&mirror.userData.m){mirror.userData.m.anim(el,0);mirror.rotation.y=Math.atan2(player.x-mirror.position.x,player.z-mirror.position.z)}
   if(mode==='lobby'){if(mannequin&&mannequin.userData.m)mannequin.userData.m.anim(el,0);if(npc){npc.anim(el,0);npc.parts.head.rotation.y=Math.atan2(player.x-npc.g.position.x,player.z-npc.g.position.z)-npc.g.rotation.y;npc.parts.head.rotation.y=clamp(npc.parts.head.rotation.y,-.9,.9);npcT-=dt;if(npcT<=0){npcLine=(npcLine+1)%NPC_LINES.length;npcSay(NPC_LINES[npcLine])}}}
   hoverT-=dt;if(hoverT<=0){hoverT=.05;updateHover()}
-  updateItems(dt);updatePrompt();netTick(dt);hostTick(dt);updateScares(dt);updateLobbyFx(dt);updateGrinders(dt);updateChroma();updateShowroom(dt);if((el*2|0)!==((el-dt)*2|0))badgeTick();updateChunks(dt);updateDust(dt,el);updateHud();
+  updateItems(dt);updatePrompt();netTick(dt);hostTick(dt);updateScares(dt);updateLobbyFx(dt);updateGrinders(dt);updateChroma();updateShowroom(dt);updateLobbyBots(dt);if((el*2|0)!==((el-dt)*2|0))badgeTick();updateChunks(dt);updateDust(dt,el);updateHud();
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={lbots:()=>[...lobbyBots.values()].map(b=>[b.sp.name,b.x.toFixed(1),b.z.toFixed(1)]),award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};
