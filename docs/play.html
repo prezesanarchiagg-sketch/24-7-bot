@@ -62,6 +62,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5);transition:transform .1s}
 #cross.ui{transform:scale(2.2);background:var(--gold)}
 #prompt{position:absolute;left:50%;top:calc(50% + 40px);transform:translateX(-50%);font-size:13px;font-weight:700;background:rgba(20,18,9,.82);padding:6px 12px;border-radius:3px;white-space:nowrap;border:1px solid #6d6330}
+#hpBar{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(60vw,300px);height:18px;background:rgba(23,21,12,.8);border:2px solid #fff;border-radius:10px;overflow:hidden;z-index:20;pointer-events:none}#hpBar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#ff5a5a,#c21818);transition:width .2s}#hpBar span{position:relative;display:block;text-align:center;font:12px/18px var(--fd);color:#fff;text-shadow:0 1px 0 #000}#hpBar.low{animation:hpb .5s infinite alternate}@keyframes hpb{to{border-color:#ff3b2a}}
+#ltBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,560px);max-height:82vh;overflow:auto;background:#17150c;color:#fff;border:3px solid #ffd34d;border-radius:16px;padding:14px;z-index:60;font-family:var(--fd)}#ltBox h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;color:#ffd34d}#ltBox .src{margin:10px 0 4px;font-size:15px;color:#7fe7ff}#ltBox .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 6px;border-radius:6px}#ltBox .row:nth-child(odd){background:rgba(255,255,255,.05)}#ltBox .row b{color:#ffd34d;font-weight:normal}#ltBox .row.r1 span{color:#7fe7ff}#ltBox .row.r2 span{color:#c38bff}#ltBox .row.r3 span{color:#ff7ad9}#ltBox button{font:inherit;background:#ffd34d;color:#17150c;border:0;border-radius:8px;padding:4px 10px;cursor:pointer}#ltBox .sm{font-size:11px;opacity:.7}
+#annBar{position:absolute;left:50%;top:8px;transform:translate(-50%,-140%);max-width:min(92vw,720px);background:#ffd34d;color:#17150c;font-family:var(--fd);padding:8px 16px;border-radius:12px;box-shadow:0 6px 0 rgba(0,0,0,.35);z-index:30;transition:transform .35s;text-align:center;pointer-events:none;font-size:clamp(13px,2.4vw,18px)}#annBar.on{transform:translate(-50%,0)}#annBar b{display:block;font-size:.7em;letter-spacing:.12em;opacity:.75}
+#evBar{position:absolute;left:50%;top:90px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;z-index:25;pointer-events:none}#evBar b{background:rgba(23,21,12,.82);color:#ffd34d;border:2px solid #ffd34d;border-radius:999px;padding:3px 10px;font-family:var(--fd);font-size:13px}#evBar i{font-style:normal;color:#fff;margin-left:4px}
 #banner{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;font-family:var(--fd);font-size:clamp(26px,6vw,54px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.55);opacity:0;transition:opacity .4s;white-space:nowrap}
 #banner small{display:block;font-family:var(--fm);font-size:14px;letter-spacing:.12em;margin-top:6px;color:#f7e9a0}
 #banner.on{opacity:1}#banner.red{color:#ff6b4a}
@@ -96,6 +100,8 @@ body.clean #hud>*:not(#screenBlood):not(#blood):not(#flash){visibility:hidden}bo
 @media (max-height:520px){#arcade{padding:4px}#arcade .ac{padding:6px;width:min(640px,94vw,calc((100vh - 70px) * 4 / 3));width:min(640px,94vw,calc((100dvh - 70px) * 4 / 3))}#arcade .ah{font-size:14px;margin-bottom:4px}#acX{padding:4px 10px!important}#acH{margin-top:4px!important;font-size:11px}}
 #acX{font:700 14px 'IBM Plex Mono',monospace;background:#e2452f;color:#fff;border:2px solid #000;padding:6px 12px;cursor:pointer}#acH{margin-top:8px;color:#bfb27a}
 #whisper{position:fixed;left:50%;top:58%;transform:translateX(-50%);font:italic 600 22px 'IBM Plex Mono',monospace;color:#b0201a;letter-spacing:.3em;opacity:0;pointer-events:none;text-shadow:0 0 12px #000;z-index:4}
+#chatBar button.talk{box-shadow:0 0 0 3px #2ecc71,0 0 14px #2ecc71;border-color:#2ecc71!important}
+#vpBox{position:fixed;inset:0;z-index:26;pointer-events:auto;display:grid;place-items:center;background:rgba(10,8,4,.75);padding:16px}#vpBox[hidden]{display:none}#vpBox .p{background:#141209;border:3px solid #2ecc71;padding:16px;width:min(460px,94vw);max-height:90vh;overflow:auto;font:600 14px 'IBM Plex Mono',monospace;color:#f3ebb4;display:grid;gap:10px}#vpBox button{font:700 13px 'IBM Plex Mono',monospace;background:#2b2618;color:#f3ebb4;border:2px solid #6d6330;padding:9px;cursor:pointer;text-align:left}#vpBox button.on{background:#1d5a2a;border-color:#2ecc71;color:#9ff0a8}#vpList{display:grid;gap:6px}
 #micAsk{position:fixed;inset:0;z-index:20;pointer-events:auto;display:grid;place-items:center;background:rgba(10,8,4,.75);padding:16px}#micAsk[hidden]{display:none}
 #micAsk .p{width:min(460px,100%);background:#141209;border:3px solid #7dff8a;padding:18px;color:#f3ebb4;font:15px/1.5 'IBM Plex Mono',monospace}#micAsk h3{font-family:var(--fd);color:#7dff8a;margin:0 0 8px;font-weight:400}
 #micAsk .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#micAsk button{font:700 14px 'IBM Plex Mono',monospace;padding:10px 14px;border:2px solid #000;background:#2b2618;color:#f3ebb4;cursor:pointer}#micAsk button.on{background:#7dff8a;color:#17150c}
@@ -173,6 +179,8 @@ body.bview .tbtn,body.bview #armPad,body.bview #stickBase{opacity:.3}
   <div id="prompt" hidden></div>
   <div id="armhint" hidden>ARM CONTROL · MOVE TO SWING</div>
   <div id="banner"></div>
+  <div id="hpBar" hidden><i></i><span>❤ 100</span></div><div id="ltBox" hidden></div>
+  <div id="annBar"><b>📢 ANNOUNCEMENT</b><span></span></div><div id="evBar" hidden></div>
   <div id="toasts"></div>
   <div id="vignette"></div>
   <div id="blood"></div>
@@ -180,11 +188,12 @@ body.bview .tbtn,body.bview #armPad,body.bview #stickBase{opacity:.3}
   <canvas id="screenBlood"></canvas>
   <div id="camTag" hidden>● REC</div>
   <div id="emoteBar" hidden></div>
-  <div id="badgeBox" hidden><div class="p"><h3>🏅 BADGES <span id="badgeCount"></span><button id="badgeX" type="button">CLOSE</button></h3><div id="badgeList"></div></div></div>
+  <div id="vpBox" hidden><div class="p"><h3 style="margin:0;display:flex;justify-content:space-between">🎤 VOICE SETTINGS <button id="vpX" type="button">CLOSE</button></h3><div>MICROPHONE (input device)</div><div id="vpList"></div><div>MIC TEST · talk and watch the bar</div><div style="height:14px;background:#2b2618;border:1px solid #6d6330"><i id="vpLvl" style="display:block;height:100%;width:0;background:#5a6a4a"></i></div><div>OTHER PLAYERS' VOLUME <b id="vpVolT"></b></div><input id="vpVol" type="range" min="0" max="10" step="1"><button id="vpHear" type="button"></button><button id="vpDeep" type="button"></button><div style="color:#bfb27a;font-size:12px">The green ring on 🎤 VOICE lights up when the others can hear you. A green 🔊 above a player means they are talking.</div></div></div>
+<div id="badgeBox" hidden><div class="p"><h3>🏅 BADGES <span id="badgeCount"></span><button id="badgeX" type="button">CLOSE</button></h3><div id="badgeList"></div></div></div>
   <div id="arcade" hidden><div class="ac"><div class="ah"><b id="acT"></b><button id="acX" type="button">EXIT</button></div><canvas id="acC" width="400" height="300"></canvas><div id="acH"></div></div></div>
   <div id="whisper"></div>
   <div id="micAsk" hidden><div class="p"><h3>🎤 TURN ON VOICE CHAT?</h3><p>Gorilla Hunt can use your microphone so players near you can hear you, and so you can hear them. Your browser will ask you next. You can turn it off any time with the 🎤 VOICE button.</p><p style="color:#ffd54a">Never share personal info in voice chat.</p><div class="r"><button id="micYes" class="on">ALLOW MICROPHONE</button><button id="micNo">NOT NOW</button></div></div></div>
-  <div id="chat"><div id="chatLog"></div><form id="chatForm" hidden><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something nice… (Enter)"></form><div id="chatBar"><button id="cBtn" type="button">💬 CHAT</button><button id="vBtn" type="button">🎤 VOICE OFF</button><button id="aBtn" type="button">💤 AFK</button><button id="wpBtn" type="button" hidden>📍 SPAWN</button><button id="zBtn" type="button" hidden>👑 ADMIN</button></div></div>
+  <div id="chat"><div id="chatLog"></div><form id="chatForm" hidden><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something nice… (Enter)"></form><div id="chatBar"><button id="cBtn" type="button">💬 CHAT</button><button id="vBtn" type="button">🎤 VOICE OFF</button><button id="vsBtn" type="button" title="Microphone settings">⚙</button><button id="aBtn" type="button">💤 AFK</button><button id="wpBtn" type="button" hidden>📍 SPAWN</button><button id="ltBtn" type="button" hidden>🎁 LOOT</button><button id="zBtn" type="button" hidden>👑 ADMIN</button></div></div>
   <div id="hint">Click to play · hold click and move the mouse to swing your arm</div>
 </div>
 <div id="helpBox" hidden><div class="p"><h3>HOW TO PLAY ON PHONE</h3>
@@ -851,7 +860,7 @@ function setHover(b,i){if(b===hoverBoard&&i===hoverBtn)return;const ob=hoverBoar
 function pressBoard(r){if(r&&r.i>=0){const fn=r.b.buttons[r.i].fn;if(fn){fn();sfx.tick();redrawAll()}return true}return false}
 
 /* ================= actors ================= */
-let actors=[],chunks=[],skitters=[];
+let actors=[],chunks=[],skitters=[],mobs=[];
 const player={isPlayer:true,x:0,z:0,y:0,vy:0,vx:0,vz:0,yaw:0,pitch:0,stam:100,exhaust:false,role:'idle',monster:'m_feral',swingT:-1,cd:0,abCd:0,onGround:true,climbing:false,
   slowT:0,stunT:0,speedT:0,dashT:0,invisT:0,rushT:0,frozenT:0,revT:0,downT:0,bob:0,jumpLock:false,itemOn:false,land:0,holding:null,grabbedBy:null,arms:2};
 function buildActorModel(a){
@@ -967,9 +976,9 @@ function musicTick(dt){if(!actx||!(player.itemOn&&myItem()==='it_boom'&&player.r
 function toast(text,cls){const d=document.createElement('div');d.className='toast '+(cls||'');d.textContent=text;const t=$('toasts');t.appendChild(d);while(t.children.length>4)t.firstChild.remove();setTimeout(()=>d.remove(),1650)}
 let bannerT=null;
 function banner(big,small,red,ms){const b=$('banner');b.textContent=big;if(small){const s=document.createElement('small');s.textContent=small;b.appendChild(s)}b.classList.toggle('red',!!red);b.classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('on'),ms||2200)}
-function gainXp(n,label){save.xp+=n;if(label)toast(`+${n} XP  ${label}`,'xp');
+function gainXp(n,label){if(evOn('xp2'))n*=2;save.xp+=n;if(label)toast(`+${n} XP  ${label}`,'xp');
   while(save.xp>=xpNeed(save.level)){save.xp-=xpNeed(save.level);save.level++;save.gold+=20;toast(`LEVEL ${save.level}!  +20 gold`,'lvl');sfx.level();const un=MONSTERS.filter(m=>m.lvl===save.level);if(un.length)setTimeout(()=>toast('Unlocked monster: '+un[0].name,'xp'),600)}persist();redrawAll()}
-function gainGold(n,label){if(player.luckT>0)n*=2;save.gold+=n;toast(`+${n} gold${label?'  '+label:''}`,'gold');sfx.coin();persist();redrawAll()}
+function gainGold(n,label){if(player.luckT>0)n*=2;if(evOn('gold2'))n*=2;save.gold+=n;toast(`+${n} gold${label?'  '+label:''}`,'gold');sfx.coin();persist();redrawAll()}
 function flashScreen(o,c){const f=$('flash');f.style.background=c||'#fff';f.style.transition='none';f.style.opacity=o;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity 1.2s';f.style.opacity=0}))}
 const BLOOD=0x8a0d0d;const bloodDrop=new THREE.MeshLambertMaterial({color:0x6e0606,emissive:0x1a0000});
 function burst(x,y,z,color,n,power,glow,up){for(let i=0;i<n;i++){if(chunks.length>320){const o=chunks.shift();world.remove(o.m)}const isB=color===BLOOD;const s=isB?rand(.025,.07):rand(.04,.14);const m=mesh(isB?G.sphereLo:G.box,glow?basic(color):isB?bloodDrop:lam(color),s,s*(isB?rand(1,1.8):1),s,x+rand(-.15,.15),y+rand(-.15,.15),z+rand(-.15,.15));world.add(m);const a=rand(0,6.28),sp=rand(.6,power);
@@ -1415,6 +1424,7 @@ function decorateMines(){
   const ey=(M/2)|0;mineDepth=bfs(0,ey);let maxD=0;for(const v of mineDepth)maxD=Math.max(maxD,v);place.maxD=maxD;
   portalDoor(WT/2+.17,centerOf(ey),Math.PI/2,'← LOBBY','lobby',0x3a3420);
   caveRocks();
+  setTimeout(()=>{if(mode!=='mines')return;for(let i=0;i<3;i++)spawnSkitter();for(let i=0;i<3;i++)spawnMob('ghoul');for(let i=0;i<4;i++)spawnMob('bat');spawnMob('golem')},400);
   oreGrinder(centerOf(0)+.4,centerOf(ey)-2.1,0);
   caveTerrain();
   for(let i=0;i<90;i++)spawnOre();
@@ -1501,7 +1511,7 @@ let mode='lobby',el=0,active=false;
 const hunt={on:false,time:0,mode:'hunt',release:0,map:'halls',tags:0,startT:0,ending:0};
 let stand=null,voteState=null;
 const keys={};
-function clearActors(){for(const st of strands)world&&world.remove(st.m);strands=[];slowmo=0;renderer.domElement.style.filter='';for(const d of decoys)world&&world.remove(d.mdl.g);decoys=[];traps=[];pools=[];reveals=[];for(const a of actors)if(a.mdl&&world)world.remove(a.mdl.g);actors=[];for(const s of skitters)world&&world.remove(s.g);skitters=[];chunks=[];stand=null;player.holding=null;player.grabbedBy=null}
+function clearActors(){for(const st of strands)world&&world.remove(st.m);strands=[];slowmo=0;renderer.domElement.style.filter='';for(const d of decoys)world&&world.remove(d.mdl.g);decoys=[];traps=[];pools=[];reveals=[];for(const a of actors)if(a.mdl&&world)world.remove(a.mdl.g);actors=[];for(const s of skitters)world&&world.remove(s.g);skitters=[];for(const m of mobs)world&&world.remove(m.g);mobs=[];chunks=[];stand=null;player.holding=null;player.grabbedBy=null}
 function resetPlayerBody(){Object.assign(player,{dis:null,invisT:0,frozenT:0,stunT:0,slowT:0,dashT:0,rushT:0,revT:0,downT:0,arms:2});$('blood').style.opacity=0}
 function travel(to){camProp=null;avatar=null;ball.on=false;lobbyFx=null;lobbyBots.clear();
   const from=mode;clearActors();hunt.on=false;hunt.rid=null;if(from==='hunt')net.coolT=6;player.specOnly=false;player.emote=null;voteState=null;edit=null;
@@ -1600,7 +1610,7 @@ function finish(mon,victim,how){
   if(!victim.isPlayer){victim.crushed=how==='crush';victim.deadT=0;victim.y=0}
   if(mode==='training'){if(victim.dummy){victim.role='dead';setTimeout(()=>{if(mode!=='training'||!actors.includes(victim))return;const p=randomCell();victim.x=p.x;victim.z=p.z;victim.role='survivor';victim.arms=2;victim.crushed=false;buildActorModel(victim)},3000)}return}
   netFx('kill',victim,mon,how);hunt.tags++;const byName=mon.isPlayer?save.name:mon.name,vName=victim.isPlayer?save.name:victim.name;
-  if(mon.isPlayer){gainGold(15,'KILL');gainXp(20);stat('kills')}
+  if(mon.isPlayer){gainGold(15,'KILL');gainXp(20);stat('kills');if(victim.remote&&isPeerOwner(victim.peer)){award('slayer');banner('👑 ADMIN SLAIN!','YOU KILLED THE OWNER',true,3500)}}
   const convert=hunt.mode==='infection';
   if(victim.isPlayer){if(view){view.L.a.visible=view.R.a.visible=true}player.armsLost=0;flashScreen(.9,'#700');
     if(convert){player.monster=save.monster;player.role='monster';player.stunT=1.5;player.arms=2;$('blood').style.opacity=0;buildView();setHudPlace();banner('INFECTED','NOW HUNT THE OTHERS',true,2400)}
@@ -1703,7 +1713,7 @@ function updatePlayer(dt){
   if(running)player.stam-=(isMon?12:18)*dt;else if(!player.climbing)player.stam=Math.min(100,player.stam+(len>.1?14:22)*dt);
   if(player.stam<=0){player.stam=0;player.exhaust=true}if(player.exhaust&&player.stam>30)player.exhaust=false;
   let sp=(running?(isMon?8.2:8.0):(isMon?5.6:5.2))*(player.onGround?1:.9);
-  if(player.slowT>0)sp*=.5;if(player.speedT>0)sp*=1.3;if(player.shrinkT>0)sp*=1.25;if(isMon&&player.revT>0)sp*=1.3;if(isMon&&player.rushT>0)sp*=1.35;if(player.holding)sp*=.6;
+  if(player.slowT>0)sp*=.5;if(player.speedT>0)sp*=1.3;if(evOn('speed'))sp*=1.35;if(player.shrinkT>0)sp*=1.25;if(isMon&&player.revT>0)sp*=1.3;if(isMon&&player.rushT>0)sp*=1.35;if(player.holding)sp*=.6;
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
   const tvx=(fx*f+rx*s)*sp,tvz=(fz*f+rz*s)*sp,k=Math.min(1,dt*(player.onGround?(theme.slip?3:12):2.5));
   player.vx+=(tvx-player.vx)*k;player.vz+=(tvz-player.vz)*k;
@@ -1721,7 +1731,7 @@ function updatePlayer(dt){
   if(mode==='hunt'&&hunt.on&&player.role==='survivor'&&player.onGround&&player.y>.5){player.highT=(player.highT||0)+dt;const lim=el-(player.kickAt||-99)<10?1:4.5;if(player.highT>lim){player.highT=0;player.kickAt=el;let st=null,bd=9;for(const q of stacks){const d=Math.hypot(q.x-player.x,q.z-player.z);if(d<bd){bd=d;st=q}}let ax=player.x-(st?st.x:player.x+Math.random()-.5),az=player.z-(st?st.z:player.z+Math.random()-.5);const l=Math.hypot(ax,az)||1;player.dashX=ax/l;player.dashZ=az/l;player.dashT=.32;player.vy=3.5;player.onGround=false;toast('KICKED OFF · no camping up high','bad');sfx.thump(1)}}else if(player.y<.3)player.highT=0;
   player.jumpLock=jumpHeld;if(player.wallT>0)player.wallT-=dt;
   const balloon=(myItem()==='it_balloon'&&player.itemOn||player.glideT>0)&&!isMon&&player.vy<0;if(player.stamT>0){player.stam=100;player.exhaust=false}
-  if(!player.climbing)player.vy-=(balloon?7:18)*dt;if(balloon)player.vy=Math.max(player.vy,-2.2);
+  if(!player.climbing)player.vy-=(balloon?7:evOn('moon')?6:18)*dt;if(balloon)player.vy=Math.max(player.vy,-2.2);
   player.y+=player.vy*dt;
   if(player.y+BODY>c.ceilY){player.y=c.ceilY-BODY;if(player.vy>0)player.vy=0}
   if(player.y<=c.ground){if(!player.onGround){player.land=Math.min(.28,Math.max(0,-player.vy)*.035);if(player.vy<-6)sfx.thump(1)}player.y=c.ground;player.vy=0;player.onGround=true}else if(player.y>c.ground+.05&&!player.climbing)player.onGround=false;
@@ -1777,7 +1787,7 @@ function animView(dt,moving,amp){
   for(const [k,v] of arm.hitCd)if(v-dt<=0)arm.hitCd.delete(k);else arm.hitCd.set(k,v-dt);
   if(arm.active&&arm.speed>3.2)tipHit();
 }
-function aimAssist(){const isMon=player.role==='monster';const list=isMon?actors.filter(a=>a.role==='survivor'&&!a.grabbedBy):mode==='mines'?ores.concat(skitters):mode==='mall'?mallRocks:[];
+function aimAssist(){const isMon=player.role==='monster';const list=isMon?actors.filter(a=>a.role==='survivor'&&!a.grabbedBy):mode==='mines'?ores.concat(skitters,mobs):mode==='mall'?mallRocks:[];
   let best=null,bd=4;for(const e of list){const d=Math.hypot(e.x-player.x,e.z-player.z);const ang=Math.atan2(-(e.x-player.x),-(e.z-player.z));let da=ang-player.yaw;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;if(d<bd&&Math.abs(da)<1.3){bd=d;best={da}}}
   if(best)player.yaw+=best.da}
 function heldCam(dt){const m=player.grabbedBy;const fx=Math.sin(m.face),fz=Math.cos(m.face);player.x=m.x+fx*1;player.z=m.z+fz*1;player.y=1.1;
@@ -1791,6 +1801,7 @@ function swingHit(){
   if(hitBall())return;
   if(mode==='mines'||(mode==='mall'&&trial.pick)){
     for(const s of skitters){if(inFront(s,2.2)){hitSkitter(s);return}}
+    for(const m of mobs){if(inFront(m,MOBS[m.kind].big?2.8:2.3)){hitMob(m);return}}
     let best=null,bd=9;for(const o of(mode==='mall'?mallRocks:ores)){const d=Math.hypot(o.x-player.x,o.z-player.z);if(d<bd&&inFront(o,2.3)){bd=d;best=o}}if(best){mineHit(best);return}}
 }
 function tipHit(){const t=arm.tip,isMon=player.role==='monster';
@@ -1798,9 +1809,10 @@ function tipHit(){const t=arm.tip,isMon=player.role==='monster';
   if(isMon){if(player.holding){if(!arm.hitCd.has('hold')){arm.hitCd.set('hold',.4);swingHit()}return}
     for(const a of actors){if(a.role!=='survivor'||a.grabbedBy||arm.hitCd.has(a))continue;if(test(a,2.6,.9)){arm.hitCd.set(a,.4);monsterStrike(a);return}}return}
   if(mode==='mines'||(mode==='mall'&&trial.pick)){for(const s of skitters)if(!arm.hitCd.has(s)&&test(s,.8,.6)){arm.hitCd.set(s,.35);hitSkitter(s);return}
+    for(const m of mobs)if(!arm.hitCd.has(m)&&test(m,MOBS[m.kind].big?2.6:1.9,MOBS[m.kind].big?1.2:.8)){arm.hitCd.set(m,.35);hitMob(m);return}
     for(const o of(mode==='mall'?mallRocks:ores))if(!arm.hitCd.has(o)&&test(o,1,.7)){arm.hitCd.set(o,.35);mineHit(o);return}}}
 function hitSkitter(s){s.hp--;s.flash=.15;sfx.bonk(1);const d=Math.hypot(s.x-player.x,s.z-player.z)||1;s.x+=(s.x-player.x)/d*1.2;s.z+=(s.z-player.z)/d*1.2;resolve(s,.45);
-  if(s.hp<=0){world.remove(s.g);skitters.splice(skitters.indexOf(s),1);burst(s.x,.4,s.z,0x6b2a63,14,4);gainXp(15,'SKITTER');gainGold(5);setTimeout(()=>{if(mode==='mines')spawnSkitter()},30000)}}
+  if(s.hp<=0){world.remove(s.g);skitters.splice(skitters.indexOf(s),1);burst(s.x,.4,s.z,0x6b2a63,14,4);gainXp(15,'SKITTER');rollLoot('skitter',s.x,.3,s.z);stat('mobs',1,50,'mobs50');setTimeout(()=>{if(mode==='mines')spawnSkitter()},30000)}}
 function mineHit(o){
   const info=ORES[o.type],p=byId(PICKS,myPickId());
   if(p.tier<info.tier){sfx.deny();toast(`${info.name} needs a ${PICKS.find(x=>x.tier>=info.tier).name}`,'bad');o.shake=.15;return}
@@ -1810,7 +1822,7 @@ function mineHit(o){
     if(bagCount()>=bagCap()){toast('BAG FULL · SELL AT THE ORE EXCHANGE','bad');o.hp=1;sfx.deny();return}
     if(orePieces.length>=70){toast('TOO MANY ON THE FLOOR · PICK SOME UP','bad');o.hp=1;sfx.deny();return}
     world.remove(o.g);removeSolid(o.box);ores.splice(ores.indexOf(o),1);o.slot.used=false;sfx.crumble();if(info.tier>=4)sfx.shatter();
-    burst(o.x,(o.y||0)+.6,o.z,info.color,16,5,info.tier>=4);if(info.tier>=3){shardBurst(o.x,(o.y||0)+.6,o.z,info.color,22);for(let k=0;k<4;k++)tone(1500+k*420,.35,'sine',.05,.6,k*.05)}dropPieces(o.type,o.x,(o.y||0)+.5,o.z,player.oreT>0?6:3);
+    burst(o.x,(o.y||0)+.6,o.z,info.color,16,5,info.tier>=4);if(info.tier>=3){shardBurst(o.x,(o.y||0)+.6,o.z,info.color,22);for(let k=0;k<4;k++)tone(1500+k*420,.35,'sine',.05,.6,k*.05)}dropPieces(o.type,o.x,(o.y||0)+.5,o.z,(player.oreT>0||evOn('ore2'))?6:3);
     gainXp(info.xp);tryToken(o.x,o.z);tryPlush(o.x,(o.y||0),o.z);stat('ores',1,100,'miner');setTimeout(()=>{if(mode==='mines')spawnOre()},5000)}
 }
 function spectate(){const alive=actors.filter(a=>a.role==='survivor'||a.role==='monster');if(!alive.includes(player.spec))player.spec=alive[0];const tgt=player.spec;if(!tgt)return;
@@ -1918,6 +1930,88 @@ function updateSkitters(dt){for(const s of skitters){s.t+=dt;s.bite-=dt;const d=
   else{if(!s.goal||Math.hypot(s.goal.x-s.x,s.goal.z-s.z)<.5){const p=randomCell();s.goal={x:p.x,z:p.z}}navigate(s,s.goal.x,s.goal.z,sp,dt,.45)}
   s.g.position.set(s.x,0,s.z);s.g.rotation.y=s.face;s.legs.forEach((l,i)=>{l.rotation.y=Math.sin(s.t*sp*5+i*2)*.35});s.flash-=dt;s.mat.emissive.setHex(s.flash>0?0x884444:0)}}
 
+/* ================= mine monsters, HP and loot pools ================= */
+const MOBS={ghoul:{n:'Cave Ghoul',e:'🧟',hp:6,sp:3.3,chase:10,dmg:20,cd:1.3,xp:35,r:.45},bat:{n:'Cave Bat',e:'🦇',hp:2,sp:4.6,chase:12,dmg:8,cd:1.1,xp:14,r:.3,fly:true},golem:{n:'Rock Golem',e:'🗿',hp:18,sp:1.7,chase:8,dmg:38,cd:2.2,xp:120,r:.7,big:true}};
+// loot pools: w = weight. Each kill rolls `rolls` times; `always` drops every time.
+const LOOT={
+  skitter:{n:'Skitter',e:'🕷',rolls:1,always:[{t:'gold',a:[4,10]}],pool:[{w:55,t:'none'},{w:25,t:'ore',o:'copper',n:2},{w:12,t:'ore',o:'gold',n:1},{w:6,t:'buff',b:'speedT',s:20,n:'Speed Boost 20s'},{w:2,t:'ore',o:'crystal',n:1}]},
+  bat:{n:'Cave Bat',e:'🦇',rolls:1,always:[{t:'gold',a:[6,14]}],pool:[{w:50,t:'none'},{w:25,t:'xp',a:[20,40]},{w:15,t:'ore',o:'gold',n:2},{w:8,t:'buff',b:'glideT',s:20,n:'Glide 20s'},{w:2,t:'ore',o:'voidgem',n:1}]},
+  ghoul:{n:'Cave Ghoul',e:'🧟',rolls:2,always:[{t:'gold',a:[15,35]}],pool:[{w:35,t:'none'},{w:25,t:'ore',o:'gold',n:3},{w:15,t:'ore',o:'crystal',n:2},{w:10,t:'xp',a:[40,80]},{w:7,t:'buff',b:'luckT',s:60,n:'Lucky 60s'},{w:5,t:'buff',b:'oreT',s:60,n:'Double Ore 60s'},{w:2.6,t:'ore',o:'voidgem',n:2},{w:.4,t:'hat',n:'Random hat'}]},
+  golem:{n:'Rock Golem',e:'🗿',rolls:3,always:[{t:'gold',a:[80,160]},{t:'ore',o:'crystal',n:3}],pool:[{w:30,t:'ore',o:'voidgem',n:2},{w:25,t:'gold',a:[100,250]},{w:15,t:'xp',a:[100,200]},{w:12,t:'buff',b:'mineT',s:40,n:'Mega Pick 40s'},{w:10,t:'buff',b:'oreT',s:90,n:'Double Ore 90s'},{w:5,t:'hat',n:'Random hat'},{w:2.5,t:'fur',n:'Random fur'},{w:.5,t:'plush',n:'CritP Plush'}]}};
+const LOOT_INFO=[
+  {n:'Ore rocks',e:'⛏',rows:[['Stone / Copper / Gold / Crystal / Void Gem pieces','100%','3 pieces (6 with Double Ore)'],['CritP Plush','0.25%','×2 when Lucky']]},
+  {n:'CritP Plush hug',e:'🧸',rows:[['100–400 gold','39%'],['+120 XP','18%'],['Speed Boost 30s','15%'],['Double Ore 90s','15%'],['Lucky 90s','12%'],['JACKPOT 5,000 gold','1%']]}];
+function lootName(x){return x.t==='gold'?`${x.a[0]}–${x.a[1]} gold`:x.t==='xp'?`${x.a[0]}–${x.a[1]} XP`:x.t==='ore'?`${x.n}× ${ORES[x.o].name}`:x.t==='none'?'Nothing':x.n}
+function rollLoot(src,x,y,z){const L=LOOT[src];if(!L)return;const got=[];
+  const give=e=>{if(e.t==='gold'){const v=Math.round(rand(e.a[0],e.a[1]+1)-.5);dropCoins(x,y,z,v);got.push(v+' gold')}
+    else if(e.t==='ore'){dropPieces(e.o,x,y+.3,z,e.n*((player.oreT>0||evOn('ore2'))?2:1));got.push(lootName(e))}
+    else if(e.t==='xp'){gainXp(Math.round(rand(e.a[0],e.a[1])),L.n.toUpperCase())}
+    else if(e.t==='buff'){player[e.b]=Math.max(player[e.b]||0,e.s);got.push(e.n);toast(`✨ ${e.n}`,'xp')}
+    else if(e.t==='hat'){const l=HATS.filter(h=>!h.media&&!h.dc&&h.id!=='hat_none'&&!has(h.id));if(l.length){const h=pick(l);save.owned.push(h.id);persist();banner('🎩 RARE DROP!',h.name.toUpperCase(),false,3500);got.push(h.name)}else dropCoins(x,y,z,300)}
+    else if(e.t==='fur'){const l=FURS.filter(f=>f.kind!=='dc'&&!has(f.id));if(l.length){const f=pick(l);save.owned.push(f.id);persist();banner('🎨 RARE DROP!',f.name.toUpperCase()+' FUR',false,3500);got.push(f.name+' fur')}else dropCoins(x,y,z,400)}
+    else if(e.t==='plush'){save.plushes=(save.plushes||0)+1;if(!has('it_critp'))save.owned.push('it_critp');persist();banner('CRITP PLUSH!','DROPPED BY THE GOLEM',false,4000);award('plush')}};
+  for(const e of L.always||[])give(e);
+  const tot=L.pool.reduce((a,e)=>a+e.w,0);for(let k=0;k<(L.rolls||1);k++){let r=Math.random()*tot*(player.luckT>0?.8:1);for(const e of L.pool){r-=e.w;if(r<=0){if(e.t!=='none')give(e);break}}}
+  burst(x,y+.6,z,0xffd34d,14,3,true)}
+function dropCoins(x,y,z,total){if(!world||total<=0)return;const n=Math.min(8,Math.max(1,Math.ceil(total/12)));let left=total;
+  for(let i=0;i<n;i++){const v=i===n-1?left:Math.max(1,Math.round(total/n));left-=v;if(v<=0)continue;const m=new THREE.Mesh(G.cyl,coinMat||(coinMat=new THREE.MeshToonMaterial({color:0xffd34d,emissive:0x9a6a00,emissiveIntensity:.6})));
+    m.scale.set(.17,.05,.17);m.rotation.x=Math.PI/2;m.position.set(x,y+.6,z);world.add(m);const a=Math.random()*6.28,sp=rand(1,2.6);coins.push({m,vy:rand(3,5),vx:Math.cos(a)*sp,vz:Math.sin(a)*sp,rest:0,val:v})}}
+function lootHtml(){const pct=(e,tot)=>{const p=e.w/tot*100;return p>=1?Math.round(p)+'%':p.toFixed(1)+'%'};const rar=p=>p<1?'r3':p<5?'r2':p<15?'r1':'';
+  let h=`<h3>🎁 LOOT POOL <button id="ltX">CLOSE</button></h3><div class="sm">What each thing can drop. Rare drops are colored. Lucky makes rare drops more likely.</div>`;
+  for(const k in LOOT){const L=LOOT[k],tot=L.pool.reduce((a,e)=>a+e.w,0);h+=`<div class="src">${L.e} ${L.n}${MOBS[k]?` <span class="sm">· ${MOBS[k].hp} HP · hits for ${MOBS[k].dmg}</span>`:''} <span class="sm">· ${L.rolls} roll${L.rolls>1?'s':''}</span></div>`;
+    for(const e of L.always||[])h+=`<div class="row"><span>${esc(lootName(e))}</span><b>ALWAYS</b></div>`;
+    for(const e of L.pool)if(e.t!=='none'){const p=e.w/tot*100;h+=`<div class="row ${rar(p)}"><span>${esc(lootName(e))}</span><b>${pct(e,tot)}</b></div>`}}
+  for(const L of LOOT_INFO){h+=`<div class="src">${L.e} ${L.n}</div>`;for(const r of L.rows){const p=parseFloat(r[1]);h+=`<div class="row ${rar(p)}"><span>${esc(r[0])}${r[2]?` <span class="sm">${esc(r[2])}</span>`:''}</span><b>${r[1]}</b></div>`}}
+  return h}
+function lootBox(show){const b=$('ltBox');if(show===undefined)show=b.hidden;b.hidden=!show;if(show){if(document.pointerLockElement)document.exitPointerLock();b.innerHTML=lootHtml();$('ltX').onclick=()=>lootBox(false)}}
+$('ltBtn').addEventListener('click',e=>{e.stopPropagation();lootBox()});
+function mobMat(c,e){return new THREE.MeshToonMaterial({color:c,emissive:e||0,gradientMap:gradMap})}
+function spawnMob(kind){if(!world||mode!=='mines')return;const D=MOBS[kind],g=new THREE.Group();let m,parts={};
+  if(kind==='ghoul'){m=mobMat(0x56684a);const dk=mobMat(0x2c3626),eye=basic(0x9dff5a);
+    const body=mesh(G.sphere,m,.48,.55,.4,0,1.05,0);body.rotation.x=.45;g.add(body,mesh(G.sphere,dk,.34,.3,.3,0,.62,-.05));
+    const head=new THREE.Group();head.position.set(0,1.5,.38);head.add(mesh(G.sphere,m,.27,.25,.27,0,0,0),mesh(G.box,dk,.34,.1,.2,0,-.16,.12),noOL(mesh(G.sphereLo,eye,.06,.05,.04,-.1,.04,.24)),noOL(mesh(G.sphereLo,eye,.06,.05,.04,.1,.04,.24)));
+    for(const tx of[-.1,-.04,.03,.09])head.add(noOL(mesh(G.box,basic(0xe8e0c0),.03,.07,.03,tx,-.12,.23)));g.add(head);parts.head=head;
+    parts.arms=[];for(const sx of[-1,1]){const a=new THREE.Group();a.position.set(sx*.46,1.3,.15);a.add(mesh(G.box,m,.16,.95,.16,0,-.45,0),mesh(G.sphere,dk,.14,.1,.18,0,-.95,.05));g.add(a);parts.arms.push(a)}
+    parts.legs=[];for(const sx of[-1,1]){const l=new THREE.Group();l.position.set(sx*.2,.55,-.05);l.add(mesh(G.box,dk,.18,.55,.18,0,-.27,0));g.add(l);parts.legs.push(l)}
+    const gl=new THREE.PointLight(0x7dff5a,.3,2.2);gl.position.set(0,1.5,.9);g.add(gl)}
+  else if(kind==='bat'){m=mobMat(0x2a1f2e);const eye=basic(0xff2a2a);g.add(mesh(G.sphere,m,.17,.15,.2,0,0,0),mesh(G.sphere,m,.12,.11,.11,0,.06,.18),noOL(mesh(G.sphereLo,eye,.03,.03,.03,-.05,.09,.28)),noOL(mesh(G.sphereLo,eye,.03,.03,.03,.05,.09,.28)));
+    for(const sx of[-1,1])g.add(mesh(G.box,m,.04,.08,.02,sx*.06,.18,.16));
+    parts.wings=[];for(const sx of[-1,1]){const w=new THREE.Group();w.position.set(sx*.12,0,0);const wm=mesh(G.box,mobMat(0x3b2a40),.5,.02,.3,sx*.25,0,0);w.add(wm);g.add(w);parts.wings.push(w)}}
+  else{m=mobMat(0x5d5a58);m.map=oreTex('stone');const core=basic(0xb14bff),eye=basic(0xffa63d);
+    g.add(mesh(G.box,m,1.1,1,.8,0,1.35,0),mesh(G.box,m,.8,.4,.6,0,.75,0),mesh(G.box,m,.55,.45,.5,0,2.1,.08),noOL(mesh(G.box,eye,.12,.06,.03,-.13,2.15,.34)),noOL(mesh(G.box,eye,.12,.06,.03,.13,2.15,.34)));
+    const c=noOL(mesh(G.oct,core,.2,.26,.2,0,1.45,.42));g.add(c);parts.core=c;for(const[cx,cy]of[[.4,1.7],[-.35,1.1]])g.add(noOL(mesh(G.oct,core,.09,.12,.09,cx,cy,.41)));
+    parts.arms=[];for(const sx of[-1,1]){const a=new THREE.Group();a.position.set(sx*.75,1.7,0);a.add(mesh(G.box,m,.38,1.15,.4,0,-.55,0),mesh(G.box,m,.46,.36,.46,0,-1.2,.04));g.add(a);parts.arms.push(a)}
+    parts.legs=[];for(const sx of[-1,1]){const l=new THREE.Group();l.position.set(sx*.3,.6,0);l.add(mesh(G.box,m,.42,.62,.42,0,-.3,0));g.add(l);parts.legs.push(l)}
+    const gl=new THREE.PointLight(0xb14bff,1,4);gl.position.set(0,1.5,.8);g.add(gl);g.scale.setScalar(1.15)}
+  outline(g,kind==='bat'?.02:.035);
+  const maxD=place.maxD||10;let p=null;for(let i=0;i<40&&!p;i++){const c=randomCell(x=>x>2);const dd=mineDepth?mineDepth[idx(c.cx,c.cy)]:0;if(kind==='golem'?dd>=maxD*.55:dd>=3)p=c}p=p||randomCell(x=>x>3);
+  const o={kind,x:p.x,z:p.z,y:D.fly?1.8:0,face:Math.random()*6,g,parts,mat:m,hp:D.hp,cd:1,t:Math.random()*9,flash:0,goal:null,atk:0,home:{x:p.x,z:p.z}};g.position.set(o.x,o.y,o.z);world.add(g);mobs.push(o)}
+function hitMob(o){const D=MOBS[o.kind];o.hp-=player.mineT>0?2:1;o.flash=.15;sfx.bonk(D.big?.6:1);burst(o.x,(o.y||0)+1,o.z,o.kind==='golem'?0x8d8778:BLOOD,D.big?10:14,4);
+  const d=Math.hypot(o.x-player.x,o.z-player.z)||1;const kb=D.big?.35:1.1;o.x+=(o.x-player.x)/d*kb;o.z+=(o.z-player.z)/d*kb;resolve(o,D.r);o.cd=Math.max(o.cd,.5);
+  if(o.hp<=0){world.remove(o.g);mobs.splice(mobs.indexOf(o),1);if(o.kind!=='golem')for(let k=0;k<6;k++)addSplat(o.x+rand(-.8,.8),o.z+rand(-.8,.8),rand(.4,1));
+    burst(o.x,(o.y||0)+1,o.z,o.kind==='golem'?0xb14bff:BLOOD,40,6,true);if(o.kind==='golem'){shardBurst(o.x,1.4,o.z,0xb14bff,30);award('golem')}
+    gainXp(D.xp,D.n.toUpperCase());rollLoot(o.kind,o.x,(o.y||0)*.5,o.z);stat('mobs',1,50,'mobs50');const k=o.kind;setTimeout(()=>{if(mode==='mines')spawnMob(k)},k==='golem'?120000:35000)}}
+function updateMobs(dt){const alive=player.role!=='dead'&&player.role!=='monster'&&!(isZ()&&save.imm&&save.ghost);
+  for(const o of mobs){const D=MOBS[o.kind];o.t+=dt;o.cd-=dt;o.flash-=dt;o.atk=Math.max(0,o.atk-dt*3);const dx=player.x-o.x,dz=player.z-o.z,d=Math.hypot(dx,dz);
+    const sees=alive&&player.x>5.5&&d<D.chase&&(D.fly||Math.abs((player.y||0)-(o.y||0))<1.6);let sp=D.sp*.4;
+    if(sees){sp=D.sp;if(d>(D.big?1.3:.9))navigate(o,player.x,player.z,sp,dt,D.r);else o.face=Math.atan2(dx,dz);
+      if(d<(D.big?1.9:1.25)&&o.cd<=0){o.cd=D.cd;o.atk=1;hurtPlayer(D.dmg,o)}}
+    else{if(!o.goal||Math.hypot(o.goal.x-o.x,o.goal.z-o.z)<.6){const c=randomCell();o.goal=Math.hypot(c.x-o.home.x,c.z-o.home.z)<12?{x:c.x,z:c.z}:{x:o.home.x,z:o.home.z}}navigate(o,o.goal.x,o.goal.z,sp,dt,D.r)}
+    if(D.fly){const ty=sees&&d<2.5?(player.y||0)+1.1:1.8+Math.sin(o.t*2)*.3;o.y+=(ty-o.y)*Math.min(1,dt*3);o.parts.wings.forEach((w,i)=>w.rotation.z=(i?-1:1)*Math.sin(o.t*22)*.7)}
+    else{const sw=Math.sin(o.t*sp*2.2)*(sp>1?.5:.2);if(o.parts.legs)o.parts.legs.forEach((l,i)=>l.rotation.x=i?sw:-sw);if(o.parts.arms)o.parts.arms.forEach((a,i)=>a.rotation.x=o.atk>0?-2.2*o.atk:(i?-sw:sw)*.7);
+      if(o.parts.head)o.parts.head.rotation.z=Math.sin(o.t*1.7)*.15;if(o.parts.core)o.parts.core.rotation.y+=dt*2}
+    o.g.position.set(o.x,o.y,o.z);o.g.rotation.y=o.face;o.mat.emissive.setHex(o.flash>0?0x993333:0)}}
+player.mhp=100;let hpHurtT=0;
+function hurtPlayer(n,o){if(isZ()&&save.imm)return;if(player.shieldT>0){toast('🛡 Shield blocked it','info');return}
+  player.mhp=Math.max(0,player.mhp-n);hpHurtT=4;const D=MOBS[o.kind];const dx=player.x-o.x,dz=player.z-o.z,d=Math.hypot(dx,dz)||1;player.vx+=dx/d*(D.big?6:3.5);player.vz+=dz/d*(D.big?6:3.5);if(D.big)player.vy=Math.max(player.vy,4);
+  player.stunT=Math.max(player.stunT||0,D.big?.5:.2);flashScreen(.35,'#c21818');sfx.grab(.7);burst(player.x,1.1,player.z,BLOOD,12,4);
+  if(player.mhp<=0)knockOut(o);else if(player.mhp<35)toast(`❤ LOW HEALTH · ${player.mhp}`,'bad')}
+function knockOut(o){const lost=[];for(const k of ORE_KEYS){const n=save.bag_ores[k]||0,l=Math.ceil(n/2);if(l>0){save.bag_ores[k]=n-l;lost.push([k,l])}}persist();
+  const x=player.x,z=player.z;for(const[k,l]of lost)dropPieces(k,x,.5,z,Math.min(l,8));
+  banner('💀 KNOCKED OUT',`A ${MOBS[o.kind].n.toUpperCase()} GOT YOU${lost.length?' · YOU DROPPED HALF YOUR ORES':''}`,true,3500);sfx.kill(1);
+  const sx=2.8,sz=centerOf((M/2)|0);player.x=sx;player.z=sz;player.y=0;player.vx=player.vz=player.vy=0;player.yaw=-Math.PI/2;player.mhp=100;hpHurtT=0;stat('kos')}
+function updateHp(dt){const b=$('hpBar'),on=mode==='mines';if(b.hidden===on)b.hidden=!on;$('ltBtn').hidden=!(mode==='mines'||mode==='lobby');if(!on){player.mhp=100;return}
+  hpHurtT-=dt;if(hpHurtT<=0&&player.mhp<100)player.mhp=Math.min(100,player.mhp+6*dt);const v=Math.round(player.mhp);if(b._v!==v){b._v=v;b.firstChild.style.width=v+'%';b.lastChild.textContent='❤ '+v;b.classList.toggle('low',v<35)}}
 /* ================= held items ================= */
 function makeStand(){const g=new THREE.Group(),wood=toon(0xc89a5a),dk=toon(0x6b4423);
   g.add(mesh(G.box,wood,1.6,.9,.6,0,.45,0),mesh(G.box,toon(0xffffff),1.62,.18,.62,0,.95,0));for(const s of[-1,1])g.add(mesh(G.cyl,dk,.04,2.2,.04,s*.75,1.1,-.25));
@@ -2244,9 +2338,9 @@ function netTick(dt){if(!net.room)return;
     const ghost=isZ()&&save.ghost&&!(mode==='hunt'&&!player.specOnly);const pl={v:4,pl:ghost?null:placeKey(),n:(save.badge&&!save.disguise&&!save.hideRank?'★ ':'')+dispName(),l:save.level,c:furColor(),h:save.hat,r:player.role==='monster'?1:0,m:player.monster,s:skinOf(player.monster),
       fs:save.furStyle||null,nn:dispName(),did:save.disguise?'':save.did,ce:myCert(),tk:save.tokens,lv:isMedia()&&save.live?1:0,cp:save.chan.p,ch:save.chan.h,nx:isMedia()&&save.next.d?DAYS[save.next.d]+' '+String(save.next.h).padStart(2,'0')+':00':'',rr:player.specOnly?'spec':player.role,gb:player.grabbedBy?1:0,dn:player.downT>0?1:0,at:player.swingT>=0?1:0,ar:player.arms==null?2:player.arms,ds:mode==='hunt'&&player.role==='monster'&&player.dis?[player.dis.n,player.dis.look.fur,player.dis.look.hat,player.dis.look.style||null,player.dis.dev]:null,
       em:player.emote?[player.emote.id,player.emote.n]:null,vt:voteState&&!voteState.host&&(voteState.mine>=0||voteState.mineM>=0)?[voteState.id,voteState.mine,voteState.mineM]:null,
-      afk:save.afk?1:0,sp:save.species==='seal'?'seal':null,ek:ekPub||null,ml:isOwner()?(save.modList||[]).filter(x=>x.u>Date.now()).slice(-20).map(x=>({kind:x.kind,d:x.d,u:x.u,t:x.t,s:x.s})):null,dv:myDev,vh:save.verified?save.vh:null,p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};
+      afk:save.afk?1:0,evs:isOwner()?evShare():null,an:isOwner()&&lastAnn&&Date.now()-lastAnn.t<90000?lastAnn:null,sp:save.species==='seal'?'seal':null,ek:ekPub||null,ml:isOwner()?(save.modList||[]).filter(x=>x.u>Date.now()).slice(-20).map(x=>({kind:x.kind,d:x.d,u:x.u,t:x.t,s:x.s})):null,dv:myDev,vh:save.verified?save.vh:null,p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};
     const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl)}}
-  updateVoice();net.tkT=(net.tkT||0)-dt;if(net.tkT<=0){net.tkT=2;refreshOwnerCert();for(const p of net.room.peers())if(!(p.isMe&&p.sameTab)){const pr=p.presence||{};mergeTokens(pr.tk);if(Array.isArray(pr.ml))for(const e of pr.ml.slice(0,20))applyMod(e,true)}}
+  updateVoice();net.tkT=(net.tkT||0)-dt;if(net.tkT<=0){net.tkT=2;refreshOwnerCert();for(const p of net.room.peers())if(!(p.isMe&&p.sameTab)){const pr=p.presence||{};mergeTokens(pr.tk);if(Array.isArray(pr.ml))for(const e of pr.ml.slice(0,20))applyMod(e,true);if(Array.isArray(pr.evs))for(const e of pr.evs.slice(0,8))receiveEvt(e,true);if(pr.an&&typeof pr.an==='object')receiveAnn(pr.an);if(!save.badges.metadmin&&pr.pl&&pr.pl===placeKey()&&certKind(pr.ce,safeStr(pr.nn,16))==='owner'){award('metadmin');toast('👑 The ADMIN is here with you!','gold')}}}
   net.cntT=(net.cntT||0)-dt;if(net.cntT<=0){net.cntT=.5;lobbyBotSocial();const n=onlineCount()+lbOnlineSlots(Date.now()).length;const o=$('hOnline');const on=net.room.connected()&&n>0;o.hidden=!on;if(on)o.textContent=(net.kind==='public'?'● ':'🔒 '+net.code+' · ')+n+' ONLINE'}
   if(mode==='hunt'){if(hunt.rid)syncProxies();return}
   const seen=new Set();
@@ -2325,7 +2419,7 @@ const unb64=s=>{try{return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}catch(e){
 const enc=s=>new TextEncoder().encode(s);
 if(!save.did){save.did=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);persist()}
 // ---- Discord: join + verify for rewards. The bot reads your code in #verify and publishes a hash of it. ----
-const BUILD='1795900527';
+const BUILD='1795906675';
 function checkUpdate(){if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||String(j.v)===BUILD)return;let u=$('updBtn');if(!u){u=document.createElement('button');u.id='updBtn';u.type='button';u.textContent='🔄 NEW UPDATE · TAP TO RELOAD';u.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:30;font:700 14px IBM Plex Mono,monospace;background:#7dff8a;color:#0b0906;border:3px solid #000;padding:10px 16px;border-radius:6px;box-shadow:4px 4px 0 #000;cursor:pointer';u.onclick=()=>{location.href='play.html?v='+j.v};document.body.appendChild(u)}}).catch(()=>{})}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,120000);
 const DISCORD_URL='https://discord.gg/cDUvWbwFdx';
@@ -2410,6 +2504,44 @@ function receiveGift(d){if(!GIFTS[d.p]||typeof d.id!=='string')return;const v=ve
     else if(d.p==='plush'){save.plushes=(save.plushes||0)+1;own('it_critp')}else if(d.p==='bag')own('b_void');
     else if(d.p==='token'){const e={id:'g'+d.id.slice(0,10),n:save.name,d:save.did,t:Date.now()};save.tokens.push(e);save.tokens.sort((a,b)=>a.t-b.t);save.myToken=e.id;unlockAll()}
     persist();award('gift');refreshMe();redrawAll();net.last='';banner('🎁 YOU WON A GIVEAWAY!',`THE OWNER GAVE YOU ${what.toUpperCase()}`,false,5000);sfx.level();chatLine('',`🎁 You won ${what} in a giveaway!`,'sys')};done()}
+/* ===== owner announcements & live events (owner-signed) ===== */
+const EVENTS={gold2:{n:'DOUBLE GOLD',e:'💰',s:600,d:'Every bit of gold you earn is doubled'},xp2:{n:'DOUBLE XP',e:'⭐',s:600,d:'Level up twice as fast'},ore2:{n:'DOUBLE ORE',e:'⛏',s:600,d:'Ores drop twice the pieces'},
+  rain:{n:'GOLD RAIN',e:'🌧',s:45,d:'Coins fall from the sky · grab them!'},disco:{n:'DISCO PARTY',e:'🪩',s:120,d:'Dance!'},moon:{n:'LOW GRAVITY',e:'🌙',s:120,d:'Jump to the moon'},speed:{n:'SPEED RUSH',e:'⚡',s:120,d:'Everyone runs faster'}};
+const liveEv={},evSeen=new Set(),annSeen=new Set();let lastAnn=null,evAuto=false,evAutoT=0;
+function evOn(k){const e=liveEv[k];return!!e&&e.u>Date.now()}
+function evShare(){const n=Date.now();return Object.values(liveEv).filter(e=>e.u>n).map(e=>({k:'evt',e:e.k,id:e.id,u:e.u,s:e.s}))}
+async function ownerEvent(k){if(!isOwner())return false;const now=Date.now();
+  if(k==='stop'){const id=Math.random().toString(36).slice(2,12),s=await ownerSign(`evt|stop|${id}|${now}`);const d={k:'evt',e:'stop',id,u:now,s};emit('ev',d);receiveEvt(d);return true}
+  if(!EVENTS[k])return false;const id=Math.random().toString(36).slice(2,12),u=now+EVENTS[k].s*1000;const s=await ownerSign(`evt|${k}|${id}|${u}`);const d={k:'evt',e:k,id,u,s};emit('ev',d);receiveEvt(d);return true}
+function receiveEvt(d,quiet){if(!d||typeof d.id!=='string'||typeof d.s!=='string')return;const k=String(d.e),u=num(d.u,0);if(k!=='stop'&&!EVENTS[k])return;if(evSeen.has(d.id))return;
+  const now=Date.now();if(k!=='stop'&&(u<now||u-now>EVENTS[k].s*1000+120000))return;if(k==='stop'&&Math.abs(now-u)>120000)return;
+  const v=verifySig(`evt|${k}|${d.id}|${u}`,d.s);const done=()=>{if(v.ok===null){setTimeout(done,150);return}if(!v.ok||evSeen.has(d.id))return;evSeen.add(d.id);
+    if(k==='stop'){for(const x in liveEv)delete liveEv[x];evEnd();toast('Events ended','info');return}
+    if(liveEv[k]&&liveEv[k].u>=u)return;liveEv[k]={k,id:d.id,u,s:d.s};const E=EVENTS[k];net.last='';
+    banner(`${E.e} ${E.n}!`,`${E.d.toUpperCase()} · ${Math.round((u-now)/1000)}s`,false,4500);sfx.level();chatLine('',`${E.e} EVENT: ${E.n} for ${fmtDur(u-now)} · ${E.d}`,'sys');award('event')};done()}
+function fmtDur(ms){const s=Math.max(0,Math.round(ms/1000));return s>=60?Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s':s+'s'}
+async function ownerAnnounce(text){if(!isOwner())return false;text=String(text).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,160);if(!text)return false;const id=Math.random().toString(36).slice(2,12),t=Date.now();
+  const s=await ownerSign(`ann|${id}|${t}|${text}`);const d={k:'ann',id,t,x:text,s};lastAnn=d;emit('ev',d);receiveAnn(d);net.last='';return true}
+function receiveAnn(d){if(!d||typeof d.id!=='string'||typeof d.x!=='string'||typeof d.s!=='string'||annSeen.has(d.id))return;const t=num(d.t,0);if(Math.abs(Date.now()-t)>120000)return;const x=d.x.slice(0,160);
+  const v=verifySig(`ann|${d.id}|${t}|${x}`,d.s);const done=()=>{if(v.ok===null){setTimeout(done,150);return}if(!v.ok||annSeen.has(d.id))return;annSeen.add(d.id);
+    const a=$('annBar');a.querySelector('span').textContent=x;a.classList.add('on');clearTimeout(a._t);a._t=setTimeout(()=>a.classList.remove('on'),25000);
+    banner('📢 ANNOUNCEMENT',x,false,6000);chatLine('📢 OWNER',x,'sys','#ffd34d');tone(660,.12,'square',.05);tone(990,.18,'square',.05,0,.14)};done()}
+const coins=[];let coinT=0,coinBuf=0,coinTT=0,discoAmb=null;
+function evEnd(){for(const c of coins)if(c.m.parent)c.m.parent.remove(c.m);coins.length=0;if(discoAmb){ambient.color.copy(discoAmb);discoAmb=null}}
+function updateEvents(dt){const now=Date.now(),bar=$('evBar');let h='';
+  for(const k in liveEv){const e=liveEv[k];if(e.u<=now){delete liveEv[k];if(k==='disco'&&discoAmb){ambient.color.copy(discoAmb);discoAmb=null}if(k==='rain')evEnd();toast(`${EVENTS[k].e} ${EVENTS[k].n} is over`,'info');net.last='';continue}
+    h+=`<b>${EVENTS[k].e} ${EVENTS[k].n} <i>${fmtDur(e.u-now)}</i></b>`}
+  if(bar._h!==h){bar._h=h;bar.innerHTML=h;bar.hidden=!h}
+  if(evOn('disco')){if(!discoAmb)discoAmb=ambient.color.clone();ambient.color.setHSL((now/1400)%1,.9,.62)}
+  if(evOn('rain')&&world&&player.role!=='dead'){coinT-=dt;if(coinT<=0&&coins.length<40){coinT=.18;const m=new THREE.Mesh(G.cyl||new THREE.CylinderGeometry(.5,.5,1,12),coinMat||(coinMat=new THREE.MeshToonMaterial({color:0xffd34d,emissive:0x9a6a00,emissiveIntensity:.6})));
+      m.scale.set(.17,.05,.17);m.rotation.x=Math.PI/2;const a=Math.random()*7,r=rand(.6,6);m.position.set(clamp(player.x+Math.cos(a)*r,.5,W-.5),player.y+rand(5,8),clamp(player.z+Math.sin(a)*r,.5,W-.5));world.add(m);coins.push({m,vy:-rand(1,2.5),rest:0,vx:0,vz:0,val:10})}}
+  for(let i=coins.length-1;i>=0;i--){const c=coins[i],p=c.m.position;if(c.m.parent!==world){coins.splice(i,1);continue}c.m.rotation.z+=dt*5;
+    if(!c.rest){c.vy-=9*dt;p.y+=c.vy*dt;p.x=clamp(p.x+c.vx*dt,.3,W-.3);p.z=clamp(p.z+c.vz*dt,.3,W-.3);if(p.y<=.12&&c.vy<0){p.y=.12;c.rest=1}}else c.rest+=dt;
+    if(Math.hypot(p.x-player.x,p.z-player.z)<1.2&&Math.abs(p.y-(player.y||0)-.6)<1.6){world.remove(c.m);coins.splice(i,1);{const v=(c.val||10)*(evOn('gold2')?2:1)*(player.luckT>0?2:1);coinBuf+=v;save.gold+=v}coinTT=.6;tone(1200+Math.random()*400,.05,'square',.03);continue}
+    if(c.rest>(c.val>10?40:10)){world.remove(c.m);coins.splice(i,1)}}
+  if(coinBuf){coinTT-=dt;if(coinTT<=0){toast(`+${coinBuf} gold`,'gold');sfx.coin();coinBuf=0;persist();redrawAll()}}
+  if(evAuto&&isOwner()){evAutoT-=dt;if(evAutoT<=0){evAutoT=rand(300,540);const l=Object.keys(EVENTS).filter(k=>!evOn(k));if(l.length)ownerEvent(pick(l))}}}
+let coinMat=null;
 let ekPair=null,ekPub='';(async()=>{try{ekPair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);ekPub=b64(await crypto.subtle.exportKey('raw',ekPair.publicKey));net.last=''}catch(e){}})();
 async function ekShared(theirPub){const k=await crypto.subtle.importKey('raw',unb64(theirPub),{name:'ECDH',namedCurve:'P-256'},false,[]);return crypto.subtle.deriveKey({name:'ECDH',public:k},ekPair.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 // owner: hand the owner key to another player (encrypted so only they can read it)
@@ -2510,7 +2642,7 @@ function onChat(d,peer){const m=cleanChat(d&&d.m);if(!m)return;{const dd=didOfPe
   const last=net.chatT[peer]||0;if(Date.now()-last<1000)return;net.chatT[peer]=Date.now();botReplyTo(m);chatLine(bd.pre+(safeStr(pr.nn,16)||safeStr(pr.n,16)||'Gorilla')+bd.post,m,'',bd.color)}
 net.chatT={};
 // ---- voice chat (website only): peer-to-peer audio, louder the closer you are ----
-const voice={on:false,stream:null,raw:null,streams:new Map(),els:new Map()};
+const voice={on:false,stream:null,raw:null,streams:new Map(),els:new Map(),levels:new Map(),an:new Map(),meLevel:0};
 // deeper "gorilla" voice: a small pitch shifter (two crossfaded read heads on a delay line), run before your voice is sent
 const PITCH_WL=`class GHPitch extends AudioWorkletProcessor{constructor(){super();this.N=8192;this.b=new Float32Array(this.N);this.w=0;this.p=0;this.W=1800;this.ratio=.74}
  rd(d){let x=this.w-d;while(x<0)x+=this.N;const i=x|0,f=x-i;return this.b[i%this.N]*(1-f)+this.b[(i+1)%this.N]*f}
@@ -2525,16 +2657,26 @@ async function deepen(raw){if(!SET.deepVoice)return raw;try{const ctx=voice.ctx|
 function askMic(){if(!net.room||!net.room.addStream||voice.on)return;save.micAsked=true;persist();$('micAsk').hidden=false;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false}
 async function toggleVoice(fromAsk){if(!net.room||!net.room.addStream){toast('Voice chat works on the website version','bad');return}
   if(!voice.on&&!fromAsk&&!voice.granted){askMic();return}
-  if(voice.on){voice.on=false;try{net.room.removeStream(voice.stream)}catch(e){}for(const st of[voice.stream,voice.raw])if(st)for(const t of st.getTracks())t.stop();voice.stream=voice.raw=null;for(const el of voice.els.values()){el.pause();el.remove()}voice.els.clear();voiceBtn();toast('VOICE OFF','info');return}
+  if(voice.on){voice.on=false;try{net.room.removeStream(voice.stream)}catch(e){}for(const st of[voice.stream,voice.raw])if(st)for(const t of st.getTracks())t.stop();voice.stream=voice.raw=null;voice.meAn=null;voiceBtn();toast('VOICE OFF · you can still hear others','info');return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('This browser has no microphone access · open the site in Chrome or Safari','bad');return}
-  try{voice.raw=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});voice.granted=true}catch(e){toast(e&&e.name==='NotAllowedError'?'Microphone blocked · allow it in the browser\'s site settings (opened from TikTok? use Chrome or Safari)':'No microphone found','bad');chatLine('','Voice needs microphone permission. Tap the lock or ⓘ next to the website address, allow Microphone, then press 🎤 VOICE again.','sys');return}
+  try{voice.raw=await navigator.mediaDevices.getUserMedia({audio:{deviceId:save.micId?{ideal:save.micId}:undefined,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});voice.granted=true}catch(e){toast(e&&e.name==='NotAllowedError'?'Microphone blocked · allow it in the browser\'s site settings (opened from TikTok? use Chrome or Safari)':'No microphone found','bad');chatLine('','Voice needs microphone permission. Tap the lock or ⓘ next to the website address, allow Microphone, then press 🎤 VOICE again.','sys');return}
   voice.stream=await deepen(voice.raw);
-  voice.on=true;net.room.addStream(voice.stream);for(const[id,s]of voice.streams)voiceEl(id,s);voiceBtn();toast('VOICE ON · players near you can hear you','info');chatLine('','Voice is on. Be nice. Never share personal info.','sys')}
-function voiceEl(id,s){if(!voice.on||voice.els.has(id))return;const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=s;a.volume=0;document.body.appendChild(a);voice.els.set(id,a);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}
+  voice.on=true;net.room.addStream(voice.stream);voice.meAn=meter(voice.raw);voiceBtn();toast('VOICE ON · players near you can hear you','info');chatLine('','Voice is on. Be nice. Never share personal info.','sys')}
+// a level meter on any audio stream (used for the green 'talking' lights)
+function meter(stream){try{const ctx=voice.ctx||(voice.ctx=new(window.AudioContext||window.webkitAudioContext)());if(ctx.state==='suspended')ctx.resume().catch(()=>{});const an=ctx.createAnalyser();an.fftSize=512;ctx.createMediaStreamSource(stream).connect(an);return{an,buf:new Uint8Array(an.fftSize)}}catch(e){return null}}
+function levelOf(m){if(!m)return 0;m.an.getByteTimeDomainData(m.buf);let s=0;for(const v of m.buf){const d=(v-128)/128;s+=d*d}return Math.sqrt(s/m.buf.length)}
+// you always hear other players (even with your own mic off), unless you turned 'hear voices' off
+function voiceEl(id,s){if(voice.els.has(id))return;voice.an.set(id,meter(s));const a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=s;a.volume=0;document.body.appendChild(a);voice.els.set(id,a);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}
 function onPeerStream(s,id){voice.streams.set(String(id),s);voiceEl(String(id),s)}
 function voiceBtn(){$('vBtn').textContent=voice.on?'🎤 VOICE ON':'🎤 VOICE OFF';$('vBtn').classList.toggle('on',voice.on)}
-function updateVoice(){if(!voice.on)return;for(const[id,a]of voice.els){let pos=null;const r=remotes.get(id)||remotes.get(+id);if(r)pos=r;else{const pa=actors.find(x=>x.remote&&x.peer===id);if(pa)pos=pa}
-  a.volume=pos&&!modOf(didOfPeer(id),'mute')?clamp(1-(Math.hypot(pos.x-player.x,pos.z-player.z)-3)/22,0,1):0}}
+function updateVoice(){const vol=(SET.voiceVol==null?8:SET.voiceVol)/10,hear=SET.hearVoice!==false;
+  for(const[id,a]of voice.els){if(a.paused&&hear)a.play().catch(()=>{});let pos=null;const r=remotes.get(id)||remotes.get(+id);if(r)pos=r;else{const pa=actors.find(x=>x.remote&&x.peer===id);if(pa)pos=pa}
+    const lv=levelOf(voice.an.get(id)),talk=lv>.035;voice.levels.set(id,talk);if(pos)talkMark(pos,talk&&hear);
+    a.volume=hear&&pos&&!modOf(didOfPeer(id),'mute')?clamp(1-(Math.hypot(pos.x-player.x,pos.z-player.z)-4)/30,.12,1)*vol:0}
+  voice.meLevel=voice.on?levelOf(voice.meAn):0;const me=voice.meLevel>.03;const b=$('vBtn');if(b.classList.contains('talk')!==me)b.classList.toggle('talk',me)}
+// a green speaker over a player's head while they talk
+function talkMark(pos,on){const g=pos.mdl&&pos.mdl.g;if(!g)return;let m=g.userData.talk;if(!m&&on){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#2ecc71';x.beginPath();x.arc(32,32,30,0,7);x.fill();x.font='36px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🔊',32,35);
+    m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));m.scale.set(.42,.42,1);m.position.y=(pos.mdl.height||1.95)+.95;g.add(m);g.userData.talk=m}if(m)m.visible=on}
 // ---- moderation: bans and mutes are signed with the owner key, so only the owner can make them ----
 save.mods=save.mods||{};
 const didOfPeer=id=>{const p=net.room&&net.room.peers().find(q=>String(q.peer)===String(id));const d=p&&p.presence&&p.presence.did;return typeof d==='string'?d:''};
@@ -2561,6 +2703,8 @@ function onSocialEv(d){
   if(d.k==='mod'){applyMod(d.e);return true}
   if(d.k==='own'){receiveOwner(d);return true}
   if(d.k==='gift'){receiveGift(d);return true}
+  if(d.k==='evt'){receiveEvt(d);return true}
+  if(d.k==='ann'){receiveAnn(d);return true}
   if(d.k==='lights'){setLobbyLights(!!d.on,true);return true}
   if(d.k==='ball'){if(mode==='lobby'&&ball.on&&Array.isArray(d.p)&&d.p.length===6){const v=d.p.map(x=>num(x,0));ball.x=clamp(v[0],.5,W-.5);ball.y=clamp(v[1],.4,H);ball.z=clamp(v[2],.5,W-.5);ball.vx=clamp(v[3],-30,30);ball.vy=clamp(v[4],-30,30);ball.vz=clamp(v[5],-30,30)}return true}
   if(d.k==='token'){if(d.e&&!save.tokens.some(t=>t.id===d.e.id)){mergeTokens([d.e]);toast(`🪙 ${safeStr(d.e.n,16)} found a GORILLA TOKEN! ${Math.max(0,TOKEN_MAX-save.tokens.length)} left`,'gold')}return true}
@@ -2838,7 +2982,7 @@ const BADGES=[
   ['seal','🦭','Seal Mode','Become a seal in the Wardrobe.'],['rounds10','🎮','Regular','Play 10 rounds.'],['rounds50','🏅','Veteran','Play 50 rounds.'],['survive5','🛡️','Untouchable','Survive 5 rounds.'],
   ['kills10','🔪','Slaughter','Kill 10 gorillas as the monster.'],['valves10','🔧','Plumber','Close 10 valves.'],['ores500','💎','Deep Miner','Mine 500 ores.'],['bags','🎒','Pack Rat','Own the Void Pouch.'],
   ['swing','🪀','Sky High','Jump off a swing at full speed.'],['zip','🚡','Zipliner','Ride the zipline.'],['tramp','🤸','Bouncy','Bounce 50 times on trampolines.'],['outfit','👗','Stylist','Save an outfit in the Wardrobe.'],
-  ['explorer','🧭','Explorer','Visit every place in the game.'],['gift','🎁','Lucky Winner','Win an owner giveaway.'],['gold100k','💸','Gold Hoarder','Have 100,000 gold at once.'],['hugger','🤗','Hug Lover','Hug the CritP Plush 10 times.'],
+  ['explorer','🧭','Explorer','Visit every place in the game.'],['gift','🎁','Lucky Winner','Win an owner giveaway.'],['event','🎉','Party Animal','Join a live owner event.'],['metadmin','👑','Met the Admin','Be in the same place as the owner.'],['slayer','🗡','Admin Slayer','Kill the owner in a hunt.'],['mobs50','💀','Cave Hunter','Kill 50 mine monsters.'],['golem','🗿','Golem Breaker','Smash a Rock Golem.'],['gold100k','💸','Gold Hoarder','Have 100,000 gold at once.'],['hugger','🤗','Hug Lover','Hug the CritP Plush 10 times.'],
   ['tv13','📺','Channel 13','???','secret'],['ghost','👻','Ghost Sighting','???','secret'],['behind','🫣','Don\'t Turn Around','???','secret'],['watcher','👁️','The Watcher','???','secret'],
   ['dark','🔦','Lights Out','???','secret'],['whisper','🗣️','Whispers','???','secret'],['cave','💎','Cave Echo','???','secret'],['token','🪙','Gorilla Token','???','secret'],
 ].map(([id,icon,name,desc,secret])=>({id,icon,name,desc,secret:!!secret}));
@@ -3054,6 +3198,24 @@ $('acC').addEventListener('pointerdown',e=>{e.preventDefault();if(arc){arc.input
 for(const id of['arcade'])$(id).addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
 $('badgeX').addEventListener('click',()=>badgePanel(false));$('badgeBox').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
 $('cBtn').addEventListener('click',e=>{e.stopPropagation();openChat()});$('vBtn').addEventListener('click',e=>{e.stopPropagation();toggleVoice()});
+$('vsBtn').addEventListener('click',e=>{e.stopPropagation();voicePanel(true)});
+document.addEventListener('pointerdown',()=>{for(const a of voice.els.values())if(a.paused)a.play().catch(()=>{});if(voice.ctx&&voice.ctx.state==='suspended')voice.ctx.resume().catch(()=>{})},{capture:true});
+// mic settings: pick your input device, test it, set how loud other players are
+let vpMeter=null,vpStream=null,vpT=null;
+async function voicePanel(show){const P=$('vpBox');if(!show){P.hidden=true;clearInterval(vpT);if(vpStream){for(const t of vpStream.getTracks())t.stop();vpStream=null}if(!isTouch&&active)lockPointer();return}
+  if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;P.hidden=false;
+  let devs=[];try{if(!voice.granted){vpStream=await navigator.mediaDevices.getUserMedia({audio:true});voice.granted=true}devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput')}catch(e){}
+  const vol=SET.voiceVol==null?8:SET.voiceVol;
+  $('vpList').innerHTML=devs.length?devs.map((d,i)=>`<button data-mic="${esc(d.deviceId)}" class="${(save.micId||'default')===d.deviceId||(!save.micId&&i===0)?'on':''}">🎤 ${esc(d.label||'Microphone '+(i+1))}</button>`).join(''):'<p>No microphone found, or the browser blocked it. Allow the microphone for this site, then open this again.</p>';
+  $('vpVol').value=vol;$('vpVolT').textContent=vol*10+'%';$('vpHear').textContent=SET.hearVoice===false?'🔇 HEAR OTHERS: OFF':'🔊 HEAR OTHERS: ON';$('vpDeep').textContent=SET.deepVoice?'🦍 DEEP VOICE: ON':'🦍 DEEP VOICE: OFF';
+  $('vpList').querySelectorAll('[data-mic]').forEach(b=>b.onclick=async()=>{save.micId=b.dataset.mic;persist();voicePanel(true);if(voice.on){await toggleVoice();await toggleVoice(true)}toast('Microphone changed','info')});
+  try{if(vpStream)for(const t of vpStream.getTracks())t.stop();vpStream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:save.micId?{ideal:save.micId}:undefined}});vpMeter=meter(vpStream)}catch(e){vpMeter=null}
+  clearInterval(vpT);vpT=setInterval(()=>{const l=Math.min(1,levelOf(vpMeter)*6);$('vpLvl').style.width=(l*100)+'%';$('vpLvl').style.background=l>.18?'#2ecc71':'#5a6a4a'},60)}
+$('vpX').onclick=()=>voicePanel(false);
+$('vpVol').oninput=e=>{SET.voiceVol=+e.target.value;$('vpVolT').textContent=SET.voiceVol*10+'%';persist()};
+$('vpHear').onclick=()=>{SET.hearVoice=SET.hearVoice===false;persist();voicePanel(true)};
+$('vpDeep').onclick=async()=>{SET.deepVoice=!SET.deepVoice;persist();voicePanel(true);if(voice.on){await toggleVoice();await toggleVoice(true)}};
+$('vpBox').addEventListener('pointerdown',e=>e.stopPropagation());$('vpBox').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat()});$('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){closeChat();if(!isTouch)lockPointer()}});
 for(const id of['chat','chatBar','chatForm'])$(id).addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
 $('emoteBar').addEventListener('click',e=>{const t=e.target.closest('[data-em]');if(!t)return;e.stopPropagation();const id=t.dataset.em;if(id)playEmote(id);else emoteBar(false);if(!isTouch)lockPointer()});
@@ -3065,6 +3227,14 @@ $('tCam').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation
 let zOpen=false;save.ban=save.ban||[];
 const isZ=()=>ownerOk;
 function zToggle(){zOpen=!zOpen;$('zx').hidden=!zOpen;if(zOpen){if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;zRender()}}
+function isPeerOwner(peer){const p=net.room&&net.room.peers().find(x=>String(x.peer)===String(peer));const pr=p&&p.presence;return!!pr&&certKind(pr.ce,safeStr(pr.nn,16))==='owner'}
+function adminTp(peer){const p=net.room&&net.room.peers().find(x=>String(x.peer)===peer);if(!p||!p.presence)return'They left';const pr=p.presence,pl=pr.pl,pos=Array.isArray(pr.p)?pr.p:null,n=safeStr(pr.nn,16)||'them';
+  if(!pl)return`${n} is hidden right now`;
+  if(String(pl).startsWith('h:')){if(placeKey()===pl){}else if(mode==='lobby'&&net.rnd&&roundElsewhere()){zToggle();joinSpectate();return`Watching ${n}'s round`}else return`${n} is in a hunt · go to the lobby to watch it`}
+  else if(pl!==placeKey()){if(!PLACE_DEFS[pl])return'Unknown place';if(mode==='hunt'&&hunt.on)return'Leave your round first';travel(pl)}
+  const go=()=>{if(!pos)return;const a=Math.random()*6.28;player.x=clamp(num(pos[0],W/2)+Math.cos(a)*.9,.4,W-.4);player.z=clamp(num(pos[2],W/2)+Math.sin(a)*.9,.4,W-.4);player.y=clamp(num(pos[1],0),0,H);player.vx=player.vz=player.vy=0;
+    player.yaw=Math.atan2(player.x-num(pos[0],0),player.z-num(pos[2],0));burst(player.x,1,player.z,0x7fe7ff,30,4,true);sfx.dash()};
+  setTimeout(go,60);return`⚡ Teleported to ${n}`+(pl!==placeKey()?'':'')}
 function zPeers(){if(!net.room)return[];return net.room.peers().filter(p=>!(p.isMe&&p.sameTab)&&p.kind!=='agent').map(p=>{const pr=p.presence||{},d=typeof pr.did==='string'?pr.did:'';return{peer:String(p.peer),own:certKind(pr.ce,safeStr(pr.nn,16))==='owner',n:safeStr(pr.nn,16)||safeStr(pr.n,16)||'Gorilla',d,mu:!!modOf(d,'mute'),ban:!!modOf(d,'ban')}}).filter(q=>q.d)}
 function zRender(msg){const P=$('zxp');
   if(!isZ()){P.innerHTML=`<h3>OWNER LOGIN <button id="zc">CLOSE</button></h3><input id="zi" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" placeholder="owner code or link code (GHO-…)"><div class="r"><button class="on" id="zgo">LOG IN</button></div><div class="m" id="zm" style="overflow-wrap:anywhere;user-select:text">${msg||''}</div>`;
@@ -3085,14 +3255,24 @@ function zRender(msg){const P=$('zxp');
   <div class="l">INCOGNITO</div><div class="r"><button id="zhr" class="${save.hideRank?'on':''}">RANK ${save.hideRank?'HIDDEN':'SHOWN'}</button><button id="zgh" class="${save.ghost?'on':''}">GHOST ${save.ghost?'ON':'OFF'}</button><button id="zsp">SPECTATE ROUND</button></div>
   <div class="r"><input id="zdn" type="text" autocomplete="off" maxlength="14" placeholder="fake name" value="${esc(save.disguise||'')}"><button id="zdg">USE FAKE NAME</button><button id="zdc">REAL NAME</button></div>
   <div class="l">ONLINE PLAYERS · CHAT &amp; BANS</div>
-  <div style="display:grid;gap:6px;max-height:36vh;overflow:auto">${zPeers().map((q,i)=>`<div class="pl"><span>${esc(q.n)}${q.mu?' · 🔇':''}${q.ban?' · ⛔':''}</span>${q.mu?`<button data-um="${i}">UNMUTE</button>`:`<button data-mu="${i}" data-ms="600000">MUTE 10m</button><button data-mu="${i}" data-ms="86400000">MUTE 1d</button>`}${q.ban?`<button data-ub="${i}">UNBAN</button>`:`<button class="bad" data-bn="${i}" data-ms="86400000">BAN 1d</button><button class="bad" data-bn="${i}" data-ms="315360000000">BAN FOREVER</button>`}${q.own?'<span class="l">👑 OWNER</span>':`<button data-own="${i}" style="background:#ffd54a;color:#17150c">👑 MAKE OWNER</button>`}<button data-gift="${i}" style="background:#ff7ad9;color:#17150c">🎁 GIVE</button></div>`).join('')||'<span class="l">Nobody else is online on this server.</span>'}</div>
+  <div style="display:grid;gap:6px;max-height:36vh;overflow:auto">${zPeers().map((q,i)=>`<div class="pl"><span>${esc(q.n)}${q.mu?' · 🔇':''}${q.ban?' · ⛔':''}</span>${q.mu?`<button data-um="${i}">UNMUTE</button>`:`<button data-mu="${i}" data-ms="600000">MUTE 10m</button><button data-mu="${i}" data-ms="86400000">MUTE 1d</button>`}${q.ban?`<button data-ub="${i}">UNBAN</button>`:`<button class="bad" data-bn="${i}" data-ms="86400000">BAN 1d</button><button class="bad" data-bn="${i}" data-ms="315360000000">BAN FOREVER</button>`}${q.own?'<span class="l">👑 OWNER</span>':`<button data-own="${i}" style="background:#ffd54a;color:#17150c">👑 MAKE OWNER</button><button data-tp="${i}" style="background:#7fe7ff;color:#17150c">⚡ TP</button>`}<button data-gift="${i}" style="background:#ff7ad9;color:#17150c">🎁 GIVE</button></div>`).join('')||'<span class="l">Nobody else is online on this server.</span>'}</div>
+  <div class="l">📢 ANNOUNCEMENT · everyone online sees it</div>
+  <div class="r"><input id="zan" type="text" autocomplete="off" maxlength="160" placeholder="type an announcement…" style="flex:1;min-width:180px"><button id="zas" style="background:#ffd34d;color:#17150c">📢 SEND</button></div>
+  <div class="l">🎉 EVENTS · start one for everyone online</div>
+  <div class="r">${Object.keys(EVENTS).map(k=>`<button data-ev="${k}" class="${evOn(k)?'on':''}">${EVENTS[k].e} ${EVENTS[k].n}</button>`).join('')}</div>
+  <div class="r"><button id="zer" style="background:#7dff8a;color:#17150c">🎲 RANDOM EVENT</button><button id="zea" class="${evAuto?'on':''}">AUTO EVENTS ${evAuto?'ON':'OFF'}</button><button id="zes" class="bad">STOP ALL EVENTS</button></div>
   <div class="l">🎁 GIVEAWAY · pick a prize, then press 🎁 GIVE on a player or pick a random winner</div>
   <div class="r">${Object.keys(GIFTS).map(k=>`<button data-gp="${k}" class="${zGift===k?'on':''}">${esc(GIFTS[k].n.replace(' (unlocks everything)',''))}</button>`).join('')}</div>
   <div class="r"><button id="zgr" style="background:#ff7ad9;color:#17150c">🎁 GIVE TO A RANDOM PLAYER</button></div>
   ${(save.modList||[]).filter(x=>x.u>Date.now()).length?`<div class="l">ACTIVE: ${(save.modList||[]).filter(x=>x.u>Date.now()).map(x=>`<button data-lx="${esc(x.kind+'|'+x.d)}">${x.kind==='ban'?'⛔':'🔇'} ${esc(x.n||x.d.slice(0,6))} ✕</button>`).join(' ')}</div>`:''}
   ${zMediaHtml()}
   <div class="m" id="zm" style="color:#7dff8a">${esc(msg||'')}</div>`;
-  zMediaWire(P);$('zdn').onkeydown=e=>e.stopPropagation();
+  zMediaWire(P);$('zdn').onkeydown=e=>e.stopPropagation();$('zan').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('zas').click()};
+  $('zas').onclick=async()=>{const t=$('zan').value;if(!t.trim()){zRender('Type something first');return}zRender((await ownerAnnounce(t))?'📢 Announced to everyone':'Could not sign · re-enter the code')};
+  P.querySelectorAll('[data-ev]').forEach(b=>b.onclick=async()=>{const k=b.dataset.ev;zRender((await ownerEvent(k))?`${EVENTS[k].e} ${EVENTS[k].n} started for everyone`:'Could not sign · re-enter the code')});
+  $('zer').onclick=async()=>{const l=Object.keys(EVENTS).filter(k=>!evOn(k));if(!l.length){zRender('Every event is already running');return}const k=pick(l);zRender((await ownerEvent(k))?`🎲 ${EVENTS[k].e} ${EVENTS[k].n}!`:'Could not sign')};
+  $('zea').onclick=()=>{evAuto=!evAuto;evAutoT=evAuto?20:0;zRender(evAuto?'A random event starts every 5–9 minutes while you are online':'Auto events off')};
+  $('zes').onclick=async()=>{await ownerEvent('stop');zRender('All events stopped')};
   {const ps=zPeers();
    P.querySelectorAll('[data-mu]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.mu];await ownerMod('mute',q.d,+b.dataset.ms,q.n);zRender(`Muted ${q.n}`)});
    P.querySelectorAll('[data-um]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.um];await ownerMod('mute',q.d,0,q.n);zRender(`Unmuted ${q.n}`)});
@@ -3102,6 +3282,7 @@ function zRender(msg){const P=$('zxp');
    P.querySelectorAll('[data-gift]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.gift];zRender((await ownerGift(q.peer,q.d,q.n,zGift))?`🎁 Gave ${GIFTS[zGift].n} to ${q.n}`:'Could not send the gift')});
    if($('zgr'))$('zgr').onclick=async()=>{const pool=ps.filter(q=>!q.ban);if(!pool.length){zRender('Nobody else is online');return}const q=pick(pool);zRender((await ownerGift(q.peer,q.d,q.n,zGift))?`🎁 ${q.n} won ${GIFTS[zGift].n}!`:'Could not send the gift')};
    P.querySelectorAll('[data-own]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.own];if(!confirm(`Make ${q.n} an OWNER?\n\nThey get EVERYTHING you have: admin panel, bans, mutes, Media, gold, and they can make more owners. You can't take it back.`))return;zRender((await grantOwner(q.peer))?`👑 Sent the crown to ${q.n}.`:`Couldn't reach ${q.n}. Ask them to reload the game and try again.`)});
+   P.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{const q=ps[+b.dataset.tp];const m=adminTp(q.peer);zRender(m);if(m.startsWith("⚡"))setTimeout(()=>{if(zOpen)zToggle()},500)});
    P.querySelectorAll('[data-lx]').forEach(b=>b.onclick=async()=>{const [k,d]=b.dataset.lx.split('|');const x=(save.modList||[]).find(y=>y.kind===k&&y.d===d);await ownerMod(k,d,0,x&&x.n);zRender('Removed')})}
   $('zhr').onclick=()=>{save.hideRank=!save.hideRank;persist();net.last='';hc.nm='';refreshMe();zRender(save.hideRank?'Nobody sees your rank':'Rank shown')};
   $('zgh').onclick=()=>{save.ghost=!save.ghost;persist();net.last='';zRender(save.ghost?'Ghost: other players can\'t see you outside a round':'Visible again')};
@@ -3209,18 +3390,18 @@ function loop(now){
   updatePlayer(dt);updateActors(dt);updateVote(dt);updateGabs(dt);
   if(mode==='hunt'){updateReveals(dt);horrorT-=dt;if(horrorT<=0){horrorT=rand(7,18);sfx.distant()}if(panels&&Math.random()<dt*.6){panels.material.color.setHex(0x3a3020);setTimeout(()=>{if(panels)panels.material.color.setHex(theme.panels)},rand(60,260))}if(hunt.on&&hunt.release<=0){hunt.pingT-=dt;if(hunt.pingT<=0){hunt.pingT=30;reveal()}}if(hunt.on){if(hunt.release>0){hunt.release-=dt;if(hunt.release<=0){banner('RELEASED',player.role==='monster'?'GO GET THEM':'RUN',player.role==='monster',1500);sfx.roar(.6)}}else{hunt.time-=dt;if(hunt.time<=0)endHunt('survivors')}}
     else if(hunt.ending>0){hunt.ending-=dt;if(hunt.ending<=0){travel('lobby');redrawAll()}}}
-  if(mode==='mines'){for(const o of ores){if(o.shake>0){o.shake-=dt;o.g.position.x=o.x+Math.sin(el*80)*.05}else o.g.position.x=o.x}updateSkitters(dt)}
+  if(mode==='mines'){for(const o of ores){if(o.shake>0){o.shake-=dt;o.g.position.x=o.x+Math.sin(el*80)*.05}else o.g.position.x=o.x}updateSkitters(dt);updateMobs(dt)}
   for(const s of spinners){if(s.userData.by===undefined)s.userData.by=s.position.y;s.rotation.y+=dt;s.position.y=s.userData.by+Math.sin(el*2+s.id)*.08}
   if(mode==='mall'){for(const o of mallRocks){if(o.shake>0){o.shake-=dt;o.g.position.x=o.x+Math.sin(el*80)*.05}else o.g.position.x=o.x}}
   for(const s of showcase){if(s.weapon!==undefined){s.anim(el,0,{atk:((el*.4+s.g.position.x*.1)%3)<1?((el*.4+s.g.position.x*.1)%3):undefined})}else s.anim(el,0)}
   if(mirror&&mirror.userData.m){mirror.userData.m.anim(el,0);mirror.rotation.y=Math.atan2(player.x-mirror.position.x,player.z-mirror.position.z)}
   if(mode==='lobby'){if(mannequin&&mannequin.userData.m)mannequin.userData.m.anim(el,0);if(npc){npc.anim(el,0);npc.parts.head.rotation.y=Math.atan2(player.x-npc.g.position.x,player.z-npc.g.position.z)-npc.g.rotation.y;npc.parts.head.rotation.y=clamp(npc.parts.head.rotation.y,-.9,.9);npcT-=dt;if(npcT<=0){npcLine=(npcLine+1)%NPC_LINES.length;npcSay(NPC_LINES[npcLine])}}}
   hoverT-=dt;if(hoverT<=0){hoverT=.05;updateHover()}
-  updateItems(dt);updatePrompt();netTick(dt);hostTick(dt);updateScares(dt);updateLobbyFx(dt);updateGrinders(dt);updateValves(dt);updateChroma();updateLanterns(dt);updatePieces(dt);updateGoreTrails(dt);updateRides(dt);updateWaypoint(dt);updateShowroom(dt);updateLobbyBots(dt);if((el*2|0)!==((el-dt)*2|0))badgeTick();updateChunks(dt);updateDust(dt,el);updateHud();
+  updateItems(dt);updatePrompt();netTick(dt);hostTick(dt);updateScares(dt);updateEvents(dt);updateHp(dt);updateLobbyFx(dt);updateGrinders(dt);updateValves(dt);updateChroma();updateLanterns(dt);updatePieces(dt);updateGoreTrails(dt);updateRides(dt);updateWaypoint(dt);updateShowroom(dt);updateLobbyBots(dt);if((el*2|0)!==((el-dt)*2|0))badgeTick();updateChunks(dt);updateDust(dt,el);updateHud();
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={killTest:()=>{const m=actors.find(a=>a.role==="monster"),v=actors.find(a=>a.role==="survivor");if(m&&v)finish(m,v,"rip");return v?[v.x,v.z]:null},zOpen:()=>zToggle(),studio:()=>{for(const c of world.children)if(!c.isLight)c.visible=false;for(const m of GH._line||[])m.g.visible=true;const f=mesh(G.plane,lam(0x3a3a40),60,60,1,W/2,0,W/2);f.rotation.x=-Math.PI/2;world.add(f);scene.background.setHex(0x1c1c22);scene.fog.density=0},lineup:(skin)=>{const out=[];const add=(m,x)=>{m.g.position.set(x,0,0);world.add(m.g);out.push(m)};add(makeGorilla({fur:0x5a3d2b,hat:'hat_none',item:'it_none'}),-7.5);MONSTERS.forEach((mm,i)=>add(makeMonster(mm.id,skin||'normal'),-5+i*2.6));GH._line=out;return out.length},lineAnim:t=>{for(const m of GH._line||[])m.anim(t,0,{})},loadVerified,socTab:t=>{socTab=t;redrawAll()},dis:()=>[player,...actors].filter(a=>a.role==='monster').map(a=>a.dis?a.dis.n:null),shiftInto,actorsAll:()=>actors,W:()=>W,WT:()=>WT,gens:()=>gens.map(g=>[g.x|0,g.z|0,g.done]),closeValve:i=>{const g=gens[i];GH.player.x=g.x+Math.sin(g.a)*1.1;GH.player.z=g.z+Math.cos(g.a)*1.1;GH.player.vx=GH.player.vz=0;GH.player.repair={gen:g,t:0}},chatLog:()=>[...document.querySelectorAll('#chatLog .msg')].map(m=>m.textContent),lbots:()=>[...lobbyBots.values()].map(b=>[b.sp.name,b.x.toFixed(1),b.z.toFixed(1)]),award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={mob:{back:()=>{const g=mobs.find(x=>x.kind==='golem'),h=mobs.find(x=>x.kind==='ghoul'),bt=mobs.find(x=>x.kind==='bat');player.x-=1.3;if(h){h.x=g.x-.9;h.z=g.z-1.5;h.face=-Math.PI/2-.4;h.cd=99;h.goal={x:h.x,z:h.z}}if(bt){bt.x=g.x-1.4;bt.z=g.z+1.4;bt.y=2.2;bt.cd=99}player.pitch=.08},view:k=>{const m=mobs.find(x=>x.kind===k);if(!m)return 0;const c=cellOf(m.x),r=cellOf(m.z);m.x=centerOf(c)+1.6;m.z=centerOf(r);m.face=-Math.PI/2;m.cd=99;m.goal={x:m.x,z:m.z};player.x=centerOf(c)-1.6;player.z=centerOf(r);player.yaw=-Math.PI/2;player.pitch=0;return 1},go:p=>travel(p||'mines'),list:()=>mobs.map(m=>[m.kind,+m.x.toFixed(1),+m.z.toFixed(1),m.hp]),near:k=>{const m=mobs.find(x=>x.kind===k);if(m){player.x=m.x;player.z=m.z;m.x+=.8;m.cd=0}return!!m},hit:k=>{const m=mobs.find(x=>x.kind===k);if(!m)return 0;let n=0;while(mobs.includes(m)&&n<40){hitMob(m);n++}return n},hp:()=>Math.round(player.mhp),coins:()=>coins.length,loot:()=>lootBox(true),pos:()=>[player.x,player.z],gold:()=>save.gold},killTest:()=>{const m=actors.find(a=>a.role==="monster"),v=actors.find(a=>a.role==="survivor");if(m&&v)finish(m,v,"rip");return v?[v.x,v.z]:null},zOpen:()=>zToggle(),studio:()=>{for(const c of world.children)if(!c.isLight)c.visible=false;for(const m of GH._line||[])m.g.visible=true;const f=mesh(G.plane,lam(0x3a3a40),60,60,1,W/2,0,W/2);f.rotation.x=-Math.PI/2;world.add(f);scene.background.setHex(0x1c1c22);scene.fog.density=0},lineup:(skin)=>{const out=[];const add=(m,x)=>{m.g.position.set(x,0,0);world.add(m.g);out.push(m)};add(makeGorilla({fur:0x5a3d2b,hat:'hat_none',item:'it_none'}),-7.5);MONSTERS.forEach((mm,i)=>add(makeMonster(mm.id,skin||'normal'),-5+i*2.6));GH._line=out;return out.length},lineAnim:t=>{for(const m of GH._line||[])m.anim(t,0,{})},loadVerified,socTab:t=>{socTab=t;redrawAll()},dis:()=>[player,...actors].filter(a=>a.role==='monster').map(a=>a.dis?a.dis.n:null),shiftInto,actorsAll:()=>actors,W:()=>W,WT:()=>WT,gens:()=>gens.map(g=>[g.x|0,g.z|0,g.done]),closeValve:i=>{const g=gens[i];GH.player.x=g.x+Math.sin(g.a)*1.1;GH.player.z=g.z+Math.cos(g.a)*1.1;GH.player.vx=GH.player.vz=0;GH.player.repair={gen:g,t:0}},chatLog:()=>[...document.querySelectorAll('#chatLog .msg')].map(m=>m.textContent),lbots:()=>[...lobbyBots.values()].map(b=>[b.sp.name,b.x.toFixed(1),b.z.toFixed(1)]),award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};
