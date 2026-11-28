@@ -192,7 +192,7 @@ async function upsert(channel, tag, embed) {
 }
 await upsert(ch.welcome, 'welcome', new EmbedBuilder().setColor(MUSTARD)
   .setTitle('🦍 Welcome to GORILLA HUNT')
-  .setDescription(`A free 3D horror game for PC and phone. Monster gorillas hunt you through endless yellow halls, and they rip your arms off.\n\n**▶ Play:** ${PLAY}\n**🌐 Website:** ${SITE}\n\nRead ${ch.rules} first, then say hi in the general chat.\n\n**🎁 Free rewards:** verify in ${ch.verify} to get the ${roles.verified} role, a Discord fur, a Discord cap, 2 badges and 500 gold in the game.`)
+  .setDescription(`A free 3D horror game for PC and phone. Monster gorillas hunt you through endless yellow halls, and they rip your arms off.\n\n**▶ Play:** ${PLAY}\n**📲 Apps (Android, PC, Mac, Linux, iPhone):** ${SITE}#apps\n**🌐 Website:** ${SITE}\n\nRead ${ch.rules} first, then say hi in the general chat.\n\n**🎁 Free rewards:** verify in ${ch.verify} to get the ${roles.verified} role, a Discord fur, a Discord cap, 2 badges and 500 gold in the game.`)
   .setImage(THUMB));
 await upsert(ch.rules, 'rules', new EmbedBuilder().setColor(BLOOD)
   .setTitle('🎮 Game rules')
@@ -273,7 +273,8 @@ for (const id of data.retracted || []) {
 const buttons = () => [new ActionRowBuilder().addComponents(
   new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('▶ Play').setURL(PLAY),
   new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('🌐 Website').setURL(SITE),
-  new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('📜 Update log').setURL(SITE + '#updates'))];
+  new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('📜 Update log').setURL(SITE + '#updates'),
+  new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('📲 Get the app').setURL(SITE + '#apps'))];
 const logMsgs = await ch.log.messages.fetch({ limit: 100 });
 const mineByTag = new Map(logMsgs.filter(m => m.author.id === client.user.id).map(m => [m.embeds[0]?.footer?.text, m]));
 const updEmbed = (u, tag) => new EmbedBuilder().setColor(MUSTARD).setTitle('🛠 ' + u.title)

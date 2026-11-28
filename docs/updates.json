@@ -166,6 +166,18 @@
     "Camping on crates: you get pushed off after 4.5 seconds, and if you jump straight back up you get pushed off again after 1 second.",
     "Bots no longer vote on the map and mode. Fixed cave ledges blocking tunnels. The CritP Plush is much rarer. Phones can't zoom in by accident anymore, and the game tells you when there's a new update."
    ]
+  },
+  {
+   "id": "apps",
+   "date": "2026-11-28",
+   "title": "Gorilla Hunt is now an app",
+   "items": [
+    "📱 Android (Samsung and every other phone): download the APK from the website and install it. Full screen, voice chat works.",
+    "🪟 Windows, 💻 MacBook / Mac (Apple Silicon and Intel) and 🐧 Linux (.deb and AppImage): real desktop apps in their own window. F11 = full screen.",
+    "🍎 iPhone and iPad: open the website in Safari, tap Share, then Add to Home Screen. It gets its own icon and runs full screen like an app.",
+    "Every app opens the live game, so it's always the newest version and you play on the same servers as everyone on the website.",
+    "Get them all in the GET THE APP section on the website."
+   ]
   }
  ],
  "event": {
