@@ -1,0 +1,41 @@
+name: Discord verify
+# Reads codes in #✅-verify every 20 seconds, gives the ✅ Verified role and updates
+# verified.json on the verified-data branch (the game reads it). Each run lasts about
+# 50 minutes and then starts the next one. Start it by hand from the Actions tab if it stops.
+on:
+  push:
+    paths: ['discord-bot/verify.mjs', '.github/workflows/verify.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *'
+concurrency: discord-verify
+permissions:
+  contents: write
+  actions: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the verified list
+        run: |
+          if git fetch -q origin verified-data; then
+            git worktree add -q data FETCH_HEAD
+          else
+            git worktree add -q --detach data
+            (cd data && git checkout -q --orphan verified-data && git rm -rfq . && echo '{"v":[]}' > verified.json)
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node verify.mjs
+        working-directory: discord-bot
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          GUILD_ID: ${{ vars.DISCORD_GUILD_ID }}
+          LIST: ../data/verified.json
+          PUSH: '1'
+          CHAIN: '1'
+          GITHUB_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref_name }}

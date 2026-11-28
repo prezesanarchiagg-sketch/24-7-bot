@@ -57,6 +57,7 @@ const LAYOUT = [
     { name: '📣-announcements', topic: 'Big news about Gorilla Hunt.', lock: true, key: 'news' },
     { name: '🛠-update-log', topic: 'Every game update, posted by the bot.', lock: true, key: 'log' },
     { name: '🎉-events', topic: 'Upcoming events and updates.', lock: true, key: 'events' },
+    { name: '✅-verify', topic: 'Post your code from the DISCORD board in the game lobby (looks like GH-AB12CD) to get Verified and free rewards.', key: 'verify', slow: 15 },
   ]},
   { category: '🦍 GORILLA HUNT', channels: [
     { name: '💬-general', topic: 'Talk about anything (follow the rules).' },
@@ -77,6 +78,7 @@ const LAYOUT = [
 const ROLES = [
   { name: '🎥 Media', color: PINK, hoist: true, key: 'media' },
   { name: '🪙 Token Holder', color: 0xffd54a, hoist: true, key: 'token' },
+  { name: '✅ Verified', color: 0x5865f2, hoist: true, key: 'verified' },
   { name: '🦍 Player', color: 0x9ff0a8, hoist: false, key: 'player' },
 ];
 
@@ -113,16 +115,17 @@ for (const group of LAYOUT) {
     const type = c.voice ? ChannelType.GuildVoice : ChannelType.GuildText;
     const lowered = c.name.toLowerCase();
     let chan = byName(c.voice ? c.name : lowered, type);
-    const overwrites = [{ id: me.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages] }];
+    const overwrites = [{ id: me.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ReadMessageHistory] }];
     if (c.lock) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.SendMessages, PermissionFlagsBits.CreatePublicThreads] });
     if (c.mediaPost) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.SendMessages] }, { id: roles.media.id, allow: [PermissionFlagsBits.SendMessages] });
     if (c.mediaOnly) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] }, { id: roles.media.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] });
     if (!chan) {
-      chan = await guild.channels.create({ name: c.name, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, reason: 'Gorilla Hunt setup' });
+      chan = await guild.channels.create({ name: c.name, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' });
       console.log('created', c.name);
     } else {
       if (chan.parentId !== cat.id) await chan.setParent(cat.id, { lockPermissions: false });
       if (!c.voice && c.topic && chan.topic !== c.topic) await chan.setTopic(c.topic);
+      if (c.slow && chan.rateLimitPerUser !== c.slow) await chan.setRateLimitPerUser(c.slow).catch(() => {});
       await chan.permissionOverwrites.set(overwrites);
     }
     if (c.key) ch[c.key] = chan;
@@ -148,7 +151,7 @@ async function upsert(channel, tag, embed) {
 }
 await upsert(ch.welcome, 'welcome', new EmbedBuilder().setColor(MUSTARD)
   .setTitle('🦍 Welcome to GORILLA HUNT')
-  .setDescription(`A free 3D horror game for PC and phone. Monster gorillas hunt you through endless yellow halls, and they rip your arms off.\n\n**▶ Play:** ${PLAY}\n**🌐 Website:** ${SITE}\n\nRead ${ch.rules} first, then say hi in the general chat.`)
+  .setDescription(`A free 3D horror game for PC and phone. Monster gorillas hunt you through endless yellow halls, and they rip your arms off.\n\n**▶ Play:** ${PLAY}\n**🌐 Website:** ${SITE}\n\nRead ${ch.rules} first, then say hi in the general chat.\n\n**🎁 Free rewards:** verify in ${ch.verify} to get the ${roles.verified} role, a Discord fur, a Discord cap, 2 badges and 500 gold in the game.`)
   .setImage(THUMB));
 await upsert(ch.rules, 'rules', new EmbedBuilder().setColor(BLOOD)
   .setTitle('🎮 Game rules')
@@ -161,7 +164,21 @@ await upsert(ch.rules, 'punishments', new EmbedBuilder().setColor(0x2b2618)
   .setDescription('**1st time:** a warning.\n**2nd time:** a timeout (1 hour to 1 day).\n**3rd time:** a kick, or losing Media and items in the game.\n**Serious things** (hate, threats, cheating, sharing personal info, scams): an instant ban.\n\nStaff can skip steps when it\'s needed. By being here you agree to these rules.'));
 await upsert(ch.rules, 'roles', new EmbedBuilder().setColor(PINK)
   .setTitle('🏷️ Roles')
-  .setDescription(`${roles.media} **Media:** creators. You need at least 100 followers on TikTok and 100 subscribers on YouTube, and you post Gorilla Hunt videos or streams. Only the owner can make you Media.\n${roles.token} **Token Holder:** you found one of the 3 Gorilla Tokens in the game.\n${roles.player} **Player:** everyone who plays.`));
+  .setDescription(`${roles.media} **Media:** creators. You need at least 100 followers on TikTok and 100 subscribers on YouTube, and you post Gorilla Hunt videos or streams. Only the owner can make you Media.\n${roles.token} **Token Holder:** you found one of the 3 Gorilla Tokens in the game.\n${roles.verified} **Verified:** you linked the game to Discord in ${ch.verify}. Comes with free rewards in the game.\n${roles.player} **Player:** everyone who plays.`));
+
+await upsert(ch.verify, 'verify', new EmbedBuilder().setColor(0x5865f2)
+  .setTitle('✅ Get Verified, get free rewards')
+  .setDescription([
+    '**1.** Open Gorilla Hunt and go to the **DISCORD** board in the lobby (front wall, right side).',
+    '**2.** Post the code it shows here, like `GH-AB12CD`. Just the code.',
+    '**3.** The bot gives you the ' + roles.verified + ' role and deletes your message so nobody copies your code.',
+    '**4.** Back in the game, press **CHECK** on the board.',
+    '',
+    '**🎁 Rewards:** Discord Blurple fur (glows) · Discord Cap · ✔ next to your name · 💬 Discord Member + ✅ Verified badges · 500 gold',
+    '',
+    '_It can take a couple of minutes. One Discord account can verify up to 3 devices._',
+  ].join('\n'))
+  .setImage(SITE + 'banners/discord.jpg'));
 
 // ---- take back posts the owner asked to remove ----
 for (const id of data.retracted || []) {

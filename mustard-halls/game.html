@@ -260,7 +260,7 @@ const GABS=[
   ['freeze','Freeze Ray',300,22,'Freezes the monster you look at for 4s'],['haste','Haste',120,14,'Faster and full stamina for 4s'],
 ].map(([id,name,cost,cd,d])=>({id:'ab_'+id,key:id,name,cost,cd,d}));
 const MAPS=[{id:'halls',name:'Yellow Halls',theme:'yellow'},{id:'office',name:'Night Office',theme:'office'},{id:'pipes',name:'Pipeworks',theme:'pipes'},{id:'frost',name:'Cold Storage',theme:'frost'}];
-HATS.push({id:'hat_media',name:'Media Cap',cost:0,color:0xe2263a,media:true},{id:'hat_headset',name:'Streamer Headset',cost:0,color:0x222222,media:true});
+HATS.push({id:'hat_media',name:'Media Cap',cost:0,color:0xe2263a,media:true},{id:'hat_headset',name:'Streamer Headset',cost:0,color:0x222222,media:true},{id:'hat_discord',name:'Discord Cap',cost:0,color:0x5865f2,dc:true});
 const EMOTES=[['wave','Wave',0],['beat','Chest Beat',150],['dance','Dance',200],['flex','Flex',250],['laugh','Laugh',150],['sit','Sit',100],['spin','Spin',300],['flop','Flop',350],['bow','Bow',120],['point','Point & Laugh',400]].map(([id,name,cost])=>({id:'em_'+id,name,cost}));
 EMOTES.push({id:'em_sub',name:'Subscribe!',cost:0,media:true},{id:'em_hype',name:'Hype',cost:0,media:true});
 const byId=(list,id)=>list.find(i=>i.id===id)||list[0];
@@ -493,6 +493,8 @@ function makeHat(id){const h=byId(HATS,id),g=new THREE.Group(),m=toon(h.color);
   else if(id==='hat_shades'){g.add(mesh(G.box,m,.36,.02,.02,0,-.2,.3));for(const sx of[-1,1])g.add(mesh(G.box,toon(0x111111),.13,.08,.03,sx*.09,-.22,.31))}
   else if(id==='hat_media'){g.add(mesh(G.sphere,m,.3,.17,.31,0,.08,0),mesh(G.box,m,.34,.03,.26,0,.04,.28));const tri=noOL(mesh(G.cone,basic(0xffffff),.07,.1,.02,0,.16,.29));tri.rotation.z=-Math.PI/2;g.add(tri)}
   else if(id==='hat_headset'){const band=new THREE.Mesh(new THREE.TorusGeometry(.31,.03,6,16,Math.PI),m);band.position.y=-.02;g.add(band);for(const sx of[-1,1]){const cup=mesh(G.cyl,toon(0xff4f7a),.11,.09,.11,sx*.32,-.06,0);cup.rotation.z=Math.PI/2;g.add(cup)}const boom=mesh(G.cyl,m,.015,.32,.015,-.3,-.2,.14);boom.rotation.x=1.2;g.add(boom,mesh(G.sphereLo,toon(0x111111),.05,.05,.05,-.3,-.25,.3))}
+  else if(id==='hat_discord'){g.add(mesh(G.sphere,m,.3,.17,.31,0,.08,0),mesh(G.box,m,.34,.03,.28,0,.04,.29),mesh(G.cyl,toon(0xffffff),.06,.04,.06,0,.25,0));
+    const em=noOL(mesh(G.box,basic(0xffffff),.17,.09,.02,0,.15,.29));em.rotation.x=-.3;g.add(em);for(const sx of[-1,1]){const d=noOL(mesh(G.sphereLo,basic(0x5865f2),.022,.026,.01,sx*.04,.15,.305));d.rotation.x=-.3;g.add(d)}}
   else if(id==='hat_halo'){const t=noOL(new THREE.Mesh(new THREE.TorusGeometry(.22,.03,8,24),basic(0xfff2a0)));t.rotation.x=Math.PI/2;t.position.y=.42;g.add(t)}
   return g}
 function makeHeld(id){const g=new THREE.Group();
@@ -756,7 +758,7 @@ function buildActorModel(a){
   const tt=dis?dis.n:a.tagText;if(tt){const tg=nameTag(tt,mon?'#ff9a80':'#f3ebb4',mon?null:dis?dis.dev:(a.dev||devOf(a.name)));tg.position.y=(a.mdl.height||1.9)+.35;a.mdl.g.add(tg)}
   world.add(a.mdl.g);a.mdl.g.position.set(a.x,a.y||0,a.z)}
 function makeBot(name,role){
-  const look={fur:new THREE.Color().setHSL(Math.random(),rand(.25,.6),rand(.18,.42)).getHex(),hat:pick(HATS).id,item:Math.random()<.3?pick(ITEMS).id:'it_none'};
+  const look={fur:new THREE.Color().setHSL(Math.random(),rand(.25,.6),rand(.18,.42)).getHex(),hat:pick(HATS.filter(h=>!h.media&&!h.dc)).id,item:Math.random()<.3?pick(ITEMS).id:'it_none'};
   return{skin:Math.random()<.25?pick(SKINS).id:'normal',name,isBot:true,phys:true,x:0,z:0,y:0,vy:0,onGround:true,face:rand(0,6),role,monster:pick(MONSTERS).id,look,t:rand(0,9),goal:null,goalT:0,abCd:rand(2,6),atkT:-1,atkCd:0,
     slowT:0,stunT:0,speedT:0,dashT:0,invisT:0,rushT:0,frozenT:0,revT:0,downT:0,think:0,stam:6,hopT:0,tagText:name,arms:2,holding:null,grabT:0,grabbedBy:null,deadT:0}}
 
@@ -1005,7 +1007,7 @@ function decorateLobby(){
   const sb=makeBoard(3.2,2.7,drawSettings);placeBoard(sb,2.1,3.78,31.78,Math.PI);
   const ks=makeBoard(4,2.9,(b,g)=>{HEAD(b,'YOUR MONSTER','','#b14bff');MONSTERS.forEach((m,i)=>{const y=90+i*76,un=monUnlocked(m),eq=save.monster===m.id;T(b,30,y+30,0,m.name,30,un?'#ffffff':'#6d6330');T(b,30,y+64,0,un?m.d:`Locked · ${m.cost}g at the Mall or LV ${m.lvl}`,18,'#bfb27a');
     if(un)BTN(b,b.cw-250,y+14,220,60,eq?'EQUIPPED':'USE',()=>{save.monster=m.id;persist()},{on:eq,size:22})})});
-  placeBoard(ks,w-9.2,2.3,iw,0);
+  placeBoard(ks,w-9.2,2.3,iw,0);{const dcb=makeBoard(4.4,3.3,drawDiscord);placeBoard(dcb,w-3.95,2.4,iw,0)};
 }
 // statue, neon sign, pillars, carpets to every door, plants, wall lamps and a chandelier
 function lobbyDecor(){const w=W,c=w/2,gold=new THREE.MeshToonMaterial({color:0xa8781a,emissive:0x120a00,gradientMap:gradMap}),dark=lam(0x2b2618),trim=lam(0xd6c55c);
@@ -1082,7 +1084,7 @@ function decorateMall(){
   portalDoor(w/2,w-WT/2-.15,Math.PI,'LOBBY','lobby',0x3a3420);
   const neon=textPlane(9,1.4,[{t:'GORILLA MALL',s:86,f:FD,w:400,c:'#3fc1d4'},{t:'TRY BEFORE YOU BUY',s:28,c:'#ffd54a'}],{bg:'#141209',border:'#3fc1d4'});neon.position.set(w/2,H-1,WT/2+.04);world.add(neon);
   // Hat boutique (west wall): one mannequin per hat
-  HATS.slice(1).filter(h=>!h.media).forEach((h,i)=>{const z=i<8?6+i*4.2:13+(i-8)*3.9,x=i<8?3:14;pedestal(x,z,h.color,.7);
+  HATS.slice(1).filter(h=>!h.media&&!h.dc).forEach((h,i)=>{const z=i<8?6+i*4.2:13+(i-8)*3.9,x=i<8?3:14;pedestal(x,z,h.color,.7);
     const m=makeGorilla({fur:0x6e5a4c,hat:h.id});m.g.position.set(x,.48,z);m.g.rotation.y=Math.PI/2;world.add(m.g);showcase.push(m);
     const tb=makeBoard(1.9,1,(b)=>{const own=has(h.id),eq=save.hat===h.id,tr=trial.hat===h.id;T(b,24,56,0,h.name.toUpperCase(),44,'#ffffff','left','d');T(b,24,122,0,own?'OWNED':`${h.cost} gold`,30,'#ffd54a');
       BTN(b,24,b.ch-130,460,104,tr?'TRYING ON':'TRY ON',()=>{trial.hat=tr?null:h.id;refreshMe();toast(tr?'Took it off':'Trying on '+h.name+' · see the mirror','info')},{on:tr,size:30});
@@ -1897,7 +1899,7 @@ function netTick(dt){if(!net.room)return;
     const ghost=isZ()&&save.ghost&&!(mode==='hunt'&&!player.specOnly);const pl={v:4,pl:ghost?null:placeKey(),n:(save.badge&&!save.disguise&&!save.hideRank?'★ ':'')+dispName(),l:save.level,c:furColor(),h:save.hat,r:player.role==='monster'?1:0,m:player.monster,s:skinOf(player.monster),
       fs:save.furStyle||null,nn:dispName(),did:save.disguise?'':save.did,ce:myCert(),tk:save.tokens,lv:isMedia()&&save.live?1:0,cp:save.chan.p,ch:save.chan.h,nx:isMedia()&&save.next.d?DAYS[save.next.d]+' '+String(save.next.h).padStart(2,'0')+':00':'',rr:player.specOnly?'spec':player.role,gb:player.grabbedBy?1:0,dn:player.downT>0?1:0,at:player.swingT>=0?1:0,ar:player.arms==null?2:player.arms,ds:mode==='hunt'&&player.role==='monster'&&player.dis?[player.dis.n,player.dis.look.fur,player.dis.look.hat,player.dis.look.style||null,player.dis.dev]:null,
       em:player.emote?[player.emote.id,player.emote.n]:null,vt:voteState&&!voteState.host&&(voteState.mine>=0||voteState.mineM>=0)?[voteState.id,voteState.mine,voteState.mineM]:null,
-      dv:myDev,p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};
+      dv:myDev,vh:save.verified?save.vh:null,p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};
     const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl)}}
   updateVoice();net.tkT=(net.tkT||0)-dt;if(net.tkT<=0){net.tkT=2;refreshOwnerCert();for(const p of net.room.peers())if(!(p.isMe&&p.sameTab))mergeTokens((p.presence||{}).tk)}
   net.cntT=(net.cntT||0)-dt;if(net.cntT<=0){net.cntT=.5;lobbyBotSocial();const n=onlineCount()+lbOnlineSlots(Date.now()).length;const o=$('hOnline');const on=net.room.connected()&&n>0;o.hidden=!on;if(on)o.textContent=(net.kind==='public'?'● ':'🔒 '+net.code+' · ')+n+' ONLINE'}
@@ -1973,6 +1975,46 @@ const b64=u=>{let s='';for(const x of new Uint8Array(u))s+=String.fromCharCode(x
 const unb64=s=>{try{return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}catch(e){return new Uint8Array(0)}};
 const enc=s=>new TextEncoder().encode(s);
 if(!save.did){save.did=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);persist()}
+// ---- Discord: join + verify for rewards. The bot reads your code in #verify and publishes a hash of it. ----
+const DISCORD_URL='https://discord.gg/cDUvWbwFdx';
+const VERIFY_RAW='https://raw.githubusercontent.com/prezesanarchiagg-sketch/24-7-bot/verified-data/verified.json';
+const VERIFY_API='https://api.github.com/repos/prezesanarchiagg-sketch/24-7-bot/contents/verified.json?ref=verified-data';
+if(!save.vcode){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues(new Uint8Array(6));for(const x of r)c+=A[x%A.length];save.vcode='GH-'+c;persist()}
+let vList=new Map(),vBusy=false,vMsg='',vLast=0;
+async function vHash(code){const d=await crypto.subtle.digest('SHA-256',enc('gh-verify|'+code));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)}
+async function loadVerified(manual){if(vBusy)return;vBusy=true;vLast=Date.now();if(manual){vMsg='Checking…';redrawAll()}
+  try{let j=null;
+    if(manual){try{const r=await fetch(VERIFY_API,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)j=await r.json()}catch(e){}}
+    if(!j){const r=await fetch(VERIFY_RAW+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(r.ok)j=await r.json();else if(r.status===404)j={v:[]}}
+    if(j&&Array.isArray(j.v)){vList=new Map(j.v.slice(0,20000).filter(e=>e&&typeof e.h==='string').map(e=>[e.h.slice(0,32),safeStr(e.n,24)||'Discord']));
+      const mine=await vHash(save.vcode);
+      if(vList.has(mine)){if(!save.verified)grantVerified(vList.get(mine),mine);vMsg=''}else if(manual)vMsg='Not verified yet. Post your code in #verify, wait about a minute, then press CHECK again.'}
+    else if(manual)vMsg='Could not check right now. Try again in a minute.'}
+  catch(e){if(manual)vMsg='Could not reach the check from here. Play on the website and try again.'}
+  vBusy=false;redrawAll()}
+function grantVerified(n,h){save.verified={n,t:Date.now()};save.vh=h;for(const id of['hat_discord','fur_discord'])if(!has(id))save.owned.push(id);save.gold+=500;persist();
+  award('discord');award('verified');banner('VERIFIED ✔',`DISCORD: ${n.toUpperCase()} · +500 GOLD · DISCORD FUR · DISCORD CAP`,false,4200);sfx.sell();refreshMe();net.last='';hc.nm=''}
+function openLink(u){if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;let w=null;try{w=window.open(u,'_blank','noopener')}catch(e){}if(!w)toast('Open '+u.replace('https://',''),'info')}
+setTimeout(()=>loadVerified(false),4000);setInterval(()=>{if(document.visibilityState==='visible')loadVerified(false)},save.verified?600000:90000);
+function drawDiscord(b,g){HEAD(b,'DISCORD','free rewards · get verified','#5865f2');
+  const v=save.verified;
+  if(v){T(b,30,135,0,'YOU ARE VERIFIED ✔',50,'#7dff8a','left','d');T(b,30,190,0,'Discord: '+v.n,26,'#f3ebb4');
+    const wf=save.furStyle==='fur_discord',wh=save.hat==='hat_discord';
+    g.fillStyle='#5865f2';g.fillRect(30,240,60,60);T(b,110,270,0,'Discord Blurple fur',28,'#ffffff');
+    BTN(b,b.cw-300,238,270,64,wf?'✓ WEARING':'WEAR',()=>{save.furStyle=wf?null:'fur_discord';trial.fur=null;persist();refreshMe();net.last=''},{on:wf,size:24,color:'#7dff8a'});
+    g.fillStyle='#5865f2';g.beginPath();g.arc(60,355,30,Math.PI,0);g.fill();g.fillRect(30,352,74,8);T(b,110,350,0,'Discord Cap',28,'#ffffff');
+    BTN(b,b.cw-300,318,270,64,wh?'✓ WEARING':'WEAR',()=>{save.hat=wh?'hat_none':'hat_discord';persist();refreshMe();net.last=''},{on:wh,size:24,color:'#7dff8a'});
+    T(b,30,430,0,'💬 Discord Member and ✅ Verified badges · ✔ next to your name · +500 gold',20,'#bfb27a');
+    BTN(b,30,b.ch-120,b.cw-60,86,'OPEN THE DISCORD',()=>openLink(DISCORD_URL),{size:32,color:'#5865f2',on:true});return}
+  T(b,30,118,0,'JOIN + VERIFY = FREE REWARDS',34,'#ffffff','left','d');
+  const rw=[['#5865f2','Discord Blurple fur (glows)'],['#5865f2','Discord Cap'],['#7dff8a','✔ next to your name'],['#ffd54a','2 badges + 500 gold']];
+  rw.forEach(([c,t],i)=>{const x=30+(i%2)*490,y=150+((i/2)|0)*44;g.fillStyle=c;g.fillRect(x,y+6,26,26);T(b,x+40,y+20,0,t,22,'#f3ebb4')});
+  T(b,30,265,0,'1',40,'#5865f2','left','d');BTN(b,80,236,b.cw-110,64,'JOIN THE DISCORD',()=>openLink(DISCORD_URL),{size:28,color:'#5865f2',on:true});
+  T(b,30,350,0,'2',40,'#5865f2','left','d');T(b,80,335,0,'Post this code in the #verify channel:',22,'#bfb27a');
+  g.fillStyle='#0d0c14';g.fillRect(80,355,b.cw-110,84);T(b,b.cw/2+25,398,0,save.vcode,58,'#ffd54a','center','d');
+  T(b,30,500,0,'3',40,'#5865f2','left','d');BTN(b,80,470,b.cw-110,64,vBusy?'CHECKING…':'CHECK',()=>loadVerified(true),{size:28,color:'#7dff8a'});
+  T(b,30,575,0,vMsg||'The bot gives you the ✅ Verified role in Discord too.',vMsg.length>60?17:20,vMsg&&!vBusy?'#ff9a80':'#bfb27a');
+  T(b,30,b.ch-24,0,'discord.gg/cDUvWbwFdx · keep your code to yourself',17,'#6d6330')}
 const vcache=new Map();let pkKey=null;
 function verifySig(msg,sig){const key=msg+'#'+sig;let e=vcache.get(key);if(e)return e;e={ok:null};vcache.set(key,e);
   (async()=>{try{pkKey=pkKey||await crypto.subtle.importKey('raw',unb64(OWNER_PK),{name:'Ed25519'},false,['verify']);e.ok=await crypto.subtle.verify({name:'Ed25519'},pkKey,unb64(sig),enc(msg))}catch(x){e.ok=false}if(e.ok){netPlaceChanged();for(const a of actors)if(a.remote)a.tagKey=''}})();return e}
@@ -1996,15 +2038,15 @@ function mediaPerks(on){const ids=[...HATS.filter(h=>h.media).map(h=>h.id),...EM
   if(on){for(const id of ids)if(!has(id))save.owned.push(id)}else{save.owned=save.owned.filter(id=>!ids.includes(id));if(HATS.find(h=>h.id===save.hat&&h.media))save.hat='hat_none'}persist();refreshMe()}
 // what a player's name tag says: 👑 owner, 🎥 media, 🪙 token, ● LIVE
 function badgesOf(pr){const nn=safeStr(pr.nn,16);const k=certKind(pr.ce,nn);const tok=typeof pr.did==='string'&&save.tokens.some(t=>t.d===pr.did);const live=k==='media'&&pr.lv===1;
-  return{k,tok,live,pre:(k==='owner'?'👑 ':k==='media'?'🎥 ':''),post:(tok?' 🪙':'')+(live?' ● LIVE':''),color:k==='owner'?'#ffd54a':k==='media'?'#ff7a9a':null}}
-function myTag(){if(save.disguise)return save.disguise;const show=!save.hideRank;return(show&&isOwner()?'👑 ':show&&isMedia()?'🎥 ':show&&save.badge?'★ ':'')+save.name+(save.myToken?' 🪙':'')+(isMedia()&&save.live?' ● LIVE':'')}
+  const ver=typeof pr.vh==='string'&&vList.has(pr.vh);return{k,tok,live,ver,pre:(k==='owner'?'👑 ':k==='media'?'🎥 ':''),post:(ver?' ✔':'')+(tok?' 🪙':'')+(live?' ● LIVE':''),color:k==='owner'?'#ffd54a':k==='media'?'#ff7a9a':null}}
+function myTag(){if(save.disguise)return save.disguise;const show=!save.hideRank;return(show&&isOwner()?'👑 ':show&&isMedia()?'🎥 ':show&&save.badge?'★ ':'')+save.name+(save.verified?' ✔':'')+(save.myToken?' 🪙':'')+(isMedia()&&save.live?' ● LIVE':'')}
 // ---- Gorilla Token: 0.5% from each ore you mine, and only 3 in the whole game ----
 const TOKEN_MAX=3,TOKEN_P=.005;
 save.tokens=Array.isArray(save.tokens)?save.tokens:[];
 function mergeTokens(list){if(!Array.isArray(list))return;let ch=false;
   for(const e of list.slice(0,6)){if(!e||typeof e.id!=='string'||save.tokens.some(x=>x.id===e.id))continue;save.tokens.push({id:e.id.slice(0,16),n:safeStr(e.n,16)||'Gorilla',d:typeof e.d==='string'?e.d.slice(0,16):'',t:num(e.t,0)});ch=true}
   if(ch){save.tokens.sort((a,b)=>a.t-b.t);save.tokens=save.tokens.slice(0,TOKEN_MAX);if(save.myToken&&!save.tokens.some(t=>t.id===save.myToken)){}persist();redrawAll();net.last=''}}
-function unlockAll(){for(const l of[PICKS,BAGS,HATS.filter(h=>!h.media),ITEMS,MONSTERS,GABS,EMOTES.filter(e=>!e.media)])for(const it of l)if(!has(it.id))save.owned.push(it.id);
+function unlockAll(){for(const l of[PICKS,BAGS,HATS.filter(h=>!h.media&&!h.dc),ITEMS,MONSTERS,GABS,EMOTES.filter(e=>!e.media)])for(const it of l)if(!has(it.id))save.owned.push(it.id);
   for(const m of MONSTERS)for(const sk of SKINS){const id=`skin_${m.id}_${sk.id}`;if(sk.id!=='normal'&&!has(id))save.owned.push(id)}save.level=Math.max(save.level,20);persist();redrawAll();refreshMe()}
 function tryToken(x,z){if(save.tokens.length>=TOKEN_MAX||Math.random()>=TOKEN_P*(player.luckT>0?2:1))return;
   const e={id:Math.random().toString(36).slice(2,10),n:save.name,d:save.did,t:Date.now()};save.tokens.push(e);save.tokens.sort((a,b)=>a.t-b.t);save.myToken=e.id;unlockAll();persist();
@@ -2321,6 +2363,7 @@ const FURS=[
   ['neon','Neon Pink',0xff2fa8,500],['neon','Neon Cyan',0x2ff0ff,500],['neon','Neon Lime',0x9dff2f,500],['neon','Neon Orange',0xff7a1a,500],['neon','Neon Purple',0xa64bff,500],
   ['chroma','Rainbow',0xff0000,1200],['chroma','Fire',0xff4a00,900],['chroma','Ice',0x7fe0ff,900],['chroma','Void',0x5a1a8a,1000],['chroma','Galaxy',0x3a2aff,1100],
 ].map(([kind,name,color,cost])=>({id:'fur_'+name.toLowerCase().replace(/ /g,'_'),kind,name,color,cost}));
+FURS.push({id:'fur_discord',kind:'dc',name:'Discord Blurple',color:0x5865f2,cost:0});
 const FUR_CATS=[['solid','SOLID'],['metal','METALLIC'],['neon','NEON GLOW'],['chroma','CHROMA']];
 const chromaMats=new Set();
 const myStyle=()=>trial.fur||save.furStyle||null;
@@ -2333,7 +2376,7 @@ function furMaterial(o,basic){const st=o.style&&furOf(o.style);const tex=getTex(
   if(st.kind==='neon')return new THREE.MeshToonMaterial({color:st.color,emissive:st.color,emissiveIntensity:.55,gradientMap:gradMap,map:tex});
   const m=new THREE.MeshToonMaterial({color:st.color,emissive:0,gradientMap:gradMap,map:tex});m.userData.chroma=st.id;chromaMats.add(m);return m}
 function updateChroma(){const t=el;for(const m of chromaMats){const id=m.userData.chroma;let h,s=.85,l=.5,e=0;
-    if(id==='fur_rainbow')h=(t*.15)%1;else if(id==='fur_fire'){h=.02+Math.sin(t*3)*.03;l=.45+Math.sin(t*7)*.08;e=.25}else if(id==='fur_ice'){h=.52+Math.sin(t*1.5)*.05;l=.62}else if(id==='fur_void'){h=.78;l=.12+Math.abs(Math.sin(t*1.8))*.25;e=.2}else{h=.62+Math.sin(t*.8)*.12;l=.35+Math.sin(t*2.3)*.1;e=.25}
+    if(id==='fur_discord'){h=.64+Math.sin(t*1.3)*.035;s=.78;l=.56+Math.sin(t*2.6)*.07;e=.35}else if(id==='fur_rainbow')h=(t*.15)%1;else if(id==='fur_fire'){h=.02+Math.sin(t*3)*.03;l=.45+Math.sin(t*7)*.08;e=.25}else if(id==='fur_ice'){h=.52+Math.sin(t*1.5)*.05;l=.62}else if(id==='fur_void'){h=.78;l=.12+Math.abs(Math.sin(t*1.8))*.25;e=.2}else{h=.62+Math.sin(t*.8)*.12;l=.35+Math.sin(t*2.3)*.1;e=.25}
     m.color.setHSL(h,s,l);if(m.emissive)m.emissive.setHSL(h,s,l*e)}}
 function drawFurShop(b,g){HEAD(b,'COLOR STUDIO','fur colours · try them in the mirror','#ff7ad9');const sel=furOf(b.sel)||null;
   FUR_CATS.forEach(([cat,label],ri)=>{const y=90+ri*118;T(b,24,y+14,0,label,18,'#bfb27a');FURS.filter(f=>f.kind===cat).forEach((f,i)=>{const x=24+i*198,yy=y+28;
@@ -2366,6 +2409,7 @@ const BADGES=[
   ['arms','💪','Arm Collector','Rip off 25 arms.'],['miner','⛏️','Miner','Mine 100 ores.'],['grind','⚙️','Grinder','Use the Ore Grinder.'],['rich','💰','Rich Gorilla','Have 10,000 gold at once.'],
   ['fashion','🎨','Fashion Icon','Buy a fur colour.'],['emote','🕺','Show Off','Use 10 emotes.'],['chill','🛋️','Chill Guy','Sit on a couch or bean bag.'],['baller','⚽','Baller','Kick the ball 25 times.'],
   ['arcade','🕹️','Arcade Pro','Score 30 in an arcade game.'],['social','💬','Social','Send a chat message.'],['night','🌙','Night Owl','Turn the lobby lights off.'],['level10','⭐','Level 10','Reach level 10.'],
+  ['discord','💬','Discord Member','Join the Discord.'],['verified','✅','Verified','Verify your account in the Discord.'],
   ['tv13','📺','Channel 13','???','secret'],['ghost','👻','Ghost Sighting','???','secret'],['behind','🫣','Don\'t Turn Around','???','secret'],['watcher','👁️','The Watcher','???','secret'],
   ['dark','🔦','Lights Out','???','secret'],['whisper','🗣️','Whispers','???','secret'],['cave','💎','Cave Echo','???','secret'],['token','🪙','Gorilla Token','???','secret'],
 ].map(([id,icon,name,desc,secret])=>({id,icon,name,desc,secret:!!secret}));
@@ -2397,8 +2441,8 @@ function lbSpec(slot,hour){const key=slot+':'+hour;if(lbCache.has(key))return lb
 function lbSpec2(slot,hour){const r=mulberry(hour*7919+slot*104729);const R2=()=>r();
   const name=BOT_POOL[Math.floor(R2()*BOT_POOL.length)]+(R2()<.25?String(Math.floor(R2()*90+10)):'');
   const fur=new THREE.Color().setHSL(R2(),.2+R2()*.45,.15+R2()*.35).getHex();
-  const style=R2()<.3?FURS[Math.floor(R2()*FURS.length)].id:null;const hat=HATS[Math.floor(R2()*(HATS.length-2))].id;
-  const lvl=1+Math.floor(Math.pow(R2(),1.6)*38),phase=Math.floor(R2()*20),dk=R2();return{name,fur,style,hat,lvl,phase,dev:dk<.6?'phone':dk<.9?'pc':'tablet'}}
+  const style=R2()<.3?FURS[Math.floor(R2()*FURS.length)].id:null;const HP=HATS.filter(h=>!h.media&&!h.dc),hat=HP[Math.floor(R2()*HP.length)].id;
+  const lvl=1+Math.floor(Math.pow(R2(),1.6)*38),phase=Math.floor(R2()*20),dk=R2(),vk=R2();return{name,fur,style,hat,lvl,phase,dev:dk<.6?'phone':dk<.9?'pc':'tablet',ver:vk<.35}}
 // online for 14 of every 20 minutes, each slot shifted, so people come and go
 function lbOnline(slot,now){const hour=Math.floor(now/3600e3),sp=lbSpec(slot,hour),m=Math.floor(now/60e3);return((m+sp.phase+slot*3)%20)<14}
 function lbPos(slot,now){// where this bot is: curvy walk between spots, with pauses
@@ -2426,7 +2470,7 @@ function updateLobbyBots(dt){
   const want=new Set(lbOnlineSlots(now));
   for(const[s,b]of lobbyBots)if(!want.has(s)||b.hour!==hour){world.remove(b.mdl.g);lobbyBots.delete(s)}
   for(const s of want){let b=lobbyBots.get(s);
-    if(!b){const sp=lbSpec(s,hour);const mdl=makeGorilla({fur:sp.fur,hat:sp.hat,style:sp.style});const tg=nameTag(sp.name+' · LV'+sp.lvl,'#9ff0a8',sp.dev);tg.position.y=2.3;mdl.g.add(tg);world.add(mdl.g);
+    if(!b){const sp=lbSpec(s,hour);const mdl=makeGorilla({fur:sp.fur,hat:sp.hat,style:sp.style});const tg=nameTag(sp.name+(sp.ver?' ✔':'')+' · LV'+sp.lvl,'#9ff0a8',sp.dev);tg.position.y=2.3;mdl.g.add(tg);world.add(mdl.g);
       const p=lbPos(s,now);b={sp,mdl,hour,x:p.x,z:p.z,y:0,vy:0,face:0,t:Math.random()*9,emote:null,look:0,lookT:0,hopT:2+Math.random()*4,seg:-1};lobbyBots.set(s,b)}
     const p=lbPos(s,now);const ox=b.x,oz=b.z;const k=Math.min(1,dt*6);b.x+=(p.x-b.x)*k;b.z+=(p.z-b.z)*k;
     const body={x:b.x,z:b.z,y:b.y};const c=resolveBody(body,.38);b.x=body.x;b.z=body.z;
@@ -2702,7 +2746,7 @@ function loop(now){
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={dis:()=>[player,...actors].filter(a=>a.role==='monster').map(a=>a.dis?a.dis.n:null),shiftInto,actorsAll:()=>actors,W:()=>W,WT:()=>WT,gens:()=>gens.map(g=>[g.x|0,g.z|0,g.done]),closeValve:i=>{const g=gens[i];GH.player.x=g.x+Math.sin(g.a)*1.1;GH.player.z=g.z+Math.cos(g.a)*1.1;GH.player.vx=GH.player.vz=0;GH.player.repair={gen:g,t:0}},chatLog:()=>[...document.querySelectorAll('#chatLog .msg')].map(m=>m.textContent),lbots:()=>[...lobbyBots.values()].map(b=>[b.sp.name,b.x.toFixed(1),b.z.toFixed(1)]),award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={loadVerified,dis:()=>[player,...actors].filter(a=>a.role==='monster').map(a=>a.dis?a.dis.n:null),shiftInto,actorsAll:()=>actors,W:()=>W,WT:()=>WT,gens:()=>gens.map(g=>[g.x|0,g.z|0,g.done]),closeValve:i=>{const g=gens[i];GH.player.x=g.x+Math.sin(g.a)*1.1;GH.player.z=g.z+Math.cos(g.a)*1.1;GH.player.vx=GH.player.vz=0;GH.player.repair={gen:g,t:0}},chatLog:()=>[...document.querySelectorAll('#chatLog .msg')].map(m=>m.textContent),lbots:()=>[...lobbyBots.values()].map(b=>[b.sp.name,b.x.toFixed(1),b.z.toFixed(1)]),award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};
