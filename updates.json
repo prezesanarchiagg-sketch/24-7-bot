@@ -68,6 +68,16 @@
         "A TV with cartoons, weather, cooking, nature and news. There might be a secret channel...",
         "Arcade machines in the lobby, more bean bags, and a cozy lobby with a campfire, a loft and a bouncy ball."
       ]
+    },
+    {
+      "id": "grinder",
+      "date": "2026-11-28",
+      "title": "Mining update",
+      "items": [
+        "New ORE GRINDER machine in the Mines and in the lobby: dump your whole bag into the hopper and watch the gold count up.",
+        "The gorilla abilities are gone.",
+        "No more skitter monsters biting you in the Mines."
+      ]
     }
   ],
   "event": {
