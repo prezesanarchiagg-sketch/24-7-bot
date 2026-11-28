@@ -1,0 +1,24 @@
+name: Discord sync
+# Sets up and tidies the Gorilla Hunt Discord server and posts new update-log entries.
+# Runs when the update log or the bot changes, or by hand from the Actions tab.
+on:
+  push:
+    paths: ['docs/updates.json', 'discord-bot/**', '.github/workflows/discord.yml']
+  workflow_dispatch:
+concurrency: discord-sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+        working-directory: discord-bot
+      - run: node sync.mjs
+        working-directory: discord-bot
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          GUILD_ID: ${{ vars.DISCORD_GUILD_ID }}

@@ -20,7 +20,7 @@ const ICON = path.join(here, '..', 'mustard-halls', 'gorilla-hunt-icon.png');
 const MUSTARD = 0xd6c55c, BLOOD = 0xc8261a, PINK = 0xff4f7a, GREEN = 0x1f6b35;
 
 const token = process.env.DISCORD_TOKEN;
-if (!token) { console.error('Set DISCORD_TOKEN'); process.exit(1); }
+if (!token) { console.log('No DISCORD_TOKEN secret yet, nothing to do.'); process.exit(0); }
 
 const RULES = [
   'No duping gold, items or Gorilla Tokens.',
