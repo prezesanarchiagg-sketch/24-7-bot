@@ -83,12 +83,13 @@ body.clean #hud>*:not(#screenBlood):not(#blood):not(#flash){visibility:hidden}bo
 #micAsk{position:fixed;inset:0;z-index:20;pointer-events:auto;display:grid;place-items:center;background:rgba(10,8,4,.75);padding:16px}#micAsk[hidden]{display:none}
 #micAsk .p{width:min(460px,100%);background:#141209;border:3px solid #7dff8a;padding:18px;color:#f3ebb4;font:15px/1.5 'IBM Plex Mono',monospace}#micAsk h3{font-family:var(--fd);color:#7dff8a;margin:0 0 8px;font-weight:400}
 #micAsk .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#micAsk button{font:700 14px 'IBM Plex Mono',monospace;padding:10px 14px;border:2px solid #000;background:#2b2618;color:#f3ebb4;cursor:pointer}#micAsk button.on{background:#7dff8a;color:#17150c}
-#chat{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));width:min(360px,62vw);z-index:7;pointer-events:none;font:600 13px 'IBM Plex Mono',monospace}
-@media (pointer:coarse){#chat{bottom:auto;top:calc(140px + env(safe-area-inset-top,0px));width:min(300px,55vw);font-size:12px}}
+#chat{width:min(340px,46vw);pointer-events:none;font:600 13px 'IBM Plex Mono',monospace;display:flex;flex-direction:column;align-items:flex-end}
+@media (pointer:coarse){#chat{width:min(280px,42vw);font-size:12px}}
+#chat #chatBar{order:-1;margin:0 0 2px}#chat #chatForm{order:0;width:100%}#chat #chatLog{order:1;display:flex;flex-direction:column;align-items:flex-end}
 #chatLog .msg{background:rgba(0,0,0,.6);color:#f3ebb4;padding:3px 8px;margin-top:3px;border-radius:3px;width:fit-content;max-width:100%;overflow-wrap:anywhere;transition:opacity 1s}
 #chatLog .msg.old{opacity:0}#chatLog .msg b{color:#9ff0a8}#chatLog .msg.sys{color:#ffd54a;font-style:italic}
 input,textarea,select{font-size:16px!important}
-#chatForm{pointer-events:auto;margin-top:4px}#chatForm[hidden]{display:none}#chatIn{width:100%;font:600 16px 'IBM Plex Mono',monospace;padding:8px;border:2px solid #d6c55c;background:rgba(10,9,4,.92);color:#f3ebb4;border-radius:4px}
+#chatForm{pointer-events:auto;margin-top:4px;text-align:left}#chatForm[hidden]{display:none}#chatIn{width:100%;font:600 16px 'IBM Plex Mono',monospace;padding:8px;border:2px solid #d6c55c;background:rgba(10,9,4,.92);color:#f3ebb4;border-radius:4px}
 #chatBar{display:flex;gap:6px;margin-top:6px;pointer-events:auto}#chatBar button{font:700 11px 'IBM Plex Mono',monospace;background:rgba(20,18,9,.85);color:#f3ebb4;border:1px solid #6d6330;padding:5px 8px;border-radius:4px;cursor:pointer}#chatBar button.on{background:#1d5a2a;color:#9ff0a8;border-color:#9ff0a8}
 body.clean #chat{display:none}
 #emoteBar button{font:700 13px 'IBM Plex Mono',monospace;color:#17150c;background:#f3ebb4;border:2px solid #000;padding:8px 10px;border-radius:4px;cursor:pointer}
@@ -164,7 +165,7 @@ body.bview .tbtn,body.bview #armPad,body.bview #stickBase{opacity:.3}
   <div id="arcade" hidden><div class="ac"><div class="ah"><b id="acT"></b><button id="acX" type="button">EXIT</button></div><canvas id="acC" width="400" height="300"></canvas><div id="acH"></div></div></div>
   <div id="whisper"></div>
   <div id="micAsk" hidden><div class="p"><h3>🎤 TURN ON VOICE CHAT?</h3><p>Gorilla Hunt can use your microphone so players near you can hear you, and so you can hear them. Your browser will ask you next. You can turn it off any time with the 🎤 VOICE button.</p><p style="color:#ffd54a">Never share personal info in voice chat.</p><div class="r"><button id="micYes" class="on">ALLOW MICROPHONE</button><button id="micNo">NOT NOW</button></div></div></div>
-  <div id="chat"><div id="chatLog"></div><form id="chatForm" hidden><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something nice… (Enter)"></form><div id="chatBar"><button id="cBtn" type="button">💬 CHAT</button><button id="vBtn" type="button">🎤 VOICE OFF</button><button id="bBtn" type="button">🏅 BADGES</button></div></div>
+  <div id="chat"><div id="chatLog"></div><form id="chatForm" hidden><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something nice… (Enter)"></form><div id="chatBar"><button id="cBtn" type="button">💬 CHAT</button><button id="vBtn" type="button">🎤 VOICE OFF</button></div></div>
   <div id="hint">Click to play · hold click and move the mouse to swing your arm</div>
 </div>
 <div id="helpBox" hidden><div class="p"><h3>HOW TO PLAY ON PHONE</h3>
@@ -1029,7 +1030,8 @@ function decorateLobby(){
   const sb=makeBoard(3.2,2.7,drawSettings);placeBoard(sb,2.1,3.78,31.78,Math.PI);
   const ks=makeBoard(4,2.9,(b,g)=>{HEAD(b,'YOUR MONSTER','','#b14bff');MONSTERS.forEach((m,i)=>{const y=90+i*76,un=monUnlocked(m),eq=save.monster===m.id;T(b,30,y+30,0,m.name,30,un?'#ffffff':'#6d6330');T(b,30,y+64,0,un?m.d:`Locked · ${m.cost}g at the Mall or LV ${m.lvl}`,18,'#bfb27a');
     if(un)BTN(b,b.cw-250,y+14,220,60,eq?'EQUIPPED':'USE',()=>{save.monster=m.id;persist()},{on:eq,size:22})})});
-  placeBoard(ks,w-9.2,2.3,iw,0);{const dcb=makeBoard(4.4,3.75,drawDiscord);placeBoard(dcb,w-3.95,2.55,iw,0)};
+  placeBoard(ks,w-9.2,2.3,iw,0);{const kx=20.6,kz=21.4,ka=-.84;const kb=makeBoard(3.6,3.3,drawBadgeBoard);placeBoard(kb,kx,2.05,kz,ka,-.12);for(const sx of[-1.55,1.55])world.add(mesh(G.cyl,lam(0x2b2618),.07,2.1,.07,kx+Math.cos(ka)*sx,1.05,kz-Math.sin(ka)*sx));addSolid(kx-1.3,kx+1.3,kz-.5,kz+.5,0,3.6,false)}
+  ;{const dcb=makeBoard(4.4,3.75,drawDiscord);placeBoard(dcb,w-3.95,2.55,iw,0)};
 }
 // statue, neon sign, pillars, carpets to every door, plants, wall lamps and a chandelier
 function lobbyDecor(){const w=W,c=w/2,gold=new THREE.MeshToonMaterial({color:0xa8781a,emissive:0x120a00,gradientMap:gradMap}),dark=lam(0x2b2618),trim=lam(0xd6c55c);
@@ -2208,6 +2210,7 @@ const cleanChat=s=>safeStr(String(s||''),120).replace(LINK,'[link removed]').rep
 let chatLast=0;
 function chatLine(name,text,cls,color){const log=$('chatLog');const d=document.createElement('div');d.className='msg '+(cls||'');if(name){const b=document.createElement('b');b.textContent=name+': ';if(color)b.style.color=color;d.appendChild(b)}d.appendChild(document.createTextNode(text));log.appendChild(d);while(log.children.length>8)log.firstChild.remove();setTimeout(()=>d.classList.add('old'),14000)}
 function openChat(){if(!net.room){toast('Chat needs a connection','bad');return}$('chatForm').hidden=false;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;setTimeout(()=>$('chatIn').focus(),30)}
+(()=>{const tr=document.querySelector('#hud .tr');if(tr)tr.appendChild($('chat'))})();
 function closeChat(){$('chatForm').hidden=true;$('chatIn').blur();unzoom()}
 // after the phone keyboard closes, put the page back where it was
 function unzoom(){setTimeout(()=>{try{window.scrollTo(0,0);document.body.scrollTop=0}catch(e){}resize();if(typeof fitArcade==='function')fitArcade()},120)}
@@ -2528,12 +2531,19 @@ const BADGES=[
 ].map(([id,icon,name,desc,secret])=>({id,icon,name,desc,secret:!!secret}));
 const SECRET_HINT={tv13:'Found channel 13 on the lobby TV.',ghost:'Saw a ghost gorilla.',behind:'Felt something standing right behind you.',watcher:'Saw The Watcher.',dark:'The lights died around you.',whisper:'Heard your own name.',cave:'Heard something in the caves.',token:'Found a Gorilla Token.'};
 save.badges=save.badges||{};save.stats=save.stats||{};
-function award(id){if(save.badges[id])return;const b=BADGES.find(x=>x.id===id);if(!b)return;save.badges[id]=Date.now();persist();toast(`🏅 BADGE · ${b.name}`,'gold');sfx.level&&sfx.level()}
+function award(id){if(save.badges[id])return;const b=BADGES.find(x=>x.id===id);if(!b)return;save.badges[id]=Date.now();persist();redrawAll();toast(`🏅 BADGE · ${b.name}`,'gold');sfx.level&&sfx.level()}
 function stat(k,n,goal,badge){save.stats[k]=(save.stats[k]||0)+(n||1);if(goal&&badge&&save.stats[k]>=goal)award(badge);persist()}
 function badgePanel(show){const P=$('badgeBox');if(show===undefined)show=P.hidden;if(!show){P.hidden=true;if(!isTouch&&active)lockPointer();return}
   const got=BADGES.filter(b=>save.badges[b.id]).length;
   $('badgeList').innerHTML=BADGES.map(b=>{const on=!!save.badges[b.id];const name=on||!b.secret?b.name:'Secret';const desc=on?(b.secret?SECRET_HINT[b.id]:b.desc):b.desc;return`<div class="bd ${on?'on':''}"><i>${on?b.icon:b.secret?'❔':b.icon}</i><b>${esc(name)}</b><span>${esc(desc)}</span></div>`}).join('');
   $('badgeCount').textContent=`${got} / ${BADGES.length}`;P.hidden=false;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false}
+function drawBadgeBoard(b,g){const got=BADGES.filter(x=>save.badges[x.id]).length;HEAD(b,'BADGES',`${got} / ${BADGES.length} · tap one`,'#ffd54a');
+  const cols=6,cw=(b.cw-48)/cols,chh=112;BADGES.forEach((x,i)=>{const c=i%cols,r=(i/cols)|0,X=24+c*cw,Y=88+r*(chh+8),on=!!save.badges[x.id];
+    BTN(b,X+4,Y,cw-8,chh,'',()=>{b.sel=x.id},{on:b.sel===x.id});g.globalAlpha=on?1:.28;T(b,X+cw/2,Y+44,0,on||!x.secret?x.icon:'❔',44,'#ffffff','center');g.globalAlpha=1;
+    const nm=on||!x.secret?x.name:'Secret';T(b,X+cw/2,Y+94,0,nm,nm.length>12?14:17,b.sel===x.id?'#17150c':on?'#ffd54a':'#6d6330','center')});
+  const sel=BADGES.find(x=>x.id===b.sel);const yb=88+Math.ceil(BADGES.length/cols)*(chh+8)+30;
+  if(sel){const on=!!save.badges[sel.id];T(b,24,yb,0,`${on||!sel.secret?sel.icon+' '+sel.name:'❔ Secret'}${on?' · UNLOCKED':''}`,26,on?'#7dff8a':'#ffffff','left','d');T(b,24,yb+36,0,on?(sel.secret?SECRET_HINT[sel.id]:sel.desc):sel.secret?'Keep exploring. Something rare has to happen.':sel.desc,20,'#bfb27a')}
+  else T(b,24,yb+18,0,'Tap a badge to see how to get it.',20,'#bfb27a')}
 function badgeTick(){if(save.gold>=10000)award('rich');if(save.level>=10)award('level10');if(save.myToken)award('token')}
 
 /* ================= lobby bots ================= */
@@ -2718,7 +2728,7 @@ $('micYes').addEventListener('click',()=>{$('micAsk').hidden=true;toggleVoice(tr
 $('acX').addEventListener('click',closeArcade);
 $('acC').addEventListener('pointerdown',e=>{e.preventDefault();if(arc){arc.input.x=(e.offsetX/e.target.clientWidth)*400;arcAct()}});$('acC').addEventListener('pointermove',e=>{if(arc)arc.input.x=(e.offsetX/e.target.clientWidth)*400});
 for(const id of['arcade'])$(id).addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
-$('bBtn').addEventListener('click',e=>{e.stopPropagation();badgePanel(true)});$('badgeX').addEventListener('click',()=>badgePanel(false));$('badgeBox').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+$('badgeX').addEventListener('click',()=>badgePanel(false));$('badgeBox').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
 $('cBtn').addEventListener('click',e=>{e.stopPropagation();openChat()});$('vBtn').addEventListener('click',e=>{e.stopPropagation();toggleVoice()});
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat()});$('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){closeChat();if(!isTouch)lockPointer()}});
 for(const id of['chat','chatBar','chatForm'])$(id).addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
