@@ -88,6 +88,16 @@
         "New Skin Showroom in the Monster Den: every skin of a monster side by side, right as you walk in.",
         "23 badges to collect (press the BADGES button or K), including 8 secret ones."
       ]
+    },
+    {
+      "id": "lobbybots",
+      "date": "2026-11-28",
+      "title": "Lobby bots",
+      "items": [
+        "Bots now fill the public lobby when it's quiet. They walk around, hang out, sit on bean bags and change every hour.",
+        "Bots step aside when real players join. The ONLINE counter only counts real people.",
+        "Alone in the public server? A round with bots starts after 30 seconds."
+      ]
     }
   ],
   "event": {
