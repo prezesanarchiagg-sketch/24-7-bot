@@ -93,6 +93,8 @@ html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-a
 #chatForm{pointer-events:auto;margin-top:4px;text-align:left}#chatForm[hidden]{display:none}#chatIn{width:100%;font:600 16px 'IBM Plex Mono',monospace;padding:8px;border:2px solid #d6c55c;background:rgba(10,9,4,.92);color:#f3ebb4;border-radius:4px}
 #chatBar{display:flex;gap:6px;margin-top:6px;pointer-events:auto}#chatBar button{font:700 11px 'IBM Plex Mono',monospace;background:rgba(20,18,9,.85);color:#f3ebb4;border:1px solid #6d6330;padding:5px 8px;border-radius:4px;cursor:pointer}#chatBar button.on{background:#1d5a2a;color:#9ff0a8;border-color:#9ff0a8}
 body.clean #chat{display:none}
+#uiBtn{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));top:46%;z-index:31;width:38px;height:38px;border-radius:50%;border:2px solid rgba(0,0,0,.5);background:rgba(20,18,9,.6);color:#f3ebb4;font-size:18px;line-height:1;cursor:pointer;opacity:.75;padding:0}
+body.clean #uiBtn{opacity:.3}body.clean #updBtn,body.clean #emoteBar{display:none!important}
 #emoteBar button{font:700 13px 'IBM Plex Mono',monospace;color:#17150c;background:#f3ebb4;border:2px solid #000;padding:8px 10px;border-radius:4px;cursor:pointer}
 #emoteBar button.x{background:#e2452f;color:#fff}
 #tCam{left:calc(14px + env(safe-area-inset-left,0px));top:calc(84px + env(safe-area-inset-top,0px));width:46px;height:46px;font-size:9px;border-radius:10px}
@@ -182,6 +184,7 @@ body.bview .tbtn,body.bview #armPad,body.bview #stickBase{opacity:.3}
 <b>Where things are</b>: the Mines door is on the right wall of the lobby, the Training door on the left, the Mall and the Monster Den on the back wall behind your spawn. Settings are up the stairs on the balcony.<br><br>
 <button id="helpClose" class="tbtn" style="position:static;width:auto;height:auto;padding:10px 18px;border-radius:6px">GOT IT</button></div></div>
 <div id="zx" hidden><div class="p" id="zxp"></div></div>
+<button id="uiBtn" type="button" title="Hide or show the UI (H)">👁</button>
 <div id="touch" hidden>
   <div id="stickBase"><div id="stickKnob"></div></div>
   <div id="armPad"><div id="armKnob">ARM</div></div>
@@ -1788,7 +1791,7 @@ function updatePrompt(){nearUse=null;if(player.repair){showPrompt(`CLOSING THE V
 function showPrompt(t){const p=$('prompt');if(!t&&isTouch&&hoverBtn>=0){t='Tap USE or tap the button to press it';}if(!t){p.hidden=true;$('tUse').hidden=true;return}if(p.textContent!==t)p.textContent=t;p.hidden=false;$('tUse').hidden=!(isTouch&&(nearUse||hoverBtn>=0))}
 let hc={},heartT=0;
 function setTxt(id,v){if(hc[id]!==v){hc[id]=v;$(id).textContent=v}}
-function setHudPlace(){hc={};$('board').hidden=mode!=='hunt';const on=player.role==='monster'&&!!byId(MONSTERS,player.monster).ab;$('abil').hidden=!on;$('tAbil').hidden=!(on&&isTouch);$('abKey').textContent=isTouch?'POWER':'Q'}
+function setHudPlace(){hc={};$('board').hidden=mode!=='hunt';$('tEmote').style.display=mode==='hunt'?'none':'';const on=player.role==='monster'&&!!byId(MONSTERS,player.monster).ab;$('abil').hidden=!on;$('tAbil').hidden=!(on&&isTouch);$('abKey').textContent=isTouch?'POWER':'Q'}
 function monsterDanger(){let d=0;for(const a of actors)if(a.role==='survivor'){const k=Math.hypot(a.x-player.x,a.z-player.z);d=Math.max(d,clamp(1-(k-3)/14,0,1))}return d}
 function updateHud(){
   if(hc.nm!==myTag()+save.badge){hc.nm=myTag()+save.badge;$('hName').innerHTML=esc(save.name)+(save.disguise?`<span class="badge" style="background:#444;color:#ddd">AS ${esc(save.disguise)}</span>`:'')+(isOwner()?`<span class="badge" style="${save.hideRank||save.disguise?'opacity:.45':''}">👑${save.hideRank||save.disguise?' HIDDEN':' OWNER'}</span>`:save.badge?'<span class="badge">★ ADMIN</span>':'')+(isMedia()?'<span class="badge" style="background:#ff4f7a;color:#fff">🎥 MEDIA</span>':'')+(save.myToken?'<span class="badge">🪙 TOKEN</span>':'')}setTxt('hLvl',String(save.level));setTxt('hXpTxt',`${save.xp} / ${xpNeed(save.level)} XP`);
@@ -1908,7 +1911,7 @@ function startNetRound(mapId,gm){
   const pool=[...save.botNames,...DEFAULT_BOTS,'Rocco','Ivy','Moth','Pip','Olive','Biscuit','Waffles','Juniper'].filter((x,i,a)=>a.indexOf(x)===i&&!(save.ban||[]).includes(x));
   const bots=[];for(let i=0;i<nb;i++){const b=makeBot(pool[i]||('Bot'+i),'survivor');bots.push({i,n:b.name,r:'survivor',m:b.monster,s:b.skin,f:b.look.fur,h:b.look.hat,it:b.look.item})}
   const roster=ids.map(id=>({id,r:'survivor'}));
-  if(isPublic()){if(roster.length<2&&bots.length&&Math.random()<.5)pick(bots).r='monster';else roster[(Math.random()*roster.length)|0].r='monster'}
+  if(isPublic()){if(bots.length&&Math.random()<(roster.length<2?.5:.4))pick(bots).r='monster';else roster[(Math.random()*roster.length)|0].r='monster'}
   else{const meR=roster.find(r=>r.id===me),others=roster.filter(r=>r!==meR);
     if(save.playAs==='monster')meR.r='monster';
     else if(save.playAs==='random'){const k=(Math.random()*(roster.length+bots.length))|0;if(k<roster.length)roster[k].r='monster';else bots[k-roster.length].r='monster'}
@@ -2779,7 +2782,8 @@ function placeCam(){camSpot={x:camera.position.x,y:camera.position.y,z:camera.po
 function cycleCam(){if(camMode===0&&!camSpot&&false){}camMode=(camMode+1)%3;if(camMode===1&&(!camSpot||camSpot.place!==mode)){if(camSpot&&camSpot.place!==mode)camSpot=null;if(!camSpot){toast('No camera placed here · placing one now','info');placeCam()}}
   toast(['FIRST PERSON','PLACED CAMERA','FOLLOW CAMERA'][camMode],'info');$('camTag').hidden=camMode===0;$('tCam').textContent=['CAM','CAM 1','CAM 2'][camMode];redrawAll()}
 function setCamOn(v){SET.camOn=v;persist();if(!v){camMode=0;camSpot=null;if(camProp&&camProp.parent)camProp.parent.remove(camProp);camProp=null;$('camTag').hidden=true;$('tCam').textContent='CAM';if(clean)setClean(false)}$('tCam').hidden=!v;redrawAll()}
-function setClean(v){clean=v;document.body.classList.toggle('clean',v);redrawAll()}
+function setClean(v){clean=v;document.body.classList.toggle('clean',v);$('uiBtn').textContent=v?'🙈':'👁';redrawAll()}
+$('uiBtn').addEventListener('click',e=>{e.stopPropagation();setClean(!clean);if(!isTouch&&active)lockPointer()});$('uiBtn').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
 function updateCam(dt){
   const emCam=camMode===0&&!!player.emote&&!player.emote.hold&&player.role!=='caught';
   if((camMode===0&&!emCam)||player.role==='caught'){if(avatar)avatar.g.visible=false;if(camProp)camProp.visible=true;return camera}
