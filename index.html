@@ -69,10 +69,9 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
 .nav b{font-family:var(--fd);font-weight:400;font-size:20px;color:var(--mustard)}
 .nav nav{display:flex;flex-wrap:wrap;gap:14px;font-family:var(--fm);font-size:13px}
 .nav a{text-decoration:none;color:var(--muted)}.nav a:hover{color:var(--ink)}
-.banner{margin:0;border:3px solid #000;box-shadow:0 30px 80px -24px rgba(200,38,26,.55)}
 .banner img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 .slides{position:relative;aspect-ratio:16/9;overflow:hidden}.slides img{position:absolute;inset:0;opacity:0;transition:opacity .8s}.slides img.on{opacity:1}
-.dots{position:absolute;right:12px;bottom:10px;display:flex;gap:8px}.dots button{width:12px;height:12px;border-radius:50%;border:2px solid #000;background:rgba(255,255,255,.5);padding:0;cursor:pointer}.dots button.on{background:var(--mustard)}
+.dots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 0 2px;background:#0f0d08}.dots button{width:12px;height:12px;border-radius:50%;border:2px solid #000;background:rgba(255,255,255,.5);padding:0;cursor:pointer}.dots button.on{background:var(--mustard)}
 @media (prefers-reduced-motion:reduce){.slides img{transition:none}}
 .xmas{position:relative;overflow:hidden;border:3px solid #1f6b35;background:linear-gradient(160deg,#0e2414,#160b0b 70%);padding:28px 22px;box-shadow:0 0 0 1px #000}
 .xmas h2{color:#f4f1e6;font-size:clamp(28px,5vw,44px);line-height:1;margin:6px 0 10px}
@@ -97,20 +96,48 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
 .log time{font-family:var(--fm);font-size:12px;color:var(--muted)}
 .log ul{margin:10px 0 0;padding-left:18px}.log li{margin:3px 0}
 .tag{font-family:var(--fm);font-size:11px;background:var(--blood);color:#fff;padding:1px 6px;margin-left:8px;vertical-align:middle}
+
+/* map zones: each section looks like a place in the game */
+.zone{position:relative;padding:44px 20px 24px;border:3px solid #000;box-shadow:0 0 0 1px #000}
+.zone>*{position:relative}
+.ztag{position:absolute;top:10px;left:12px;font-family:var(--fm);font-size:11px;letter-spacing:.16em;background:#000;color:#f3ebb4;padding:3px 8px}
+.halls{background:linear-gradient(180deg,rgba(255,250,210,.9) 0 6px,transparent 6px),repeating-linear-gradient(90deg,#3d3613 0 22px,#352f10 22px 44px);}
+.halls::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 140px,rgba(255,244,190,.08) 140px 200px),radial-gradient(ellipse at 50% -10%,rgba(255,240,170,.25),transparent 60%);pointer-events:none}
+.office{background:radial-gradient(ellipse at 80% 0%,rgba(120,180,255,.18),transparent 50%),repeating-conic-gradient(#171c28 0 25%,#1b2130 0 50%) 0 0/28px 28px}
+.pipes{background:repeating-linear-gradient(180deg,#202020 0 18px,#4a4a4a 18px 22px,#2e2e2e 22px 40px,#262626 40px 64px),radial-gradient(circle at 20% 30%,rgba(140,60,20,.35),transparent 40%)}
+.pipes::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 180px,rgba(0,0,0,.45) 180px 188px);pointer-events:none}
+.cave{background:radial-gradient(circle at 12% 20%,rgba(177,75,255,.25),transparent 18%),radial-gradient(circle at 88% 70%,rgba(42,255,213,.18),transparent 16%),radial-gradient(circle at 60% 10%,rgba(245,197,24,.15),transparent 14%),radial-gradient(ellipse at 50% 50%,#2a2218,#0c0906 80%)}
+.lobbyz{background:linear-gradient(180deg,#d9c463 0 52%,#c7ae4e 52% 54%,#6a3f1f 54% 100%);}
+.lobbyz::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 34px,rgba(0,0,0,.18) 34px 36px);clip-path:inset(54% 0 0 0);pointer-events:none}
+.lobbyz .card{background:rgba(20,18,9,.92)}
+.zone h2{background:#000;display:inline-block;padding:4px 10px;margin-top:0}
+.office .shots figure,.pipes .monsters div{background:rgba(10,10,14,.85)}
+.xmas{background:linear-gradient(170deg,#0f2433,#0b1620 60%,#132a1a);border-color:#9fd8ee;padding-top:48px!important}
+.frostag{background:#9fd8ee;color:#0b1620}
+/* swipeable banner strip */
+.carwrap{position:relative;border:3px solid #000;box-shadow:0 30px 80px -24px rgba(200,38,26,.55)}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:2/1;background:#000}
+.car::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:block}
+.slide img{display:block;width:100%;height:100%;object-fit:cover}
+.cbtn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid #000;background:rgba(243,235,180,.9);font:700 26px/1 var(--fm);cursor:pointer}
+.cbtn.prev{left:10px}.cbtn.next{right:10px}
+/* update log with banners */
+.log article{padding:0;overflow:hidden;display:grid}
+.log .ban{display:block;width:100%;max-width:100%;height:auto;border-bottom:1px solid var(--line)}
+.log article{min-width:0}.log{grid-template-columns:minmax(0,1fr)}
+.log .lt{padding:14px 18px}
+.vote{font-family:var(--fm);font-size:14px;background:rgba(0,0,0,.6);display:inline-block;padding:8px 12px;margin:0 0 14px}
+.vote .w{color:#7dff8a}.vote .l{color:#ff6b4a}.vote a{color:#ffd54a}
+@media (min-width:760px){.log{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.log article.new{grid-column:1/-1}}
 </style>
 
 </head>
 <body>
 <main class="wrap">
   <header class="nav"><b>GORILLA HUNT</b><nav><a href="play.html?v=1795858781">Play</a><a href="#christmas">Christmas update</a><a href="#updates">Update log</a><a href="#media">Media</a><a href="#rules">Rules</a><a href="#controls">Controls</a></nav></header>
-  <figure class="banner slides" id="slides">
-    <img class="on" src="thumbnail.jpg" alt="Gorilla Hunt: a monster gorilla with glowing red eyes chewing on a ripped-off arm, blood sprayed across a yellow hallway" width="1280" height="720">
-    <img src="thumb-chill.jpg" alt="Chill Zone: bean bags around a campfire in the lobby" width="1280" height="720" loading="lazy">
-    <img src="thumb-night.jpg" alt="Lights Out: the lobby in the dark with pink LED lights" width="1280" height="720" loading="lazy">
-    <img src="thumb-arcade.jpg" alt="Arcade: three arcade machines in the lobby" width="1280" height="720" loading="lazy">
-    <div class="dots" id="dots"></div>
-  </figure>
-  <section class="hero">
+  <div class="carwrap"><div class="car" id="car" tabindex="0" aria-label="Banners, swipe or scroll sideways"><a class="slide"><img src="thumbnail.jpg" alt="Gorilla Hunt: a monster gorilla chewing on a ripped-off arm in a bloody yellow hallway" width="1200" height="600"></a><a class="slide" href="#christmas"><img src="banners/christmas.jpg" alt="Christmas update, coming December 1" width="1200" height="600"></a><a class="slide" href="#u-caves2"><img src="banners/caves2.jpg" alt="Cave expansion update banner" width="1200" height="600" loading=lazy></a><a class="slide" href="#u-style"><img src="banners/style.jpg" alt="Style & badges update update banner" width="1200" height="600" loading=lazy></a><a class="slide" href="#u-grinder"><img src="banners/grinder.jpg" alt="Mining update update banner" width="1200" height="600" loading=lazy></a><a class="slide" href="#u-lights"><img src="banners/lights.jpg" alt="Lights out update update banner" width="1200" height="600" loading=lazy></a><a class="slide" href="#u-lobby"><img src="banners/lobby.jpg" alt="New lobby update banner" width="1200" height="600" loading=lazy></a><a class="slide" href="#u-caves"><img src="banners/caves.jpg" alt="Caves & secrets update update banner" width="1200" height="600" loading=lazy></a><a class="slide" href="#u-tokens"><img src="banners/tokens.jpg" alt="Token, Media & chat update update banner" width="1200" height="600" loading=lazy></a><a class="slide" href="#u-servers"><img src="banners/servers.jpg" alt="Servers update update banner" width="1200" height="600" loading=lazy></a><a class="slide" href="#u-gore"><img src="banners/gore.jpg" alt="Gore & abilities update update banner" width="1200" height="600" loading=lazy></a><a class="slide" href="#u-launch"><img src="banners/launch.jpg" alt="Launch update banner" width="1200" height="600" loading=lazy></a><a class="slide"><img src="thumb-chill.jpg" alt="Chill Zone: bean bags around a campfire" width="1200" height="600" loading=lazy></a><a class="slide"><img src="thumb-night.jpg" alt="Lights Out: pink LED lights in the dark lobby" width="1200" height="600" loading=lazy></a><a class="slide"><img src="thumb-arcade.jpg" alt="Arcade machines in the lobby" width="1200" height="600" loading=lazy></a></div><button class="cbtn prev" id="cprev" type="button" aria-label="Previous banner">‹</button><button class="cbtn next" id="cnext" type="button" aria-label="Next banner">›</button><div class="dots" id="dots"></div></div>
+  <section class="zone halls"><div class="ztag">📍 YELLOW HALLS</div><div class="hero">
     <div class="poster"><img src="art.jpg" alt="A rotting monster gorilla with glowing red eyes and a bloody grin, standing in a yellow hallway"></div>
     <div>
       <div class="eyebrow">3D horror · PC &amp; phone · free</div>
@@ -123,10 +150,10 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
       </div>
       <div class="facts"><span class="live">● public servers</span><span>chat &amp; voice</span><span>private servers</span><span>🪙 3 Gorilla Tokens</span><span>10 emotes</span><span>6 monsters</span><span>9 monster skins</span><span>15 hats</span><span>4 maps</span><span>bots included</span></div>
     </div>
-  </section>
+  </div></section>
 
 
-  <section class="xmas" id="christmas"><div class="snow"></div>
+  <section class="xmas" id="christmas"><div class="ztag frostag">📍 COLD STORAGE</div><div class="snow"></div>
     <div class="when">Announcement · arrives December 1</div>
     <h2>THE <span>CHRISTMAS</span> UPDATE</h2>
     <p class="lede" style="max-width:60ch;color:#e9e4cf">Snow is piling up in the halls. Something under the tree is still breathing. Here's a first look at what's coming. None of it is in the game yet.</p>
@@ -143,17 +170,17 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
       <div><b>Snow Angel &amp; Jingle emotes</b><span>Two new emotes for the Mall.</span><br><i>COMING DEC 1</i></div>
     </div>
   </section>
-  <section>
+  <section class="zone office"><div class="ztag">📍 NIGHT OFFICE</div>
     <h2>SCREENSHOTS</h2>
     <div class="shots">
       <figure><img src="x_den.jpg" alt="The Monster Den with caged monsters and skin boards" loading="lazy"><figcaption>The Monster Den: pick a monster and a skin</figcaption></figure>
       <figure><img src="w_toyview.jpg" alt="First-person view holding a giant toy hammer" loading="lazy"><figcaption>Bonebreaker with the Toy skin</figcaption></figure>
       <figure><img src="v_cam2.jpg" alt="Follow camera behind a gorilla in the lobby" loading="lazy"><figcaption>Follow cam for recording videos</figcaption></figure>
-      <figure><img src="x_abshop.jpg" alt="Ability shop board in the mines" loading="lazy"><figcaption>The Ability Shop in the Mines</figcaption></figure>
+      <figure><img src="s_grinder.jpg" alt="The Ore Grinder machine with hazard stripes in the lobby" loading="lazy"><figcaption>The Ore Grinder</figcaption></figure>
     </div>
   </section>
 
-  <section>
+  <section class="zone pipes"><div class="ztag">📍 PIPEWORKS</div>
     <h2>THE MONSTERS</h2>
     <div class="monsters">
       <div><b>The Feral</b><span>Claws. Grabs, rips, finishes.</span></div>
@@ -166,72 +193,13 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
   </section>
 
 
-  <section id="updates">
+  <section class="zone cave" id="updates"><div class="ztag">📍 THE MINES</div>
     <h2>UPDATE LOG</h2>
-    <div class="log">
-      <article class="new"><h3>Cave expansion <span class="tag">NEW</span></h3><time datetime="2026-11-28">November 28, 2026</time><ul>
-        <li>The Mines are <b>twice as big</b>, with a <b>new random cave every hour</b>.</li>
-        <li>Big open caverns where tunnels meet, rock ledges to climb (with ore on top), hills and slopes, and hanging lanterns.</li>
-        <li><b>Easier farming:</b> about 80 ores per cave. Mined ore comes back after 5 seconds and breaks in fewer hits.</li>
-        <li>A much brighter and wider flashlight, so you can actually see.</li></ul></article>
-      <article><h3>Style &amp; badges update</h3><time datetime="2026-11-28">November 28, 2026</time><ul>
-        <li><b>Color Studio</b> in the Mall: 20 fur colours. Solid colours, <b>metallic</b> (gold, silver, chrome, bronze, rose gold), <b>neon</b> that glows, and animated <b>chroma</b> (rainbow, fire, ice, void, galaxy). Try them in the mirror first. Everyone online sees your colour.</li>
-        <li><b>Skin Showroom</b> in the Monster Den: all 9 skins of a monster side by side on the right as you walk in. Pick which monster to show at the top.</li>
-        <li><b>Badges:</b> 23 to collect. Press 🏅 BADGES (or K) to see them. 8 of them are secret.</li></ul></article>
-      <article><h3>Mining update</h3><time datetime="2026-11-28">November 28, 2026</time><ul>
-        <li><b>Ore Grinder:</b> a new machine in the Mines and in the lobby. Press E to dump your whole bag into the hopper and watch it shred your ores while the gold counts up.</li>
-        <li>The gorilla abilities are gone.</li>
-        <li>No more skitter monsters in the Mines.</li></ul></article>
-      <article><h3>Lights out update</h3><time datetime="2026-11-28">November 28, 2026</time><ul>
-        <li><b>Light switch</b> in the lobby (next to the locker). Flip it and the lobby goes dark with pink LEDs everywhere. Everyone in the lobby sees it.</li>
-        <li><b>TV</b> with cartoon, weather, cooking, nature and news channels. Press E to change the channel. Some say there's a channel that isn't on the list…</li>
-        <li><b>Arcade machines in the lobby</b> too, next to the MINES door.</li>
-        <li>More bean bags: around the campfire and in front of the TV.</li></ul></article>
-      <article><h3>Cozy lobby &amp; arcade update</h3><time datetime="2026-11-28">November 28, 2026</time><ul>
-        <li><b>New lobby:</b> a golden gorilla statue, a chandelier, pillars, red carpets to every door, posters, plants, wall lamps and color-changing LED lights.</li>
-        <li><b>Campfire</b> with couches and bean bags. Press E (or USE) to sit and chill.</li>
-        <li><b>Chill Zone:</b> climb the ladder to a cozy loft up by the ceiling, with fairy lights and bean bags.</li>
-        <li><b>Bouncy ball:</b> walk into it or punch it to send it flying. Everyone online sees your kicks.</li>
-        <li><b>Arcade in the Mall:</b> three machines, Jungle Dash, Banana Drop and Cave Flap. Beat your best score and earn a little gold.</li>
-        <li>Fixed: you can now delete every letter of your name and type a new one.</li></ul></article>
-      <article><h3>Quality update</h3><time datetime="2026-11-28">November 28, 2026</time><ul>
-        <li>The game now asks before it uses your microphone for voice chat. Your browser asks after that.</li>
-        <li>The video camera is off by default. Turn it on in Settings, where you can also change its zoom, distance and height.</li>
-        <li>The lobby has a HOW TO PLAY board where the rules board used to be. The rules are on this website.</li>
-        <li>The glowing portals are now plain dark doorways.</li>
-        <li><b>New lobby music:</b> a song made by the game's creator plays everywhere except during hunts. Fixed a cheese-pull sound playing when you start the game.</li>
-        <li><b>The Mines are now real caves:</b> pitch dark, rough rock walls and hanging stalactites. You see with a flashlight, and the Miner Helmet makes it stronger. Gold, Crystal and Void Gem grow as glowing crystal clusters that explode into shards when you break them.</li>
-        <li>Something else might be in the halls with you. You probably won't see it.</li></ul></article>
-      <article><h3>Token, Media &amp; chat update</h3><time datetime="2026-11-28">November 28, 2026</time><ul>
-        <li><b>🪙 Gorilla Token:</b> every ore you mine has a 0.5% chance to drop one. A token unlocks everything (picks, bags, hats, items, monsters, skins, abilities and emotes). Only 3 can ever be found, and finders get a 🪙 next to their name.</li>
-        <li><b>🎥 Media:</b> the owner can make creators Media. Media get a badge, the Media Cap and Streamer Headset, the Subscribe and Hype emotes, LIVE alerts with a link to their channel, a "next stream" time, and custom games anyone can join. Media get no admin powers.</li>
-        <li><b>👑 Owner badge</b> that nobody can fake.</li>
-        <li><b>Text chat:</b> press Enter or T, or tap 💬 CHAT. Links and swear words are blocked.</li>
-        <li><b>Voice chat:</b> tap 🎤 VOICE. You hear players near you, and it gets louder the closer they are. It's off until you turn it on, and only works on this website.</li>
-        <li><b>Media board</b> in the lobby.</li></ul></article>
-      <article><h3>Servers update</h3><time datetime="2026-11-27">November 27, 2026</time><ul>
-        <li><b>Public server:</b> everyone joins the same server automatically. A round starts by itself once 2 players are in the lobby, after a map vote.</li>
-        <li><b>Real online hunts:</b> one player is the monster and can grab and rip apart the other players. Bots fill the empty spots.</li>
-        <li><b>Players replace bots:</b> if you walk into the lobby during a round, you take over a living bot's place.</li>
-        <li><b>Private servers:</b> make one and share its 4-letter code. The host gets bots and the HUNT CONTROL board (bots, mode, skill, round length).</li>
-        <li><b>Spectate:</b> watch a round from the lobby, or after you die. Click to switch who you're watching.</li>
-        <li><b>Emotes:</b> 10 emotes to buy and try in the Mall: Wave, Chest Beat, Dance, Flex, Laugh, Sit, Spin, Flop, Bow, Point &amp; Laugh. Press B, or the EMOTE button on a phone.</li>
-        <li>The setup board is gone from the public lobby. There's just the vote now.</li>
-        <li>New, bloodier thumbnail.</li></ul></article>
-      <article><h3>Online lobby &amp; website</h3><time datetime="2026-11-27">November 27, 2026</time><ul>
-        <li>The game got its own website with Play and Download buttons.</li>
-        <li>See other players in the Lobby, Mall, Monster Den, Mines and Training Ground, with their names, hats and monsters.</li></ul></article>
-      <article><h3>Gore &amp; abilities update</h3><time datetime="2026-11-26">November 2026</time><ul>
-        <li>Two new monsters: Meathook and The Butcher. Monster skins, including Golden and Toy.</li>
-        <li>30 gorilla abilities, with 2 equipped at once, bought in the Mines.</li>
-        <li>Cheese Nugget Mode: cheese instead of blood, dino nuggets and a nugget T-Rex.</li>
-        <li>More blood and gibs. The cheese-pull sound plays when you rip an arm off.</li></ul></article>
-      <article><h3>Launch</h3><time datetime="2026-11">November 2026</time><ul>
-        <li>Hunt and Infection modes, 4 maps, bots, the Mines, the Mall, the Monster Den and the Training Ground.</li></ul></article>
-    </div>
+    <p class="vote">Is it a <b class="w">W</b> or an <b class="l">L</b>? Vote on every update in our Discord. <a href="https://discord.gg/cDUvWbwFdx" target="_blank" rel="noopener">Join the Discord →</a></p>
+    <div class="log" id="log"><p>Loading updates…</p></div>
   </section>
 
-  <section class="grid2" id="media">
+  <section class="zone lobbyz"><div class="ztag">📍 LOBBY</div><div class="grid2" id="media">
     <div class="card" style="border-color:#ff4f7a">
       <h3 style="color:#ff7a9a">🎥 Become Media</h3>
       <p style="margin:0 0 10px">Make Gorilla Hunt videos or streams? Media get a badge, exclusive cosmetics and emotes, LIVE alerts in the game, and custom games.</p>
@@ -255,15 +223,15 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
         <li>If you break the rules, you can lose Media, items or access.</li>
       </ol>
     </div>
-  </section>
-  <section class="grid2" id="controls">
+  </div></section>
+  <section class="zone lobbyz"><div class="ztag">📍 TRAINING GROUND</div><div class="grid2" id="controls">
     <div class="card">
       <h3>PC controls</h3>
       <ul>
         <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · mouse look · <kbd>Shift</kbd> run</li>
         <li><kbd>Click</kbd> swing · hold and move the mouse to swing your arm yourself</li>
         <li><kbd>Space</kbd> jump · hold at a wall to climb · tap mid-air at a wall to bounce</li>
-        <li><kbd>E</kbd> use · <kbd>G</kbd> item · <kbd>Q</kbd> monster power · <kbd>1</kbd><kbd>2</kbd> abilities</li>
+        <li><kbd>E</kbd> use · <kbd>G</kbd> item · <kbd>Q</kbd> monster power</li>
         <li><kbd>Enter</kbd>/<kbd>T</kbd> chat · <kbd>N</kbd> voice · <kbd>B</kbd> emotes · <kbd>H</kbd> hide HUD</li>
         <li>Video camera (turn it on in Settings): <kbd>C</kbd> place · <kbd>V</kbd> switch view</li>
         <li>Spectating: <kbd>Click</kbd> next player · <kbd>L</kbd> leave</li>
@@ -277,13 +245,16 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
         <li>Red ARM stick: tap to swing, drag to move your arm.</li>
         <li>Walk into walls to climb (Phone Help, on by default).</li>
         <li>💬 CHAT and 🎤 VOICE buttons on the left. EMOTE button for emotes. When spectating, tap to switch player.</li>
-        <li>The <b>?</b> button in the game shows everything.</li>
       </ul>
     </div>
-  </section>
+  </div></section>
 
   <footer>Gorilla Hunt · free · contains cartoon blood and gore (turn on Cheese Nugget Mode in Settings for cheese instead). Your progress is saved in the browser you play in. Online play connects players directly to each other.</footer>
 </main>
+<script>
+(()=>{const log=document.getElementById('log');const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  fetch('updates.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{log.innerHTML=d.updates.slice().reverse().map((u,i)=>`<article id="u-${esc(u.id)}" class="${i===0?'new':''}"><img class="ban" src="banners/${esc(u.id)}.jpg" alt="" loading="lazy" width="1200" height="600"><div class="lt"><h3>${esc(u.title)}${i===0?' <span class="tag">NEW</span>':''}</h3><time>${new Date(u.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</time><ul>${u.items.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div></article>`).join('')}).catch(()=>{log.innerHTML='<p>Could not load the update log.</p>'})})();
+</script>
 <script>
 (()=>{const end=new Date(2026,11,1,0,0,0).getTime();const $=id=>document.getElementById(id);
   const tick=()=>{let d=Math.max(0,end-Date.now());if(d===0){$('count').innerHTML='<div><b>OUT NOW</b><small>UPDATE GAME</small></div>';return}
@@ -291,10 +262,13 @@ footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px so
     $('cd').textContent=D;$('ch').textContent=String(H).padStart(2,'0');$('cm').textContent=String(M).padStart(2,'0');$('cs').textContent=String(S).padStart(2,'0');setTimeout(tick,1000)};tick()})();
 </script>
 <script>
-(()=>{const imgs=[...document.querySelectorAll('#slides img')],dots=document.getElementById('dots');let i=0,t;
-  imgs.forEach((im,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show picture '+(k+1));b.onclick=()=>{show(k);restart()};dots.appendChild(b)});
-  const show=k=>{i=k;imgs.forEach((im,j)=>im.classList.toggle('on',j===k));[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===k))};
-  const restart=()=>{clearInterval(t);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)t=setInterval(()=>show((i+1)%imgs.length),4500)};show(0);restart()})();
+(()=>{const car=document.getElementById('car'),dots=document.getElementById('dots'),n=car.children.length;let t,idle=0;
+  for(let k=0;k<n;k++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Banner '+(k+1));b.onclick=()=>{go(k);idle=Date.now()};dots.appendChild(b)}
+  const cur=()=>Math.round(car.scrollLeft/car.clientWidth),go=k=>car.scrollTo({left:((k+n)%n)*car.clientWidth,behavior:'smooth'});
+  const mark=()=>{const c=cur();[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===c))};car.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(mark,60)},{passive:true});mark();
+  document.getElementById('cprev').onclick=()=>{go(cur()-1);idle=Date.now()};document.getElementById('cnext').onclick=()=>{go(cur()+1);idle=Date.now()};
+  ['pointerdown','wheel','touchstart'].forEach(e=>car.addEventListener(e,()=>idle=Date.now(),{passive:true}));
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(Date.now()-idle>8000&&!document.hidden)go(cur()+1)},5000)})();
 </script>
 </body>
 </html>
