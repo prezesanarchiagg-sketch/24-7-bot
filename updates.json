@@ -78,6 +78,16 @@
         "The gorilla abilities are gone.",
         "No more skitter monsters biting you in the Mines."
       ]
+    },
+    {
+      "id": "style",
+      "date": "2026-11-28",
+      "title": "Style & badges update",
+      "items": [
+        "Color Studio in the Mall: 20 fur colours to buy. Solid, metallic (gold, chrome...), neon glow and animated chroma (rainbow, fire, ice, void, galaxy).",
+        "New Skin Showroom in the Monster Den: every skin of a monster side by side, right as you walk in.",
+        "23 badges to collect (press the BADGES button or K), including 8 secret ones."
+      ]
     }
   ],
   "event": {
