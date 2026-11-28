@@ -51,6 +51,9 @@ const DISCORD_RULES = [
 
 // What the server should look like. `lock` = only staff can post.
 const LAYOUT = [
+  { category: '🚪 START HERE', channels: [
+    { name: '🔓-start-here', topic: 'Press ✅ on the message below to unlock the server.', gate: true, key: 'gate' },
+  ]},
   { category: '📢 INFO', channels: [
     { name: '👋-welcome', topic: 'Start here.', lock: true, key: 'welcome' },
     { name: '📜-rules', topic: 'Read these before you play.', lock: true, key: 'rules' },
@@ -120,11 +123,18 @@ for (const group of LAYOUT) {
     const type = c.voice ? ChannelType.GuildVoice : ChannelType.GuildText;
     const lowered = c.name.toLowerCase();
     let chan = byName(c.voice ? c.name : lowered, type);
-    const overwrites = [{ id: me.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ReadMessageHistory] }];
-    if (c.lock) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.SendMessages, PermissionFlagsBits.CreatePublicThreads] });
-    if (c.mediaPost) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.SendMessages] }, { id: roles.media.id, allow: [PermissionFlagsBits.SendMessages] });
-    if (c.staffOnly) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] });
-    if (c.mediaOnly) overwrites.push({ id: everyone.id, deny: [PermissionFlagsBits.ViewChannel] }, { id: roles.media.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] });
+    // one entry per role/member: merge allow and deny lists
+    const ow = new Map();
+    const put = (id, allow = [], deny = []) => { const o = ow.get(id) || { id, allow: [], deny: [] }; o.allow.push(...allow); o.deny.push(...deny); ow.set(id, o); };
+    put(me.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions]);
+    if (c.lock) put(everyone.id, [], [PermissionFlagsBits.SendMessages, PermissionFlagsBits.CreatePublicThreads]);
+    if (c.mediaPost) { put(everyone.id, [], [PermissionFlagsBits.SendMessages]); put(roles.media.id, [PermissionFlagsBits.SendMessages]); }
+    if (c.staffOnly) put(everyone.id, [], [PermissionFlagsBits.ViewChannel]);
+    if (c.mediaOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); put(roles.media.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages]); }
+    // the gate: until you press ✅ in #start-here you only see that one channel
+    if (c.gate) put(everyone.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions], [PermissionFlagsBits.SendMessages]);
+    else if (!c.staffOnly && !c.mediaOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); put(roles.player.id, [PermissionFlagsBits.ViewChannel]); }
+    const overwrites = [...ow.values()];
     if (!chan) {
       chan = await guild.channels.create({ name: c.name, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' });
       console.log('created', c.name);
@@ -201,6 +211,12 @@ await upsert(ch.tiktok, 'tiktok', new EmbedBuilder().setColor(0xfe2c55)
 await upsert(ch.approvals, 'approvals', new EmbedBuilder().setColor(0x2b2618)
   .setTitle('🛡 Admin approvals')
   .setDescription('The bot posts every TikTok screenshot from ' + ch.tiktok + ' here.\nCheck it shows the account **follows Gorilla Hunt**, then react **✅** to approve (2000 gold, fur, cap, badge, role) or **❌** to deny. Only admins count.'));
+
+const gateMsg = await upsert(ch.gate, 'gate', new EmbedBuilder().setColor(MUSTARD)
+  .setTitle('🦍 Welcome to the Gorilla Hunt Discord!')
+  .setDescription('To see the rest of the server, press the **✅** reaction under this message.\n\nBy pressing it you agree to follow the rules (you can read them once you\'re in).\nThe bot unlocks every channel for you within about 20 seconds.')
+  .setImage(THUMB));
+if (!gateMsg.reactions.cache.get('✅')?.me) await gateMsg.react('✅').catch(() => {});
 
 // ---- take back posts the owner asked to remove ----
 for (const id of data.retracted || []) {

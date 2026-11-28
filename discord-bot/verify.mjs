@@ -32,11 +32,12 @@ async function api(method, p, body) {
 const bot = await api('GET', '/users/@me');
 const gid = process.env.GUILD_ID || (await api('GET', '/users/@me/guilds'))[0]?.id;
 if (!gid) { console.log('The bot is not in a server.'); process.exit(0); }
-let tt = {}, roleList = [];
+let tt = {}, gate = {}, roleList = [], gateMsgId = null;
 const guildInfo = await api('GET', `/guilds/${gid}`);
 const find = async () => {
   const chans = await api('GET', `/guilds/${gid}/channels`);
   const roles = await api('GET', `/guilds/${gid}/roles`);
+  gate = { chan: chans.find(c => c.name === '🔓-start-here'), role: roles.find(r => r.name === '🦍 Player') };
   tt = { chan: chans.find(c => c.name === '📱-tiktok-proof'), admin: chans.find(c => c.name === '🛡-admin-approvals'), role: roles.find(r => r.name === '📱 TikTok Fan') };
   roleList = roles;
   return { chan: chans.find(c => c.name === '✅-verify'), role: roles.find(r => r.name === '✅ Verified') };
@@ -177,11 +178,32 @@ async function tiktokTick() {
   if (changed) save();
 }
 
+// ---- the gate: ✅ under the pinned message in #start-here gives the Player role, which unlocks the server ----
+async function gateTick() {
+  if (!gate.chan || !gate.role) return;
+  if (!gateMsgId) {
+    const msgs = await api('GET', `/channels/${gate.chan.id}/messages?limit=20`);
+    const m = msgs.find(x => x.author.id === bot.id && x.embeds?.[0]?.footer?.text === 'Gorilla Hunt · gate');
+    if (!m) return;
+    gateMsgId = m.id;
+  }
+  const e = encodeURIComponent('✅');
+  const users = await api('GET', `/channels/${gate.chan.id}/messages/${gateMsgId}/reactions/${e}?limit=100`);
+  for (const u of users) {
+    if (u.id === bot.id || u.bot) continue;
+    await api('PUT', `/guilds/${gid}/members/${u.id}/roles/${gate.role.id}`).catch(err => console.log('gate role:', err.message));
+    // take the reaction away again so the list only holds people still waiting
+    await api('DELETE', `/channels/${gate.chan.id}/messages/${gateMsgId}/reactions/${e}/${u.id}`).catch(() => {});
+    console.log('let in', u.id);
+  }
+}
+
 if (!existsSync(LIST)) save();
 while (Date.now() - start < RUN_MS) {
   try { await tick(); } catch (e) { console.log('tick:', e.message); try { ({ chan, role } = await find()); } catch {} }
+  try { await gateTick(); } catch (e) { console.log('gate:', e.message); gateMsgId = null; }
   try { await tiktokTick(); } catch (e) { console.log('tiktok:', e.message); try { ({ chan, role } = await find()); } catch {} }
-  await sleep(20e3);
+  await sleep(gate.chan ? 8e3 : 20e3);
 }
 // hand over to the next run so verification keeps working
 const gh = process.env.GITHUB_TOKEN, repo = process.env.GITHUB_REPOSITORY, ref = process.env.REF;

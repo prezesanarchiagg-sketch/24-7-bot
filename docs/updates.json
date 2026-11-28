@@ -142,6 +142,17 @@
     "Follow Gorilla Hunt on TikTok, then post a screenshot with your game code in #📱-tiktok-proof on the Discord. An admin approves it.",
     "Rewards: the TikTok Glitch fur (it flickers black, cyan and pink like a hacker glitch), the TikTok Glitch Cap, the 📱 TikTok Fan badge and role, and 2000 gold."
    ]
+  },
+  {
+   "id": "wardrobe",
+   "date": "2026-11-28",
+   "title": "Lantern caves, Wardrobe & the CritP Plush",
+   "items": [
+    "The Mines got a makeover: blocky stone and ore blocks, lanterns hanging and standing everywhere that really light up the tunnels (no flashlight needed), and almost twice as many ores.",
+    "New WARDROBE room (door on the back wall of the lobby, next to the Mall). Your gorilla stands in the middle. Change hats, fur colour and styles, held item and pickaxe, and save up to 4 outfits.",
+    "The CritP Plush: a rare drop from any ore. Hold it and press G (ITEM on phone) to hug it for gold, XP, speed, double ore or luck. Every plush you find sits on the shelf in the Wardrobe.",
+    "Fixed: when you climbed up high, the camera could poke through the ceiling. That can't happen on any map now."
+   ]
   }
  ],
  "event": {
