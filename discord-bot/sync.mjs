@@ -169,5 +169,21 @@ if (ev && new Date(ev.end) > new Date()) {
     .setDescription(`${ev.description}\n\n🕛 <t:${Math.floor(new Date(ev.start) / 1000)}:F> (<t:${Math.floor(new Date(ev.start) / 1000)}:R>)\n🔔 Press **Interested** on the event so Discord reminds you.\n${se.url}`));
 }
 
+// ---- optional cleanup of channels that are not part of the layout (see cleanup.json) ----
+let cleanup = { mode: 'off' };
+try { cleanup = JSON.parse(readFileSync(path.join(here, 'cleanup.json'), 'utf8')); } catch {}
+if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
+  const keepNames = new Set(LAYOUT.flatMap(g => [g.category, ...g.channels.map(c => c.voice ? c.name : c.name.toLowerCase())]));
+  const keepIds = new Set((cleanup.keep || []).map(String));
+  const now = await guild.channels.fetch();
+  const old = [...now.values()].filter(c => c && !keepNames.has(c.name) && !keepIds.has(c.id) && c.id !== guild.rulesChannelId && c.id !== guild.publicUpdatesChannelId);
+  // delete channels before their (now empty) categories
+  old.sort((a, b) => (a.type === ChannelType.GuildCategory) - (b.type === ChannelType.GuildCategory));
+  for (const c of old) {
+    if (cleanup.mode === 'list') { console.log('OLD:', c.type === ChannelType.GuildCategory ? '[category]' : '#', c.name, c.id); continue; }
+    try { await c.delete('Gorilla Hunt cleanup (asked by the owner)'); console.log('deleted', c.name); } catch (e) { console.log('could not delete', c.name, '-', e.message); }
+  }
+  if (!old.length) console.log('No old channels.');
+}
 console.log('Done.');
 await client.destroy();
