@@ -904,9 +904,26 @@ const BLOOD=0x8a0d0d;const bloodDrop=new THREE.MeshLambertMaterial({color:0x6e06
 function burst(x,y,z,color,n,power,glow,up){for(let i=0;i<n;i++){if(chunks.length>320){const o=chunks.shift();world.remove(o.m)}const isB=color===BLOOD;const s=isB?rand(.025,.07):rand(.04,.14);const m=mesh(isB?G.sphereLo:G.box,glow?basic(color):isB?bloodDrop:lam(color),s,s*(isB?rand(1,1.8):1),s,x+rand(-.15,.15),y+rand(-.15,.15),z+rand(-.15,.15));world.add(m);const a=rand(0,6.28),sp=rand(.6,power);
   chunks.push({m,vx:Math.cos(a)*sp,vy:up?rand(4,8):rand(1.5,5),vz:Math.sin(a)*sp,life:rand(.6,1.6),splat:color===BLOOD})}}
 let _splat=null;function splatMat(){if(!_splat)_splat=new THREE.MeshLambertMaterial({color:BLOOD,map:getTex('splat'),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});return _splat}
-function addSplat(x,z,size,y){const m=new THREE.Mesh(G.plane,splatMat());m.scale.set(size,size,1);m.rotation.x=-Math.PI/2;m.rotation.z=rand(0,6);m.position.set(x,(y||0)+.012+(decals.length%30)*.0006,z);world.add(m);decals.push(m);if(decals.length>180)world.remove(decals.shift())}
-function addWallSplat(x,y,z,nx,nz,size){const m=new THREE.Mesh(G.plane,splatMat());m.scale.set(size,size*rand(1,1.6),1);m.position.set(x+nx*.012,clamp(y,.1,H-.1),z+nz*.012);m.rotation.y=Math.atan2(nx,nz);m.rotateZ(rand(-.3,.3));world.add(m);decals.push(m);if(decals.length>220)world.remove(decals.shift())}
+function addSplat(x,z,size,y){const m=new THREE.Mesh(G.plane,splatMat());m.scale.set(size,size,1);m.rotation.x=-Math.PI/2;m.rotation.z=rand(0,6);m.position.set(x,(y||0)+.012+(decals.length%30)*.0006,z);world.add(m);decals.push(m);if(decals.length>340)world.remove(decals.shift())}
+function addWallSplat(x,y,z,nx,nz,size){const m=new THREE.Mesh(G.plane,splatMat());m.scale.set(size,size*rand(1,1.6),1);m.position.set(x+nx*.012,clamp(y,.1,H-.1),z+nz*.012);m.rotation.y=Math.atan2(nx,nz);m.rotateZ(rand(-.3,.3));world.add(m);decals.push(m);if(decals.length>400)world.remove(decals.shift())}
 let pools=[];
+// a long drag mark / smear on the floor
+function addSmear(x,z,len,ang,w){const m=new THREE.Mesh(G.plane,splatMat());m.scale.set(w||.45,len,1);m.rotation.x=-Math.PI/2;m.rotation.z=ang;m.position.set(x,.013+(decals.length%30)*.0006,z);world.add(m);decals.push(m);if(decals.length>340)world.remove(decals.shift())}
+// paint the walls close to a kill
+function wallSpray(x,z,y,n){let done=0;for(const b of walls){if(done>=n)break;const px=clamp(x,b.x0,b.x1),pz=clamp(z,b.z0,b.z1),d=Math.hypot(px-x,pz-z);if(d>3.2||d<.01)continue;
+  const nx=(x-px)/d,nz=(z-pz)/d;for(let k=0;k<2&&done<n;k++,done++){const t=rand(-.9,.9);addWallSplat(px+(Math.abs(nz)>.5?t:0)+nx*.001,rand(.2,(y||1.2)+1.4),pz+(Math.abs(nx)>.5?t:0)+nz*.001,nx,nz,rand(.5,1.5)*(1.3-d/4))}}}
+// monsters get bloodier with every kill: dripping red on the face, chest and hands
+function bloodyMon(mon){if(!mon||!mon.mdl)return;mon.gore=(mon.gore||0)+1;mon.bloodyFeet=16;if(mon.gore>5)return;const col=SET.nugget?0xffb800:0x6a0606;
+  for(let i=0;i<6;i++){const b=noOL(mesh(G.sphereLo,toon(col),rand(.08,.17),rand(.05,.12),rand(.04,.08),rand(-.45,.45),rand(.9,1.9),rand(.2,.45)));mon.mdl.g.add(b);
+    if(Math.random()<.6){const d=noOL(mesh(G.cyl,toon(col),.025,rand(.15,.35),.025,b.position.x,b.position.y-.15,b.position.z+.02));mon.mdl.g.add(d)}}}
+// bloody footprints after a kill, and a drip trail behind anyone who lost an arm
+const goreLast=new WeakMap();
+function updateGoreTrails(dt){if(mode!=='hunt'&&mode!=='training')return;for(const a of[player,...actors]){if(a.role==='dead'||a.role==='caught')continue;
+  const feet=(a.bloodyFeet||0)>0,drip=a.role==='survivor'&&((a.isPlayer?(player.armsLost||0):(2-(a.arms==null?2:a.arms)))>0||(a.bleed||0)>0);if(feet)a.bloodyFeet-=dt;if(!feet&&!drip)continue;
+  const l=goreLast.get(a);if(!l){goreLast.set(a,{x:a.x,z:a.z,s:1});continue}const d=Math.hypot(a.x-l.x,a.z-l.z);
+  if(feet&&d>.6&&(a.y||0)<.2){const ang=Math.atan2(a.x-l.x,a.z-l.z),side=l.s*.18;addSmear(a.x+Math.cos(ang)*side,a.z-Math.sin(ang)*side,.32,-ang,.16);l.s=-l.s;l.x=a.x;l.z=a.z}
+  else if(drip&&d>.75){addSplat(a.x+rand(-.15,.15),a.z+rand(-.15,.15),rand(.12,.26),a.y||0);if(Math.random()<.4)burst(a.x,1.1+(a.y||0),a.z,BLOOD,2,1);l.x=a.x;l.z=a.z}
+  else if(d>3){l.x=a.x;l.z=a.z}}}
 function bloodPool(x,z,size){const m=new THREE.Mesh(G.plane,splatMat());m.rotation.x=-Math.PI/2;m.rotation.z=rand(0,6);m.position.set(x,.014+(decals.length%30)*.0006,z);m.scale.set(.1,.1,1);world.add(m);decals.push(m);pools.push({m,t:0,size})}
 const sbC=$('screenBlood');let sbT=null;
 function screenBlood(amount){return;const c=sbC,w=c.width=innerWidth/2|0,h=c.height=innerHeight/2|0,g=c.getContext('2d');g.clearRect(0,0,w,h);
@@ -1303,8 +1320,8 @@ function huntDef(map,seed){
         if(r<crateP){s.used=true;addCrates(s.x,s.z,1+((R()*3)|0))}else if(t==='office'&&r<.55){s.used=true;addDesk(s.x,s.z,rpick([0,Math.PI/2]))}
         else if(t==='frost'&&r<.45){s.used=true;addBlock(s.x,s.z,1.4,1.4,rr(1,2.6),0xcfe3ee)}else if(t==='yellow'&&r<.35){s.used=true;addBlock(s.x,s.z,1.2,.6,.9,0x6b4423)}
         else if(style==='open'&&r<.5){s.used=true;addBlock(s.x,s.z,rr(1,2.2),rr(.5,1),rr(.8,1.3),0x5a4a3a)}}
-      for(let i=0;i<60;i++)addSplat(rr(1,W-1),rr(1,W-1),rr(.5,2.2));
-      for(let i=0;i<45&&walls.length;i++){const b=rpick(walls);const y=rr(.2,Math.min(3.2,H-.6));if(b.x1-b.x0>b.z1-b.z0){const x=rr(b.x0+.3,b.x1-.3);addWallSplat(x,y,R()<.5?b.z0:b.z1,0,b.z0<1?1:R()<.5?-1:1,rr(.5,1.6))}else{const z=rr(b.z0+.3,b.z1-.3);addWallSplat(R()<.5?b.x0:b.x1,y,z,R()<.5?-1:1,0,rr(.5,1.6))}}
+      for(let i=0;i<120;i++)addSplat(rr(1,W-1),rr(1,W-1),rr(.5,2.4));for(let i=0;i<10;i++)addSmear(rr(2,W-2),rr(2,W-2),rr(2,5),rr(0,6.3),rr(.35,.6));
+      for(let i=0;i<90&&walls.length;i++){const b=rpick(walls);const y=rr(.2,Math.min(3.2,H-.6));if(b.x1-b.x0>b.z1-b.z0){const x=rr(b.x0+.3,b.x1-.3);addWallSplat(x,y,R()<.5?b.z0:b.z1,0,b.z0<1?1:R()<.5?-1:1,rr(.5,1.6))}else{const z=rr(b.z0+.3,b.z1-.3);addWallSplat(R()<.5?b.x0:b.x1,y,z,R()<.5?-1:1,0,rr(.5,1.6))}}
       const plat=style==='open'||H>5?6:3;for(let n=0;n<plat;n++){const cx=1+((R()*(M-2))|0),cy=1+((R()*(M-2))|0);if(inC(cx,cy))continue;const bx=centerOf(cx)+Math.min(2.2,C/2-1.2),bz=centerOf(cy)-.8;addBlock(bx,bz,1.6,1.6,Math.min(2.4,H-1.6),0x6b5a3a);addStairs(bx-.8,bz,'x-',8,1.4)}
       if(t==='pipes')addPipes();
       bigRoom();
@@ -1369,7 +1386,7 @@ function updateStrands(dt){for(let i=strands.length-1;i>=0;i--){const st=strands
     if(st.t>.9||d>3.2){world.remove(st.m);if(st.a.parent)st.a.parent.remove(st.a);strands.splice(i,1);burst(_p1.x,_p1.y,_p1.z,BLOOD,6,2)}}
   if(slowmo>0){slowmo-=dt;if(slowmo<=0)renderer.domElement.style.filter=''}}
 function detach(obj,v,bleed){world.attach(obj);limbs.push({obj,vx:rand(-3,3),vy:rand(3,6),vz:rand(-3,3),sx:rand(-8,8),sz:rand(-8,8),bleed:bleed||.8})}
-function ripArm(victim,mon){netFx('rip',victim,mon);if(mon&&mon.isPlayer)stat('arms',1,25,'arms');burst(victim.x,1.3,victim.z,BLOOD,40,6);gibs(victim.x,1.3,victim.z,3);
+function ripArm(victim,mon){netFx('rip',victim,mon);if(mon&&mon.isPlayer)stat('arms',1,25,'arms');burst(victim.x,1.3,victim.z,BLOOD,70,7);gibs(victim.x,1.3,victim.z,5);wallSpray(victim.x,victim.z,victim.y||0,3);for(let i=0;i<3;i++)addSplat(victim.x+rand(-1,1),victim.z+rand(-1,1),rand(.4,.9));if(mon&&Math.random()<.5)bloodyMon(mon);
   const v=Math.max(.5,victim.isPlayer||(mon&&mon.isPlayer)?1:vol(victim.x,victim.z));sfx.cheese(v);
   if(!victim.isPlayer){const p=victim.mdl.parts;const side=p.L?'L':p.R?'R':null;if(side){const a=p[side];p[side]=null;detach(a,v);cheesePull(victim,a,Math.hypot(victim.x-player.x,victim.z-player.z)<4);const lb=limbs[limbs.length-1];if(lb){lb.vx*=.35;lb.vz*=.35;lb.vy*=.6}victim.mdl.body.add(mesh(G.sphereLo,toon(0x7a0a0a),.17,.17,.17,side==='L'?-.56:.56,1.28,.16));victim.bleed=6}burst(victim.x,1.3,victim.z,BLOOD,14,4)}
   else{player.armsLost=(player.armsLost||0)+1;$('blood').style.opacity=.4;if(view){const s=player.armsLost===1?view.L:view.R;s.a.visible=false}burst(player.x,1.3,player.z,BLOOD,14,4)}
@@ -1405,8 +1422,9 @@ function finish(mon,victim,how){
   if(mon.holding===victim)mon.holding=null;victim.grabbedBy=null;const v=victim.isPlayer||mon.isPlayer?1:vol(victim.x,victim.z);sfx.kill(v);
   if(how==='head')biteHead(victim);
   // blood everywhere: a big spray that paints walls, a spreading pool, a trail of spurts
-  burst(victim.x,1.1,victim.z,BLOOD,110,9);burst(victim.x,1.4,victim.z,BLOOD,45,3,false,true);bloodPool(victim.x,victim.z,rand(3,4.2));bloodPool(victim.x+rand(-1,1),victim.z+rand(-1,1),rand(1.4,2.2));gibs(victim.x,1.1,victim.z,how==='saw'?16:12);
-  for(let i=0;i<7;i++)addSplat(victim.x+rand(-1.6,1.6),victim.z+rand(-1.6,1.6),rand(.6,1.5));
+  burst(victim.x,1.1,victim.z,BLOOD,160,10);burst(victim.x,1.4,victim.z,BLOOD,70,3.5,false,true);bloodPool(victim.x,victim.z,rand(3.4,4.8));bloodPool(victim.x+rand(-1,1),victim.z+rand(-1,1),rand(1.6,2.6));bloodPool(victim.x+rand(-1.6,1.6),victim.z+rand(-1.6,1.6),rand(1,1.8));gibs(victim.x,1.1,victim.z,how==='saw'?22:16);
+  wallSpray(victim.x,victim.z,victim.y||0,8);bloodyMon(mon);for(let k=0;k<3;k++)addSmear(victim.x+rand(-.6,.6),victim.z+rand(-.6,.6),rand(1,2.4),rand(0,6.3),rand(.3,.55));
+  for(let i=0;i<12;i++)addSplat(victim.x+rand(-1.6,1.6),victim.z+rand(-1.6,1.6),rand(.6,1.5));
   let spurts=0;const sx=victim.x,sz=victim.z,spurt=setInterval(()=>{if(++spurts>14||!world){clearInterval(spurt);return}burst(sx,.6,sz,BLOOD,12,5,false,true)},160);
   const pd=Math.hypot(victim.x-player.x,victim.z-player.z);if(victim.isPlayer||pd<3.5)screenBlood(victim.isPlayer?26:Math.round(18-pd*4));
   if(!victim.isPlayer){victim.crushed=how==='crush';victim.deadT=0;victim.y=0}
@@ -1964,8 +1982,8 @@ function netHitSfx(mon){if(!mon.isPlayer)return;const w=weaponOf(mon);if(w==='ch
 function netFx(t,victim,mon,how){if(mode!=='hunt'||!net.room||!hunt.rid)return;if(!(victim.isPlayer||(victim.bi!=null&&!victim.puppet)))return;
   emit('ev',{k:'fx',rid:hunt.rid,t,x:+victim.x.toFixed(2),z:+victim.z.toFixed(2),how:how||'',by:actorId(mon),bn:mon?(mon.isPlayer?dispName():mon.name||''):'',vn:victim.isPlayer?dispName():victim.name||''})}
 function playFx(d){const x=num(d.x,0),z=num(d.z,0);const v=clamp(1-Math.hypot(x-player.x,z-player.z)/30,.1,1);const mine=d.by==='p:'+netMe();
-  if(d.t==='rip'){burst(x,1.3,z,BLOOD,40,6);gibs(x,1.3,z,3);if(mine){sfx.cheese(1);stat('arms',1,25,'arms')}else sfx.squish(v)}
-  else if(d.t==='kill'){sfx.kill(v);burst(x,1.1,z,BLOOD,110,9);bloodPool(x,z,rand(3,4.2));gibs(x,1.1,z,12);for(let i=0;i<6;i++)addSplat(x+rand(-1.6,1.6),z+rand(-1.6,1.6),rand(.6,1.5));
+  if(d.t==='rip'){burst(x,1.3,z,BLOOD,70,7);wallSpray(x,z,0,3);gibs(x,1.3,z,3);if(mine){sfx.cheese(1);stat('arms',1,25,'arms')}else sfx.squish(v)}
+  else if(d.t==='kill'){sfx.kill(v);burst(x,1.1,z,BLOOD,160,10);bloodPool(x,z,rand(3.4,4.8));bloodPool(x+rand(-1,1),z+rand(-1,1),rand(1.6,2.6));gibs(x,1.1,z,16);wallSpray(x,z,0,8);for(let k=0;k<3;k++)addSmear(x+rand(-.6,.6),z+rand(-.6,.6),rand(1,2.4),rand(0,6.3),rand(.3,.55));{const mo=actorById(String(d.by||''));if(mo&&mo!==player)bloodyMon(mo)}for(let i=0;i<10;i++)addSplat(x+rand(-1.6,1.6),z+rand(-1.6,1.6),rand(.6,1.5));
     toast(`${safeStr(d.bn,16)||'The monster'} killed ${safeStr(d.vn,16)||'someone'}`,'bad');if(mine){gainGold(15,'KILL');gainXp(20)}}}
 function applyHit(d){if(!hunt.on||hunt.release>0)return;const mon=actorById(String(d.by||''));if(!mon||mon===player||mon.role!=='monster')return;
   let victim=null;if(d.b!=null){if(!hunt.host)return;victim=actors.find(a=>a.bi===d.b&&!a.puppet)}else victim=player;
@@ -2967,11 +2985,11 @@ function loop(now){
   if(mirror&&mirror.userData.m){mirror.userData.m.anim(el,0);mirror.rotation.y=Math.atan2(player.x-mirror.position.x,player.z-mirror.position.z)}
   if(mode==='lobby'){if(mannequin&&mannequin.userData.m)mannequin.userData.m.anim(el,0);if(npc){npc.anim(el,0);npc.parts.head.rotation.y=Math.atan2(player.x-npc.g.position.x,player.z-npc.g.position.z)-npc.g.rotation.y;npc.parts.head.rotation.y=clamp(npc.parts.head.rotation.y,-.9,.9);npcT-=dt;if(npcT<=0){npcLine=(npcLine+1)%NPC_LINES.length;npcSay(NPC_LINES[npcLine])}}}
   hoverT-=dt;if(hoverT<=0){hoverT=.05;updateHover()}
-  updateItems(dt);updatePrompt();netTick(dt);hostTick(dt);updateScares(dt);updateLobbyFx(dt);updateGrinders(dt);updateValves(dt);updateChroma();updateLanterns(dt);updatePieces(dt);updateShowroom(dt);updateLobbyBots(dt);if((el*2|0)!==((el-dt)*2|0))badgeTick();updateChunks(dt);updateDust(dt,el);updateHud();
+  updateItems(dt);updatePrompt();netTick(dt);hostTick(dt);updateScares(dt);updateLobbyFx(dt);updateGrinders(dt);updateValves(dt);updateChroma();updateLanterns(dt);updatePieces(dt);updateGoreTrails(dt);updateShowroom(dt);updateLobbyBots(dt);if((el*2|0)!==((el-dt)*2|0))badgeTick();updateChunks(dt);updateDust(dt,el);updateHud();
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={loadVerified,socTab:t=>{socTab=t;redrawAll()},dis:()=>[player,...actors].filter(a=>a.role==='monster').map(a=>a.dis?a.dis.n:null),shiftInto,actorsAll:()=>actors,W:()=>W,WT:()=>WT,gens:()=>gens.map(g=>[g.x|0,g.z|0,g.done]),closeValve:i=>{const g=gens[i];GH.player.x=g.x+Math.sin(g.a)*1.1;GH.player.z=g.z+Math.cos(g.a)*1.1;GH.player.vx=GH.player.vz=0;GH.player.repair={gen:g,t:0}},chatLog:()=>[...document.querySelectorAll('#chatLog .msg')].map(m=>m.textContent),lbots:()=>[...lobbyBots.values()].map(b=>[b.sp.name,b.x.toFixed(1),b.z.toFixed(1)]),award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={lineup:(skin)=>{const out=[];const add=(m,x)=>{m.g.position.set(x,0,0);world.add(m.g);out.push(m)};add(makeGorilla({fur:0x5a3d2b,hat:'hat_none',item:'it_none'}),-7.5);MONSTERS.forEach((mm,i)=>add(makeMonster(mm.id,skin||'normal'),-5+i*2.6));GH._line=out;return out.length},lineAnim:t=>{for(const m of GH._line||[])m.anim(t,0,{})},loadVerified,socTab:t=>{socTab=t;redrawAll()},dis:()=>[player,...actors].filter(a=>a.role==='monster').map(a=>a.dis?a.dis.n:null),shiftInto,actorsAll:()=>actors,W:()=>W,WT:()=>WT,gens:()=>gens.map(g=>[g.x|0,g.z|0,g.done]),closeValve:i=>{const g=gens[i];GH.player.x=g.x+Math.sin(g.a)*1.1;GH.player.z=g.z+Math.cos(g.a)*1.1;GH.player.vx=GH.player.vz=0;GH.player.repair={gen:g,t:0}},chatLog:()=>[...document.querySelectorAll('#chatLog .msg')].map(m=>m.textContent),lbots:()=>[...lobbyBots.values()].map(b=>[b.sp.name,b.x.toFixed(1),b.z.toFixed(1)]),award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};
