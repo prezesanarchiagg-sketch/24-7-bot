@@ -8,7 +8,9 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '*/30 * * * *'
-concurrency: discord-verify
+concurrency:
+  group: discord-verify
+  cancel-in-progress: true
 permissions:
   contents: write
   actions: write
