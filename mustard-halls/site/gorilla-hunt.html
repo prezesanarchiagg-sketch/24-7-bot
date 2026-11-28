@@ -600,6 +600,7 @@ function emoteAnim(e,body,torso,parts){const t=e.t,k=Math.min(1,t*4),L=parts.L,R
     case 'em_bow':{const q=Math.min(1,t*2.5)*(t<2.8?1:Math.max(0,(3.6-t)/.8));body.rotation.x=.9*q;if(R){R.rotation.x=-.8*q;R.rotation.z=-.5*q}if(hd)hd.rotation.x=.3*q;break}
     case 'em_sub':{const q=(t%1.2)/1.2;if(R){R.rotation.x=-1.6*k;R.userData.fore.rotation.x=q<.5?-.2:-1.6}if(L){L.rotation.x=-2.6*k;L.rotation.z=-.3}body.position.y=Math.abs(S(t*5))*.05;if(hd)hd.rotation.y=S(t*3)*.15;break}
     case 'em_hype':body.position.y=Math.abs(S(t*8))*.35;if(L){L.rotation.x=-2.8*k;L.rotation.z=-(.3+S(t*16)*.3)}if(R){R.rotation.x=-2.8*k;R.rotation.z=.3+S(t*16)*.3}if(hd)hd.rotation.x=-.3;break;
+    case 'em_play':if(L){L.rotation.x=-1.25;L.rotation.z=.25;L.userData.fore.rotation.x=-.5+Math.sin(t*17)*.12}if(R){R.rotation.x=-1.25;R.rotation.z=-.25;R.userData.fore.rotation.x=-.5+Math.sin(t*23+1)*.15}body.rotation.x=.12;if(hd)hd.rotation.x=.15+Math.sin(t*3)*.04;break;
     case 'em_point':body.rotation.x=(-.2+S(t*24)*.05)*k;if(R){R.rotation.x=-1.55*k;R.rotation.z=.1}if(L){L.rotation.x=-.6*k;L.rotation.z=.5*k;L.userData.fore.rotation.x=-1.2*k}if(hd)hd.rotation.x=-.3*k;break}}
 
 /* ================= monster gorillas ================= */
@@ -1845,7 +1846,7 @@ function netTick(dt){if(!net.room)return;
       p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};
     const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl)}}
   updateVoice();net.tkT=(net.tkT||0)-dt;if(net.tkT<=0){net.tkT=2;refreshOwnerCert();for(const p of net.room.peers())if(!(p.isMe&&p.sameTab))mergeTokens((p.presence||{}).tk)}
-  net.cntT=(net.cntT||0)-dt;if(net.cntT<=0){net.cntT=.5;const n=onlineCount();const o=$('hOnline');const on=net.room.connected()&&n>0;o.hidden=!on;if(on)o.textContent=(net.kind==='public'?'● ':'🔒 '+net.code+' · ')+n+' ONLINE'}
+  net.cntT=(net.cntT||0)-dt;if(net.cntT<=0){net.cntT=.5;lobbyBotSocial();const n=onlineCount()+lbOnlineSlots(Date.now()).length;const o=$('hOnline');const on=net.room.connected()&&n>0;o.hidden=!on;if(on)o.textContent=(net.kind==='public'?'● ':'🔒 '+net.code+' · ')+n+' ONLINE'}
   if(mode==='hunt'){if(hunt.rid)syncProxies();return}
   const seen=new Set();
   for(const p of net.room.peers()){if(p.isMe&&p.sameTab)continue;const pr=p.presence||{};if(!pr.pl||pr.pl!==placeKey()||!Array.isArray(pr.p))continue;seen.add(p.peer);
@@ -1866,7 +1867,7 @@ function emoteBar(show){const b=$('emoteBar');if(show===undefined)show=b.hidden;
 // ---- lobby boards ----
 function drawServers(b,g){HEAD(b,'SERVERS',net.room?(net.kind==='public'?'public':'private · '+net.code):'offline','#7fb8ff');
   if(edit&&edit.label==='code'){T(b,30,122,0,'TYPE THE CODE: '+net.codeDraft+'_',34,'#ffffff');KEYS(b,30,160,964);return}
-  const n=onlineCount();
+  const n=onlineCount()+(net.kind==='public'?lbOnlineSlots(Date.now()).length:0);
   if(!net.room){T(b,30,130,0,'NO CONNECTION',40,'#ff7a66','left','d');T(b,30,182,0,'You can still play with bots on the HUNT CONTROL board.',20,'#bfb27a')}
   else if(net.kind==='public'){T(b,30,130,0,'PUBLIC SERVER',44,'#7dff8a','left','d');T(b,30,182,0,`${n} online · everyone shares this lobby`,22,'#f3ebb4')}
   else{T(b,30,130,0,'PRIVATE · '+net.code,44,'#ffd54a','left','d');T(b,30,182,0,`${n} here · friends join with code ${net.code}`,22,'#f3ebb4')}
@@ -1878,17 +1879,19 @@ function drawServers(b,g){HEAD(b,'SERVERS',net.room?(net.kind==='public'?'public
   net.events.filter(e=>e.until>Date.now()).slice(0,1).forEach(e=>BTN(b,30,566,964,64,`🎥 JOIN ${e.n.toUpperCase()}'S CUSTOM GAME · ${e.code}`,()=>joinServer('private',e.code),{on:true,color:'#ff7a9a',size:22}));
   T(b,30,b.ch-26,0,'🪙 '+tokensLine(),18,'#ffd54a')}
 function drawPublicStatus(b,g){
-  HEAD(b,'PUBLIC SERVER',`${onlineCount()} online`,'#7dff8a');
+  HEAD(b,'PUBLIC SERVER',`${onlineCount()+lbOnlineSlots(Date.now()).length} online`,'#7dff8a');
   if(voteState){drawVote(b,g);return}
   const ids=lobbyIds();
   if(roundElsewhere()&&net.rnd){const r=net.rnd,mp=MAPS.find(m=>m.id===r.info.map),t=Math.max(0,Math.ceil(r.time));
     T(b,30,140,0,'ROUND IN PROGRESS',52,'#ff6b4a','left','d');T(b,30,200,0,`${mp?mp.name:''} · ${(t/60)|0}:${String(t%60).padStart(2,'0')} left · ${r.players} players`,26,'#f3ebb4');
     T(b,30,250,0,'You join by taking a bot\'s place when one is free.',22,'#bfb27a');
     BTN(b,30,300,964,100,'SPECTATE',joinSpectate,{on:true,size:38,color:'#3fc1d4'});return}
-  T(b,30,150,0,ids.length<2?'WAITING FOR PLAYERS':'GET READY',58,'#ffffff','left','d');
-  T(b,30,220,0,`${ids.length} / 2 players in the lobby`,30,ids.length<2?'#ffd54a':'#7dff8a');
-  T(b,30,280,0,ids.length<2?`Alone? A round with bots starts in ${Math.max(0,Math.ceil(30-(net.soloT||0)))}s.`:'The round starts by itself when 2 players are here.',22,'#bfb27a');T(b,30,316,0,'Bots fill the other spots. Send your friends the link!',22,'#bfb27a');
-  ids.slice(0,8).forEach((id,i)=>{const col=i%2,row=(i/2)|0;g.fillStyle='#2b2618';g.fillRect(30+col*490,370+row*62,474,52);T(b,48+col*490,396+row*62,0,peerName(id)+(id===netMe()?' (you)':''),24,id===netMe()?'#ffd54a':'#f3ebb4')});
+  const now=Date.now(),hr=Math.floor(now/3600e3),botN=lbOnlineSlots(now).map(sl=>lbSpec(sl,hr).name),names=[...ids.map(id=>peerName(id)+(id===netMe()?' (you)':'')),...botN];
+  const solo=ids.length<2,left=Math.max(0,Math.ceil(30-(net.soloT||0)));
+  T(b,30,150,0,'NEXT ROUND',58,'#ffffff','left','d');
+  T(b,30,220,0,solo?`starts in ${left}s`:'starting soon',34,'#7dff8a');
+  T(b,30,280,0,`${names.length} in the lobby · the map vote comes first`,22,'#bfb27a');T(b,30,316,0,'Send your friends the link!',22,'#bfb27a');
+  names.slice(0,8).forEach((n,i)=>{const col=i%2,row=(i/2)|0;const me=n.endsWith(' (you)');g.fillStyle='#2b2618';g.fillRect(30+col*490,370+row*62,474,52);T(b,48+col*490,396+row*62,0,n,24,me?'#ffd54a':'#f3ebb4')});
   T(b,30,b.ch-30,0,'Want bots and your own settings? Make a private server on the blue board.',18,'#bfb27a')}
 function drawVote(b,g){T(b,30,120,0,'VOTE FOR A MAP',40,'#ffffff','left','d');T(b,b.cw-30,120,0,`${Math.max(0,Math.ceil(voteState.t))}s`,40,'#ffd54a','right');
   voteState.opts.forEach((m,i)=>{const x=30+i*325;BTN(b,x,170,305,300,'',()=>{if(voteState.mine>=0)voteState.counts[voteState.mine]--;voteState.mine=i;voteState.counts[i]++},{on:voteState.mine===i});
@@ -1994,9 +1997,9 @@ function chatLine(name,text,cls,color){const log=$('chatLog');const d=document.c
 function openChat(){if(!net.room){toast('Chat needs a connection','bad');return}$('chatForm').hidden=false;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;setTimeout(()=>$('chatIn').focus(),30)}
 function closeChat(){$('chatForm').hidden=true;$('chatIn').blur()}
 function sendChat(){const raw=$('chatIn').value;$('chatIn').value='';closeChat();if(!isTouch)lockPointer();const m=cleanChat(raw);if(!m)return;
-  if(Date.now()-chatLast<1500){toast('Slow down','bad');return}chatLast=Date.now();emit('ch',{m});award('social');chatLine(myTag(),m,'me',myCert()?(isOwner()?'#ffd54a':'#ff7a9a'):null)}
+  if(Date.now()-chatLast<1500){toast('Slow down','bad');return}chatLast=Date.now();emit('ch',{m});award('social');botReplyTo(m);chatLine(myTag(),m,'me',myCert()?(isOwner()?'#ffd54a':'#ff7a9a'):null)}
 function onChat(d,peer){const m=cleanChat(d&&d.m);if(!m)return;const p=net.room&&net.room.peers().find(q=>String(q.peer)===peer);const pr=p?p.presence||{}:{};const bd=badgesOf(pr);
-  const last=net.chatT[peer]||0;if(Date.now()-last<1000)return;net.chatT[peer]=Date.now();chatLine(bd.pre+(safeStr(pr.nn,16)||safeStr(pr.n,16)||'Gorilla')+bd.post,m,'',bd.color)}
+  const last=net.chatT[peer]||0;if(Date.now()-last<1000)return;net.chatT[peer]=Date.now();botReplyTo(m);chatLine(bd.pre+(safeStr(pr.nn,16)||safeStr(pr.n,16)||'Gorilla')+bd.post,m,'',bd.color)}
 net.chatT={};
 // ---- voice chat (website only): peer-to-peer audio, louder the closer you are ----
 const voice={on:false,stream:null,raw:null,streams:new Map(),els:new Map()};
@@ -2323,7 +2326,8 @@ function badgeTick(){if(save.gold>=10000)award('rich');if(save.level>=10)award('
 const BOT_POOL=['xXJakeXx','mila_2012','BananaKing77','lil_kev','monkeyboi','zoe.vr','Skyy','toby_ttv','NoahPlays','kaylaa','gorillaGOD','Ruby_x','benji123','Leo','ItsMaxx','sophiee','KingKong09','frostyy','emmaa_','DankMonke','Liam2013','juju','Pixel','Ethan_VR','ava.xo','Bruh_Moment','sam','CoolGuy44','nina','oscarr','Mia_ttv','dexter','luckyy','ZACH','ellie__','Ghosty','tyler.vr','Coco','Zayn','monke_lord','harper','Kai','yoyo','rileyy','theo_77','Bella','jaxon','lunaa','PotatoKid','ollie'];
 const BOT_SPOTS=[[16,24.5],[20.5,22.5],[11.5,20.5],[22.5,12.5],[9.5,12],[16,4.4],[24,14.5],[6,16],[20,28],[14,28.5],[22.5,19],[9,24],[16,11.2],[12.2,9.6],[19.8,9.6],[25,24.5],[5.5,11]];
 const BOT_DOORS=[[30.8,16],[1.2,16],[26,30.8],[7.6,30.8]];
-const BOT_SEATS=[[14.7,10.3],[17.3,10.3],[16,10.7],[13.6,5.6],[18.4,5.6],[9.9,22.7],[11.5,22.3],[13.1,22.7]];
+const BOT_SEATS=[[14.7,10.3,'sit',16,7.6],[17.3,10.3,'sit',16,7.6],[16,10.7,'sit',16,7.6],[13.6,5.6,'sit',16,7.6],[18.4,5.6,'sit',16,7.6],[9.9,22.7,'sit',11.5,26.3],[11.5,22.3,'sit',11.5,26.3],[13.1,22.7,'sit',11.5,26.3],
+  [25,18.8,'arcade',26.2,18.8],[25,20.4,'arcade',26.2,20.4],[25,22,'arcade',26.2,22]];
 const LB_MAX=6,LB_SLOT_SECS=60;
 const lobbyBots=new Map();
 const lbRand=(...k)=>mulberry(k.reduce((a,b)=>(a*131+b)|0,7))();
@@ -2342,12 +2346,23 @@ function lbPos(slot,now){// where this bot is: curvy walk between spots, with pa
   const pick=k=>{if(k<=first){const d=BOT_DOORS[Math.floor(lbRand(slot,hour,first,3)*BOT_DOORS.length)];return d}const r=lbRand(slot,hour,k,1);if(r<.18){return BOT_SEATS[Math.floor(lbRand(slot,k,9)*BOT_SEATS.length)]}return BOT_SPOTS[Math.floor(r*BOT_SPOTS.length)]};
   const a=pick(seg-1),b=pick(seg);const walk=.35+lbRand(slot,seg,2)*.4;const k=clamp((u-0)/walk,0,1),e=k*k*(3-2*k);
   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1,bend=Math.sin(e*Math.PI)*(lbRand(slot,seg,4)-.5)*len*.35;
-  const x=a[0]+dx*e-dz/len*bend,z=a[1]+dz*e+dx/len*bend;const seat=BOT_SEATS.some(s=>s[0]===b[0]&&s[1]===b[1]);
-  return{x,z,moving:k<1,seat:seat&&k>=1,seg,dir:Math.atan2(dx,dz),u,walk}}
+  const x=a[0]+dx*e-dz/len*bend,z=a[1]+dz*e+dx/len*bend;const seat=k>=1&&b.length>2?b:null;
+  return{x,z,moving:k<1,seat,seg,dir:Math.atan2(dx,dz),u,walk}}
+function lbOnlineSlots(now){if(!isPublic())return[];const real=Math.max(1,lobbyIdsAll());const out=[];for(let s=0;s<LB_MAX&&out.length<Math.max(0,LB_MAX-real);s++)if(lbOnline(s,now))out.push(s);return out}
+function lobbyIdsAll(){if(!net.room)return 1;let n=0;for(const p of net.room.peers()){if(p.kind==='agent')continue;const pl=p.isMe&&p.sameTab?placeKey():(p.presence||{}).pl;if(pl==='lobby')n++}return n}
+const BOT_LINES=['anyone wanna play','gg','lol','this game is so scary','who wants to mine with me','the jaw is so op','how do i get gold fast','brb','back','wsg','chroma fur goes hard','i saw a ghost in the halls 💀','monster pls dont pick me','i got 30 on cave flap','lights off is so cool','nice fur','hii','yo','where do i sell ores','the grinder is satisfying','who turned the lights off','im so bad at jungle dash','bonebreaker is the best monster','lets go mines','ok','bruh','that was close','i hid on the crates lol','rainbow fur is worth it','what level are u guys','anyone found the tv secret?','the caves are creepy','gtg soon','w lobby','hunt when?'];
+const BOT_REPLIES=['hii','yo','hey','hi!!','wsg','sup'];
+let lbLast=null,lbChatWin=-1,lbJoinReady=0;
+function lobbyBotSocial(){if(!isPublic()){lbLast=null;return}const now=Date.now(),hour=Math.floor(now/3600e3),on=lbOnlineSlots(now);
+  const names=on.map(s=>lbSpec(s,hour).name);
+  if(lbLast&&performance.now()>lbJoinReady){for(const n of names)if(!lbLast.includes(n))toast(n+' joined','info')}if(!lbLast)lbJoinReady=performance.now()+4000;lbLast=names;
+  const win=Math.floor(now/40000);if(win!==lbChatWin){const first=lbChatWin<0;lbChatWin=win;if(!first&&names.length&&lbRand(win,11)<.55){const who=names[Math.floor(lbRand(win,12)*names.length)];chatLine(who,BOT_LINES[Math.floor(lbRand(win,13)*BOT_LINES.length)])}}}
+function botReplyTo(text){if(!isPublic()||!/^(hi+|hey+|hello+|yo+|sup|wsg|hii+)\b/i.test(text.trim()))return;const now=Date.now(),on=lbOnlineSlots(now);if(!on.length)return;let h=0;for(const ch of text)h=(h*31+ch.charCodeAt(0))|0;
+  const who=lbSpec(on[Math.abs(h)%on.length],Math.floor(now/3600e3)).name;setTimeout(()=>chatLine(who,BOT_REPLIES[Math.abs(h>>3)%BOT_REPLIES.length]),1800+Math.abs(h%1800))}
 function updateLobbyBots(dt){
   if(mode!=='lobby'||!isPublic()){if(lobbyBots.size){for(const b of lobbyBots.values())world.remove(b.mdl.g);lobbyBots.clear()}return}
-  const now=Date.now(),hour=Math.floor(now/3600e3),real=Math.max(1,lobbyIds().length),room=Math.max(0,LB_MAX-real);
-  const want=new Set();for(let s=0;s<LB_MAX&&want.size<room;s++)if(lbOnline(s,now))want.add(s);
+  const now=Date.now(),hour=Math.floor(now/3600e3);
+  const want=new Set(lbOnlineSlots(now));
   for(const[s,b]of lobbyBots)if(!want.has(s)||b.hour!==hour){world.remove(b.mdl.g);lobbyBots.delete(s)}
   for(const s of want){let b=lobbyBots.get(s);
     if(!b){const sp=lbSpec(s,hour);const mdl=makeGorilla({fur:sp.fur,hat:sp.hat,style:sp.style});const tg=nameTag(sp.name+' · LV'+sp.lvl,'#9ff0a8');tg.position.y=2.3;mdl.g.add(tg);world.add(mdl.g);
@@ -2357,12 +2372,13 @@ function updateLobbyBots(dt){
     b.vy-=18*dt;b.y+=b.vy*dt;if(b.y<=c.ground){b.y=c.ground;b.vy=0}
     const sp=Math.min(8,Math.hypot(b.x-ox,b.z-oz)/Math.max(dt,1e-3));b.t+=dt;
     if(p.moving){b.emote=null;if(sp>.3)b.face=lerpAngle(b.face,Math.atan2(b.x-ox,b.z-oz),Math.min(1,dt*7));b.hopT-=dt;if(b.hopT<=0&&b.y<=c.ground+.01){b.vy=5.6;b.hopT=2+lbRand(s,p.seg,7)*6}}
-    else{// standing still: phone-style look-around in little steps, sometimes an emote or a sit
+    else if(p.seat){const st=p.seat;b.face=lerpAngle(b.face,Math.atan2(st[3]-b.x,st[4]-b.z),Math.min(1,dt*6));if(b.seg!==p.seg){b.seg=p.seg;b.emote={id:st[2]==='arcade'?'em_play':'em_sit',t:0}}}
+    else{// standing still: phone-style look-around in little steps, sometimes an emote
       b.lookT-=dt;if(b.lookT<=0){b.lookT=.35+Math.random()*1.4;b.look=b.face+(Math.random()-.5)*2.4}b.face=lerpAngle(b.face,b.look,Math.min(1,dt*9));
-      if(b.seg!==p.seg){b.seg=p.seg;const r=lbRand(s,p.seg,5);b.emote=p.seat?{id:'em_sit',t:0}:r<.22?{id:'em_wave',t:0}:r<.34?{id:'em_dance',t:0}:r<.42?{id:'em_flex',t:0}:null}}
+      if(b.seg!==p.seg){b.seg=p.seg;const r=lbRand(s,p.seg,5);b.emote=r<.22?{id:'em_wave',t:0}:r<.34?{id:'em_dance',t:0}:r<.42?{id:'em_flex',t:0}:null}}
     if(b.emote)b.emote.t+=dt;
     b.mdl.g.position.set(b.x,b.y+(b.emote&&b.emote.id==='em_sit'?.4:0),b.z);b.mdl.g.rotation.y=b.face;
-    b.mdl.anim(b.t,b.emote?0:sp,b.emote&&(b.emote.id==='em_sit'||b.emote.t<EMOTE_LEN)?{emote:b.emote}:{air:b.y>c.ground+.3})}}
+    b.mdl.anim(b.t,b.emote?0:sp,b.emote&&(b.emote.id==='em_sit'||b.emote.id==='em_play'||b.emote.t<EMOTE_LEN)?{emote:b.emote}:{air:b.y>c.ground+.3})}}
 
 /* ================= arcade (in the Mall) ================= */
 // Three tiny games on a 400×300 screen. Score gives a little gold (capped), best scores are saved.
@@ -2588,7 +2604,7 @@ function loop(now){
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={lbots:()=>[...lobbyBots.values()].map(b=>[b.sp.name,b.x.toFixed(1),b.z.toFixed(1)]),award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={chatLog:()=>[...document.querySelectorAll('#chatLog .msg')].map(m=>m.textContent),lbots:()=>[...lobbyBots.values()].map(b=>[b.sp.name,b.x.toFixed(1),b.z.toFixed(1)]),award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};
