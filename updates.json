@@ -178,6 +178,18 @@
     "Every app opens the live game, so it's always the newest version and you play on the same servers as everyone on the website.",
     "Get them all in the GET THE APP section on the website."
    ]
+  },
+  {
+   "id": "gore2",
+   "date": "2026-11-28",
+   "title": "More gore",
+   "items": [
+    "Kills are a lot messier: a bigger blood explosion, more guts, blood sprayed across the nearby walls and drag marks on the floor.",
+    "Monsters get bloodier with every kill (blood dripping from the face and chest) and leave bloody footprints for a while after.",
+    "Ripping an arm off sprays the walls, and anyone missing an arm leaves a trail of blood drips behind them.",
+    "Every map starts with twice as much blood. Blood stays on the floor longer too.",
+    "Don't like it? Cheese Nugget Mode in Settings turns all of it into cheese."
+   ]
   }
  ],
  "event": {
