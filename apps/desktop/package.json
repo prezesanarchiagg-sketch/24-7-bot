@@ -1,0 +1,73 @@
+{
+  "name": "gorilla-hunt",
+  "productName": "Gorilla Hunt",
+  "version": "1.0.0",
+  "description": "Gorilla Hunt for PC: the live online game in its own window.",
+  "main": "main.js",
+  "author": {
+    "name": "Gorilla Hunt",
+    "email": "noreply@users.noreply.github.com"
+  },
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.gorillahunt.app",
+    "productName": "Gorilla Hunt",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.png",
+      "artifactName": "GorillaHunt-Windows.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "build/icon.png",
+      "category": "Game",
+      "artifactName": "GorillaHunt-Linux.${ext}",
+      "maintainer": "Gorilla Hunt",
+      "synopsis": "Free 3D horror game"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.games",
+      "artifactName": "GorillaHunt-Mac.${ext}",
+      "identity": null
+    },
+    "dmg": {
+      "title": "Gorilla Hunt",
+      "artifactName": "GorillaHunt-Mac.${ext}"
+    }
+  },
+  "homepage": "https://prezesanarchiagg-sketch.github.io/24-7-bot/"
+}

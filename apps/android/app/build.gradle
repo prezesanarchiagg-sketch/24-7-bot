@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.gorillahunt.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.gorillahunt.app'
+        minSdk 24
+        targetSdk 34
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName System.getenv('VERSION_NAME') ?: '1.0'
+    }
+    // This key only signs the free app so updates install over the old one. It is not a secret.
+    signingConfigs { release { storeFile file('../gorillahunt.keystore'); storePassword 'gorillahunt'; keyAlias 'gorillahunt'; keyPassword 'gorillahunt' } }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
