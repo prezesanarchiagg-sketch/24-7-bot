@@ -296,7 +296,7 @@ const hemi=new THREE.HemisphereLight(0xfffbe0,0x7d7032,.45);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff4d8,.55);sun.position.set(.4,1,.3);scene.add(sun);
 const camLight=new THREE.PointLight(0xffefb0,.3,14);camera.add(camLight);
 // flashlight for the dark caves: a soft round beam where you look
-const flash=new THREE.SpotLight(0xfff1d0,2.6,26,.3,.45,1.4);flash.position.set(.25,-.15,0);flash.target.position.set(0,0,-5);camera.add(flash);camera.add(flash.target);flash.visible=false;
+const flash=new THREE.SpotLight(0xfff1d0,3.4,40,.62,.5,1.1);flash.position.set(.25,-.15,0);flash.target.position.set(0,0,-5);camera.add(flash);camera.add(flash.target);flash.visible=false;
 const itemLight=new THREE.PointLight(0x5dff8a,0,12);camera.add(itemLight);itemLight.position.set(-.4,-.2,-.5);
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w<h?88:78;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
@@ -366,7 +366,7 @@ const THEMES_EXTRA=1;const THEMES={
   office:{wall:'officeWall',floor:'officeFloor',rep:20,ceil:'ceil',fog:0x1c2230,den:.06,amb:.42,panels:0xdff4ff,hemiG:0x202630},
   pipes:{wall:'concrete',floor:'concreteFloor',rep:18,ceil:'concreteFloor',fog:0x2a1d1a,den:.06,amb:.45,panels:0xff5b4a,hemiG:0x301a14},
   frost:{wall:'frostWall',floor:'ice',rep:16,ceil:'frostWall',fog:0x4a6474,den:.06,amb:.34,panels:0x9fd0e8,hemiG:0x2a3a48,slip:true},
-  mine:{wall:'rock',floor:'dirt',rep:10,ceil:'rock',fog:0x030202,den:.085,amb:.035,hemi:.03,sun:0,panels:null,hemiG:0x0a0806,lanterns:false,cave:true},
+  mine:{wall:'rock',floor:'dirt',rep:10,ceil:'rock',fog:0x0a0806,den:.05,amb:.16,hemi:.12,sun:0,panels:null,hemiG:0x0a0806,lanterns:false,cave:true},
   den:{wall:'concrete',floor:'concreteFloor',rep:12,ceil:'concreteFloor',fog:0x1a0606,den:.03,amb:.42,panels:0xff3a2a,hemiG:0x2a0808},
   training:{wall:'pad',floor:'mat',rep:10,ceil:'ceil',fog:0xb9c7b0,den:.02,amb:.62,panels:0xffffff,hemiG:0x50604a},
 };
@@ -921,7 +921,7 @@ const PLACE_DEFS={
   lobby:{label:'LOBBY',sub:'GORILLA HUNT',M:4,C:8,H:5.2,theme:'lobby',open:true,seed:7,decorate:decorateLobby},
   den:{label:'MONSTER DEN',sub:'MONSTERS · SKINS',M:5,C:8,H:6,theme:'den',open:true,seed:9,decorate:decorateDen},
   mall:{label:'GORILLA MALL',sub:'TRY BEFORE YOU BUY',M:5,C:8,H:6,theme:'mall',open:true,seed:5,decorate:decorateMall},
-  mines:{label:'THE MINES',sub:'DEEPER = RICHER',M:9,C:6,H:4.2,theme:'mine',seed:31,decorate:decorateMines,edges:minesEdges},
+  mines:{label:'THE MINES',sub:'DEEPER = RICHER',M:13,C:6,H:4.8,theme:'mine',get seed(){return Math.floor(Date.now()/3600e3)%100000},decorate:decorateMines,edges:minesEdges},
   training:{label:'TRAINING GROUND',sub:'TRY EVERY MONSTER',M:5,C:8,H:6,theme:'training',open:true,seed:11,decorate:decorateTraining},
 };
 // an open doorway into a dark hallway (a painted view, so the wall behind stays solid)
@@ -1119,8 +1119,13 @@ function decorateDen(){const w=W;denModels={};
 function showDen(id){const host=denModels[id];if(!host)return;host.clear();const mm=makeMonster(id,skinOf(id));host.add(mm.g);showcase.push(mm)}
 function buyThing(it,slot){if(!has(it.id)){if(save.gold<it.cost){toast(`Need ${it.cost-save.gold} more gold`,'bad');sfx.deny();return}save.gold-=it.cost;save.owned.push(it.id);toast('Bought '+it.name,'gold');sfx.coin()}
   save[slot]=it.id;trial[slot]=null;persist();if(slot==='item')player.itemOn=false;refreshMe()}
-function minesEdges(){
-  for(let n=0;n<4;n++){const x0=1+((R()*(M-3))|0),y0=1+((R()*(M-3))|0);east[idx(x0,y0)]=0;south[idx(x0,y0)]=0;east[idx(x0,y0+1)]=0;south[idx(x0+1,y0)]=0}
+const caverns=[];
+function minesEdges(){caverns.length=0;
+  // big open caverns where tunnels meet
+  for(let n=0;n<7;n++){const w2=2+((R()*2)|0),h2=2+((R()*2)|0),x0=1+((R()*(M-w2-1))|0),y0=1+((R()*(M-h2-1))|0);caverns.push({x0,y0,x1:x0+w2-1,y1:y0+h2-1});
+    for(let y=y0;y<y0+h2;y++)for(let x=x0;x<x0+w2;x++){if(x<x0+w2-1)east[idx(x,y)]=0;if(y<y0+h2-1)south[idx(x,y)]=0}}
+  // extra side tunnels so it's not one long path
+  for(let n=0;n<M*2;n++){const x=(R()*(M-1))|0,y=(R()*(M-1))|0;if(R()<.5)east[idx(x,y)]=0;else south[idx(x,y)]=0}
   for(let y=0;y<M;y++)for(let x=0;x<M;x++){if(x<M-1&&east[idx(x,y)]===1&&R()<.15)east[idx(x,y)]=2;if(y<M-1&&south[idx(x,y)]===1&&R()<.15)south[idx(x,y)]=2}}
 let mineDepth=null;
 function caveRocks(){const pos=[],nor=[],dm=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();
@@ -1137,13 +1142,27 @@ function decorateMines(){
   portalDoor(WT/2+.17,centerOf(ey),Math.PI/2,'← LOBBY','lobby',0x3a3420);
   caveRocks();
   oreGrinder(centerOf(0)+.4,centerOf(ey)-2.1,0);
-  for(let i=0;i<30;i++)spawnOre();
+  caveTerrain();
+  for(let i=0;i<48;i++)spawnOre();
 }
+// rock ledges to climb (with ores on top), mounds with slopes, and hanging lanterns to find your way
+function caveTerrain(){const rock=0x5a4c3a;
+  for(let y=0;y<M;y++)for(let x=1;x<M;x++){const cx=centerOf(x),cz=centerOf(y),r=R();const inCav=caverns.some(c=>x>=c.x0&&x<=c.x1&&y>=c.y0&&y<=c.y1);
+    if(r<(inCav?.45:.16)){// ledge along one side of the cell
+      const side=(R()*4)|0,h=rr(1.1,2.3),lw=C-1.6,ld=1.5;let bx=cx,bz=cz,w2=lw,d2=ld;if(side===0)bz=cz-C/2+ld/2+.2;else if(side===1)bz=cz+C/2-ld/2-.2;else if(side===2){bx=cx-C/2+ld/2+.2;w2=ld;d2=lw}else{bx=cx+C/2-ld/2-.2;w2=ld;d2=lw}
+      addBlock(bx,bz,w2,d2,h,rock);if(R()<.7)spawnOreAt(bx+rr(-.4,.4),bz+rr(-.3,.3),h,x,y)}
+    else if(r<(inCav?.7:.26)){// a mound with slopes up and down
+      const h=rr(.6,1.2),n=Math.max(2,Math.round(h/.3));addBlock(cx,cz,2,2,h,rock);
+      if(R()<.5){addStairs(cx+1,cz,'x-',n,2);addStairs(cx-1,cz,'x+',n,2)}else{addStairs(cx,cz+1,'z-',n,2);addStairs(cx,cz-1,'z+',n,2)}
+      if(R()<.5)spawnOreAt(cx,cz,h,x,y)}
+    if(R()<.12){const lx=cx+rr(-1.5,1.5),lz=cz+rr(-1.5,1.5);world.add(mesh(G.cyl,lam(0x222222),.015,.9,.015,lx,H-.45,lz),noOL(mesh(G.sphereLo,basic(0xffa040),.14,.18,.14,lx,H-1,lz)))}}}
+function spawnOreAt(x,z,y,cx,cy){const type=oreForDepth(mineDepth[idx(cx,cy)]);const g=makeOre(type);g.position.set(x,y,z);g.rotation.y=rand(0,6);world.add(g);
+  ores.push({x,z,y,type,hp:Math.ceil(ORES[type].hp*.6),g,slot:{used:true},box:addSolid(x-.45,x+.45,z-.45,z+.45,y,y+.7,false),shake:0,ledge:true})}
 function oreForDepth(d){const f=d/Math.max(1,place.maxD),r=Math.random();
   if(f<.25)return r<.7?'stone':'copper';if(f<.5)return r<.4?'stone':r<.8?'copper':'gold';if(f<.75)return r<.3?'copper':r<.75?'gold':'crystal';return r<.35?'gold':r<.8?'crystal':'voidgem'}
 function spawnOre(){const free=slots.filter(s=>!s.used&&s.cx>0);if(!free.length)return;const s=pick(free);s.used=true;
   const type=oreForDepth(mineDepth[idx(s.cx,s.cy)]);const g=makeOre(type);g.position.set(s.x,0,s.z);g.rotation.y=rand(0,6);world.add(g);
-  ores.push({x:s.x,z:s.z,type,hp:ORES[type].hp,g,slot:s,box:addSolid(s.x-.45,s.x+.45,s.z-.45,s.z+.45,0,.7,false),shake:0})}
+  ores.push({x:s.x,z:s.z,type,hp:Math.ceil(ORES[type].hp*.6),g,slot:s,box:addSolid(s.x-.45,s.x+.45,s.z-.45,s.z+.45,0,.7,false),shake:0})}
 function decorateTraining(){
   portalDoor(W-WT/2-.17,W/2,-Math.PI/2,'LOBBY →','lobby',0x3a3420);
   MONSTERS.forEach((m,i)=>{const x=5+i*6,z=4.4;pedestal(x,z,m.color,1.1);const mm=makeMonster(m.id);mm.g.position.set(x,.48,z);world.add(mm.g);showcase.push(mm);
@@ -1459,13 +1478,13 @@ function hitSkitter(s){s.hp--;s.flash=.15;sfx.bonk(1);const d=Math.hypot(s.x-pla
 function mineHit(o){
   const info=ORES[o.type],p=byId(PICKS,myPickId());
   if(p.tier<info.tier){sfx.deny();toast(`${info.name} needs a ${PICKS.find(x=>x.tier>=info.tier).name}`,'bad');o.shake=.15;return}
-  o.hp-=p.power*(player.mineT>0?3:1);o.shake=.22;sfx.pick();burst(o.x,.5,o.z,info.color,5,3,info.tier>=4);if(info.tier>=3){shardBurst(o.x,.6,o.z,info.color,4);tone(1800+Math.random()*900,.18,'sine',.06,.7)}
+  o.hp-=p.power*(player.mineT>0?3:1);o.shake=.22;sfx.pick();burst(o.x,(o.y||0)+.5,o.z,info.color,5,3,info.tier>=4);if(info.tier>=3){shardBurst(o.x,(o.y||0)+.6,o.z,info.color,4);tone(1800+Math.random()*900,.18,'sine',.06,.7)}
   if(o.test){if(o.hp<=0){toast(`${p.name} breaks ${info.name} in ${Math.ceil(info.hp/p.power)} hits`,'info');sfx.crumble();o.hp=info.hp}return}
   if(o.hp<=0){
     if(bagCount()>=bagCap()){toast('BAG FULL · SELL AT THE ORE EXCHANGE','bad');o.hp=1;sfx.deny();return}
     world.remove(o.g);removeSolid(o.box);ores.splice(ores.indexOf(o),1);o.slot.used=false;sfx.crumble();if(info.tier>=4)sfx.shatter();
-    burst(o.x,.6,o.z,info.color,16,5,info.tier>=4);if(info.tier>=3){shardBurst(o.x,.6,o.z,info.color,22);for(let k=0;k<4;k++)tone(1500+k*420,.35,'sine',.05,.6,k*.05)}save.bag_ores[o.type]=(save.bag_ores[o.type]||0)+(player.oreT>0?2:1);persist();
-    toast(`+1 ${info.name}`,'gold');gainXp(info.xp);tryToken(o.x,o.z);stat('ores',1,100,'miner');setTimeout(()=>{if(mode==='mines')spawnOre()},20000)}
+    burst(o.x,(o.y||0)+.6,o.z,info.color,16,5,info.tier>=4);if(info.tier>=3){shardBurst(o.x,(o.y||0)+.6,o.z,info.color,22);for(let k=0;k<4;k++)tone(1500+k*420,.35,'sine',.05,.6,k*.05)}save.bag_ores[o.type]=(save.bag_ores[o.type]||0)+(player.oreT>0?2:1);persist();
+    toast(`+1 ${info.name}`,'gold');gainXp(info.xp);tryToken(o.x,o.z);stat('ores',1,100,'miner');setTimeout(()=>{if(mode==='mines')spawnOre()},5000)}
 }
 function spectate(){const alive=actors.filter(a=>a.role==='survivor'||a.role==='monster');if(!alive.includes(player.spec))player.spec=alive[0];const tgt=player.spec;if(!tgt)return;
   const bx=tgt.x-Math.sin(tgt.face)*3.4,bz=tgt.z-Math.cos(tgt.face)*3.4;camera.position.lerp(new THREE.Vector3(bx,(tgt.y||0)+2.7,bz),.12);camera.lookAt(tgt.x,(tgt.y||0)+1.2,tgt.z);if(view)view.g.visible=false}
@@ -1574,7 +1593,7 @@ function useItem(){
 let sparkT=0;
 function updateItems(dt){const out=player.itemOn&&player.role!=='monster'&&player.role!=='caught',it=myItem();
   if(out&&it==='it_spark'){sparkT-=dt;if(sparkT<=0){sparkT=.03;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);burst(player.x+fx*.8-rx*.4,player.y+1.4,player.z+fz*.8-rz*.4,pick([0xffd27a,0xffffff,0xffa040]),1,1.5,true)}}
-  itemLight.intensity=out&&it==='it_glow'?1.5:0;camLight.intensity=mode==='mines'?(myHat()==='hat_hard'?.55:.28):.3;flash.intensity=mode==='mines'?(myHat()==='hat_hard'?3.4:2.6)*(scare.kind==='dark'?0:1)*(.97+Math.sin(el*23)*.015+(Math.random()<.004?-.6:0)):0;flash.distance=myHat()==='hat_hard'?32:26;musicTick(dt);
+  itemLight.intensity=out&&it==='it_glow'?1.5:0;camLight.intensity=mode==='mines'?(myHat()==='hat_hard'?.9:.6):.3;flash.intensity=mode==='mines'?(myHat()==='hat_hard'?4.6:3.4)*(scare.kind==='dark'?0:1)*(.97+Math.sin(el*23)*.015+(Math.random()<.004?-.6:0)):0;flash.distance=myHat()==='hat_hard'?50:40;musicTick(dt);
   if(sawGain&&actx){const on=player.role==='monster'&&weaponOf(player)==='chainsaw';sawGain.gain.value=on?(player.revT>0?.06:.018):0;if(on)sawOsc.frequency.value=player.revT>0?160:90}
   if(stand&&mode==='lobby'&&npc){stand.served-=dt;if(stand.served<=0){stand.served=rand(20,35);npcSay('One lemonade, please. Here is 2 gold.');gainGold(2,'LEMONADE')}}}
 
