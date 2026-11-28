@@ -90,16 +90,6 @@
       ]
     },
     {
-      "id": "lobbybots",
-      "date": "2026-11-28",
-      "title": "Lobby bots",
-      "items": [
-        "Bots now fill the public lobby when it's quiet. They walk around, hang out, sit on bean bags and change every hour.",
-        "They chat, play the arcade machines, watch TV and step aside when real players join.",
-        "Alone in the public server? A round with bots starts after 30 seconds."
-      ]
-    },
-    {
       "id": "caves2",
       "date": "2026-11-28",
       "title": "Cave expansion",
@@ -116,5 +106,8 @@
     "start": "2026-12-01T00:00:00+01:00",
     "end": "2026-12-01T03:00:00+01:00",
     "description": "The Christmas update drops! The Nutcracker monster, the Snowed-In Halls map, Santa's Butcher and Gingerbread skins, holiday hats, snowballs, present ore, an advent calendar and two new emotes."
-  }
+  },
+  "retracted": [
+    "lobbybots"
+  ]
 }

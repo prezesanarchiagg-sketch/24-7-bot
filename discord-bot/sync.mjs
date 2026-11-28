@@ -163,6 +163,14 @@ await upsert(ch.rules, 'roles', new EmbedBuilder().setColor(PINK)
   .setTitle('🏷️ Roles')
   .setDescription(`${roles.media} **Media:** creators. You need at least 100 followers on TikTok and 100 subscribers on YouTube, and you post Gorilla Hunt videos or streams. Only the owner can make you Media.\n${roles.token} **Token Holder:** you found one of the 3 Gorilla Tokens in the game.\n${roles.player} **Player:** everyone who plays.`));
 
+// ---- take back posts the owner asked to remove ----
+for (const id of data.retracted || []) {
+  const tag = 'Gorilla Hunt · update:' + id;
+  for (const c of [ch.log, ch.news]) {
+    const msgs = await c.messages.fetch({ limit: 100 });
+    for (const m of msgs.values()) if (m.author.id === client.user.id && m.embeds[0]?.footer?.text === tag) { await m.delete().catch(() => {}); console.log('removed', id, 'from', c.name); }
+  }
+}
 // ---- update log: post every entry that is not posted yet ----
 const logMsgs = await ch.log.messages.fetch({ limit: 100 });
 const posted = new Set(logMsgs.filter(m => m.author.id === client.user.id).map(m => m.embeds[0]?.footer?.text).filter(Boolean));
