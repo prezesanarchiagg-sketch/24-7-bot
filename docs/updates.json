@@ -99,6 +99,17 @@
         "Way more ore (about 80 per cave), it comes back in 5 seconds and breaks in fewer hits.",
         "A much brighter and wider flashlight."
       ]
+    },
+    {
+      "id": "valves",
+      "date": "2026-11-28",
+      "title": "Valves update",
+      "items": [
+        "Every hunt now has 5 valves. Survivors close one by standing at it for 4 seconds, and each closed valve takes 36 seconds off the timer. A valve can even drop a Gorilla Token.",
+        "Every round is 5 minutes.",
+        "Monsters can't climb anymore. Survivors can only hang on a wall for 3 seconds and get kicked off high spots after 6 seconds, so no more camping.",
+        "Every map has a big room in the middle with tables, chairs, couches and a balcony with stairs."
+      ]
     }
   ],
   "event": {
