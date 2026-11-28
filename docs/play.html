@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="icon.png">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 </head>
 <body>
 <title>Gorilla Hunt</title>
@@ -95,7 +95,8 @@ body.clean #hud>*:not(#screenBlood):not(#blood):not(#flash){visibility:hidden}bo
 @media (pointer:coarse){#chat{bottom:auto;top:calc(140px + env(safe-area-inset-top,0px));width:min(300px,55vw);font-size:12px}}
 #chatLog .msg{background:rgba(0,0,0,.6);color:#f3ebb4;padding:3px 8px;margin-top:3px;border-radius:3px;width:fit-content;max-width:100%;overflow-wrap:anywhere;transition:opacity 1s}
 #chatLog .msg.old{opacity:0}#chatLog .msg b{color:#9ff0a8}#chatLog .msg.sys{color:#ffd54a;font-style:italic}
-#chatForm{pointer-events:auto;margin-top:4px}#chatForm[hidden]{display:none}#chatIn{width:100%;font:600 14px 'IBM Plex Mono',monospace;padding:8px;border:2px solid #d6c55c;background:rgba(10,9,4,.92);color:#f3ebb4;border-radius:4px}
+input,textarea,select{font-size:16px!important}
+#chatForm{pointer-events:auto;margin-top:4px}#chatForm[hidden]{display:none}#chatIn{width:100%;font:600 16px 'IBM Plex Mono',monospace;padding:8px;border:2px solid #d6c55c;background:rgba(10,9,4,.92);color:#f3ebb4;border-radius:4px}
 #chatBar{display:flex;gap:6px;margin-top:6px;pointer-events:auto}#chatBar button{font:700 11px 'IBM Plex Mono',monospace;background:rgba(20,18,9,.85);color:#f3ebb4;border:1px solid #6d6330;padding:5px 8px;border-radius:4px;cursor:pointer}#chatBar button.on{background:#1d5a2a;color:#9ff0a8;border-color:#9ff0a8}
 body.clean #chat{display:none}
 #emoteBar button{font:700 13px 'IBM Plex Mono',monospace;color:#17150c;background:#f3ebb4;border:2px solid #000;padding:8px 10px;border-radius:4px;cursor:pointer}
@@ -2215,7 +2216,10 @@ const cleanChat=s=>safeStr(String(s||''),120).replace(LINK,'[link removed]').rep
 let chatLast=0;
 function chatLine(name,text,cls,color){const log=$('chatLog');const d=document.createElement('div');d.className='msg '+(cls||'');if(name){const b=document.createElement('b');b.textContent=name+': ';if(color)b.style.color=color;d.appendChild(b)}d.appendChild(document.createTextNode(text));log.appendChild(d);while(log.children.length>8)log.firstChild.remove();setTimeout(()=>d.classList.add('old'),14000)}
 function openChat(){if(!net.room){toast('Chat needs a connection','bad');return}$('chatForm').hidden=false;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;setTimeout(()=>$('chatIn').focus(),30)}
-function closeChat(){$('chatForm').hidden=true;$('chatIn').blur()}
+function closeChat(){$('chatForm').hidden=true;$('chatIn').blur();unzoom()}
+// after the phone keyboard closes, put the page back where it was
+function unzoom(){setTimeout(()=>{try{window.scrollTo(0,0);document.body.scrollTop=0}catch(e){}resize();if(typeof fitArcade==='function')fitArcade()},120)}
+document.addEventListener('focusout',e=>{if(e.target&&e.target.tagName==='INPUT')unzoom()});
 function sendChat(){const raw=$('chatIn').value;$('chatIn').value='';closeChat();if(!isTouch)lockPointer();const m=cleanChat(raw);if(!m)return;
   if(Date.now()-chatLast<1500){toast('Slow down','bad');return}chatLast=Date.now();emit('ch',{m});award('social');botReplyTo(m);chatLine(myTag(),m,'me',myCert()?(isOwner()?'#ffd54a':'#ff7a9a'):null)}
 function onChat(d,peer){const m=cleanChat(d&&d.m);if(!m)return;const p=net.room&&net.room.peers().find(q=>String(q.peer)===peer);const pr=p?p.presence||{}:{};const bd=badgesOf(pr);
@@ -2570,7 +2574,7 @@ function lbPos(slot,now){// where this bot is: curvy walk between spots, with pa
   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1,bend=Math.sin(e*Math.PI)*(lbRand(slot,seg,4)-.5)*len*.35;
   const x=a[0]+dx*e-dz/len*bend,z=a[1]+dz*e+dx/len*bend;const seat=k>=1&&b.length>2?b:null;
   return{x,z,moving:k<1,seat,seg,dir:Math.atan2(dx,dz),u,walk}}
-function lbOnlineSlots(now){if(!isPublic())return[];const real=Math.max(1,lobbyIdsAll());const out=[];for(let s=0;s<LB_MAX&&out.length<Math.max(0,LB_MAX-real);s++)if(lbOnline(s,now))out.push(s);return out}
+function lbOnlineSlots(now){return[];if(!isPublic())return[];const real=Math.max(1,lobbyIdsAll());const out=[];for(let s=0;s<LB_MAX&&out.length<Math.max(0,LB_MAX-real);s++)if(lbOnline(s,now))out.push(s);return out}
 function lobbyIdsAll(){if(!net.room)return 1;let n=0;for(const p of net.room.peers()){if(p.kind==='agent')continue;const pl=p.isMe&&p.sameTab?placeKey():(p.presence||{}).pl;if(pl==='lobby')n++}return n}
 const BOT_LINES=['anyone wanna play','gg','lol','this game is so scary','who wants to mine with me','the jaw is so op','how do i get gold fast','brb','back','wsg','chroma fur goes hard','i saw a ghost in the halls 💀','monster pls dont pick me','i got 30 on cave flap','lights off is so cool','nice fur','hii','yo','where do i sell ores','the grinder is satisfying','who turned the lights off','im so bad at jungle dash','bonebreaker is the best monster','lets go mines','ok','bruh','that was close','i hid on the crates lol','rainbow fur is worth it','what level are u guys','anyone found the tv secret?','the caves are creepy','gtg soon','w lobby','hunt when?'];
 const BOT_REPLIES=['hii','yo','hey','hi!!','wsg','sup'];
