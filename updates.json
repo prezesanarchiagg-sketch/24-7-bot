@@ -122,6 +122,16 @@
     "Private servers can pick Normal, Infection, Shapeshifter or Vote on the Hunt Control board.",
     "Arcade machines now fit on phone screens."
    ]
+  },
+  {
+   "id": "discord",
+   "date": "2026-11-28",
+   "title": "Discord rewards & verification",
+   "items": [
+    "New DISCORD board in the lobby (front wall, right side). Join the Discord, post your code in #✅-verify, press CHECK, and you're Verified.",
+    "Rewards: the glowing Discord Blurple fur, the Discord Cap, a ✔ next to your name that everyone sees, the Discord Member and Verified badges, and 500 gold.",
+    "You also get the ✅ Verified role in the Discord."
+   ]
   }
  ],
  "event": {
