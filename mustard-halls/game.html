@@ -566,10 +566,11 @@ function makeGorilla(o){
   head.add(mesh(G.sphere,furM,.31,.3,.3,0,.02,0),mesh(G.sphere,furM,.22,.18,.2,0,.2,-.06),mesh(G.sphere,skin,.25,.22,.17,0,-.04,.18),mesh(G.sphere,skin,.29,.08,.12,0,.1,.19),mesh(G.sphere,skin,.18,.12,.13,0,-.13,.27));
   for(const s of[-1,1]){head.add(noOL(mesh(G.sphereLo,black,.025,.018,.02,s*.04,-.1,.395)),mesh(G.sphere,skin,.07,.09,.05,s*.31,.02,0));
     const eye=new THREE.Group();eye.position.set(s*.09,.03,.3);head.add(eye);if(o.redEyes)eye.add(noOL(mesh(G.sphere,basic(0xff2a10),.058,.052,.032)),noOL(mesh(G.sphereLo,basic(0x400000),.022,.03,.02,0,0,.026)),noOL(mesh(G.sphere,new THREE.MeshBasicMaterial({color:0xff1a00,transparent:true,opacity:.35,depthWrite:false}),.1,.09,.05,0,0,.01)));else eye.add(mesh(G.sphere,white,.055,.05,.03),noOL(mesh(G.sphereLo,black,.03,.032,.02,0,0,.022)),noOL(mesh(G.sphereLo,basic(0xffffff),.01,.01,.01,.01,.012,.04)))}
-  head.add(noOL(mesh(G.box,black,.14,.015,.02,0,-.2,.37)));
+  head.add(noOL(mesh(G.box,black,.14,.015,.02,0,-.2,.37)),mesh(G.sphere,skin,.3,.07,.12,0,.12,.24),mesh(G.sphere,furM,.08,.14,.2,0,.27,-.05),mesh(G.sphere,skin,.2,.11,.12,0,-.13,.3));
+  torso.add(mesh(G.sphere,furM,.3,.26,.28,-.46,.82,.06),mesh(G.sphere,furM,.3,.26,.28,.46,.82,.06));
   const hat=makeHat(o.hat);hat.position.y=.25;head.add(hat);
   const mkArm=sx=>{const a=new THREE.Group();a.position.set(sx*.56,1.28,.16);a.add(mesh(G.sphere,furM,.24,.24,.24),mesh(G.taper,furM,.15,.6,.15,0,-.32,0));
-    const fore=new THREE.Group();fore.position.y=-.6;a.add(fore);fore.add(mesh(G.sphere,furM,.16,.16,.16),mesh(G.taper,furM,.18,.5,.17,0,-.27,0));
+    const fore=new THREE.Group();fore.position.y=-.6;a.add(fore);fore.add(mesh(G.sphere,furM,.17,.17,.17),mesh(G.taper,furM,.2,.5,.19,0,-.27,0),mesh(G.sphere,furM,.19,.2,.19,0,-.2,.01));
     const fist=new THREE.Group();fist.position.y=-.58;fore.add(fist);fist.add(mesh(G.sphere,skin,.17,.13,.19,0,0,.02));for(let i=0;i<4;i++)fist.add(mesh(G.sphereLo,skin,.05,.05,.05,(i-1.5)*.075,-.08,.14));
     a.userData.fore=fore;a.userData.fist=fist;return a};
   const armL=mkArm(-1),armR=mkArm(1);body.add(armL,armR);
@@ -633,38 +634,62 @@ function makeMonster(id,skin){
     candy:{fur:0xff9ad0,map:null,flesh:0xffffff,bone:0xfff2a0,blood:0xe2452f,eye:0x3a1030,metal:0x7fe7ff,metalMap:null}}[sk]||{};
   const furM=new THREE.MeshToonMaterial({color:SK.fur,gradientMap:gradMap,map:SK.map?getTex(SK.map):null,emissive:SK.emi||0});
   const flesh=toon(SK.flesh),dark=toon(sk==='toy'?0xffffff:0x2a0808),bone=toon(SK.bone,SK.emi),blood=toon(SK.blood),metal=new THREE.MeshToonMaterial({color:SK.metal,gradientMap:gradMap,map:SK.metalMap?getTex(SK.metalMap):null,emissive:SK.emi||0}),eyeM=basic(SK.eye),black=basic(sk==='toy'?0xffffff:0x050303);
-  body.add(mesh(G.sphere,furM,.46,.32,.44,0,.32,-.08));
+  body.add(mesh(G.sphere,furM,.36,.3,.34,0,.32,-.08));
   const torso=new THREE.Group();torso.position.y=.55;torso.rotation.x=.55;body.add(torso);
-  torso.add(new THREE.Mesh(lathe([[0,0],[.36,.02],[.42,.25],[.58,.6],[.66,.85],[.5,1.02],[0,1.06]]),furM));
+  torso.add(new THREE.Mesh(lathe([[0,0],[.28,.02],[.34,.25],[.6,.58],[.74,.84],[.54,1.02],[0,1.06]]),furM));
+  const neck=mesh(G.taper,furM,.2,.4,.2,0,1.5,.36);neck.rotation.x=.9;body.add(neck);
+
+  torso.add(mesh(G.sphere,furM,.42,.36,.34,0,.6,-.3),mesh(G.sphere,furM,.32,.27,.3,-.5,.8,.04),mesh(G.sphere,furM,.32,.27,.3,.5,.8,.04));   // hump + shoulders
+  const nSp=id==='m_feral'?9:id==='m_bone'?5:7;for(let i=0;i<nSp;i++){const k=i/(nSp-1),sp=mesh(G.cone,bone,.05+k*.04,.18+Math.sin(k*Math.PI)*.22*(id==='m_feral'?1.5:1),.05+k*.04,0,.15+k*.95,-.38-Math.sin(k*Math.PI)*.18);sp.rotation.x=-1.1+k*.5;torso.add(sp)}
+  for(let i=0;i<18;i++){const a=rand(-1.4,1.4),y=rand(.55,1.05),tf=mesh(G.cone,furM,.07,rand(.18,.32),.07,Math.sin(a)*.55,y,Math.cos(a)*-.25-.05);tf.rotation.set(rand(-.6,-1.4),0,-Math.sin(a)*1.2);torso.add(tf)}
+  for(let i=0;i<4;i++){const sc=noOL(mesh(G.box,toon(0x1a0606),.02,rand(.25,.45),.02,rand(-.45,.45),rand(.3,.8),.47));sc.rotation.z=rand(-.8,.8);torso.add(sc)}
   // torn-open chest with ribs
   torso.add(noOL(mesh(G.sphere,dark,.3,.34,.12,0,.55,.42)),mesh(G.sphere,flesh,.26,.3,.1,0,.55,.44));
   for(let i=0;i<4;i++){const r=mesh(G.rib,bone,.27-i*.02,.12,.12,0,.38+i*.11,.47);r.rotation.z=Math.PI;r.rotation.x=.1;torso.add(r)}
   for(let i=0;i<5;i++)torso.add(mesh(G.sphereLo,bone,.07,.06,.07,0,.15+i*.18,-.45+i*.03));
   for(let i=0;i<6;i++){const d=noOL(mesh(G.cone,blood,.025,rand(.12,.28),.025,rand(-.3,.3),rand(.25,.7),.5));d.rotation.x=Math.PI;torso.add(d)}
   // head: sunken sockets, glowing eyes, open jaw
-  const head=new THREE.Group();head.position.set(0,1.58,.48);body.add(head);
+  const head=new THREE.Group();head.position.set(0,1.78,.66);head.scale.setScalar(1.18);body.add(head);
   const skull=new THREE.Group();head.add(skull);
   skull.add(mesh(G.sphere,furM,.33,.3,.32,0,.04,0),mesh(G.sphere,toon(0x2e2622),.27,.22,.19,0,-.02,.18),mesh(G.sphere,toon(0x2e2622),.32,.09,.14,0,.12,.17));
-  const eyes=[];const nEyes=id==='m_jaw'?6:2;
+  skull.add(mesh(G.sphere,toon(0x241c18),.36,.1,.18,0,.13,.2),mesh(G.sphere,toon(0x2e2622),.1,.08,.1,-.2,-.02,.2),mesh(G.sphere,toon(0x2e2622),.1,.08,.1,.2,-.02,.2));
+  for(const sx of[-1,1])skull.add(noOL(mesh(G.sphereLo,black,.025,.04,.02,sx*.035,-.08,.37)));
+  if(id!=='m_hook'&&id!=='m_ripsaw')for(const sx of[-1,1]){const ear=mesh(G.sphere,furM,.07,.12,.05,sx*.3,.12,-.02);ear.rotation.z=sx*.5;skull.add(ear)}
+  const eyes=[];const nEyes=id==='m_jaw'?6:2;const halo=new THREE.MeshBasicMaterial({color:SK.eye,transparent:true,opacity:.35,depthWrite:false});
   for(let i=0;i<nEyes;i++){const s=nEyes===2?(i?1:-1):(i%2?1:-1),row=nEyes===2?0:((i/2)|0);const ex=s*(nEyes===2?.1:.06+row*.05),ey=.05+(nEyes===2?0:row*.06-.04);
-    skull.add(noOL(mesh(G.sphere,black,.06,.05,.04,ex,ey,.31)));const e=noOL(mesh(G.sphereLo,eyeM,.025,.025,.02,ex,ey,.345));skull.add(e);eyes.push(e)}
+    skull.add(noOL(mesh(G.sphere,black,.065,.055,.04,ex,ey,.31)));const e=noOL(mesh(G.sphereLo,eyeM,.032,.03,.02,ex,ey,.345));skull.add(e,noOL(mesh(G.sphereLo,halo,.07,.065,.03,ex,ey,.35)));eyes.push(e)}
   if(id==='m_bone'){skull.add(mesh(G.cyl,toon(0xffffff,0,'bandage'),.34,.1,.34,0,.06,.02))}
   const jaw=new THREE.Group();jaw.position.set(0,-.1,.12);head.add(jaw);
   const jawBig=id==='m_jaw'?1.6:1;
-  jaw.add(mesh(G.sphere,toon(0x2e2622),.22*jawBig,.09*jawBig,.22*jawBig,0,-.06*jawBig,.12*jawBig),noOL(mesh(G.sphere,dark,.18*jawBig,.04,.18*jawBig,0,-.01,.12*jawBig)));
+  jaw.add(mesh(G.sphere,toon(0x2e2622),.22*jawBig,.09*jawBig,.22*jawBig,0,-.06*jawBig,.12*jawBig),noOL(mesh(G.sphere,dark,.18*jawBig,.04,.18*jawBig,0,-.01,.12*jawBig)),noOL(mesh(G.sphere,toon(0x8a2a32),.2*jawBig,.03,.2*jawBig,0,.005,.12*jawBig)));
+  head.add(noOL(mesh(G.sphere,toon(0x8a2a32),.21*jawBig,.035,.19*jawBig,0,-.1,.22)));   // upper gums
+  for(const sx of[-1,1]){const f=mesh(G.cone,bone,.035,.17*jawBig,.035,sx*.11*jawBig,-.18,.32);f.rotation.x=Math.PI;head.add(f)}   // big fangs
   const teethRows=id==='m_jaw'?3:1;
   for(let r=0;r<teethRows;r++)for(let i=0;i<9;i++){const a=(i/8-.5)*2.2,rad=(.17-r*.035)*jawBig;const tt=mesh(G.cone,bone,.022,.09*jawBig,.022,Math.sin(a)*rad,.03,.12*jawBig+Math.cos(a)*rad);jaw.add(tt);
     const up=mesh(G.cone,bone,.022,.09*jawBig,.022,Math.sin(a)*rad,-.14,.2+Math.cos(a)*rad*.9);up.rotation.x=Math.PI;head.add(up)}
   for(let i=0;i<3;i++){const dr=noOL(mesh(G.cyl,blood,.012,rand(.15,.35),.012,rand(-.12,.12),-.25,.22*jawBig));jaw.add(dr)}
-  if(id==='m_jaw'){const tongue=mesh(G.sphere,toon(0x9a3040),.08,.04,.3,0,.0,.25);jaw.add(tongue);head.scale.setScalar(1.25)}
+  if(id==='m_jaw'){const tongue=mesh(G.sphere,toon(0x9a3040),.08,.04,.3,0,.0,.25);jaw.add(tongue);head.scale.setScalar(1.4)}
   if(id==='m_ripsaw'){const mask=mesh(G.box,metal,.42,.26,.06,0,.06,.32);skull.add(mask);for(const s of[-1,1])skull.add(noOL(mesh(G.sphereLo,eyeM,.04,.03,.02,s*.1,.07,.36)));for(let i=0;i<4;i++)skull.add(mesh(G.cyl,toon(0x222222),.012,.08,.012,-.15+i*.1,-.08,.36))}
   if(id==='m_hook'){const sack=mesh(G.sphere,toon(0xa08a60),.36,.34,.35,0,.06,.02);skull.add(sack);for(const sx of[-1,1])skull.add(noOL(mesh(G.sphereLo,eyeM,.045,.04,.02,sx*.11,.08,.36)));for(let i=0;i<5;i++)skull.add(noOL(mesh(G.box,toon(0x3a2a18),.02,.07,.01,-.12+i*.06,-.1,.36)));skull.add(mesh(G.cyl,toon(0x6a5a3a),.3,.06,.3,0,-.22,.02))}
-  if(id==='m_butcher'){torso.add(mesh(G.box,toon(0xd8d0c0,0,'bandage'),.75,.85,.06,0,.5,.52))}
+  if(id==='m_butcher'){torso.add(mesh(G.box,toon(0xd8d0c0,0,'bandage'),.75,.85,.06,0,.5,.52));for(let i=0;i<6;i++)torso.add(noOL(mesh(G.sphere,blood,rand(.06,.14),rand(.08,.18),.01,rand(-.3,.3),rand(.2,.85),.555)));
+    skull.add(mesh(G.cyl,toon(0xe8a0a8),.14,.1,.14,0,-.03,.36));for(const sx of[-1,1])skull.add(noOL(mesh(G.sphereLo,black,.03,.04,.02,sx*.045,-.03,.415)));          // pig mask snout
+    for(const sx of[-1,1]){const pe=mesh(G.cone,toon(0xe8a0a8),.08,.16,.04,sx*.22,.3,.05);pe.rotation.z=-sx*.6;skull.add(pe)}
+    torso.add(mesh(G.box,toon(0x3a2a1a),.06,.9,.05,-.3,.5,.53),mesh(G.box,toon(0x3a2a1a),.06,.9,.05,.3,.5,.53))}
+  if(id==='m_ripsaw'){for(const sx of[-.22,.22]){torso.add(mesh(G.cyl,toon(0x3a3a3a),.07,.7,.07,sx,1.05,-.55),noOL(mesh(G.cyl,toon(0x111111),.075,.06,.075,sx,1.42,-.55)))}
+    const st=mesh(G.box,toon(0x2a1a10),1.05,.08,.06,0,.62,.4);st.rotation.z=.7;torso.add(st);const st2=mesh(G.box,toon(0x2a1a10),1.05,.08,.06,0,.62,.4);st2.rotation.z=-.7;torso.add(st2);
+    for(let i=0;i<5;i++)torso.add(noOL(mesh(G.sphereLo,toon(0x888888),.03,.03,.02,-.36+i*.18,.62+Math.abs(i-2)*-.06,.44)))}
+  if(id==='m_hook'){for(let r=0;r<2;r++){const ring=new THREE.Group();ring.position.set(0,.45+r*.3,.05);ring.rotation.x=.2;torso.add(ring);for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const lk=new THREE.Mesh(new THREE.TorusGeometry(.045,.014,5,8),toon(0x555555));lk.position.set(Math.cos(a)*.6,0,Math.sin(a)*.5);lk.rotation.y=a+(i%2)*Math.PI/2;ring.add(lk)}}
+    for(let i=0;i<3;i++){const mt=mesh(G.sphere,toon(0x9a2a2a),.09,.13,.08,-.4+i*.4,.25,.5);torso.add(mt)}}
+  if(id==='m_feral'){for(const sx of[-1,1]){const h1=mesh(G.cone,bone,.06,.32,.06,sx*.2,.36,-.04);h1.rotation.z=-sx*.7;h1.rotation.x=-.4;skull.add(h1)}for(let i=0;i<8;i++){const m2=mesh(G.cone,furM,.06,.24,.06,rand(-.25,.25),.3,rand(-.25,0));m2.rotation.x=-1.2;skull.add(m2)}}
+  if(id==='m_bone'){for(const sx of[-1,1]){const pad=mesh(G.box,metal,.42,.14,.5,sx*.5,1.0,.02);pad.rotation.z=-sx*.35;torso.add(pad);for(let i=0;i<3;i++){const sp=mesh(G.cone,toon(0x888888),.04,.16,.04,sx*(.42+i*.08),1.12+i*.02,-.1+i*.12);sp.rotation.z=-sx*.4;torso.add(sp)}}}
+  if(id==='m_jaw'){for(const sx of[-1,1])head.add(noOL(mesh(G.box,toon(0x8a2a32),.02,.02,.22,sx*.27,-.12,.15)));for(let i=0;i<5;i++)head.add(noOL(mesh(G.cyl,toon(0x2a0a0a),.008,.06,.008,-.28+(i%2)*.56,-.12,.08+i*.03)))}
   if(id==='m_feral'){skull.add(mesh(G.sphere,furM,.08,.1,.05,-.3,.06,0));skull.add(mesh(G.sphere,flesh,.06,.04,.04,.3,.04,0))}
   if(id==='m_bone'){const collar=new THREE.Group();collar.position.set(0,1.3,.32);body.add(collar);for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const lk=mesh(new THREE.TorusGeometry(.06,.018,6,10),toon(0x555555),1,1,1,Math.cos(a)*.3,0,Math.sin(a)*.25);lk.rotation.y=a;collar.add(lk)}}
   // arms
-  const mkArm=sx=>{const a=new THREE.Group();a.position.set(sx*.6,1.3,.3);a.add(mesh(G.sphere,furM,.25,.25,.25),mesh(G.taper,furM,.13,.68,.13,0,-.36,0),mesh(G.sphereLo,bone,.09,.09,.09,0,-.7,-.05));
-    const fore=new THREE.Group();fore.position.y=-.7;a.add(fore);a.userData.fore=fore;return a};
+  const mkArm=sx=>{const a=new THREE.Group();a.position.set(sx*.62,1.3,.3);a.add(mesh(G.sphere,furM,.3,.3,.3),mesh(G.taper,furM,.17,.68,.16,0,-.36,0),mesh(G.sphere,furM,.17,.2,.17,0,-.3,.02),mesh(G.sphereLo,bone,.1,.1,.1,0,-.7,-.05));
+    for(let i=0;i<2;i++){const el=mesh(G.cone,bone,.04,.2,.04,0,-.66-i*.08,-.14);el.rotation.x=-1.9;a.add(el)}
+    for(let i=0;i<4;i++){const tf=mesh(G.cone,furM,.05,.18,.05,sx*.12,-.15-i*.12,-.08);tf.rotation.z=-sx*1.1;a.add(tf)}
+    const fore=new THREE.Group();fore.position.y=-.7;a.add(fore);fore.add(mesh(G.sphere,furM,.19,.22,.19,0,-.12,0));a.userData.fore=fore;return a};
   const armL=mkArm(-1),armR=mkArm(1);body.add(armL,armR);
   const claw=(fore)=>{fore.add(mesh(G.taper,furM,.15,.55,.14,0,-.3,0));const hand=new THREE.Group();hand.position.y=-.62;fore.add(hand);hand.add(mesh(G.sphere,toon(0x2e2622),.16,.12,.17));
     for(let i=0;i<4;i++){const f=new THREE.Group();f.position.set((i-1.5)*.075,-.08,.08);f.rotation.x=.35;hand.add(f);f.add(mesh(G.taper,toon(0x2e2622),.03,.12,.032,0,-.06,0));const a1=mesh(G.cone,toon(0x2a2420),.034,.14,.034,0,-.18,.02);a1.rotation.x=Math.PI-.3;f.add(a1);const a2=mesh(G.cone,bone,.024,.2,.026,0,-.3,.08);a2.rotation.x=Math.PI-.75;f.add(a2);const a3=noOL(mesh(G.cone,blood,.016,.09,.017,0,-.39,.15));a3.rotation.x=Math.PI-1.1;f.add(a3)}return hand};
@@ -688,6 +713,10 @@ function makeMonster(id,skin){
     w.add(mesh(G.cyl,toon(0x4a3020),.05,1.5,.05,0,.45,0),mesh(G.box,metal,.42,.38,.62,0,1.2,0),mesh(G.box,toon(0x2b2b2b),.44,.08,.64,0,1.0,0));for(let i=0;i<3;i++)w.add(noOL(mesh(G.cone,blood,.03,.16,.03,rand(-.15,.15),.98,rand(-.2,.2))))}
   else if(info.weapon!=='hook'&&info.weapon!=='cleaver')claw(armR.userData.fore);
   outline(g,.035);
+  // glowing veins (in the eye colour) on the chest and arms
+  const veinM=new THREE.MeshBasicMaterial({color:SK.eye,transparent:true,opacity:.7,depthWrite:false});
+  const vein=(parent,x,y,z,len,rz)=>{let px=x,py=y;for(let k=0;k<3;k++){const v=noOL(mesh(G.box,veinM,.018,len/3,.012,px,py,z));v.rotation.z=rz+rand(-.6,.6);parent.add(v);px+=Math.sin(-v.rotation.z)*len/3;py-=Math.cos(v.rotation.z)*len/3}};
+  if(!SK.toy){for(let i=0;i<5;i++)vein(torso,rand(-.4,.4),rand(.5,.95),.49,rand(.3,.5),rand(-.5,.5));for(const arm of[armL,armR])for(let i=0;i<2;i++)vein(arm,rand(-.06,.06),-.15-i*.18,.15,.3,rand(-.3,.3))}
   if(sk==='gore')for(let i=0;i<10;i++)torso.add(noOL(mesh(G.cone,blood,.03,rand(.2,.45),.03,rand(-.4,.4),rand(.2,.9),rand(.3,.5))));
   const parts={L:armL,R:armR,head,jaw,weapon};
   let twitch=0,twT=0;
@@ -696,8 +725,8 @@ function makeMonster(id,skin){
     twT-=1/60;if(twT<=0){twT=rand(.6,2.5);twitch=rand(-.6,.6)}
     body.position.y=Math.abs(Math.cos(cyc))*.16*a;body.rotation.x=.18*a+Math.sin(cyc*2)*.04*a;body.rotation.z=Math.sin(cyc)*.08*a;
     head.rotation.z=Math.sin(t*1.3)*.15+twitch*.4*Math.max(0,Math.sin(t*20));head.rotation.y=Math.sin(t*.9)*.2;head.rotation.x=-.1*a;
-    const breath=(Math.sin(t*3)+1)*.08;jaw.rotation.x=breath+(opt.roar?.8:0);
-    eyes.forEach(e=>e.scale.setScalar(.025*(1+Math.sin(t*6)*.15)));
+    const breath=(Math.sin(t*3)+1)*.08;jaw.rotation.x=.22+breath+(opt.roar?.8:0);
+    eyes.forEach(e=>e.scale.setScalar(.032*(1+Math.sin(t*6)*.18)));veinM.opacity=.55+Math.sin(t*2.2)*.25;
     armL.rotation.x=Math.sin(cyc)*.9*a;armR.rotation.x=-Math.sin(cyc)*.9*a;armL.rotation.y=0;armR.rotation.y=0;armR.rotation.z=0;armL.userData.fore.rotation.x=-Math.max(0,Math.cos(cyc))*.5*a;
     if(info.weapon==='chainsaw'){armR.rotation.x=-.9+Math.sin(cyc)*.2*a;armR.rotation.z=.2;if(chainTex)chainTex.offset.y-=(opt.rev?.25:.06);if(weapon)weapon.rotation.z=Math.sin(t*60)*.02}
     if(info.weapon==='hammer'&&opt.atk===undefined)armR.rotation.x=-.3-Math.sin(cyc)*.6*a;
@@ -706,7 +735,7 @@ function makeMonster(id,skin){
       if(info.weapon==='chainsaw'){armR.rotation.x=-1.4;armR.rotation.y=1.2-p*2.6;armR.rotation.z=.3}
       else if(info.weapon==='cleaver'){const sw=p<.5?p*2:1-(p-.5)*2;armR.rotation.x=-2.6+sw*3;armL.rotation.x=-.4-sw*2.2}
       else if(info.weapon==='hammer'){armR.rotation.x=p<.45?-3.1*(p/.45):-3.1+3.5*((p-.45)/.55);body.rotation.x+=p>.45?.25:0}
-      else if(info.weapon==='jaw'){jaw.rotation.x=p<.5?1.3*(p/.5):1.3*(1-(p-.5)/.5);head.position.z=.48+Math.sin(p*Math.PI)*.25}
+      else if(info.weapon==='jaw'){jaw.rotation.x=p<.5?1.3*(p/.5):1.3*(1-(p-.5)/.5);head.position.z=.66+Math.sin(p*Math.PI)*.25}
       else{armL.rotation.x=-2+p*2.6;armR.rotation.x=-2+p*2.6;armL.rotation.z=-.5+p;armR.rotation.z=.5-p}}};
   return{g,body,parts,anim,height:2.2*big,weapon:info.weapon,skin:sk};
 }
@@ -2982,7 +3011,7 @@ function loop(now){
   const viewCam=updateCam(dt);if(view)view.g.visible=viewCam===camera&&!player.disguise&&player.role!=='caught';
   renderer.render(scene,viewCam);
 }
-window.GH={lineup:(skin)=>{const out=[];const add=(m,x)=>{m.g.position.set(x,0,0);world.add(m.g);out.push(m)};add(makeGorilla({fur:0x5a3d2b,hat:'hat_none',item:'it_none'}),-7.5);MONSTERS.forEach((mm,i)=>add(makeMonster(mm.id,skin||'normal'),-5+i*2.6));GH._line=out;return out.length},lineAnim:t=>{for(const m of GH._line||[])m.anim(t,0,{})},loadVerified,socTab:t=>{socTab=t;redrawAll()},dis:()=>[player,...actors].filter(a=>a.role==='monster').map(a=>a.dis?a.dis.n:null),shiftInto,actorsAll:()=>actors,W:()=>W,WT:()=>WT,gens:()=>gens.map(g=>[g.x|0,g.z|0,g.done]),closeValve:i=>{const g=gens[i];GH.player.x=g.x+Math.sin(g.a)*1.1;GH.player.z=g.z+Math.cos(g.a)*1.1;GH.player.vx=GH.player.vz=0;GH.player.repair={gen:g,t:0}},chatLog:()=>[...document.querySelectorAll('#chatLog .msg')].map(m=>m.textContent),lbots:()=>[...lobbyBots.values()].map(b=>[b.sp.name,b.x.toFixed(1),b.z.toFixed(1)]),award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
+window.GH={studio:()=>{for(const c of world.children)if(!c.isLight)c.visible=false;for(const m of GH._line||[])m.g.visible=true;const f=mesh(G.plane,lam(0x3a3a40),60,60,1,W/2,0,W/2);f.rotation.x=-Math.PI/2;world.add(f);scene.background.setHex(0x1c1c22);scene.fog.density=0},lineup:(skin)=>{const out=[];const add=(m,x)=>{m.g.position.set(x,0,0);world.add(m.g);out.push(m)};add(makeGorilla({fur:0x5a3d2b,hat:'hat_none',item:'it_none'}),-7.5);MONSTERS.forEach((mm,i)=>add(makeMonster(mm.id,skin||'normal'),-5+i*2.6));GH._line=out;return out.length},lineAnim:t=>{for(const m of GH._line||[])m.anim(t,0,{})},loadVerified,socTab:t=>{socTab=t;redrawAll()},dis:()=>[player,...actors].filter(a=>a.role==='monster').map(a=>a.dis?a.dis.n:null),shiftInto,actorsAll:()=>actors,W:()=>W,WT:()=>WT,gens:()=>gens.map(g=>[g.x|0,g.z|0,g.done]),closeValve:i=>{const g=gens[i];GH.player.x=g.x+Math.sin(g.a)*1.1;GH.player.z=g.z+Math.cos(g.a)*1.1;GH.player.vx=GH.player.vz=0;GH.player.repair={gen:g,t:0}},chatLog:()=>[...document.querySelectorAll('#chatLog .msg')].map(m=>m.textContent),lbots:()=>[...lobbyBots.values()].map(b=>[b.sp.name,b.x.toFixed(1),b.z.toFixed(1)]),award,badges:()=>Object.keys(GH.save.badges||{}),trialFur:id=>{trial.fur=id;refreshMe()},grind:()=>grinders.map(g=>[g.busy,g.total]),bag:o=>{GH.save.bag_ores=o},lights:on=>setLobbyLights(on),tvFlip,tv:()=>tv,nu:()=>[!!nearUse,active,player.role],sit:sitAt,arcade:openArcade,arcState:()=>arc&&{s:arc.state,score:arc.score},ball:()=>ball,sitList:()=>stands2.length,song:()=>[!!songBuf,songBuf?songBuf.duration:0,songGain?songGain.gain.value:0],ores:()=>ores,mineHit:o=>mineHit(o),scare:()=>{scare.t=0;const r=Math.random;Math.random=()=>0;updateScares(0);Math.random=r},startScare,scareState:()=>scare.kind,soc:{voice,tryToken,unlockOwner,isOwner,isMedia,sendChat,save,mediaOnline,zMediaWire,makeCert},vs:()=>voteState,huntT:()=>hunt.time,setRelease:v=>{hunt.release=v;GH.player.frozenT=0;for(const a of actors)a.frozenT=0},click,net,joinServer,netMe,lobbyIds,emote:playEmote,travel,hunt:m=>startHunt(m||'halls'),vote:startVote,activate,actors:()=>actors,arm,
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};
