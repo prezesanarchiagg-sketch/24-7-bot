@@ -66,7 +66,7 @@ const ROLES = [
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 await client.login(token);
-await new Promise(r => client.once('clientReady', r).once('ready', r));
+await new Promise(r => client.once('clientReady', r));
 
 const guilds = await client.guilds.fetch();
 const gid = process.env.GUILD_ID || guilds.first()?.id;
