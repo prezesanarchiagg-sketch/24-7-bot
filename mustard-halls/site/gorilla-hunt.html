@@ -173,7 +173,7 @@ body.bview .tbtn,body.bview #armPad,body.bview #stickBase{opacity:.3}
   <div id="arcade" hidden><div class="ac"><div class="ah"><b id="acT"></b><button id="acX" type="button">EXIT</button></div><canvas id="acC" width="400" height="300"></canvas><div id="acH"></div></div></div>
   <div id="whisper"></div>
   <div id="micAsk" hidden><div class="p"><h3>🎤 TURN ON VOICE CHAT?</h3><p>Gorilla Hunt can use your microphone so players near you can hear you, and so you can hear them. Your browser will ask you next. You can turn it off any time with the 🎤 VOICE button.</p><p style="color:#ffd54a">Never share personal info in voice chat.</p><div class="r"><button id="micYes" class="on">ALLOW MICROPHONE</button><button id="micNo">NOT NOW</button></div></div></div>
-  <div id="chat"><div id="chatLog"></div><form id="chatForm" hidden><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something nice… (Enter)"></form><div id="chatBar"><button id="cBtn" type="button">💬 CHAT</button><button id="vBtn" type="button">🎤 VOICE OFF</button><button id="aBtn" type="button">💤 AFK</button></div></div>
+  <div id="chat"><div id="chatLog"></div><form id="chatForm" hidden><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something nice… (Enter)"></form><div id="chatBar"><button id="cBtn" type="button">💬 CHAT</button><button id="vBtn" type="button">🎤 VOICE OFF</button><button id="aBtn" type="button">💤 AFK</button><button id="zBtn" type="button" hidden>👑 ADMIN</button></div></div>
   <div id="hint">Click to play · hold click and move the mouse to swing your arm</div>
 </div>
 <div id="helpBox" hidden><div class="p"><h3>HOW TO PLAY ON PHONE</h3>
@@ -1859,7 +1859,7 @@ function hookRoom(r){if(r.hooked)return;r.hooked=true;
   r.on('bs',m=>{if(net.room===r&&!m.sameTab)try{onBs(m.data||{})}catch(e){}});
   r.on('ch',m=>{if(net.room===r&&!m.sameTab)try{onChat(m.data||{},String(m.peer))}catch(e){}});
   r.onPeers(ch=>{if(net.room!==r)return;if(net.first===undefined)net.first=performance.now();if(performance.now()-net.first>3000)for(const p of ch.joined){if(p.isMe)continue;const n=safeStr((p.presence||{}).n,16);toast((n||'A player')+' joined','info')}})}
-async function joinServer(kind,code){if(net.busy)return;net.busy=true;
+async function joinServer(kind,code){if(net.busy)return;if(modOf(save.did,'ban')){kickBanned();return}net.busy=true;
   try{if(voice.on)await toggleVoice();voice.streams.clear();const old=net.room;net.room=null;
     if(old){if(old===net.pub)old.presence({pl:null});else await old.leave()}
     for(const r of remotes.values())if(world)world.remove(r.mdl.g);remotes.clear();
@@ -1879,7 +1879,7 @@ const placeKey=()=>mode==='hunt'?(hunt.rid?'h:'+hunt.rid:null):mode;
 function netPlaceChanged(){for(const r of remotes.values())if(world)world.remove(r.mdl.g);remotes.clear();net.last=''}
 const safeStr=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').slice(0,n):'';
 const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
-function lobbyIds(){if(!net.room)return mode==='lobby'?['me']:[];const ids=[],pri={};for(const p of net.room.peers()){if(p.kind==='agent')continue;const me=p.isMe&&p.sameTab;const pr=p.presence||{};const pl=me?(isZ()&&save.ghost?null:placeKey()):pr.pl;if(pl!=='lobby')continue;if(me?save.afk:pr.afk)continue;const id=String(p.peer);ids.push(id);if(net.kind==='private')pri[id]=me?(myCert()?0:1):(badgesOf(pr).k?0:1)}return ids.sort((a,b)=>(pri[a]||0)-(pri[b]||0)||(a<b?-1:a>b?1:0))}
+function lobbyIds(){if(!net.room)return mode==='lobby'?['me']:[];const ids=[],pri={};for(const p of net.room.peers()){if(p.kind==='agent')continue;const me=p.isMe&&p.sameTab;const pr=p.presence||{};const pl=me?(isZ()&&save.ghost?null:placeKey()):pr.pl;if(pl!=='lobby')continue;if(me?save.afk:pr.afk)continue;if(!me&&modOf(typeof pr.did==='string'?pr.did:'','ban'))continue;const id=String(p.peer);ids.push(id);if(net.kind==='private')pri[id]=me?(myCert()?0:1):(badgesOf(pr).k?0:1)}return ids.sort((a,b)=>(pri[a]||0)-(pri[b]||0)||(a<b?-1:a>b?1:0))}
 const roundElsewhere=()=>!!net.rnd&&Date.now()-net.rsAt<4500;
 function amLobbyHost(){if(mode!=='lobby')return false;return lobbyIds()[0]===netMe()}
 function onlineCount(){return net.room?net.room.peers().filter(p=>p.kind!=='agent').length:1}
@@ -2050,9 +2050,9 @@ function netTick(dt){if(!net.room)return;
     const ghost=isZ()&&save.ghost&&!(mode==='hunt'&&!player.specOnly);const pl={v:4,pl:ghost?null:placeKey(),n:(save.badge&&!save.disguise&&!save.hideRank?'★ ':'')+dispName(),l:save.level,c:furColor(),h:save.hat,r:player.role==='monster'?1:0,m:player.monster,s:skinOf(player.monster),
       fs:save.furStyle||null,nn:dispName(),did:save.disguise?'':save.did,ce:myCert(),tk:save.tokens,lv:isMedia()&&save.live?1:0,cp:save.chan.p,ch:save.chan.h,nx:isMedia()&&save.next.d?DAYS[save.next.d]+' '+String(save.next.h).padStart(2,'0')+':00':'',rr:player.specOnly?'spec':player.role,gb:player.grabbedBy?1:0,dn:player.downT>0?1:0,at:player.swingT>=0?1:0,ar:player.arms==null?2:player.arms,ds:mode==='hunt'&&player.role==='monster'&&player.dis?[player.dis.n,player.dis.look.fur,player.dis.look.hat,player.dis.look.style||null,player.dis.dev]:null,
       em:player.emote?[player.emote.id,player.emote.n]:null,vt:voteState&&!voteState.host&&(voteState.mine>=0||voteState.mineM>=0)?[voteState.id,voteState.mine,voteState.mineM]:null,
-      afk:save.afk?1:0,dv:myDev,vh:save.verified?save.vh:null,p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};
+      afk:save.afk?1:0,ml:isOwner()?(save.modList||[]).filter(x=>x.u>Date.now()).slice(-20).map(x=>({kind:x.kind,d:x.d,u:x.u,t:x.t,s:x.s})):null,dv:myDev,vh:save.verified?save.vh:null,p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};
     const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl)}}
-  updateVoice();net.tkT=(net.tkT||0)-dt;if(net.tkT<=0){net.tkT=2;refreshOwnerCert();for(const p of net.room.peers())if(!(p.isMe&&p.sameTab))mergeTokens((p.presence||{}).tk)}
+  updateVoice();net.tkT=(net.tkT||0)-dt;if(net.tkT<=0){net.tkT=2;refreshOwnerCert();for(const p of net.room.peers())if(!(p.isMe&&p.sameTab)){const pr=p.presence||{};mergeTokens(pr.tk);if(Array.isArray(pr.ml))for(const e of pr.ml.slice(0,20))applyMod(e,true)}}
   net.cntT=(net.cntT||0)-dt;if(net.cntT<=0){net.cntT=.5;lobbyBotSocial();const n=onlineCount()+lbOnlineSlots(Date.now()).length;const o=$('hOnline');const on=net.room.connected()&&n>0;o.hidden=!on;if(on)o.textContent=(net.kind==='public'?'● ':'🔒 '+net.code+' · ')+n+' ONLINE'}
   if(mode==='hunt'){if(hunt.rid)syncProxies();return}
   const seen=new Set();
@@ -2282,8 +2282,9 @@ function closeChat(){$('chatForm').hidden=true;$('chatIn').blur();unzoom()}
 function unzoom(){setTimeout(()=>{try{window.scrollTo(0,0);document.body.scrollTop=0}catch(e){}resize();if(typeof fitArcade==='function')fitArcade()},120)}
 document.addEventListener('focusout',e=>{if(e.target&&e.target.tagName==='INPUT')unzoom()});
 function sendChat(){const raw=$('chatIn').value;$('chatIn').value='';closeChat();if(!isTouch)lockPointer();const m=cleanChat(raw);if(!m)return;
+  {const mu=modOf(save.did,'mute');if(mu){toast(`🔇 You are muted until ${new Date(mu).toLocaleString()}`,'bad');return}}
   if(Date.now()-chatLast<1500){toast('Slow down','bad');return}chatLast=Date.now();emit('ch',{m});award('social');botReplyTo(m);chatLine(myTag(),m,'me',myCert()?(isOwner()?'#ffd54a':'#ff7a9a'):null)}
-function onChat(d,peer){const m=cleanChat(d&&d.m);if(!m)return;const p=net.room&&net.room.peers().find(q=>String(q.peer)===peer);const pr=p?p.presence||{}:{};const bd=badgesOf(pr);
+function onChat(d,peer){const m=cleanChat(d&&d.m);if(!m)return;{const dd=didOfPeer(peer);if(modOf(dd,'mute')||modOf(dd,'ban'))return}const p=net.room&&net.room.peers().find(q=>String(q.peer)===peer);const pr=p?p.presence||{}:{};const bd=badgesOf(pr);
   const last=net.chatT[peer]||0;if(Date.now()-last<1000)return;net.chatT[peer]=Date.now();botReplyTo(m);chatLine(bd.pre+(safeStr(pr.nn,16)||safeStr(pr.n,16)||'Gorilla')+bd.post,m,'',bd.color)}
 net.chatT={};
 // ---- voice chat (website only): peer-to-peer audio, louder the closer you are ----
@@ -2311,7 +2312,20 @@ function voiceEl(id,s){if(!voice.on||voice.els.has(id))return;const a=document.c
 function onPeerStream(s,id){voice.streams.set(String(id),s);voiceEl(String(id),s)}
 function voiceBtn(){$('vBtn').textContent=voice.on?'🎤 VOICE ON':'🎤 VOICE OFF';$('vBtn').classList.toggle('on',voice.on)}
 function updateVoice(){if(!voice.on)return;for(const[id,a]of voice.els){let pos=null;const r=remotes.get(id)||remotes.get(+id);if(r)pos=r;else{const pa=actors.find(x=>x.remote&&x.peer===id);if(pa)pos=pa}
-  a.volume=pos?clamp(1-(Math.hypot(pos.x-player.x,pos.z-player.z)-3)/22,0,1):0}}
+  a.volume=pos&&!modOf(didOfPeer(id),'mute')?clamp(1-(Math.hypot(pos.x-player.x,pos.z-player.z)-3)/22,0,1):0}}
+// ---- moderation: bans and mutes are signed with the owner key, so only the owner can make them ----
+save.mods=save.mods||{};
+const didOfPeer=id=>{const p=net.room&&net.room.peers().find(q=>String(q.peer)===String(id));const d=p&&p.presence&&p.presence.did;return typeof d==='string'?d:''};
+function modOf(did,kind){if(!did)return 0;const m=save.mods[did];const u=m&&m[kind]||0;return u>Date.now()?u:0}
+function applyMod(e,quiet){if(!e||typeof e.d!=='string'||!['ban','mute'].includes(e.kind))return;const u=num(e.u,0),key=`mod|${e.kind}|${e.d}|${u}`;const v=verifySig(key,String(e.s||''));
+  const done=()=>{if(v.ok===null){setTimeout(done,150);return}if(!v.ok)return;const cur=save.mods[e.d]||{};if((cur[e.kind+'S']||0)>=num(e.t,0)&&cur[e.kind+'S'])return;cur[e.kind]=u;cur[e.kind+'S']=num(e.t,0);save.mods[e.d]=cur;persist();
+    if(e.d===save.did){if(e.kind==='ban'&&u>Date.now())kickBanned();else if(e.kind==='mute'&&u>Date.now()){if(voice.on)toggleVoice(false);if(!quiet)toast(`🔇 The owner muted you until ${new Date(u).toLocaleString()}`,'bad')}else if(!quiet)toast(e.kind==='ban'?'You were unbanned':'You were unmuted','info')}
+    netPlaceChanged()};done()}
+function kickBanned(){const u=modOf(save.did,'ban');if(!u)return;try{if(net.room)net.room.leave()}catch(e){}net.room=null;if(mode!=='lobby')travel('lobby');banner('⛔ BANNED',`BY THE OWNER · UNTIL ${u>4e12?'FOREVER':new Date(u).toLocaleString().toUpperCase()}`,true,8000);chatLine('',`You are banned from online play until ${u>4e12?'forever':new Date(u).toLocaleString()}.`,'sys')}
+async function ownerMod(kind,did,ms,name){if(!isOwner()||!did)return;const u=ms?Date.now()+ms:0,t=Date.now();const e={kind,d:did,u,t,s:await ownerSign(`mod|${kind}|${did}|${u}`)};
+  save.modList=(save.modList||[]).filter(x=>!(x.kind===kind&&x.d===did));if(u)save.modList.push({...e,n:name});save.modList=save.modList.slice(-40);persist();
+  emit('ev',{k:'mod',e});applyMod(e,true);net.last=''}
+setTimeout(()=>{if(modOf(save.did,'ban'))kickBanned()},3000);
 // ---- owner tools in the admin panel ----
 function zMediaHtml(){if(!net.room)return'<div class="l">MEDIA · connect to a server to manage Media</div>';
   const rows=net.room.peers().filter(p=>!(p.isMe&&p.sameTab)&&p.presence&&p.presence.did).map(p=>{const pr=p.presence;const b=badgesOf(pr);return`<div class="pl"><span>${esc(safeStr(pr.nn,16)||'Gorilla')}${b.k?' · '+b.k.toUpperCase():''}</span>${b.k==='media'?`<button class="bad" data-unmedia="${esc(String(p.peer))}">REMOVE MEDIA</button>`:b.k?'':`<button data-media="${esc(String(p.peer))}">MAKE MEDIA</button>`}</div>`});
@@ -2322,6 +2336,7 @@ function zMediaWire(P){
   P.querySelectorAll('[data-unmedia]').forEach(bt=>bt.onclick=async()=>{const p=net.room.peers().find(q=>String(q.peer)===bt.dataset.unmedia);if(!p)return;const pr=p.presence;const d=String(pr.did).slice(0,16),t=Date.now();
     try{emit('ev',{k:'revoke',to:String(p.peer),d,t,s:await ownerSign(`revoke|${d}|${t}`)});zRender(`Removed Media from ${safeStr(pr.nn,16)}`)}catch(e){zRender('Could not sign · re-enter the code')}})}
 function onSocialEv(d){
+  if(d.k==='mod'){applyMod(d.e);return true}
   if(d.k==='lights'){setLobbyLights(!!d.on,true);return true}
   if(d.k==='ball'){if(mode==='lobby'&&ball.on&&Array.isArray(d.p)&&d.p.length===6){const v=d.p.map(x=>num(x,0));ball.x=clamp(v[0],.5,W-.5);ball.y=clamp(v[1],.4,H);ball.z=clamp(v[2],.5,W-.5);ball.vx=clamp(v[3],-30,30);ball.vy=clamp(v[4],-30,30);ball.vz=clamp(v[5],-30,30)}return true}
   if(d.k==='token'){if(d.e&&!save.tokens.some(t=>t.id===d.e.id)){mergeTokens([d.e]);toast(`🪙 ${safeStr(d.e.n,16)} found a GORILLA TOKEN! ${Math.max(0,TOKEN_MAX-save.tokens.length)} left`,'gold')}return true}
@@ -2792,6 +2807,7 @@ $('tHelp').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagatio
 $('helpClose').addEventListener('click',()=>{$('helpBox').hidden=true});
 $('micYes').addEventListener('click',()=>{$('micAsk').hidden=true;toggleVoice(true)});$('micNo').addEventListener('click',()=>{$('micAsk').hidden=true;if(!isTouch)lockPointer()});
 $('acX').addEventListener('click',closeArcade);
+$('zBtn').addEventListener('click',e=>{e.stopPropagation();if(isOwner())zToggle()});setInterval(()=>{$('zBtn').hidden=!isOwner()},1000);
 function afkBtn(){$('aBtn').textContent=save.afk?'💤 AFK ON':'💤 AFK';$('aBtn').classList.toggle('on',!!save.afk)}afkBtn();
 $('aBtn').addEventListener('click',e=>{e.stopPropagation();save.afk=!save.afk;persist();afkBtn();net.last='';redrawAll();toast(save.afk?'AFK ON · you skip rounds until you turn it off':'AFK OFF · you join the next round','info');if(!isTouch&&active)lockPointer()});
 $('acC').addEventListener('pointerdown',e=>{e.preventDefault();if(arc){arc.input.x=(e.offsetX/e.target.clientWidth)*400;arcAct()}});$('acC').addEventListener('pointermove',e=>{if(arc)arc.input.x=(e.offsetX/e.target.clientWidth)*400});
@@ -2809,6 +2825,7 @@ $('tCam').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation
 let zOpen=false;save.ban=save.ban||[];
 const isZ=()=>ownerOk;
 function zToggle(){zOpen=!zOpen;$('zx').hidden=!zOpen;if(zOpen){if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;zRender()}}
+function zPeers(){if(!net.room)return[];return net.room.peers().filter(p=>!(p.isMe&&p.sameTab)&&p.kind!=='agent').map(p=>{const pr=p.presence||{},d=typeof pr.did==='string'?pr.did:'';return{n:safeStr(pr.nn,16)||safeStr(pr.n,16)||'Gorilla',d,mu:!!modOf(d,'mute'),ban:!!modOf(d,'ban')}}).filter(q=>q.d)}
 function zRender(msg){const P=$('zxp');
   if(!isZ()){P.innerHTML=`<h3>OWNER LOGIN <button id="zc">CLOSE</button></h3><input id="zi" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="code"><input id="zp" type="password" autocomplete="off" maxlength="64" placeholder="password" style="margin-top:8px"><div class="r"><button class="on" id="zgo">LOG IN</button></div><div class="m" id="zm" style="overflow-wrap:anywhere;user-select:text">${msg||''}</div>`;
     $('zc').onclick=zToggle;const go=()=>{const v=$('zi').value.trim().toLowerCase().replace(/\s+/g,''),pw=$('zp').value;$('zm').textContent='Checking…';if(!v||!pw){sfx.deny();zRender('Type the code and the password');return}
@@ -2824,9 +2841,18 @@ function zRender(msg){const P=$('zxp');
   ${save.ban.length?`<div class="l">BANNED: ${esc(save.ban.join(', '))} <button id="zub">UNBAN ALL</button></div>`:''}
   <div class="l">INCOGNITO</div><div class="r"><button id="zhr" class="${save.hideRank?'on':''}">RANK ${save.hideRank?'HIDDEN':'SHOWN'}</button><button id="zgh" class="${save.ghost?'on':''}">GHOST ${save.ghost?'ON':'OFF'}</button><button id="zsp">SPECTATE ROUND</button></div>
   <div class="r"><input id="zdn" type="text" autocomplete="off" maxlength="14" placeholder="fake name" value="${esc(save.disguise||'')}"><button id="zdg">USE FAKE NAME</button><button id="zdc">REAL NAME</button></div>
+  <div class="l">ONLINE PLAYERS · CHAT &amp; BANS</div>
+  <div style="display:grid;gap:6px;max-height:36vh;overflow:auto">${zPeers().map((q,i)=>`<div class="pl"><span>${esc(q.n)}${q.mu?' · 🔇':''}${q.ban?' · ⛔':''}</span>${q.mu?`<button data-um="${i}">UNMUTE</button>`:`<button data-mu="${i}" data-ms="600000">MUTE 10m</button><button data-mu="${i}" data-ms="86400000">MUTE 1d</button>`}${q.ban?`<button data-ub="${i}">UNBAN</button>`:`<button class="bad" data-bn="${i}" data-ms="86400000">BAN 1d</button><button class="bad" data-bn="${i}" data-ms="315360000000">BAN FOREVER</button>`}</div>`).join('')||'<span class="l">Nobody else is online on this server.</span>'}</div>
+  ${(save.modList||[]).filter(x=>x.u>Date.now()).length?`<div class="l">ACTIVE: ${(save.modList||[]).filter(x=>x.u>Date.now()).map(x=>`<button data-lx="${esc(x.kind+'|'+x.d)}">${x.kind==='ban'?'⛔':'🔇'} ${esc(x.n||x.d.slice(0,6))} ✕</button>`).join(' ')}</div>`:''}
   ${zMediaHtml()}
   <div class="m" id="zm" style="color:#7dff8a">${esc(msg||'')}</div>`;
   zMediaWire(P);$('zdn').onkeydown=e=>e.stopPropagation();
+  {const ps=zPeers();
+   P.querySelectorAll('[data-mu]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.mu];await ownerMod('mute',q.d,+b.dataset.ms,q.n);zRender(`Muted ${q.n}`)});
+   P.querySelectorAll('[data-um]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.um];await ownerMod('mute',q.d,0,q.n);zRender(`Unmuted ${q.n}`)});
+   P.querySelectorAll('[data-bn]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.bn];await ownerMod('ban',q.d,+b.dataset.ms,q.n);zRender(`Banned ${q.n}`)});
+   P.querySelectorAll('[data-ub]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.ub];await ownerMod('ban',q.d,0,q.n);zRender(`Unbanned ${q.n}`)});
+   P.querySelectorAll('[data-lx]').forEach(b=>b.onclick=async()=>{const [k,d]=b.dataset.lx.split('|');const x=(save.modList||[]).find(y=>y.kind===k&&y.d===d);await ownerMod(k,d,0,x&&x.n);zRender('Removed')})}
   $('zhr').onclick=()=>{save.hideRank=!save.hideRank;persist();net.last='';hc.nm='';refreshMe();zRender(save.hideRank?'Nobody sees your rank':'Rank shown')};
   $('zgh').onclick=()=>{save.ghost=!save.ghost;persist();net.last='';zRender(save.ghost?'Ghost: other players can\'t see you outside a round':'Visible again')};
   $('zsp').onclick=()=>{if(mode!=='lobby'){zRender('Go to the lobby first');return}if(!net.rnd||!roundElsewhere()){zRender('No round is running');return}zToggle();joinSpectate()};
