@@ -267,6 +267,19 @@
     "Fewer bean bags crowded in one spot.",
     "New badge: Lazy Day."
    ]
+  },
+  {
+   "id": "farm",
+   "date": "2026-11-29",
+   "title": "The Farm",
+   "items": [
+    "🌽 THE FARM: a new door in the lobby (back wall, next to the badge board).",
+    "Pick a seed at the Seed Shop: 🥕 Carrot, 🍅 Tomato, 🌽 Corn, 🎃 Pumpkin or 🍌 Golden Banana. Press E on a plot to plant it. Crops grow in real time, even while you're away or offline.",
+    "💧 Press E on a growing plot to water it (25% faster). When it's ripe, press E to harvest it for gold and XP. 1 in 20 harvests is GOLDEN and pays 3x.",
+    "You start with 6 plots; unlock 6 more with gold.",
+    "Lobby fixes: the lazy river no longer runs through bean bags, rugs or trees, the balloon strings point the right way, and the bubble bath is gone.",
+    "The badge board fits every badge again, with the description showing. New badges: Farmer and Golden Harvest."
+   ]
   }
  ],
  "event": {
