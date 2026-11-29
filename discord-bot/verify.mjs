@@ -230,9 +230,51 @@ function gateway() {
 gateway();
 
 if (!existsSync(LIST)) save();
+// ---- giveaways: giveaway.json says what to give away; state lives in verified.json (list.gw) ----
+list.gw = Array.isArray(list.gw) ? list.gw : [];
+const GW = existsSync('giveaway.json') ? JSON.parse(readFileSync('giveaway.json', 'utf8')) : null;
+const TADA = encodeURIComponent('🎉');
+async function giveawayTick() {
+  if (!GW || !GW.id) return;
+  let g = list.gw.find(x => x.id === GW.id);
+  if (!g) {
+    const chans = await api('GET', `/guilds/${gid}/channels`);
+    const c = chans.find(x => x.name === GW.channel) || chans.find(x => x.name === '📣-announcements');
+    if (!c) return;
+    // let the bot ping @everyone in this channel even though members can't
+    await api('PUT', `/channels/${c.id}/permissions/${bot.id}`, { type: 1, allow: String(1 << 17), deny: '0' }).catch(e => console.log('ping permission:', e.message));
+    const ends = Date.now() + (GW.hours || 24) * 3600e3, unix = Math.floor(ends / 1000);
+    const m = await api('POST', `/channels/${c.id}/messages`, {
+      content: `@everyone 🎉 **GIVEAWAY: ${GW.title}!** 🎉`,
+      embeds: [{ title: `🧸 ${GW.title}`, color: 0xffd54a,
+        description: `**${GW.winners} winners** each get ${GW.prize} in Gorilla Hunt!\n\n**How to enter:** react with 🎉 below.\n**Ends:** <t:${unix}:R> (<t:${unix}:f>)\n\n✅ **Verify your game account in #✅-verify** so the prize lands in your game by itself.\nHug the plush in the game for gold, XP and boosts 🤗`,
+        footer: { text: 'Gorilla Hunt · good luck!' } }],
+      allowed_mentions: { parse: ['everyone'] } });
+    await api('PUT', `/channels/${c.id}/messages/${m.id}/reactions/${TADA}/@me`).catch(() => {});
+    g = { id: GW.id, item: GW.item, n: GW.winners, chan: c.id, msg: m.id, ends, done: false, w: [], wh: [] };
+    list.gw.push(g); list.gw = list.gw.slice(-10); save(); console.log('giveaway posted', m.id);
+    return;
+  }
+  if (!g.done && Date.now() >= g.ends) {
+    const users = []; let after = '0';
+    for (let i = 0; i < 50; i++) { const page = await api('GET', `/channels/${g.chan}/messages/${g.msg}/reactions/${TADA}?limit=100&after=${after}`); if (!page.length) break; users.push(...page); after = page[page.length - 1].id; if (page.length < 100) break; }
+    const pool = users.filter(u => !u.bot && u.id !== bot.id);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    g.w = pool.slice(0, g.n).map(u => u.id); g.done = true;
+    const lines = g.w.map(id => { const v = list.v.find(e => e.u === id); return `🏆 <@${id}>${v ? ' · ✅ prize sent to your game' : ' · ⚠️ verify in #✅-verify to get it'}`; });
+    await api('POST', `/channels/${g.chan}/messages`, {
+      content: g.w.length ? `🎉 **GIVEAWAY OVER: ${GW.title}!**\n${lines.join('\n')}\n\nOpen Gorilla Hunt and the plush shows up by itself (it can take a minute). Congrats! 🧸` : `🎉 The ${GW.title} giveaway is over, but nobody entered 😢`,
+      allowed_mentions: { users: g.w }, message_reference: { message_id: g.msg, fail_if_not_exists: false } });
+    console.log('giveaway winners', g.w); save();
+  }
+  // winners who verify later still get their prize: publish their game hashes
+  if (g.done) { const wh = g.w.map(id => (list.v.filter(e => e.u === id).map(e => e.h))).flat(); if (JSON.stringify(wh) !== JSON.stringify(g.wh)) { g.wh = wh; save(); } }
+}
+
 while (Date.now() - start < RUN_MS) {
   try { await tick(); } catch (e) { console.log('tick:', e.message); try { ({ chan, role } = await find()); } catch {} }
   try { await gateTick(); } catch (e) { console.log('gate:', e.message); gateMsgId = null; }
+  try { await giveawayTick(); } catch (e) { console.log('giveaway:', e.message); }
   try { await tiktokTick(); } catch (e) { console.log('tiktok:', e.message); try { ({ chan, role } = await find()); } catch {} }
   await sleep(gate.chan ? 8e3 : 20e3);
 }
