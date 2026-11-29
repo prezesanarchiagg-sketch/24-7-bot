@@ -255,6 +255,18 @@
     "Fixes: the mines have fewer plain stones and more good ores; blood no longer shows through your hands; training dummies wander instead of always running away; seals are as tall as gorillas; new STEADY CAM setting stops all camera and hand bobbing; the LOOT menu buttons work again.",
     "New badges: Spa Day and Grandmaster."
    ]
+  },
+  {
+   "id": "river",
+   "date": "2026-11-29",
+   "title": "Lazy River",
+   "items": [
+    "🛟 A lazy river now loops around the middle of the lobby. Walk up to a tube and press E (USE on phone) to float around. Jump or press E to get off.",
+    "🏖 5 beach balls to kick and punch around the lobby.",
+    "The hot tub is gone, so the way to the Mines is clear again. The bubble bath moved next to the chill loft.",
+    "Fewer bean bags crowded in one spot.",
+    "New badge: Lazy Day."
+   ]
   }
  ],
  "event": {
