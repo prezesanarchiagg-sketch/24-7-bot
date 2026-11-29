@@ -239,6 +239,22 @@
     "📢 Owner announcements and 🎉 live events: Double Gold, Double XP, Double Ore, Gold Rain, Disco Party, Low Gravity and Speed Rush. Be online to join them.",
     "New badges: Met the Admin, Admin Slayer, Party Animal, Cave Hunter and Golem Breaker."
    ]
+  },
+  {
+   "id": "expansion",
+   "date": "2026-11-29",
+   "title": "Expansion & Changes",
+   "items": [
+    "♟ CHESS: walk up to the chess table in the lobby. Play 3 bots (easy, medium, hard) or challenge anyone online. Win to earn gold (up to 200) and Elo. The menu shows the top Elo of everyone online.",
+    "🛁 A cozier lobby: a bubbling hot tub with a rubber duck, a bubble bath, balloons everywhere, a cushion nook, warm lamps and plants.",
+    "👕 T-shirts! 14 shirts at the Mall (banana, skull, tuxedo, hoodie, golden and more). Other players see them too.",
+    "🛍 The Mall is cleaned up: hats on the left, items on the right (8 new ones: torch, ice cream, foam sword, umbrella, fish, guitar, pirate flag, donut), emotes at the back, and 10 new fur skins next to the shirts.",
+    "👗 The Wardrobe now shows a picture of every hat, item, pickaxe, shirt and skin. The Locker is just your name and fur colour.",
+    "⛏ Talk to Mortimer in the lobby to buy pickaxes and bags, with pictures. The pickaxe racks are gone.",
+    "🕹 The arcade moved to the Playground. 👹 Your monster pick moved to the Monster Den. 🏅 The badge board is on the lobby wall now.",
+    "Fixes: the mines have fewer plain stones and more good ores; blood no longer shows through your hands; training dummies wander instead of always running away; seals are as tall as gorillas; new STEADY CAM setting stops all camera and hand bobbing; the LOOT menu buttons work again.",
+    "New badges: Spa Day and Grandmaster."
+   ]
   }
  ],
  "event": {
