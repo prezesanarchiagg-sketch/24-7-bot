@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "obsifarm",
+  "version": "${version}",
+  "name": "ObsiFarm",
+  "description": "Automatyczna farma obsydianu na portalu: /home → portal → rozbicie ramy po drugiej stronie → /home. Pełny ekwipunek → skrzynki.",
+  "authors": ["obsifarm"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["pl.obsifarm.ObsiFarm"] },
+  "depends": { "fabricloader": ">=0.17.0", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+}
