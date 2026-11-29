@@ -280,6 +280,17 @@
     "Lobby fixes: the lazy river no longer runs through bean bags, rugs or trees, the balloon strings point the right way, and the bubble bath is gone.",
     "The badge board fits every badge again, with the description showing. New badges: Farmer and Golden Harvest."
    ]
+  },
+  {
+   "id": "move",
+   "date": "2026-11-29",
+   "title": "Move your account: phone ↔ PC",
+   "items": [
+    "📱↔💻 Play on another device without starting over. Open Gorilla Hunt on both devices and go to the LOCKER in the lobby → MOVE ACCOUNT.",
+    "On the device with your account press MAKE A CODE. On the new device type the code and press GET MY ACCOUNT. Your gold, items, badges, farm and everything else come over.",
+    "Works between phone, PC, Mac, Linux and the apps. No internet on one of them? Use the backup text instead.",
+    "Never share your code or backup text: whoever has it gets your account."
+   ]
   }
  ],
  "event": {
