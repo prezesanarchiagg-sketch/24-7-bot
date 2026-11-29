@@ -14,4 +14,6 @@ PY
 cp index.html site/gorilla-hunt.html
 echo "{\"v\":\"$V\"}" > ../docs/version.json
 sed -i "s/play.html?v=[0-9]*/play.html?v=$V/g" ../docs/index.html
+# web-portal package (itch.io, Game Jolt, Newgrounds...): launcher + bundled copy
+mkdir -p ../docs/downloads && cp ../docs/play.html ../web-portals/game.html && (cd ../web-portals && rm -f ../docs/downloads/gorilla-hunt-web.zip && zip -q -X ../docs/downloads/gorilla-hunt-web.zip index.html game.html)
 echo "built $V"

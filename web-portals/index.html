@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Gorilla Hunt</title>
+<style>html,body{margin:0;height:100%;background:#17150c;color:#ffd54a;font:700 20px system-ui,sans-serif}#l{height:100%;display:grid;place-items:center;text-align:center}small{display:block;color:#bfb27a;font-weight:400;font-size:14px;margin-top:8px}</style>
+</head><body><div id="l"><div>🦍 Loading Gorilla Hunt…<small>Same game, same lobby and same players as the website.</small></div></div>
+<script>
+// This page always loads the LATEST Gorilla Hunt from the official site, so updates show up here
+// by themselves. If that can't be reached, it plays the copy bundled in this zip (game.html).
+// Everyone plays in the same online lobby, wherever they opened the game.
+(function(){
+  var LIVE='https://prezesanarchiagg-sketch.github.io/24-7-bot/';
+  function go(html){
+    html=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+LIVE+'">');
+    document.open();document.write(html);document.close();
+  }
+  function fail(){document.getElementById('l').innerHTML='<div>Could not load the game.<small>Check your internet and reload.</small></div>'}
+  function bundled(){fetch('game.html').then(function(r){return r.ok?r.text():Promise.reject()}).then(go).catch(fail)}
+  var done=false,t=setTimeout(function(){if(!done){done=true;bundled()}},8000);
+  fetch(LIVE+'play.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():Promise.reject()})
+    .then(function(h){if(done)return;done=true;clearTimeout(t);go(h)})
+    .catch(function(){if(done)return;done=true;clearTimeout(t);bundled()});
+})();
+</script>
+</body></html>
