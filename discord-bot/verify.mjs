@@ -206,6 +206,29 @@ async function gateTick() {
   }
 }
 
+// ---- stay connected to the Discord gateway so the bot shows as ONLINE ----
+// (REST calls alone never make a bot look online; only a live gateway session does.)
+let ws = null, hb = null, seq = null, gwStop = false;
+function gateway() {
+  if (gwStop || typeof WebSocket === 'undefined') return;
+  try { ws = new WebSocket('wss://gateway.discord.gg/?v=10&encoding=json'); } catch (e) { console.log('gateway:', e.message); setTimeout(gateway, 15e3); return; }
+  ws.onmessage = ev => {
+    let d; try { d = JSON.parse(ev.data); } catch { return; }
+    if (d.s != null) seq = d.s;
+    if (d.op === 10) {
+      clearInterval(hb);
+      hb = setInterval(() => { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }, d.d.heartbeat_interval);
+      ws.send(JSON.stringify({ op: 2, d: { token, intents: 1, properties: { os: 'linux', browser: 'gorilla-hunt', device: 'gorilla-hunt' },
+        presence: { status: 'online', afk: false, since: null, activities: [{ name: 'Gorilla Hunt 🦍', type: 0 }] } } }));
+    } else if (d.op === 1) { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }
+    else if (d.op === 7 || d.op === 9) { try { ws.close(); } catch {} }
+    else if (d.t === 'READY') console.log('gateway: online as', d.d.user && d.d.user.username);
+  };
+  ws.onclose = ev => { clearInterval(hb); if (!gwStop) { console.log('gateway closed', ev.code, '· reconnecting'); setTimeout(gateway, 5e3); } };
+  ws.onerror = () => {};
+}
+gateway();
+
 if (!existsSync(LIST)) save();
 while (Date.now() - start < RUN_MS) {
   try { await tick(); } catch (e) { console.log('tick:', e.message); try { ({ chan, role } = await find()); } catch {} }
@@ -213,6 +236,7 @@ while (Date.now() - start < RUN_MS) {
   try { await tiktokTick(); } catch (e) { console.log('tiktok:', e.message); try { ({ chan, role } = await find()); } catch {} }
   await sleep(gate.chan ? 8e3 : 20e3);
 }
+gwStop = true; clearInterval(hb); try { ws && ws.close(); } catch {}
 // hand over to the next run so verification keeps working
 const gh = process.env.GITHUB_TOKEN, repo = process.env.GITHUB_REPOSITORY, ref = process.env.REF;
 if (gh && repo && ref && process.env.CHAIN === '1') {
@@ -220,3 +244,4 @@ if (gh && repo && ref && process.env.CHAIN === '1') {
   console.log('next run:', r.status);
 }
 console.log('Done.');
+process.exit(0);
