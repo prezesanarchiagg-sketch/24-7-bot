@@ -2747,7 +2747,7 @@ const unb64=s=>{try{return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}catch(e){
 const enc=s=>new TextEncoder().encode(s);
 if(!save.did){save.did=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);persist()}
 // ---- Discord: join + verify for rewards. The bot reads your code in #verify and publishes a hash of it. ----
-const BUILD='1795953598';
+const BUILD='1795956691';
 function checkUpdate(){if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||String(j.v)===BUILD)return;let u=$('updBtn');if(!u){u=document.createElement('button');u.id='updBtn';u.type='button';u.textContent='🔄 NEW UPDATE · TAP TO RELOAD';u.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:30;font:700 14px IBM Plex Mono,monospace;background:#7dff8a;color:#0b0906;border:3px solid #000;padding:10px 16px;border-radius:6px;box-shadow:4px 4px 0 #000;cursor:pointer';u.onclick=()=>{location.href='play.html?v='+j.v};document.body.appendChild(u)}}).catch(()=>{})}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,120000);
 const DISCORD_URL='https://discord.gg/cDUvWbwFdx';
@@ -2765,6 +2765,8 @@ async function loadVerified(manual){if(vBusy)return;vBusy=true;vLast=Date.now();
       const mine=await vHash(save.vcode);
       const tt=new Set((Array.isArray(j.tt)?j.tt:[]).filter(e=>e&&typeof e.h==='string').map(e=>e.h.slice(0,32)));
       if(tt.has(mine)&&!save.tiktok)grantTikTok();
+      if(Array.isArray(j.gw))for(const g of j.gw.slice(-10)){if(!g||typeof g.id!=='string'||!Array.isArray(g.wh)||!g.wh.includes(mine))continue;save.gwGot=save.gwGot||[];if(save.gwGot.includes(g.id))continue;save.gwGot.push(g.id);
+        if(g.item==='plush'){save.plushes=(save.plushes||0)+1;if(!has('it_critp'))save.owned.push('it_critp');award('plush')}persist();award('gift');refreshMe();redrawAll();banner('🎉 YOU WON THE DISCORD GIVEAWAY!',g.item==='plush'?'A CRITP PLUSH IS YOURS · HOLD IT AND PRESS G TO HUG':'YOUR PRIZE IS HERE',false,6000);sfx.level();chatLine('','🎉 You won the Discord giveaway!','sys')}
       if(vList.has(mine)){if(!save.verified)grantVerified(vList.get(mine),mine);vMsg=''}else if(manual&&socTab!=='tt')vMsg='Not verified yet. Post your code in #verify, wait about a minute, then press CHECK again.';
       if(manual&&socTab==='tt')vMsg=save.tiktok?'':'Not approved yet. An admin checks every screenshot, so it can take a while. Press CHECK later.'}
     else if(manual)vMsg='Could not check right now. Try again in a minute.'}
