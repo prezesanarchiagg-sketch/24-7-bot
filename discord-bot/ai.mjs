@@ -113,6 +113,10 @@ if (process.argv[2] === '--probe') {
   for (const u of ['https://models.github.ai/catalog/models', 'https://api.github.com/zen', 'https://models.github.ai/']) {
     try { const r = await fetch(u, { headers: { Authorization: 'Bearer ' + GH_TOKEN, Accept: 'application/vnd.github+json' } }); console.log('PROBE GET', u, r.status, r.headers.get('content-type'), (await r.text()).replace(/\s+/g, ' ').slice(0, 300)); } catch (e) { console.log('PROBE GET', u, e.message); }
   }
+  for (const [u, body] of [['https://text.pollinations.ai/openai', { model: 'openai', messages: [{ role: 'system', content: 'Answer in the language of the question.' }, { role: 'user', content: 'Jak się masz?' }] }], ['https://gen.pollinations.ai/v1/chat/completions', { model: 'openai', messages: [{ role: 'user', content: 'Hallo, wie geht es?' }] }]]) {
+    try { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); console.log('PROBE FREE', u, r.status, (await r.text()).replace(/\s+/g, ' ').slice(0, 400)); } catch (e) { console.log('PROBE FREE', u, e.message); }
+  }
+  try { const r = await fetch('https://text.pollinations.ai/' + encodeURIComponent('Say hi in Polish')); console.log('PROBE FREE GET', r.status, (await r.text()).slice(0, 200)); } catch (e) { console.log('PROBE FREE GET', e.message); }
   for (const [u, m, h] of tries) {
     try {
       const r = await fetch(u, { method: 'POST', headers: { Authorization: 'Bearer ' + GH_TOKEN, 'Content-Type': 'application/json', ...h }, body: JSON.stringify({ model: m, messages: [{ role: 'user', content: 'Say hi in Polish' }], max_tokens: 30 }) });
