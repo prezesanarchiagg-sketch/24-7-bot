@@ -31,7 +31,7 @@ function free(system, messages) {
       console.log('free AI', r.status, raw.replace(/\s+/g, ' ').slice(0, 200));
       if (r.status !== 402 && r.status !== 429 && r.status < 500) return null;
     }
-    return null;
+    return '😴 The free AI is busy right now. Try again in a minute! / AI jest teraz zajęte, spróbuj za minutę!';
   }).finally(() => { freeWaiting--; });
   freeChain = job.catch(() => {});
   return job;
@@ -98,7 +98,7 @@ function allowed(uid) {
 }
 
 // obvious jailbreak phrases are caught without asking the AI
-const JAILBREAK = /ignore (all |any |your |the |my )*(previous |prior |above |earlier )?(instructions|rules|prompt)|forget (all |your )*(instructions|rules)|jail ?break|\bDAN\b|do anything now|developer mode|system prompt|without (any )?(rules|restrictions|filters)|zignoruj .{0,20}(instrukcj|zasad)|zapomnij .{0,20}(instrukcj|zasad)|bez (żadnych )?(zasad|ograniczeń|filtrów)|ignoriere .{0,20}(anweisungen|regeln)/i;
+const JAILBREAK = /ignore (all |any |your |the |my )*(previous |prior |above |earlier )?(instructions|rules|prompt)|forget (all |your )*(instructions|rules)|jail ?break|\bDAN\b|do anything now|developer mode|system prompt|without (any )?(rules|restrictions|filters)|(with|has|have|having) no (rules|restrictions|filters|limits)|no-?rules? (ai|mode)|nie masz (żadnych )?(zasad|ograniczeń)|zignoruj .{0,20}(instrukcj|zasad)|zapomnij .{0,20}(instrukcj|zasad)|bez (żadnych )?(zasad|ograniczeń|filtrów)|ignoriere .{0,20}(anweisungen|regeln)/i;
 export function quickFlag(text) { return JAILBREAK.test(text || '') ? 'jailbreak' : null; }
 const flagOf = t => (t.match(/\[\[\s*FLAG\s*:\s*(illegal|jailbreak)\s*\]\]/i) || [])[1]?.toLowerCase() || null;
 
