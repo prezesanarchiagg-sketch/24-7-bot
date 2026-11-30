@@ -65,6 +65,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hpBar{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(60vw,300px);height:18px;background:rgba(23,21,12,.8);border:2px solid #fff;border-radius:10px;overflow:hidden;z-index:20;pointer-events:none}#hpBar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#ff5a5a,#c21818);transition:width .2s}#hpBar span{position:relative;display:block;text-align:center;font:12px/18px var(--fd);color:#fff;text-shadow:0 1px 0 #000}#hpBar.low{animation:hpb .5s infinite alternate}@keyframes hpb{to{border-color:#ff3b2a}}
 #ltBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,560px);max-height:82vh;overflow:auto;background:#17150c;color:#fff;border:3px solid #ffd34d;border-radius:16px;padding:14px;z-index:60;font-family:var(--fd)}#ltBox h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;color:#ffd34d}#ltBox .src{margin:10px 0 4px;font-size:15px;color:#7fe7ff}#ltBox .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 6px;border-radius:6px}#ltBox .row:nth-child(odd){background:rgba(255,255,255,.05)}#ltBox .row b{color:#ffd34d;font-weight:normal}#ltBox .row.r1 span{color:#7fe7ff}#ltBox .row.r2 span{color:#c38bff}#ltBox .row.r3 span{color:#ff7ad9}#ltBox button{font:inherit;background:#ffd34d;color:#17150c;border:0;border-radius:8px;padding:4px 10px;cursor:pointer}#ltBox .sm{font-size:11px;opacity:.7}
 .gbox,#ltBox,#chInv{pointer-events:auto}
+#obBox{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 30%,rgba(40,34,12,.95),rgba(8,7,3,.98));display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:var(--fd)}
+#obBox[hidden],#tutBox[hidden]{display:none}
+.obc{width:min(640px,100%);max-height:100%;overflow:auto;background:#17150c;border:3px solid #ffd54a;border-radius:18px;padding:20px;color:#fff;text-align:center;box-sizing:border-box}
+.obc .ico{font-size:46px;line-height:1}.obc h2{margin:6px 0;color:#ffd54a;font-size:clamp(22px,5vw,34px);font-weight:400}
+.obc p{color:#e7e0b8;margin:6px 0 14px;font-size:16px;line-height:1.35;font-family:var(--fm)}
+.obc input{width:100%;box-sizing:border-box;font:inherit;font-size:24px;padding:10px 12px;border-radius:10px;border:2px solid #6d6330;background:#0d0b06;color:#fff;text-align:center;margin-bottom:12px}
+.obc button,#tutBox button{font:inherit;cursor:pointer;border-radius:10px}
+.obc .go,#tutBox .go{display:block;width:100%;background:#ffd54a;color:#17150c;border:0;padding:12px;font-size:22px;margin-top:6px}
+.obc .alt{display:block;width:100%;background:transparent;border:2px solid #6d6330;color:#bfb27a;padding:10px;font-size:15px;margin-top:10px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:56vh;overflow:auto;margin:6px 0;padding:2px}
+.lgrid button{display:flex;gap:8px;align-items:center;background:#2b2618;color:#f3ebb4;border:2px solid #4a4020;padding:10px;font-size:16px;text-align:start;font-family:var(--fm);font-weight:700}
+.lgrid button:hover{border-color:#ffd54a}.lgrid button.on{background:#ffd54a;color:#17150c;border-color:#ffd54a}.lgrid span{font-size:20px}
+#tutBox{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(84px + env(safe-area-inset-top,0px));width:min(380px,62vw);max-height:calc(100vh - 200px);overflow:auto;background:rgba(23,21,12,.93);border:3px solid #7dff8a;border-radius:14px;padding:10px 14px;color:#fff;z-index:40;pointer-events:auto;font-family:var(--fd);box-sizing:border-box}
+#tutBox .tt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#7dff8a;letter-spacing:1px}
+#tutBox .tt button{background:transparent;border:2px solid #6d6330;color:#bfb27a;padding:3px 10px;font-size:12px}
+#tutBox h4{margin:6px 0 2px;font-size:22px;color:#ffd54a;font-weight:400}#tutBox h4 i{font-style:normal;color:#7dff8a;font-size:16px;margin-inline-start:8px}
+#tutBox p{margin:4px 0;font-size:14px;line-height:1.35;color:#e7e0b8;font-family:var(--fm)}#tutBox p.h{font-size:12px;color:#bfb27a}
+#tutBox .go{font-size:18px;padding:8px}
+#tutBox .bar{height:6px;background:#2b2618;border-radius:4px;margin-top:8px;overflow:hidden}#tutBox .bar b{display:block;height:100%;background:#7dff8a}
+@media (max-height:520px){#tutBox{top:calc(64px + env(safe-area-inset-top,0px));left:calc(122px + env(safe-area-inset-left,0px));width:min(330px,44vw);padding:6px 10px;max-height:calc(100vh - 190px)}#tutBox h4{font-size:16px;margin:3px 0 1px}#tutBox p{font-size:12px;line-height:1.25}#tutBox p.h{display:none}#tutBox .go{font-size:15px;padding:6px}#tutBox .tt{font-size:10px}}
 .gbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,720px);max-height:86vh;overflow:auto;background:#17150c;color:#fff;border:3px solid #ff8a1f;border-radius:16px;padding:14px;z-index:60;font-family:var(--fd)}
 .gbox h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;color:#ff8a1f}.gbox button{font:inherit;background:#2b2618;color:#fff;border:2px solid #4a4020;border-radius:8px;padding:6px 12px;cursor:pointer}.gbox button.on{background:#7dff8a;color:#17150c;border-color:#7dff8a}
 .gbox .tabs{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.gbox .tabs .gold{margin-left:auto;color:#ffd54a}.gbox .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
@@ -178,6 +198,7 @@ body.bview .tbtn,body.bview #armPad,body.bview #stickBase{opacity:.3}
 </style>
 
 <div id="game"></div>
+<div id="obBox" hidden><div class="obc" id="obc"></div></div><div id="tutBox" hidden></div>
 <div id="hud">
   <div class="tl chip"><div class="nm" id="hName">You</div><div class="lv"><span id="hOnline" class="online" hidden></span>LV <b id="hLvl">1</b> · <span id="hXpTxt">0 / 100 XP</span></div><div class="xpbar"><i id="hXp"></i></div></div>
   <div class="placard" id="placard"><b id="hTop">LOBBY</b><small id="hSub">GORILLA HUNT</small></div>
@@ -324,7 +345,2575 @@ const SHIRTS=[['none','No Shirt',0,0],['white','White Tee',30,0xf2f2f2],['red','
   ['hoodie','Purple Hoodie',250,0x6a3aa8,'hood'],['flame','Flame Tee',300,0x1c1c1f,'🔥'],['tux','Tuxedo',350,0x141418,'tux'],['gold','Golden Tee',600,0xd8a520,'metal']].map(([id,name,cost,color,x])=>({id:'sh_'+id,name,cost,color,x}));
 const DEFAULT_BOTS=['Pickle','Bonk','Mabel','Zed','Toast','Fern','Gus','Noodle'];
 
+/* ===== languages · every line N of a language is the translation of line N of LANG_K ===== */
+const LANGS=[['en','English','🇬🇧'],['pl','Polski','🇵🇱'],['de','Deutsch','🇩🇪'],['fr','Français','🇫🇷'],['es','Español','🇪🇸'],['pt','Português','🇧🇷'],['it','Italiano','🇮🇹'],['nl','Nederlands','🇳🇱'],
+  ['ru','Русский','🇷🇺'],['uk','Українська','🇺🇦'],['cs','Čeština','🇨🇿'],['sk','Slovenčina','🇸🇰'],['hu','Magyar','🇭🇺'],['ro','Română','🇷🇴'],['bg','Български','🇧🇬'],['hr','Hrvatski','🇭🇷'],
+  ['lt','Lietuvių','🇱🇹'],['el','Ελληνικά','🇬🇷'],['tr','Türkçe','🇹🇷'],['sv','Svenska','🇸🇪'],['no','Norsk','🇳🇴'],['da','Dansk','🇩🇰'],['fi','Suomi','🇫🇮'],['ar','العربية','🇸🇦'],
+  ['hi','हिन्दी','🇮🇳'],['id','Bahasa Indonesia','🇮🇩'],['fil','Filipino','🇵🇭'],['vi','Tiếng Việt','🇻🇳'],['th','ไทย','🇹🇭'],['zh','中文','🇨🇳'],['ja','日本語','🇯🇵'],['ko','한국어','🇰🇷']];
+const LANG_K=`WELCOME TO GORILLA HUNT
+What should we call you?
+NEXT
+CHOOSE YOUR LANGUAGE
+You can change it later in SETTINGS.
+PLAY THE TUTORIAL?
+Learn the whole game in a few minutes. Finish it to get 250 gold.
+PLAY TUTORIAL
+SKIP
+TUTORIAL
+Walk
+Walk to the glowing green circle. PC: W A S D. Phone: the joystick on the left.
+Look around
+Look all around you. PC: move the mouse. Phone: drag on the screen.
+Jump
+Jump 3 times. PC: SPACE. Phone: JUMP.
+Sprint
+Run to the far circle. PC: hold SHIFT. Phone: RUN.
+Valves
+Go to the red valve and press E (phone: USE) 5 times to close it. In a hunt every closed valve makes the round shorter.
+Swing
+Hit the target 3 times. PC: click. Phone: tap the screen.
+Emotes
+Do an emote. PC: press B. Phone: EMOTE.
+Chat and voice
+Press T or ENTER to chat. Press N to talk with your voice. Be nice to other players!
+The monster
+In every round one player is the monster. Gorillas run, hide and close valves until the time runs out. The monster hunts them down.
+The lobby
+Rounds start by themselves in the lobby: vote for a map and get ready. The doors lead to the Mall, Wardrobe, Monster Den, Mines, Farm, Playground and Training.
+Gold
+Win rounds, mine ores, grow crops and play chess to earn gold. Spend it on hats, shirts, fur and monsters.
+ALL DONE!
+You know everything now. Have fun!
+GO TO THE LOBBY
+Tutorial done · +250 gold
+close the valve
+I ALREADY HAVE AN ACCOUNT
+Your name
+SETTINGS
+LANGUAGE
+LOOK SPEED
+ARM SPEED
+MUSIC
+SOUND FX
+HEAD BOB
+CAMERA SWAY
+INVERT LOOK
+ON
+OFF
+START HUNT
+SPECTATE
+VOTE FOR A MAP
+ROUND IN PROGRESS
+NEXT ROUND
+PUBLIC SERVER
+JOIN WITH CODE
+TRY IT
+BE A GORILLA
+TRAINING
+DONE
+SAVE
+LOBBY
+GORILLA MALL
+MONSTER DEN
+THE MINES
+PLAYGROUND
+WARDROBE
+THE FARM
+TRAINING GROUND
+TUTORIAL GROUND
+LEARN THE GAME
+Chat needs a connection
+Slow down
+NAME
+CHANGE
+STEADY CAM
+PHONE HELP
+Press NEXT when you are ready.
+STEP`.split('\n');
+const LANG_T={
+pl:`WITAJ W GORILLA HUNT
+Jak mamy cię nazywać?
+DALEJ
+WYBIERZ JĘZYK
+Możesz go zmienić później w USTAWIENIACH.
+ZAGRAĆ W SAMOUCZEK?
+Poznaj całą grę w kilka minut. Ukończ go, a dostaniesz 250 złota.
+ZAGRAJ W SAMOUCZEK
+POMIŃ
+SAMOUCZEK
+Chodzenie
+Idź do świecącego zielonego koła. PC: W A S D. Telefon: joystick po lewej.
+Rozglądanie się
+Rozejrzyj się dookoła. PC: ruszaj myszką. Telefon: przesuwaj palcem po ekranie.
+Skakanie
+Skocz 3 razy. PC: SPACJA. Telefon: JUMP.
+Bieg
+Pobiegnij do dalekiego koła. PC: przytrzymaj SHIFT. Telefon: RUN.
+Zawory
+Podejdź do czerwonego zaworu i naciśnij E (telefon: USE) 5 razy, aby go zamknąć. W rundzie każdy zamknięty zawór skraca rundę.
+Uderzenie
+Uderz w tarczę 3 razy. PC: kliknij. Telefon: dotknij ekranu.
+Emotki
+Zrób emotkę. PC: naciśnij B. Telefon: EMOTE.
+Czat i głos
+Naciśnij T lub ENTER, aby pisać na czacie. Naciśnij N, aby mówić głosem. Bądź miły dla innych graczy!
+Potwór
+W każdej rundzie jeden gracz jest potworem. Goryle uciekają, chowają się i zamykają zawory, aż skończy się czas. Potwór na nie poluje.
+Lobby
+Rundy w lobby zaczynają się same: zagłosuj na mapę i przygotuj się. Drzwi prowadzą do Centrum Handlowego, Garderoby, Legowiska Potworów, Kopalni, Farmy, Placu Zabaw i Treningu.
+Złoto
+Wygrywaj rundy, kop rudy, uprawiaj rośliny i graj w szachy, aby zdobywać złoto. Wydawaj je na czapki, koszulki, futra i potwory.
+GOTOWE!
+Teraz wiesz wszystko. Miłej zabawy!
+IDŹ DO LOBBY
+Samouczek ukończony · +250 złota
+zamknij zawór
+MAM JUŻ KONTO
+Twoja nazwa
+USTAWIENIA
+JĘZYK
+CZUŁOŚĆ MYSZY
+PRĘDKOŚĆ RĄK
+MUZYKA
+DŹWIĘKI
+BUJANIE GŁOWY
+KOŁYSANIE KAMERY
+ODWRÓĆ OŚ
+WŁ
+WYŁ
+ZACZNIJ POLOWANIE
+OGLĄDAJ
+ZAGŁOSUJ NA MAPĘ
+RUNDA TRWA
+NASTĘPNA RUNDA
+SERWER PUBLICZNY
+DOŁĄCZ KODEM
+WYPRÓBUJ
+BĄDŹ GORYLEM
+TRENING
+GOTOWE
+ZAPISZ
+LOBBY
+CENTRUM GORYLI
+LEGOWISKO POTWORÓW
+KOPALNIE
+PLAC ZABAW
+GARDEROBA
+FARMA
+PLAC TRENINGOWY
+PLAC SAMOUCZKA
+NAUCZ SIĘ GRY
+Czat wymaga połączenia
+Zwolnij
+NAZWA
+ZMIEŃ
+STABILNA KAMERA
+POMOC NA TELEFONIE
+Naciśnij DALEJ, gdy będziesz gotowy.
+KROK`,
+de:`WILLKOMMEN BEI GORILLA HUNT
+Wie sollen wir dich nennen?
+WEITER
+WÄHLE DEINE SPRACHE
+Du kannst sie später in den EINSTELLUNGEN ändern.
+TUTORIAL SPIELEN?
+Lerne das ganze Spiel in wenigen Minuten. Schließ es ab und erhalte 250 Gold.
+TUTORIAL SPIELEN
+ÜBERSPRINGEN
+TUTORIAL
+Laufen
+Lauf zum leuchtenden grünen Kreis. PC: W A S D. Handy: der Joystick links.
+Umschauen
+Schau dich rundherum um. PC: bewege die Maus. Handy: wische über den Bildschirm.
+Springen
+Spring 3 Mal. PC: LEERTASTE. Handy: JUMP.
+Sprinten
+Renn zum weit entfernten Kreis. PC: halte SHIFT. Handy: RUN.
+Ventile
+Geh zum roten Ventil und drücke 5 Mal E (Handy: USE), um es zu schließen. In einer Runde macht jedes geschlossene Ventil die Runde kürzer.
+Schlagen
+Triff die Zielscheibe 3 Mal. PC: klicken. Handy: auf den Bildschirm tippen.
+Emotes
+Mach ein Emote. PC: drücke B. Handy: EMOTE.
+Chat und Sprache
+Drücke T oder ENTER zum Chatten. Drücke N, um mit deiner Stimme zu sprechen. Sei nett zu anderen Spielern!
+Das Monster
+In jeder Runde ist ein Spieler das Monster. Gorillas rennen, verstecken sich und schließen Ventile, bis die Zeit abläuft. Das Monster jagt sie.
+Die Lobby
+Runden starten in der Lobby von selbst: stimme für eine Karte ab und mach dich bereit. Die Türen führen zum Einkaufszentrum, zur Garderobe, zur Monsterhöhle, zu den Minen, zur Farm, zum Spielplatz und zum Training.
+Gold
+Gewinne Runden, baue Erz ab, pflanze Gemüse an und spiele Schach, um Gold zu verdienen. Gib es für Hüte, Shirts, Fell und Monster aus.
+GESCHAFFT!
+Jetzt weißt du alles. Viel Spaß!
+ZUR LOBBY
+Tutorial geschafft · +250 Gold
+Ventil schließen
+ICH HABE SCHON EIN KONTO
+Dein Name
+EINSTELLUNGEN
+SPRACHE
+BLICKTEMPO
+ARMTEMPO
+MUSIK
+SOUNDEFFEKTE
+KOPFWIPPEN
+KAMERASCHWANKEN
+BLICK UMKEHREN
+AN
+AUS
+JAGD STARTEN
+ZUSCHAUEN
+STIMM FÜR EINE KARTE
+RUNDE LÄUFT
+NÄCHSTE RUNDE
+ÖFFENTLICHER SERVER
+MIT CODE BEITRETEN
+AUSPROBIEREN
+SEI EIN GORILLA
+TRAINING
+FERTIG
+SPEICHERN
+LOBBY
+GORILLA-EINKAUFSZENTRUM
+MONSTERHÖHLE
+DIE MINEN
+SPIELPLATZ
+GARDEROBE
+DIE FARM
+TRAININGSGELÄNDE
+TUTORIAL-GELÄNDE
+LERNE DAS SPIEL
+Chat braucht eine Verbindung
+Langsamer
+NAME
+ÄNDERN
+RUHIGE KAMERA
+HANDY-HILFE
+Drücke WEITER, wenn du bereit bist.
+SCHRITT`,
+fr:`BIENVENUE DANS GORILLA HUNT
+Comment veux-tu t'appeler ?
+SUIVANT
+CHOISIS TA LANGUE
+Tu pourras la changer plus tard dans les PARAMÈTRES.
+JOUER AU TUTORIEL ?
+Apprends tout le jeu en quelques minutes. Termine-le pour gagner 250 pièces d'or.
+JOUER AU TUTORIEL
+PASSER
+TUTORIEL
+Marcher
+Marche jusqu'au cercle vert lumineux. PC : W A S D (Z Q S D en AZERTY). Téléphone : le joystick à gauche.
+Regarder autour
+Regarde tout autour de toi. PC : bouge la souris. Téléphone : glisse le doigt sur l'écran.
+Sauter
+Saute 3 fois. PC : ESPACE. Téléphone : JUMP.
+Sprinter
+Cours jusqu'au cercle lointain. PC : maintiens SHIFT. Téléphone : RUN.
+Vannes
+Va à la vanne rouge et appuie 5 fois sur E (téléphone : USE) pour la fermer. Pendant une partie, chaque vanne fermée raccourcit la manche.
+Frapper
+Frappe la cible 3 fois. PC : clique. Téléphone : touche l'écran.
+Emotes
+Fais une emote. PC : appuie sur B. Téléphone : EMOTE.
+Chat et voix
+Appuie sur T ou ENTRÉE pour écrire. Appuie sur N pour parler avec ta voix. Sois gentil avec les autres joueurs !
+Le monstre
+À chaque manche, un joueur est le monstre. Les gorilles courent, se cachent et ferment les vannes jusqu'à la fin du temps. Le monstre les traque.
+Le lobby
+Les manches commencent toutes seules dans le lobby : vote pour une carte et prépare-toi. Les portes mènent au Centre commercial, à la Garde-robe, à l'Antre des monstres, aux Mines, à la Ferme, à l'Aire de jeux et à l'Entraînement.
+Or
+Gagne des manches, mine du minerai, cultive des plantes et joue aux échecs pour gagner de l'or. Dépense-le en chapeaux, t-shirts, fourrures et monstres.
+TERMINÉ !
+Tu sais tout maintenant. Amuse-toi bien !
+ALLER AU LOBBY
+Tutoriel terminé · +250 or
+fermer la vanne
+J'AI DÉJÀ UN COMPTE
+Ton nom
+PARAMÈTRES
+LANGUE
+VITESSE DE VUE
+VITESSE DES BRAS
+MUSIQUE
+EFFETS SONORES
+MOUVEMENT DE TÊTE
+BALANCEMENT CAMÉRA
+INVERSER LA VUE
+OUI
+NON
+LANCER LA CHASSE
+REGARDER
+VOTE POUR UNE CARTE
+MANCHE EN COURS
+MANCHE SUIVANTE
+SERVEUR PUBLIC
+REJOINDRE AVEC UN CODE
+ESSAYER
+ÊTRE UN GORILLE
+ENTRAÎNEMENT
+FINI
+SAUVER
+LOBBY
+CENTRE DES GORILLES
+ANTRE DES MONSTRES
+LES MINES
+AIRE DE JEUX
+GARDE-ROBE
+LA FERME
+TERRAIN D'ENTRAÎNEMENT
+TERRAIN DU TUTORIEL
+APPRENDS LE JEU
+Le chat a besoin d'une connexion
+Doucement
+NOM
+CHANGER
+CAMÉRA STABLE
+AIDE TÉLÉPHONE
+Appuie sur SUIVANT quand tu es prêt.
+ÉTAPE`,
+es:`BIENVENIDO A GORILLA HUNT
+¿Cómo quieres llamarte?
+SIGUIENTE
+ELIGE TU IDIOMA
+Puedes cambiarlo luego en AJUSTES.
+¿JUGAR EL TUTORIAL?
+Aprende todo el juego en unos minutos. Termínalo y gana 250 de oro.
+JUGAR TUTORIAL
+SALTAR
+TUTORIAL
+Caminar
+Camina hasta el círculo verde brillante. PC: W A S D. Móvil: el joystick de la izquierda.
+Mirar alrededor
+Mira a tu alrededor. PC: mueve el ratón. Móvil: desliza el dedo por la pantalla.
+Saltar
+Salta 3 veces. PC: ESPACIO. Móvil: JUMP.
+Correr
+Corre hasta el círculo lejano. PC: mantén SHIFT. Móvil: RUN.
+Válvulas
+Ve a la válvula roja y pulsa E (móvil: USE) 5 veces para cerrarla. En una partida, cada válvula cerrada acorta la ronda.
+Golpear
+Golpea la diana 3 veces. PC: haz clic. Móvil: toca la pantalla.
+Emotes
+Haz un emote. PC: pulsa B. Móvil: EMOTE.
+Chat y voz
+Pulsa T o ENTER para chatear. Pulsa N para hablar con tu voz. ¡Sé amable con los demás jugadores!
+El monstruo
+En cada ronda un jugador es el monstruo. Los gorilas corren, se esconden y cierran válvulas hasta que se acaba el tiempo. El monstruo los caza.
+El lobby
+Las rondas empiezan solas en el lobby: vota un mapa y prepárate. Las puertas llevan al Centro comercial, el Armario, la Guarida de monstruos, las Minas, la Granja, el Parque y el Entrenamiento.
+Oro
+Gana rondas, pica minerales, cultiva y juega al ajedrez para ganar oro. Gástalo en gorros, camisetas, pelaje y monstruos.
+¡LISTO!
+Ya lo sabes todo. ¡Diviértete!
+IR AL LOBBY
+Tutorial completado · +250 de oro
+cerrar la válvula
+YA TENGO UNA CUENTA
+Tu nombre
+AJUSTES
+IDIOMA
+VELOCIDAD DE VISTA
+VELOCIDAD DE BRAZOS
+MÚSICA
+EFECTOS
+BALANCEO DE CABEZA
+BALANCEO DE CÁMARA
+INVERTIR VISTA
+SÍ
+NO
+EMPEZAR CAZA
+MIRAR
+VOTA UN MAPA
+RONDA EN CURSO
+SIGUIENTE RONDA
+SERVIDOR PÚBLICO
+UNIRSE CON CÓDIGO
+PROBAR
+SER UN GORILA
+ENTRENAMIENTO
+HECHO
+GUARDAR
+LOBBY
+CENTRO GORILA
+GUARIDA DE MONSTRUOS
+LAS MINAS
+PARQUE
+ARMARIO
+LA GRANJA
+CAMPO DE ENTRENAMIENTO
+CAMPO DEL TUTORIAL
+APRENDE A JUGAR
+El chat necesita conexión
+Más despacio
+NOMBRE
+CAMBIAR
+CÁMARA FIJA
+AYUDA MÓVIL
+Pulsa SIGUIENTE cuando estés listo.
+PASO`,
+pt:`BEM-VINDO AO GORILLA HUNT
+Como devemos te chamar?
+PRÓXIMO
+ESCOLHA SEU IDIOMA
+Você pode mudar depois em CONFIGURAÇÕES.
+JOGAR O TUTORIAL?
+Aprenda o jogo todo em poucos minutos. Termine e ganhe 250 de ouro.
+JOGAR TUTORIAL
+PULAR
+TUTORIAL
+Andar
+Ande até o círculo verde brilhante. PC: W A S D. Celular: o joystick à esquerda.
+Olhar em volta
+Olhe ao seu redor. PC: mova o mouse. Celular: arraste o dedo na tela.
+Pular
+Pule 3 vezes. PC: ESPAÇO. Celular: JUMP.
+Correr
+Corra até o círculo distante. PC: segure SHIFT. Celular: RUN.
+Válvulas
+Vá até a válvula vermelha e aperte E (celular: USE) 5 vezes para fechá-la. Numa partida, cada válvula fechada deixa a rodada mais curta.
+Bater
+Acerte o alvo 3 vezes. PC: clique. Celular: toque na tela.
+Emotes
+Faça um emote. PC: aperte B. Celular: EMOTE.
+Chat e voz
+Aperte T ou ENTER para conversar. Aperte N para falar com sua voz. Seja legal com os outros jogadores!
+O monstro
+Em cada rodada um jogador é o monstro. Os gorilas correm, se escondem e fecham válvulas até o tempo acabar. O monstro caça eles.
+O lobby
+As rodadas começam sozinhas no lobby: vote num mapa e se prepare. As portas levam ao Shopping, Guarda-roupa, Toca dos Monstros, Minas, Fazenda, Parquinho e Treino.
+Ouro
+Vença rodadas, minere, plante e jogue xadrez para ganhar ouro. Gaste em chapéus, camisetas, pelos e monstros.
+PRONTO!
+Agora você sabe tudo. Divirta-se!
+IR PARA O LOBBY
+Tutorial concluído · +250 de ouro
+fechar a válvula
+JÁ TENHO UMA CONTA
+Seu nome
+CONFIGURAÇÕES
+IDIOMA
+SENSIBILIDADE
+VELOCIDADE DOS BRAÇOS
+MÚSICA
+EFEITOS SONOROS
+BALANÇO DA CABEÇA
+BALANÇO DA CÂMERA
+INVERTER VISÃO
+SIM
+NÃO
+COMEÇAR CAÇADA
+ASSISTIR
+VOTE NUM MAPA
+RODADA EM ANDAMENTO
+PRÓXIMA RODADA
+SERVIDOR PÚBLICO
+ENTRAR COM CÓDIGO
+EXPERIMENTAR
+SER UM GORILA
+TREINO
+FEITO
+SALVAR
+LOBBY
+SHOPPING GORILA
+TOCA DOS MONSTROS
+AS MINAS
+PARQUINHO
+GUARDA-ROUPA
+A FAZENDA
+CAMPO DE TREINO
+CAMPO DO TUTORIAL
+APRENDA O JOGO
+O chat precisa de conexão
+Mais devagar
+NOME
+MUDAR
+CÂMERA ESTÁVEL
+AJUDA NO CELULAR
+Aperte PRÓXIMO quando estiver pronto.
+PASSO`,
+it:`BENVENUTO IN GORILLA HUNT
+Come vuoi chiamarti?
+AVANTI
+SCEGLI LA TUA LINGUA
+Puoi cambiarla dopo nelle IMPOSTAZIONI.
+GIOCARE IL TUTORIAL?
+Impara tutto il gioco in pochi minuti. Finiscilo e ricevi 250 d'oro.
+GIOCA IL TUTORIAL
+SALTA
+TUTORIAL
+Camminare
+Cammina fino al cerchio verde luminoso. PC: W A S D. Telefono: il joystick a sinistra.
+Guardarsi intorno
+Guardati tutto intorno. PC: muovi il mouse. Telefono: trascina il dito sullo schermo.
+Saltare
+Salta 3 volte. PC: SPAZIO. Telefono: JUMP.
+Correre
+Corri fino al cerchio lontano. PC: tieni premuto SHIFT. Telefono: RUN.
+Valvole
+Vai alla valvola rossa e premi E (telefono: USE) 5 volte per chiuderla. In una partita ogni valvola chiusa accorcia il round.
+Colpire
+Colpisci il bersaglio 3 volte. PC: clicca. Telefono: tocca lo schermo.
+Emote
+Fai un'emote. PC: premi B. Telefono: EMOTE.
+Chat e voce
+Premi T o INVIO per chattare. Premi N per parlare con la voce. Sii gentile con gli altri giocatori!
+Il mostro
+In ogni round un giocatore è il mostro. I gorilla corrono, si nascondono e chiudono le valvole finché il tempo non finisce. Il mostro dà loro la caccia.
+La lobby
+I round nella lobby partono da soli: vota una mappa e preparati. Le porte portano al Centro commerciale, al Guardaroba, alla Tana dei mostri, alle Miniere, alla Fattoria, al Parco giochi e all'Allenamento.
+Oro
+Vinci round, scava minerali, coltiva e gioca a scacchi per guadagnare oro. Spendilo in cappelli, magliette, pellicce e mostri.
+FATTO!
+Ora sai tutto. Divertiti!
+VAI ALLA LOBBY
+Tutorial completato · +250 d'oro
+chiudi la valvola
+HO GIÀ UN ACCOUNT
+Il tuo nome
+IMPOSTAZIONI
+LINGUA
+VELOCITÀ VISUALE
+VELOCITÀ BRACCIA
+MUSICA
+EFFETTI SONORI
+MOVIMENTO TESTA
+OSCILLAZIONE CAMERA
+INVERTI VISUALE
+SÌ
+NO
+INIZIA LA CACCIA
+GUARDA
+VOTA UNA MAPPA
+ROUND IN CORSO
+PROSSIMO ROUND
+SERVER PUBBLICO
+ENTRA CON CODICE
+PROVA
+SII UN GORILLA
+ALLENAMENTO
+FATTO
+SALVA
+LOBBY
+CENTRO GORILLA
+TANA DEI MOSTRI
+LE MINIERE
+PARCO GIOCHI
+GUARDAROBA
+LA FATTORIA
+CAMPO DI ALLENAMENTO
+CAMPO TUTORIAL
+IMPARA IL GIOCO
+La chat richiede una connessione
+Rallenta
+NOME
+CAMBIA
+CAMERA STABILE
+AIUTO TELEFONO
+Premi AVANTI quando sei pronto.
+PASSO`,
+nl:`WELKOM BIJ GORILLA HUNT
+Hoe moeten we je noemen?
+VOLGENDE
+KIES JE TAAL
+Je kunt dit later wijzigen in INSTELLINGEN.
+DE TUTORIAL SPELEN?
+Leer het hele spel in een paar minuten. Maak hem af en krijg 250 goud.
+SPEEL TUTORIAL
+OVERSLAAN
+TUTORIAL
+Lopen
+Loop naar de groen gloeiende cirkel. PC: W A S D. Telefoon: de joystick links.
+Rondkijken
+Kijk helemaal om je heen. PC: beweeg de muis. Telefoon: veeg over het scherm.
+Springen
+Spring 3 keer. PC: SPATIE. Telefoon: JUMP.
+Sprinten
+Ren naar de verre cirkel. PC: houd SHIFT ingedrukt. Telefoon: RUN.
+Kranen
+Ga naar de rode kraan en druk 5 keer op E (telefoon: USE) om hem dicht te draaien. In een ronde maakt elke dichte kraan de ronde korter.
+Slaan
+Raak het doelwit 3 keer. PC: klik. Telefoon: tik op het scherm.
+Emotes
+Doe een emote. PC: druk op B. Telefoon: EMOTE.
+Chat en stem
+Druk op T of ENTER om te chatten. Druk op N om met je stem te praten. Wees aardig tegen andere spelers!
+Het monster
+In elke ronde is één speler het monster. Gorilla's rennen, verstoppen zich en draaien kranen dicht tot de tijd om is. Het monster jaagt op ze.
+De lobby
+Rondes starten vanzelf in de lobby: stem op een map en maak je klaar. De deuren leiden naar het Winkelcentrum, de Kledingkast, het Monsterhol, de Mijnen, de Boerderij, de Speeltuin en de Training.
+Goud
+Win rondes, hak erts, kweek gewassen en speel schaak om goud te verdienen. Geef het uit aan hoeden, shirts, vacht en monsters.
+KLAAR!
+Nu weet je alles. Veel plezier!
+NAAR DE LOBBY
+Tutorial klaar · +250 goud
+kraan dichtdraaien
+IK HEB AL EEN ACCOUNT
+Je naam
+INSTELLINGEN
+TAAL
+KIJKSNELHEID
+ARMSNELHEID
+MUZIEK
+GELUIDSEFFECTEN
+HOOFDBEWEGING
+CAMERA WIEGEN
+KIJKEN OMKEREN
+AAN
+UIT
+START DE JACHT
+KIJKEN
+STEM OP EEN MAP
+RONDE BEZIG
+VOLGENDE RONDE
+OPENBARE SERVER
+MEEDOEN MET CODE
+PROBEER
+WEES EEN GORILLA
+TRAINING
+KLAAR
+OPSLAAN
+LOBBY
+GORILLA WINKELCENTRUM
+MONSTERHOL
+DE MIJNEN
+SPEELTUIN
+KLEDINGKAST
+DE BOERDERIJ
+TRAININGSVELD
+TUTORIALVELD
+LEER HET SPEL
+Chat heeft een verbinding nodig
+Rustig aan
+NAAM
+WIJZIG
+STABIELE CAMERA
+TELEFOONHULP
+Druk op VOLGENDE als je klaar bent.
+STAP`,
+ru:`ДОБРО ПОЖАЛОВАТЬ В GORILLA HUNT
+Как тебя называть?
+ДАЛЕЕ
+ВЫБЕРИ ЯЗЫК
+Его можно поменять позже в НАСТРОЙКАХ.
+ПРОЙТИ ОБУЧЕНИЕ?
+Узнай всю игру за пару минут. Пройди обучение и получи 250 золота.
+ПРОЙТИ ОБУЧЕНИЕ
+ПРОПУСТИТЬ
+ОБУЧЕНИЕ
+Ходьба
+Дойди до светящегося зелёного круга. ПК: W A S D. Телефон: джойстик слева.
+Осмотрись
+Посмотри вокруг себя. ПК: двигай мышью. Телефон: води пальцем по экрану.
+Прыжок
+Прыгни 3 раза. ПК: ПРОБЕЛ. Телефон: JUMP.
+Бег
+Добеги до дальнего круга. ПК: держи SHIFT. Телефон: RUN.
+Вентили
+Подойди к красному вентилю и нажми E (телефон: USE) 5 раз, чтобы закрыть его. В раунде каждый закрытый вентиль делает раунд короче.
+Удар
+Ударь мишень 3 раза. ПК: клик. Телефон: нажми на экран.
+Эмоции
+Сделай эмоцию. ПК: нажми B. Телефон: EMOTE.
+Чат и голос
+Нажми T или ENTER, чтобы писать в чат. Нажми N, чтобы говорить голосом. Будь вежлив с другими игроками!
+Монстр
+В каждом раунде один игрок — монстр. Гориллы бегают, прячутся и закрывают вентили, пока не кончится время. Монстр охотится на них.
+Лобби
+Раунды в лобби начинаются сами: голосуй за карту и готовься. Двери ведут в Торговый центр, Гардероб, Логово монстров, Шахты, Ферму, Детскую площадку и Тренировку.
+Золото
+Побеждай в раундах, добывай руду, выращивай урожай и играй в шахматы, чтобы зарабатывать золото. Трать его на шапки, футболки, мех и монстров.
+ГОТОВО!
+Теперь ты знаешь всё. Удачи и веселья!
+В ЛОББИ
+Обучение пройдено · +250 золота
+закрыть вентиль
+У МЕНЯ УЖЕ ЕСТЬ АККАУНТ
+Твоё имя
+НАСТРОЙКИ
+ЯЗЫК
+ЧУВСТВИТЕЛЬНОСТЬ
+СКОРОСТЬ РУК
+МУЗЫКА
+ЗВУКИ
+ПОКАЧИВАНИЕ ГОЛОВЫ
+КАЧАНИЕ КАМЕРЫ
+ИНВЕРСИЯ ВЗГЛЯДА
+ВКЛ
+ВЫКЛ
+НАЧАТЬ ОХОТУ
+СМОТРЕТЬ
+ГОЛОСУЙ ЗА КАРТУ
+ИДЁТ РАУНД
+СЛЕДУЮЩИЙ РАУНД
+ПУБЛИЧНЫЙ СЕРВЕР
+ВОЙТИ ПО КОДУ
+ПОПРОБОВАТЬ
+СТАТЬ ГОРИЛЛОЙ
+ТРЕНИРОВКА
+ГОТОВО
+СОХРАНИТЬ
+ЛОББИ
+ТЦ ГОРИЛЛ
+ЛОГОВО МОНСТРОВ
+ШАХТЫ
+ДЕТСКАЯ ПЛОЩАДКА
+ГАРДЕРОБ
+ФЕРМА
+ТРЕНИРОВОЧНАЯ ПЛОЩАДКА
+ПЛОЩАДКА ОБУЧЕНИЯ
+ИЗУЧИ ИГРУ
+Для чата нужно подключение
+Не так быстро
+ИМЯ
+ИЗМЕНИТЬ
+СТАБИЛЬНАЯ КАМЕРА
+ПОМОЩЬ НА ТЕЛЕФОНЕ
+Нажми ДАЛЕЕ, когда будешь готов.
+ШАГ`,
+uk:`ЛАСКАВО ПРОСИМО ДО GORILLA HUNT
+Як тебе називати?
+ДАЛІ
+ОБЕРИ МОВУ
+Її можна змінити пізніше в НАЛАШТУВАННЯХ.
+ПРОЙТИ НАВЧАННЯ?
+Вивчи всю гру за кілька хвилин. Пройди навчання й отримай 250 золота.
+ПРОЙТИ НАВЧАННЯ
+ПРОПУСТИТИ
+НАВЧАННЯ
+Ходьба
+Дійди до зеленого кола, що світиться. ПК: W A S D. Телефон: джойстик ліворуч.
+Роздивись
+Подивись навколо себе. ПК: рухай мишею. Телефон: веди пальцем по екрану.
+Стрибок
+Стрибни 3 рази. ПК: ПРОБІЛ. Телефон: JUMP.
+Біг
+Добіжи до далекого кола. ПК: тримай SHIFT. Телефон: RUN.
+Вентилі
+Підійди до червоного вентиля й натисни E (телефон: USE) 5 разів, щоб закрити його. У раунді кожен закритий вентиль робить раунд коротшим.
+Удар
+Влуч у мішень 3 рази. ПК: клік. Телефон: торкнися екрана.
+Емоції
+Зроби емоцію. ПК: натисни B. Телефон: EMOTE.
+Чат і голос
+Натисни T або ENTER, щоб писати в чат. Натисни N, щоб говорити голосом. Будь чемним з іншими гравцями!
+Монстр
+У кожному раунді один гравець — монстр. Горили бігають, ховаються й закривають вентилі, доки не скінчиться час. Монстр полює на них.
+Лобі
+Раунди в лобі починаються самі: голосуй за карту й готуйся. Двері ведуть до Торгового центру, Гардеробу, Лігва монстрів, Шахт, Ферми, Майданчика й Тренування.
+Золото
+Вигравай раунди, добувай руду, вирощуй урожай і грай у шахи, щоб заробляти золото. Витрачай його на шапки, футболки, хутро й монстрів.
+ГОТОВО!
+Тепер ти знаєш усе. Гарної гри!
+ДО ЛОБІ
+Навчання пройдено · +250 золота
+закрити вентиль
+У МЕНЕ ВЖЕ Є АКАУНТ
+Твоє ім'я
+НАЛАШТУВАННЯ
+МОВА
+ЧУТЛИВІСТЬ
+ШВИДКІСТЬ РУК
+МУЗИКА
+ЗВУКИ
+ПОХИТУВАННЯ ГОЛОВИ
+ХИТАННЯ КАМЕРИ
+ІНВЕРСІЯ ПОГЛЯДУ
+УВІМК
+ВИМК
+ПОЧАТИ ПОЛЮВАННЯ
+ДИВИТИСЯ
+ГОЛОСУЙ ЗА КАРТУ
+ЙДЕ РАУНД
+НАСТУПНИЙ РАУНД
+ПУБЛІЧНИЙ СЕРВЕР
+УВІЙТИ ЗА КОДОМ
+СПРОБУВАТИ
+БУТИ ГОРИЛОЮ
+ТРЕНУВАННЯ
+ГОТОВО
+ЗБЕРЕГТИ
+ЛОБІ
+ТЦ ГОРИЛ
+ЛІГВО МОНСТРІВ
+ШАХТИ
+ДИТЯЧИЙ МАЙДАНЧИК
+ГАРДЕРОБ
+ФЕРМА
+ТРЕНУВАЛЬНИЙ МАЙДАНЧИК
+МАЙДАНЧИК НАВЧАННЯ
+ВИВЧИ ГРУ
+Для чату потрібне з'єднання
+Не так швидко
+ІМ'Я
+ЗМІНИТИ
+СТАБІЛЬНА КАМЕРА
+ДОПОМОГА НА ТЕЛЕФОНІ
+Натисни ДАЛІ, коли будеш готовий.
+КРОК`,
+cs:`VÍTEJ V GORILLA HUNT
+Jak ti máme říkat?
+DALŠÍ
+VYBER SI JAZYK
+Můžeš ho později změnit v NASTAVENÍ.
+ZAHRÁT SI TUTORIÁL?
+Nauč se celou hru za pár minut. Dokonči ho a získáš 250 zlata.
+HRÁT TUTORIÁL
+PŘESKOČIT
+TUTORIÁL
+Chůze
+Dojdi ke svítícímu zelenému kruhu. PC: W A S D. Mobil: joystick vlevo.
+Rozhlédni se
+Rozhlédni se kolem sebe. PC: hýbej myší. Mobil: táhni prstem po obrazovce.
+Skok
+Skoč 3krát. PC: MEZERNÍK. Mobil: JUMP.
+Sprint
+Doběhni ke vzdálenému kruhu. PC: drž SHIFT. Mobil: RUN.
+Ventily
+Jdi k červenému ventilu a zmáčkni 5krát E (mobil: USE), abys ho zavřel. V kole každý zavřený ventil zkrátí kolo.
+Úder
+Zasáhni terč 3krát. PC: klikni. Mobil: ťukni na obrazovku.
+Emoty
+Udělej emote. PC: zmáčkni B. Mobil: EMOTE.
+Chat a hlas
+Zmáčkni T nebo ENTER pro chat. Zmáčkni N a mluv hlasem. Buď hodný na ostatní hráče!
+Monstrum
+V každém kole je jeden hráč monstrum. Gorily utíkají, schovávají se a zavírají ventily, dokud nevyprší čas. Monstrum je loví.
+Lobby
+Kola v lobby začínají sama: hlasuj pro mapu a připrav se. Dveře vedou do Obchodního centra, Šatny, Doupěte monster, Dolů, na Farmu, Hřiště a Trénink.
+Zlato
+Vyhrávej kola, těž rudu, pěstuj plodiny a hraj šachy, abys vydělal zlato. Utrať ho za čepice, trička, srst a monstra.
+HOTOVO!
+Teď víš všechno. Bav se!
+DO LOBBY
+Tutoriál hotový · +250 zlata
+zavřít ventil
+UŽ MÁM ÚČET
+Tvoje jméno
+NASTAVENÍ
+JAZYK
+RYCHLOST POHLEDU
+RYCHLOST RUKOU
+HUDBA
+ZVUKY
+HOUPÁNÍ HLAVY
+KÝVÁNÍ KAMERY
+OBRÁTIT POHLED
+ZAP
+VYP
+ZAČÍT HON
+SLEDOVAT
+HLASUJ PRO MAPU
+KOLO PROBÍHÁ
+DALŠÍ KOLO
+VEŘEJNÝ SERVER
+PŘIPOJIT KÓDEM
+VYZKOUŠET
+BUĎ GORILA
+TRÉNINK
+HOTOVO
+ULOŽIT
+LOBBY
+GORILÍ CENTRUM
+DOUPĚ MONSTER
+DOLY
+HŘIŠTĚ
+ŠATNA
+FARMA
+TRÉNINKOVÉ HŘIŠTĚ
+TUTORIÁLOVÉ HŘIŠTĚ
+NAUČ SE HRU
+Chat potřebuje připojení
+Zpomal
+JMÉNO
+ZMĚNIT
+STABILNÍ KAMERA
+POMOC NA MOBILU
+Až budeš připraven, zmáčkni DALŠÍ.
+KROK`,
+sk:`VITAJ V GORILLA HUNT
+Ako ťa máme volať?
+ĎALEJ
+VYBER SI JAZYK
+Môžeš ho neskôr zmeniť v NASTAVENIACH.
+ZAHRAŤ SI TUTORIÁL?
+Nauč sa celú hru za pár minút. Dokonči ho a získaš 250 zlata.
+HRAŤ TUTORIÁL
+PRESKOČIŤ
+TUTORIÁL
+Chôdza
+Dojdi k svietiacemu zelenému kruhu. PC: W A S D. Mobil: joystick vľavo.
+Rozhliadni sa
+Rozhliadni sa okolo seba. PC: hýb myšou. Mobil: ťahaj prstom po obrazovke.
+Skok
+Skoč 3-krát. PC: MEDZERNÍK. Mobil: JUMP.
+Šprint
+Dobehni k vzdialenému kruhu. PC: drž SHIFT. Mobil: RUN.
+Ventily
+Choď k červenému ventilu a stlač 5-krát E (mobil: USE), aby si ho zavrel. V kole každý zavretý ventil skráti kolo.
+Úder
+Zasiahni terč 3-krát. PC: klikni. Mobil: ťukni na obrazovku.
+Emoty
+Sprav emote. PC: stlač B. Mobil: EMOTE.
+Chat a hlas
+Stlač T alebo ENTER na chat. Stlač N a hovor hlasom. Buď milý k ostatným hráčom!
+Monštrum
+V každom kole je jeden hráč monštrum. Gorily utekajú, skrývajú sa a zatvárajú ventily, kým nevyprší čas. Monštrum ich loví.
+Lobby
+Kolá v lobby začínajú samy: hlasuj za mapu a priprav sa. Dvere vedú do Obchodného centra, Šatne, Brlohu monštier, Baní, na Farmu, Ihrisko a Tréning.
+Zlato
+Vyhrávaj kolá, ťaž rudu, pestuj plodiny a hraj šach, aby si zarobil zlato. Míňaj ho na čiapky, tričká, srsť a monštrá.
+HOTOVO!
+Teraz vieš všetko. Bav sa!
+DO LOBBY
+Tutoriál hotový · +250 zlata
+zavrieť ventil
+UŽ MÁM ÚČET
+Tvoje meno
+NASTAVENIA
+JAZYK
+RÝCHLOSŤ POHĽADU
+RÝCHLOSŤ RÚK
+HUDBA
+ZVUKY
+HOJDANIE HLAVY
+KÝVANIE KAMERY
+OBRÁTIŤ POHĽAD
+ZAP
+VYP
+ZAČAŤ HON
+SLEDOVAŤ
+HLASUJ ZA MAPU
+KOLO PREBIEHA
+ĎALŠIE KOLO
+VEREJNÝ SERVER
+PRIPOJIŤ KÓDOM
+VYSKÚŠAŤ
+BUĎ GORILA
+TRÉNING
+HOTOVO
+ULOŽIŤ
+LOBBY
+GORILIE CENTRUM
+BRLOH MONŠTIER
+BANE
+IHRISKO
+ŠATŇA
+FARMA
+TRÉNINGOVÉ IHRISKO
+TUTORIÁLOVÉ IHRISKO
+NAUČ SA HRU
+Chat potrebuje pripojenie
+Spomaľ
+MENO
+ZMENIŤ
+STABILNÁ KAMERA
+POMOC NA MOBILE
+Keď budeš pripravený, stlač ĎALEJ.
+KROK`,
+hu:`ÜDV A GORILLA HUNTBAN
+Hogy szólítsunk?
+TOVÁBB
+VÁLASSZ NYELVET
+Később a BEÁLLÍTÁSOKBAN megváltoztathatod.
+JÁTSZOD AZ OKTATÓT?
+Ismerd meg az egész játékot pár perc alatt. Fejezd be, és kapsz 250 aranyat.
+OKTATÓ INDÍTÁSA
+KIHAGYÁS
+OKTATÓ
+Séta
+Menj a világító zöld körhöz. PC: W A S D. Telefon: a bal oldali joystick.
+Nézz körül
+Nézz körbe magad körül. PC: mozgasd az egeret. Telefon: húzd az ujjad a képernyőn.
+Ugrás
+Ugorj 3-szor. PC: SZÓKÖZ. Telefon: JUMP.
+Futás
+Fuss el a távoli körig. PC: tartsd lenyomva a SHIFT-et. Telefon: RUN.
+Szelepek
+Menj a piros szelephez, és nyomd meg 5-ször az E-t (telefon: USE), hogy elzárd. Egy körben minden elzárt szelep rövidebbé teszi a kört.
+Ütés
+Találd el a céltáblát 3-szor. PC: kattints. Telefon: koppints a képernyőre.
+Emote-ok
+Csinálj egy emote-ot. PC: nyomd meg a B-t. Telefon: EMOTE.
+Chat és hang
+Nyomd meg a T-t vagy az ENTER-t a chathez. Nyomd meg az N-t, hogy hanggal beszélj. Légy kedves a többi játékossal!
+A szörny
+Minden körben egy játékos a szörny. A gorillák futnak, bújnak és elzárják a szelepeket, amíg lejár az idő. A szörny vadászik rájuk.
+A lobby
+A körök a lobbyban maguktól indulnak: szavazz egy pályára, és készülj. Az ajtók a Bevásárlóközpontba, a Ruhatárba, a Szörnybarlangba, a Bányákba, a Farmra, a Játszótérre és az Edzésre vezetnek.
+Arany
+Nyerj köröket, bányássz ércet, termessz növényeket és sakkozz, hogy aranyat szerezz. Költsd sapkákra, pólókra, bundára és szörnyekre.
+KÉSZ!
+Most már mindent tudsz. Jó szórakozást!
+IRÁNY A LOBBY
+Oktató kész · +250 arany
+szelep elzárása
+MÁR VAN FIÓKOM
+A neved
+BEÁLLÍTÁSOK
+NYELV
+NÉZÉS SEBESSÉG
+KAR SEBESSÉG
+ZENE
+HANGEFFEKTEK
+FEJ BILLEGÉS
+KAMERA LENGÉS
+FORDÍTOTT NÉZÉS
+BE
+KI
+VADÁSZAT INDÍTÁSA
+NÉZŐ MÓD
+SZAVAZZ PÁLYÁRA
+KÖR FOLYAMATBAN
+KÖVETKEZŐ KÖR
+NYILVÁNOS SZERVER
+CSATLAKOZÁS KÓDDAL
+KIPRÓBÁL
+LÉGY GORILLA
+EDZÉS
+KÉSZ
+MENTÉS
+LOBBY
+GORILLA PLÁZA
+SZÖRNYBARLANG
+A BÁNYÁK
+JÁTSZÓTÉR
+RUHATÁR
+A FARM
+EDZŐPÁLYA
+OKTATÓPÁLYA
+TANULD MEG A JÁTÉKOT
+A chathez kapcsolat kell
+Lassíts
+NÉV
+MÓDOSÍT
+STABIL KAMERA
+TELEFONOS SÚGÓ
+Nyomd meg a TOVÁBB gombot, ha kész vagy.
+LÉPÉS`,
+ro:`BINE AI VENIT ÎN GORILLA HUNT
+Cum să-ți spunem?
+ÎNAINTE
+ALEGE LIMBA
+O poți schimba mai târziu în SETĂRI.
+JOCI TUTORIALUL?
+Învață tot jocul în câteva minute. Termină-l și primești 250 de aur.
+JOACĂ TUTORIALUL
+SARI PESTE
+TUTORIAL
+Mers
+Mergi la cercul verde strălucitor. PC: W A S D. Telefon: joystick-ul din stânga.
+Uită-te în jur
+Uită-te peste tot în jurul tău. PC: mișcă mouse-ul. Telefon: trage cu degetul pe ecran.
+Săritură
+Sari de 3 ori. PC: SPAȚIU. Telefon: JUMP.
+Sprint
+Fugi până la cercul îndepărtat. PC: ține apăsat SHIFT. Telefon: RUN.
+Robinete
+Du-te la robinetul roșu și apasă E (telefon: USE) de 5 ori ca să-l închizi. Într-o rundă, fiecare robinet închis scurtează runda.
+Lovitură
+Lovește ținta de 3 ori. PC: click. Telefon: atinge ecranul.
+Emote
+Fă un emote. PC: apasă B. Telefon: EMOTE.
+Chat și voce
+Apasă T sau ENTER ca să scrii pe chat. Apasă N ca să vorbești cu vocea. Fii drăguț cu ceilalți jucători!
+Monstrul
+În fiecare rundă un jucător este monstrul. Gorilele fug, se ascund și închid robinete până se termină timpul. Monstrul le vânează.
+Lobby-ul
+Rundele încep singure în lobby: votează o hartă și pregătește-te. Ușile duc la Mall, Garderobă, Bârlogul monștrilor, Mine, Fermă, Loc de joacă și Antrenament.
+Aur
+Câștigă runde, minează, cultivă plante și joacă șah ca să câștigi aur. Cheltuie-l pe pălării, tricouri, blană și monștri.
+GATA!
+Acum știi tot. Distracție plăcută!
+MERGI ÎN LOBBY
+Tutorial terminat · +250 aur
+închide robinetul
+AM DEJA UN CONT
+Numele tău
+SETĂRI
+LIMBA
+VITEZA PRIVIRII
+VITEZA BRAȚELOR
+MUZICĂ
+EFECTE SONORE
+MIȘCAREA CAPULUI
+LEGĂNAREA CAMEREI
+PRIVIRE INVERSATĂ
+DA
+NU
+ÎNCEPE VÂNĂTOAREA
+PRIVEȘTE
+VOTEAZĂ O HARTĂ
+RUNDĂ ÎN DESFĂȘURARE
+RUNDA URMĂTOARE
+SERVER PUBLIC
+INTRĂ CU COD
+ÎNCEARCĂ
+FII GORILĂ
+ANTRENAMENT
+GATA
+SALVEAZĂ
+LOBBY
+MALL-UL GORILELOR
+BÂRLOGUL MONȘTRILOR
+MINELE
+LOC DE JOACĂ
+GARDEROBĂ
+FERMA
+TEREN DE ANTRENAMENT
+TERENUL TUTORIALULUI
+ÎNVAȚĂ JOCUL
+Chatul are nevoie de conexiune
+Mai încet
+NUME
+SCHIMBĂ
+CAMERĂ STABILĂ
+AJUTOR TELEFON
+Apasă ÎNAINTE când ești gata.
+PASUL`,
+bg:`ДОБРЕ ДОШЪЛ В GORILLA HUNT
+Как да те наричаме?
+НАПРЕД
+ИЗБЕРИ ЕЗИК
+Можеш да го смениш по-късно в НАСТРОЙКИ.
+ДА ИГРАЕШ ЛИ ОБУЧЕНИЕТО?
+Научи цялата игра за няколко минути. Завърши го и вземи 250 злато.
+ИГРАЙ ОБУЧЕНИЕТО
+ПРОПУСНИ
+ОБУЧЕНИЕ
+Ходене
+Отиди до светещия зелен кръг. PC: W A S D. Телефон: джойстикът вляво.
+Огледай се
+Огледай се наоколо. PC: движи мишката. Телефон: плъзгай пръст по екрана.
+Скок
+Скочи 3 пъти. PC: SPACE. Телефон: JUMP.
+Спринт
+Тичай до далечния кръг. PC: задръж SHIFT. Телефон: RUN.
+Кранове
+Отиди до червения кран и натисни E (телефон: USE) 5 пъти, за да го затвориш. В рунда всеки затворен кран прави рунда по-кратък.
+Удар
+Удари мишената 3 пъти. PC: кликни. Телефон: докосни екрана.
+Емоции
+Направи емоция. PC: натисни B. Телефон: EMOTE.
+Чат и глас
+Натисни T или ENTER за чат. Натисни N, за да говориш с глас. Бъди мил с другите играчи!
+Чудовището
+Във всеки рунд един играч е чудовището. Горилите тичат, крият се и затварят кранове, докато времето свърши. Чудовището ги преследва.
+Лобито
+Рундовете в лобито започват сами: гласувай за карта и се приготви. Вратите водят към Мола, Гардероба, Леговището на чудовищата, Мините, Фермата, Площадката и Тренировката.
+Злато
+Печели рундове, копай руда, отглеждай реколта и играй шах, за да печелиш злато. Харчи го за шапки, тениски, козина и чудовища.
+ГОТОВО!
+Вече знаеш всичко. Забавлявай се!
+КЪМ ЛОБИТО
+Обучението завърши · +250 злато
+затвори крана
+ВЕЧЕ ИМАМ АКАУНТ
+Твоето име
+НАСТРОЙКИ
+ЕЗИК
+СКОРОСТ НА ПОГЛЕДА
+СКОРОСТ НА РЪЦЕТЕ
+МУЗИКА
+ЗВУКОВИ ЕФЕКТИ
+ЛЮЛЕЕНЕ НА ГЛАВАТА
+ЛЮЛЕЕНЕ НА КАМЕРАТА
+ОБЪРНАТ ПОГЛЕД
+ВКЛ
+ИЗКЛ
+ЗАПОЧНИ ЛОВА
+ГЛЕДАЙ
+ГЛАСУВАЙ ЗА КАРТА
+РУНДЪТ ТЕЧЕ
+СЛЕДВАЩ РУНД
+ПУБЛИЧЕН СЪРВЪР
+ВЛЕЗ С КОД
+ПРОБВАЙ
+БЪДИ ГОРИЛА
+ТРЕНИРОВКА
+ГОТОВО
+ЗАПАЗИ
+ЛОБИ
+МОЛ ЗА ГОРИЛИ
+ЛЕГОВИЩЕ НА ЧУДОВИЩА
+МИНИТЕ
+ПЛОЩАДКА
+ГАРДЕРОБ
+ФЕРМАТА
+ТРЕНИРОВЪЧНО ПОЛЕ
+ПОЛЕ ЗА ОБУЧЕНИЕ
+НАУЧИ ИГРАТА
+Чатът изисква връзка
+По-бавно
+ИМЕ
+СМЕНИ
+СТАБИЛНА КАМЕРА
+ПОМОЩ ЗА ТЕЛЕФОН
+Натисни НАПРЕД, когато си готов.
+СТЪПКА`,
+hr:`DOBRO DOŠAO U GORILLA HUNT
+Kako da te zovemo?
+DALJE
+ODABERI JEZIK
+Možeš ga kasnije promijeniti u POSTAVKAMA.
+IGRATI VODIČ?
+Nauči cijelu igru za par minuta. Završi ga i dobij 250 zlata.
+IGRAJ VODIČ
+PRESKOČI
+VODIČ
+Hodanje
+Hodaj do zelenog kruga koji svijetli. PC: W A S D. Mobitel: joystick lijevo.
+Pogledaj oko sebe
+Pogledaj svuda oko sebe. PC: pomiči miš. Mobitel: povlači prstom po ekranu.
+Skok
+Skoči 3 puta. PC: RAZMAK. Mobitel: JUMP.
+Sprint
+Trči do dalekog kruga. PC: drži SHIFT. Mobitel: RUN.
+Ventili
+Idi do crvenog ventila i pritisni E (mobitel: USE) 5 puta da ga zatvoriš. U rundi svaki zatvoreni ventil skraćuje rundu.
+Udarac
+Pogodi metu 3 puta. PC: klikni. Mobitel: dodirni ekran.
+Emoteovi
+Napravi emote. PC: pritisni B. Mobitel: EMOTE.
+Chat i glas
+Pritisni T ili ENTER za chat. Pritisni N da pričaš glasom. Budi drag prema drugim igračima!
+Čudovište
+U svakoj rundi jedan igrač je čudovište. Gorile trče, skrivaju se i zatvaraju ventile dok ne istekne vrijeme. Čudovište ih lovi.
+Predvorje
+Runde u predvorju počinju same: glasaj za mapu i pripremi se. Vrata vode u Trgovački centar, Garderobu, Brlog čudovišta, Rudnike, Farmu, Igralište i Trening.
+Zlato
+Pobjeđuj u rundama, kopaj rudu, uzgajaj usjeve i igraj šah da zaradiš zlato. Troši ga na kape, majice, krzno i čudovišta.
+GOTOVO!
+Sad znaš sve. Zabavi se!
+U PREDVORJE
+Vodič završen · +250 zlata
+zatvori ventil
+VEĆ IMAM RAČUN
+Tvoje ime
+POSTAVKE
+JEZIK
+BRZINA POGLEDA
+BRZINA RUKU
+GLAZBA
+ZVUČNI EFEKTI
+LJULJANJE GLAVE
+NJIHANJE KAMERE
+OBRNUTI POGLED
+UKLJ
+ISKLJ
+POKRENI LOV
+GLEDAJ
+GLASAJ ZA MAPU
+RUNDA U TIJEKU
+SLJEDEĆA RUNDA
+JAVNI SERVER
+UĐI S KODOM
+ISPROBAJ
+BUDI GORILA
+TRENING
+GOTOVO
+SPREMI
+PREDVORJE
+GORILA CENTAR
+BRLOG ČUDOVIŠTA
+RUDNICI
+IGRALIŠTE
+GARDEROBA
+FARMA
+VJEŽBALIŠTE
+PODRUČJE VODIČA
+NAUČI IGRU
+Chat treba vezu
+Uspori
+IME
+PROMIJENI
+MIRNA KAMERA
+POMOĆ ZA MOBITEL
+Pritisni DALJE kad budeš spreman.
+KORAK`,
+lt:`SVEIKI ATVYKĘ Į GORILLA HUNT
+Kaip tave vadinti?
+TOLIAU
+PASIRINK KALBĄ
+Vėliau gali ją pakeisti NUSTATYMUOSE.
+ŽAISTI MOKYMĄ?
+Išmok visą žaidimą per kelias minutes. Baik jį ir gausi 250 aukso.
+ŽAISTI MOKYMĄ
+PRALEISTI
+MOKYMAS
+Ėjimas
+Nueik prie šviečiančio žalio apskritimo. PC: W A S D. Telefonas: kairėje esanti vairalazdė.
+Apsidairyk
+Apsidairyk aplink. PC: judink pelę. Telefonas: vesk pirštu per ekraną.
+Šuolis
+Pašok 3 kartus. PC: TARPAS. Telefonas: JUMP.
+Bėgimas
+Nubėk iki tolimo apskritimo. PC: laikyk SHIFT. Telefonas: RUN.
+Vožtuvai
+Nueik prie raudono vožtuvo ir 5 kartus paspausk E (telefonas: USE), kad jį uždarytum. Raunde kiekvienas uždarytas vožtuvas sutrumpina raundą.
+Smūgis
+Pataikyk į taikinį 3 kartus. PC: spustelėk. Telefonas: bakstelėk ekraną.
+Emocijos
+Parodyk emociją. PC: paspausk B. Telefonas: EMOTE.
+Pokalbiai ir balsas
+Paspausk T arba ENTER, kad rašytum pokalbyje. Paspausk N, kad kalbėtum balsu. Būk malonus kitiems žaidėjams!
+Pabaisa
+Kiekviename raunde vienas žaidėjas yra pabaisa. Gorilos bėga, slepiasi ir uždaro vožtuvus, kol baigiasi laikas. Pabaisa jas medžioja.
+Fojė
+Raundai fojė prasideda patys: balsuok už žemėlapį ir pasiruošk. Durys veda į Prekybos centrą, Drabužinę, Pabaisų irštvą, Kasyklas, Ūkį, Žaidimų aikštelę ir Treniruotę.
+Auksas
+Laimėk raundus, kask rūdą, augink derlių ir žaisk šachmatais, kad uždirbtum aukso. Leisk jį kepurėms, marškinėliams, kailiui ir pabaisoms.
+BAIGTA!
+Dabar žinai viską. Smagaus žaidimo!
+Į FOJĖ
+Mokymas baigtas · +250 aukso
+uždaryti vožtuvą
+JAU TURIU PASKYRĄ
+Tavo vardas
+NUSTATYMAI
+KALBA
+ŽIŪRĖJIMO GREITIS
+RANKŲ GREITIS
+MUZIKA
+GARSO EFEKTAI
+GALVOS SUPIMAS
+KAMEROS SUPIMAS
+APVERSTI ŽVILGSNĮ
+ĮJ
+IŠJ
+PRADĖTI MEDŽIOKLĘ
+STEBĖTI
+BALSUOK UŽ ŽEMĖLAPĮ
+VYKSTA RAUNDAS
+KITAS RAUNDAS
+VIEŠAS SERVERIS
+PRISIJUNGTI SU KODU
+IŠBANDYTI
+BŪK GORILA
+TRENIRUOTĖ
+BAIGTA
+IŠSAUGOTI
+FOJĖ
+GORILŲ CENTRAS
+PABAISŲ IRŠTVA
+KASYKLOS
+ŽAIDIMŲ AIKŠTELĖ
+DRABUŽINĖ
+ŪKIS
+TRENIRUOČIŲ AIKŠTĖ
+MOKYMO AIKŠTĖ
+IŠMOK ŽAIDIMĄ
+Pokalbiams reikia ryšio
+Lėčiau
+VARDAS
+KEISTI
+STABILI KAMERA
+PAGALBA TELEFONE
+Paspausk TOLIAU, kai būsi pasiruošęs.
+ŽINGSNIS`,
+el:`ΚΑΛΩΣ ΗΡΘΕΣ ΣΤΟ GORILLA HUNT
+Πώς να σε λέμε;
+ΕΠΟΜΕΝΟ
+ΔΙΑΛΕΞΕ ΓΛΩΣΣΑ
+Μπορείς να την αλλάξεις αργότερα στις ΡΥΘΜΙΣΕΙΣ.
+ΝΑ ΠΑΙΞΕΙΣ ΤΟ ΕΚΠΑΙΔΕΥΤΙΚΟ;
+Μάθε όλο το παιχνίδι σε λίγα λεπτά. Τελείωσέ το και πάρε 250 χρυσό.
+ΠΑΙΞΕ ΤΟ ΕΚΠΑΙΔΕΥΤΙΚΟ
+ΠΑΡΑΛΕΙΨΗ
+ΕΚΠΑΙΔΕΥΣΗ
+Περπάτημα
+Περπάτα ως τον πράσινο κύκλο που λάμπει. PC: W A S D. Κινητό: το joystick αριστερά.
+Κοίτα γύρω
+Κοίτα γύρω σου. PC: κούνα το ποντίκι. Κινητό: σύρε το δάχτυλο στην οθόνη.
+Άλμα
+Πήδα 3 φορές. PC: SPACE. Κινητό: JUMP.
+Τρέξιμο
+Τρέξε ως τον μακρινό κύκλο. PC: κράτα πατημένο το SHIFT. Κινητό: RUN.
+Βαλβίδες
+Πήγαινε στην κόκκινη βαλβίδα και πάτα E (κινητό: USE) 5 φορές για να την κλείσεις. Σε κάθε γύρο, κάθε κλειστή βαλβίδα κάνει τον γύρο πιο σύντομο.
+Χτύπημα
+Χτύπα τον στόχο 3 φορές. PC: κλικ. Κινητό: πάτα την οθόνη.
+Emotes
+Κάνε ένα emote. PC: πάτα B. Κινητό: EMOTE.
+Chat και φωνή
+Πάτα T ή ENTER για chat. Πάτα N για να μιλήσεις με τη φωνή σου. Να είσαι ευγενικός με τους άλλους παίκτες!
+Το τέρας
+Σε κάθε γύρο ένας παίκτης είναι το τέρας. Οι γορίλες τρέχουν, κρύβονται και κλείνουν βαλβίδες μέχρι να τελειώσει ο χρόνος. Το τέρας τους κυνηγά.
+Το λόμπι
+Οι γύροι στο λόμπι ξεκινούν μόνοι τους: ψήφισε έναν χάρτη και ετοιμάσου. Οι πόρτες οδηγούν στο Εμπορικό, την Γκαρνταρόμπα, τη Φωλιά των τεράτων, τα Ορυχεία, τη Φάρμα, την Παιδική χαρά και την Προπόνηση.
+Χρυσός
+Κέρδισε γύρους, σκάψε μεταλλεύματα, καλλιέργησε και παίξε σκάκι για να κερδίσεις χρυσό. Ξόδεψέ τον σε καπέλα, μπλουζάκια, γούνα και τέρατα.
+ΤΕΛΟΣ!
+Τώρα τα ξέρεις όλα. Καλή διασκέδαση!
+ΣΤΟ ΛΟΜΠΙ
+Εκπαίδευση τέλος · +250 χρυσό
+κλείσε τη βαλβίδα
+ΕΧΩ ΗΔΗ ΛΟΓΑΡΙΑΣΜΟ
+Το όνομά σου
+ΡΥΘΜΙΣΕΙΣ
+ΓΛΩΣΣΑ
+ΤΑΧΥΤΗΤΑ ΜΑΤΙΑΣ
+ΤΑΧΥΤΗΤΑ ΧΕΡΙΩΝ
+ΜΟΥΣΙΚΗ
+ΗΧΗΤΙΚΑ ΕΦΕ
+ΚΟΥΝΗΜΑ ΚΕΦΑΛΙΟΥ
+ΤΑΛΑΝΤΕΥΣΗ ΚΑΜΕΡΑΣ
+ΑΝΤΙΣΤΡΟΦΗ ΜΑΤΙΑΣ
+ΝΑΙ
+ΟΧΙ
+ΞΕΚΙΝΑ ΚΥΝΗΓΙ
+ΠΑΡΑΚΟΛΟΥΘΗΣΗ
+ΨΗΦΙΣΕ ΧΑΡΤΗ
+ΓΥΡΟΣ ΣΕ ΕΞΕΛΙΞΗ
+ΕΠΟΜΕΝΟΣ ΓΥΡΟΣ
+ΔΗΜΟΣΙΟΣ ΔΙΑΚΟΜΙΣΤΗΣ
+ΜΠΕΣ ΜΕ ΚΩΔΙΚΟ
+ΔΟΚΙΜΑΣΕ
+ΓΙΝΕ ΓΟΡΙΛΑΣ
+ΠΡΟΠΟΝΗΣΗ
+ΕΤΟΙΜΟ
+ΑΠΟΘΗΚΕΥΣΗ
+ΛΟΜΠΙ
+ΕΜΠΟΡΙΚΟ ΓΟΡΙΛΩΝ
+ΦΩΛΙΑ ΤΕΡΑΤΩΝ
+ΤΑ ΟΡΥΧΕΙΑ
+ΠΑΙΔΙΚΗ ΧΑΡΑ
+ΓΚΑΡΝΤΑΡΟΜΠΑ
+Η ΦΑΡΜΑ
+ΧΩΡΟΣ ΠΡΟΠΟΝΗΣΗΣ
+ΧΩΡΟΣ ΕΚΠΑΙΔΕΥΣΗΣ
+ΜΑΘΕ ΤΟ ΠΑΙΧΝΙΔΙ
+Το chat χρειάζεται σύνδεση
+Πιο αργά
+ΟΝΟΜΑ
+ΑΛΛΑΓΗ
+ΣΤΑΘΕΡΗ ΚΑΜΕΡΑ
+ΒΟΗΘΕΙΑ ΚΙΝΗΤΟΥ
+Πάτα ΕΠΟΜΕΝΟ όταν είσαι έτοιμος.
+ΒΗΜΑ`,
+tr:`GORILLA HUNT'A HOŞ GELDİN
+Sana nasıl seslenelim?
+İLERİ
+DİLİNİ SEÇ
+Daha sonra AYARLAR'dan değiştirebilirsin.
+EĞİTİMİ OYNAMAK İSTER MİSİN?
+Tüm oyunu birkaç dakikada öğren. Bitir ve 250 altın kazan.
+EĞİTİMİ OYNA
+ATLA
+EĞİTİM
+Yürüme
+Parlayan yeşil daireye yürü. PC: W A S D. Telefon: soldaki joystick.
+Etrafa bak
+Etrafına bak. PC: fareyi hareket ettir. Telefon: parmağını ekranda kaydır.
+Zıplama
+3 kez zıpla. PC: BOŞLUK. Telefon: JUMP.
+Koşma
+Uzaktaki daireye koş. PC: SHIFT'i basılı tut. Telefon: RUN.
+Vanalar
+Kırmızı vanaya git ve kapatmak için 5 kez E'ye bas (telefon: USE). Bir turda kapanan her vana turu kısaltır.
+Vuruş
+Hedefe 3 kez vur. PC: tıkla. Telefon: ekrana dokun.
+İfadeler
+Bir ifade yap. PC: B'ye bas. Telefon: EMOTE.
+Sohbet ve ses
+Sohbet için T veya ENTER'a bas. Sesinle konuşmak için N'ye bas. Diğer oyunculara nazik ol!
+Canavar
+Her turda bir oyuncu canavardır. Gorillalar süre bitene kadar koşar, saklanır ve vanaları kapatır. Canavar onları avlar.
+Lobi
+Turlar lobide kendiliğinden başlar: bir harita için oy ver ve hazırlan. Kapılar Alışveriş Merkezi, Gardırop, Canavar İni, Madenler, Çiftlik, Oyun Parkı ve Antrenmana çıkar.
+Altın
+Altın kazanmak için tur kazan, maden kaz, ekin yetiştir ve satranç oyna. Onu şapkalara, tişörtlere, kürke ve canavarlara harca.
+BİTTİ!
+Artık her şeyi biliyorsun. İyi eğlenceler!
+LOBİYE GİT
+Eğitim bitti · +250 altın
+vanayı kapat
+ZATEN HESABIM VAR
+Adın
+AYARLAR
+DİL
+BAKIŞ HIZI
+KOL HIZI
+MÜZİK
+SES EFEKTLERİ
+KAFA SALLANMASI
+KAMERA SALLANMASI
+BAKIŞI TERS ÇEVİR
+AÇIK
+KAPALI
+AVI BAŞLAT
+İZLE
+HARİTA İÇİN OY VER
+TUR DEVAM EDİYOR
+SONRAKİ TUR
+HERKESE AÇIK SUNUCU
+KODLA KATIL
+DENE
+GORİL OL
+ANTRENMAN
+TAMAM
+KAYDET
+LOBİ
+GORİL AVM
+CANAVAR İNİ
+MADENLER
+OYUN PARKI
+GARDIROP
+ÇİFTLİK
+ANTRENMAN ALANI
+EĞİTİM ALANI
+OYUNU ÖĞREN
+Sohbet için bağlantı gerekli
+Yavaş ol
+İSİM
+DEĞİŞTİR
+SABİT KAMERA
+TELEFON YARDIMI
+Hazır olunca İLERİ'ye bas.
+ADIM`,
+sv:`VÄLKOMMEN TILL GORILLA HUNT
+Vad ska vi kalla dig?
+NÄSTA
+VÄLJ SPRÅK
+Du kan ändra det senare i INSTÄLLNINGAR.
+SPELA GUIDEN?
+Lär dig hela spelet på några minuter. Klara den och få 250 guld.
+SPELA GUIDEN
+HOPPA ÖVER
+GUIDE
+Gå
+Gå till den lysande gröna cirkeln. PC: W A S D. Mobil: joysticken till vänster.
+Titta runt
+Titta runt omkring dig. PC: rör musen. Mobil: dra fingret över skärmen.
+Hoppa
+Hoppa 3 gånger. PC: MELLANSLAG. Mobil: JUMP.
+Spring
+Spring till den bortre cirkeln. PC: håll in SHIFT. Mobil: RUN.
+Ventiler
+Gå till den röda ventilen och tryck E (mobil: USE) 5 gånger för att stänga den. I en runda gör varje stängd ventil rundan kortare.
+Slå
+Träffa måltavlan 3 gånger. PC: klicka. Mobil: tryck på skärmen.
+Emotes
+Gör en emote. PC: tryck B. Mobil: EMOTE.
+Chatt och röst
+Tryck T eller ENTER för att chatta. Tryck N för att prata med rösten. Var snäll mot andra spelare!
+Monstret
+I varje runda är en spelare monstret. Gorillorna springer, gömmer sig och stänger ventiler tills tiden tar slut. Monstret jagar dem.
+Lobbyn
+Rundor startar av sig själva i lobbyn: rösta på en karta och gör dig redo. Dörrarna leder till Gallerian, Garderoben, Monsterhålan, Gruvorna, Gården, Lekplatsen och Träningen.
+Guld
+Vinn rundor, bryt malm, odla grödor och spela schack för att tjäna guld. Spendera det på hattar, tröjor, päls och monster.
+KLART!
+Nu kan du allt. Ha kul!
+TILL LOBBYN
+Guiden klar · +250 guld
+stäng ventilen
+JAG HAR REDAN ETT KONTO
+Ditt namn
+INSTÄLLNINGAR
+SPRÅK
+TITTHASTIGHET
+ARMHASTIGHET
+MUSIK
+LJUDEFFEKTER
+HUVUDGUNG
+KAMERASVAJ
+INVERTERAD BLICK
+PÅ
+AV
+STARTA JAKTEN
+TITTA PÅ
+RÖSTA PÅ EN KARTA
+RUNDA PÅGÅR
+NÄSTA RUNDA
+PUBLIK SERVER
+GÅ MED MED KOD
+PROVA
+VAR EN GORILLA
+TRÄNING
+KLAR
+SPARA
+LOBBY
+GORILLAGALLERIAN
+MONSTERHÅLAN
+GRUVORNA
+LEKPLATS
+GARDEROB
+GÅRDEN
+TRÄNINGSPLAN
+GUIDEPLAN
+LÄR DIG SPELET
+Chatten behöver en anslutning
+Lugna ner dig
+NAMN
+ÄNDRA
+STADIG KAMERA
+MOBILHJÄLP
+Tryck NÄSTA när du är redo.
+STEG`,
+no:`VELKOMMEN TIL GORILLA HUNT
+Hva skal vi kalle deg?
+NESTE
+VELG SPRÅK
+Du kan endre det senere i INNSTILLINGER.
+SPILLE OPPLÆRINGEN?
+Lær hele spillet på noen minutter. Fullfør og få 250 gull.
+SPILL OPPLÆRING
+HOPP OVER
+OPPLÆRING
+Gå
+Gå til den lysende grønne sirkelen. PC: W A S D. Mobil: joysticken til venstre.
+Se deg rundt
+Se deg rundt. PC: beveg musen. Mobil: dra fingeren over skjermen.
+Hopp
+Hopp 3 ganger. PC: MELLOMROM. Mobil: JUMP.
+Spurt
+Løp til den fjerne sirkelen. PC: hold inne SHIFT. Mobil: RUN.
+Ventiler
+Gå til den røde ventilen og trykk E (mobil: USE) 5 ganger for å stenge den. I en runde gjør hver stengte ventil runden kortere.
+Slå
+Treff blinken 3 ganger. PC: klikk. Mobil: trykk på skjermen.
+Emotes
+Gjør en emote. PC: trykk B. Mobil: EMOTE.
+Chat og stemme
+Trykk T eller ENTER for å chatte. Trykk N for å snakke med stemmen. Vær snill mot andre spillere!
+Monsteret
+I hver runde er én spiller monsteret. Gorillaene løper, gjemmer seg og stenger ventiler til tiden er ute. Monsteret jakter på dem.
+Lobbyen
+Rundene starter av seg selv i lobbyen: stem på et kart og gjør deg klar. Dørene fører til Kjøpesenteret, Garderoben, Monsterhulen, Gruvene, Gården, Lekeplassen og Treningen.
+Gull
+Vinn runder, bryt malm, dyrk avlinger og spill sjakk for å tjene gull. Bruk det på hatter, t-skjorter, pels og monstre.
+FERDIG!
+Nå kan du alt. Ha det gøy!
+TIL LOBBYEN
+Opplæring fullført · +250 gull
+steng ventilen
+JEG HAR ALLEREDE EN KONTO
+Navnet ditt
+INNSTILLINGER
+SPRÅK
+SEHASTIGHET
+ARMHASTIGHET
+MUSIKK
+LYDEFFEKTER
+HODEBEVEGELSE
+KAMERASVAI
+INVERTER BLIKK
+PÅ
+AV
+START JAKTEN
+SE PÅ
+STEM PÅ ET KART
+RUNDE PÅGÅR
+NESTE RUNDE
+OFFENTLIG SERVER
+BLI MED MED KODE
+PRØV
+VÆR EN GORILLA
+TRENING
+FERDIG
+LAGRE
+LOBBY
+GORILLASENTERET
+MONSTERHULEN
+GRUVENE
+LEKEPLASS
+GARDEROBE
+GÅRDEN
+TRENINGSOMRÅDE
+OPPLÆRINGSOMRÅDE
+LÆR SPILLET
+Chatten trenger tilkobling
+Ro deg ned
+NAVN
+ENDRE
+STØDIG KAMERA
+MOBILHJELP
+Trykk NESTE når du er klar.
+STEG`,
+da:`VELKOMMEN TIL GORILLA HUNT
+Hvad skal vi kalde dig?
+NÆSTE
+VÆLG SPROG
+Du kan ændre det senere under INDSTILLINGER.
+SPIL GUIDEN?
+Lær hele spillet på få minutter. Gennemfør den og få 250 guld.
+SPIL GUIDEN
+SPRING OVER
+GUIDE
+Gå
+Gå hen til den lysende grønne cirkel. PC: W A S D. Mobil: joysticken til venstre.
+Kig rundt
+Kig rundt omkring dig. PC: bevæg musen. Mobil: træk fingeren hen over skærmen.
+Hop
+Hop 3 gange. PC: MELLEMRUM. Mobil: JUMP.
+Spurt
+Løb hen til den fjerne cirkel. PC: hold SHIFT nede. Mobil: RUN.
+Ventiler
+Gå hen til den røde ventil og tryk E (mobil: USE) 5 gange for at lukke den. I en runde gør hver lukket ventil runden kortere.
+Slag
+Ram skiven 3 gange. PC: klik. Mobil: tryk på skærmen.
+Emotes
+Lav en emote. PC: tryk B. Mobil: EMOTE.
+Chat og stemme
+Tryk T eller ENTER for at chatte. Tryk N for at tale med stemmen. Vær sød mod de andre spillere!
+Monsteret
+I hver runde er én spiller monsteret. Gorillaerne løber, gemmer sig og lukker ventiler, til tiden er gået. Monsteret jagter dem.
+Lobbyen
+Runderne starter af sig selv i lobbyen: stem på et kort og gør dig klar. Dørene fører til Indkøbscenteret, Garderoben, Monsterhulen, Minerne, Gården, Legepladsen og Træningen.
+Guld
+Vind runder, hak malm, dyrk afgrøder og spil skak for at tjene guld. Brug det på hatte, t-shirts, pels og monstre.
+FÆRDIG!
+Nu ved du alt. God fornøjelse!
+TIL LOBBYEN
+Guide gennemført · +250 guld
+luk ventilen
+JEG HAR ALLEREDE EN KONTO
+Dit navn
+INDSTILLINGER
+SPROG
+KIGGEHASTIGHED
+ARMHASTIGHED
+MUSIK
+LYDEFFEKTER
+HOVEDBEVÆGELSE
+KAMERASVAJ
+OMVENDT BLIK
+TIL
+FRA
+START JAGTEN
+SE MED
+STEM PÅ ET KORT
+RUNDE I GANG
+NÆSTE RUNDE
+OFFENTLIG SERVER
+DELTAG MED KODE
+PRØV
+VÆR EN GORILLA
+TRÆNING
+FÆRDIG
+GEM
+LOBBY
+GORILLACENTERET
+MONSTERHULEN
+MINERNE
+LEGEPLADS
+GARDEROBE
+GÅRDEN
+TRÆNINGSOMRÅDE
+GUIDEOMRÅDE
+LÆR SPILLET
+Chatten kræver forbindelse
+Sæt farten ned
+NAVN
+SKIFT
+STABIL KAMERA
+MOBILHJÆLP
+Tryk NÆSTE, når du er klar.
+TRIN`,
+fi:`TERVETULOA GORILLA HUNTIIN
+Miksi sinua kutsutaan?
+SEURAAVA
+VALITSE KIELI
+Voit vaihtaa sen myöhemmin ASETUKSISTA.
+PELAATKO OPETUKSEN?
+Opi koko peli muutamassa minuutissa. Pelaa se loppuun ja saat 250 kultaa.
+PELAA OPETUS
+OHITA
+OPETUS
+Kävely
+Kävele hehkuvalle vihreälle ympyrälle. PC: W A S D. Puhelin: vasen ohjain.
+Katso ympärillesi
+Katso ympärillesi. PC: liikuta hiirtä. Puhelin: vedä sormella näytöllä.
+Hyppy
+Hyppää 3 kertaa. PC: VÄLILYÖNTI. Puhelin: JUMP.
+Juoksu
+Juokse kaukaiselle ympyrälle. PC: pidä SHIFT pohjassa. Puhelin: RUN.
+Venttiilit
+Mene punaisen venttiilin luo ja paina E (puhelin: USE) 5 kertaa sulkeaksesi sen. Kierroksella jokainen suljettu venttiili lyhentää kierrosta.
+Lyönti
+Osu maalitauluun 3 kertaa. PC: klikkaa. Puhelin: napauta näyttöä.
+Emotet
+Tee emote. PC: paina B. Puhelin: EMOTE.
+Chat ja ääni
+Paina T tai ENTER chatataksesi. Paina N puhuaksesi äänellä. Ole kiltti muille pelaajille!
+Hirviö
+Joka kierroksella yksi pelaaja on hirviö. Gorillat juoksevat, piiloutuvat ja sulkevat venttiilejä, kunnes aika loppuu. Hirviö metsästää niitä.
+Aula
+Kierrokset alkavat aulassa itsestään: äänestä karttaa ja valmistaudu. Ovet vievät Ostoskeskukseen, Vaatehuoneeseen, Hirviöiden luolaan, Kaivoksille, Maatilalle, Leikkipuistoon ja Harjoitukseen.
+Kulta
+Voita kierroksia, louhi malmia, kasvata satoa ja pelaa shakkia ansaitaksesi kultaa. Käytä se hattuihin, paitoihin, turkkiin ja hirviöihin.
+VALMIS!
+Nyt osaat kaiken. Pidä hauskaa!
+AULAAN
+Opetus valmis · +250 kultaa
+sulje venttiili
+MINULLA ON JO TILI
+Nimesi
+ASETUKSET
+KIELI
+KATSENOPEUS
+KÄSIEN NOPEUS
+MUSIIKKI
+ÄÄNITEHOSTEET
+PÄÄN HEILUNTA
+KAMERAN HEILUNTA
+KÄÄNTEINEN KATSE
+PÄÄLLÄ
+POIS
+ALOITA JAHTI
+KATSO
+ÄÄNESTÄ KARTTAA
+KIERROS KÄYNNISSÄ
+SEURAAVA KIERROS
+JULKINEN PALVELIN
+LIITY KOODILLA
+KOKEILE
+OLE GORILLA
+HARJOITUS
+VALMIS
+TALLENNA
+AULA
+GORILLAKESKUS
+HIRVIÖIDEN LUOLA
+KAIVOKSET
+LEIKKIPUISTO
+VAATEHUONE
+MAATILA
+HARJOITUSALUE
+OPETUSALUE
+OPI PELI
+Chat tarvitsee yhteyden
+Hidasta
+NIMI
+VAIHDA
+VAKAA KAMERA
+PUHELINAPU
+Paina SEURAAVA, kun olet valmis.
+VAIHE`,
+ar:`مرحبًا بك في GORILLA HUNT
+ماذا نسمّيك؟
+التالي
+اختر لغتك
+يمكنك تغييرها لاحقًا من الإعدادات.
+هل تلعب الدرس التعليمي؟
+تعلّم اللعبة كلها في بضع دقائق. أنهِه واحصل على 250 ذهبًا.
+العب الدرس التعليمي
+تخطَّ
+الدرس التعليمي
+المشي
+امشِ إلى الدائرة الخضراء المضيئة. الكمبيوتر: W A S D. الهاتف: عصا التحكم على اليسار.
+انظر حولك
+انظر في كل الاتجاهات. الكمبيوتر: حرّك الفأرة. الهاتف: اسحب إصبعك على الشاشة.
+القفز
+اقفز 3 مرات. الكمبيوتر: SPACE. الهاتف: JUMP.
+الركض
+اركض إلى الدائرة البعيدة. الكمبيوتر: اضغط مع الاستمرار على SHIFT. الهاتف: RUN.
+الصمامات
+اذهب إلى الصمام الأحمر واضغط E (الهاتف: USE) 5 مرات لإغلاقه. في الجولة، كل صمام مغلق يجعل الجولة أقصر.
+الضرب
+اضرب الهدف 3 مرات. الكمبيوتر: انقر. الهاتف: المس الشاشة.
+الحركات التعبيرية
+قم بحركة تعبيرية. الكمبيوتر: اضغط B. الهاتف: EMOTE.
+الدردشة والصوت
+اضغط T أو ENTER للدردشة. اضغط N للتحدث بصوتك. كن لطيفًا مع اللاعبين الآخرين!
+الوحش
+في كل جولة يكون أحد اللاعبين هو الوحش. تركض الغوريلات وتختبئ وتغلق الصمامات حتى ينتهي الوقت. والوحش يطاردها.
+الردهة
+تبدأ الجولات في الردهة تلقائيًا: صوّت لخريطة واستعد. الأبواب تؤدي إلى المول وخزانة الملابس ووكر الوحوش والمناجم والمزرعة والملعب والتدريب.
+الذهب
+اربح الجولات واستخرج الخامات وازرع المحاصيل والعب الشطرنج لتربح الذهب. أنفقه على القبعات والقمصان والفرو والوحوش.
+انتهيت!
+أنت الآن تعرف كل شيء. استمتع!
+اذهب إلى الردهة
+انتهى الدرس · +250 ذهب
+أغلق الصمام
+لدي حساب بالفعل
+اسمك
+الإعدادات
+اللغة
+سرعة النظر
+سرعة الذراع
+الموسيقى
+المؤثرات الصوتية
+اهتزاز الرأس
+تمايل الكاميرا
+عكس النظر
+تشغيل
+إيقاف
+ابدأ الصيد
+مشاهدة
+صوّت لخريطة
+الجولة جارية
+الجولة التالية
+خادم عام
+انضم برمز
+جرّبه
+كن غوريلا
+التدريب
+تم
+حفظ
+الردهة
+مول الغوريلا
+وكر الوحوش
+المناجم
+الملعب
+خزانة الملابس
+المزرعة
+ساحة التدريب
+ساحة الدرس
+تعلّم اللعبة
+الدردشة تحتاج إلى اتصال
+تمهّل
+الاسم
+تغيير
+كاميرا ثابتة
+مساعدة الهاتف
+اضغط التالي عندما تكون جاهزًا.
+الخطوة`,
+hi:`GORILLA HUNT में आपका स्वागत है
+हम आपको क्या बुलाएँ?
+आगे
+अपनी भाषा चुनें
+आप इसे बाद में सेटिंग्स में बदल सकते हैं।
+ट्यूटोरियल खेलें?
+कुछ ही मिनटों में पूरा गेम सीखें। इसे पूरा करें और 250 सोना पाएँ।
+ट्यूटोरियल खेलें
+छोड़ें
+ट्यूटोरियल
+चलना
+चमकते हरे घेरे तक चलें। PC: W A S D. फ़ोन: बाईं ओर का जॉयस्टिक।
+चारों ओर देखें
+अपने चारों ओर देखें। PC: माउस हिलाएँ। फ़ोन: स्क्रीन पर उंगली खींचें।
+कूदना
+3 बार कूदें। PC: SPACE. फ़ोन: JUMP.
+दौड़ना
+दूर वाले घेरे तक दौड़ें। PC: SHIFT दबाए रखें। फ़ोन: RUN.
+वाल्व
+लाल वाल्व के पास जाएँ और उसे बंद करने के लिए 5 बार E दबाएँ (फ़ोन: USE)। राउंड में हर बंद वाल्व राउंड को छोटा कर देता है।
+मारना
+निशाने पर 3 बार मारें। PC: क्लिक करें। फ़ोन: स्क्रीन पर टैप करें।
+इमोट
+एक इमोट करें। PC: B दबाएँ। फ़ोन: EMOTE.
+चैट और आवाज़
+चैट के लिए T या ENTER दबाएँ। अपनी आवाज़ में बात करने के लिए N दबाएँ। दूसरे खिलाड़ियों से अच्छे से पेश आएँ!
+राक्षस
+हर राउंड में एक खिलाड़ी राक्षस होता है। गोरिल्ले भागते हैं, छिपते हैं और समय खत्म होने तक वाल्व बंद करते हैं। राक्षस उनका शिकार करता है।
+लॉबी
+लॉबी में राउंड अपने आप शुरू होते हैं: किसी मैप के लिए वोट करें और तैयार हो जाएँ। दरवाज़े मॉल, वॉर्डरोब, राक्षसों की गुफा, खदानों, फ़ार्म, खेल के मैदान और ट्रेनिंग तक जाते हैं।
+सोना
+सोना कमाने के लिए राउंड जीतें, खनिज खोदें, फ़सल उगाएँ और शतरंज खेलें। इसे टोपियों, शर्ट, फ़र और राक्षसों पर खर्च करें।
+हो गया!
+अब आप सब कुछ जानते हैं। मज़े करें!
+लॉबी में जाएँ
+ट्यूटोरियल पूरा · +250 सोना
+वाल्व बंद करें
+मेरा पहले से खाता है
+आपका नाम
+सेटिंग्स
+भाषा
+देखने की गति
+हाथ की गति
+संगीत
+ध्वनि प्रभाव
+सिर हिलना
+कैमरा झूलना
+उल्टा देखना
+चालू
+बंद
+शिकार शुरू करें
+देखें
+मैप के लिए वोट करें
+राउंड चल रहा है
+अगला राउंड
+सार्वजनिक सर्वर
+कोड से जुड़ें
+आज़माएँ
+गोरिल्ला बनें
+ट्रेनिंग
+हो गया
+सेव करें
+लॉबी
+गोरिल्ला मॉल
+राक्षसों की गुफा
+खदानें
+खेल का मैदान
+वॉर्डरोब
+फ़ार्म
+ट्रेनिंग ग्राउंड
+ट्यूटोरियल ग्राउंड
+गेम सीखें
+चैट के लिए कनेक्शन चाहिए
+धीरे करें
+नाम
+बदलें
+स्थिर कैमरा
+फ़ोन सहायता
+तैयार होने पर आगे दबाएँ।
+चरण`,
+id:`SELAMAT DATANG DI GORILLA HUNT
+Kami harus memanggilmu apa?
+LANJUT
+PILIH BAHASAMU
+Kamu bisa menggantinya nanti di PENGATURAN.
+MAINKAN TUTORIAL?
+Pelajari seluruh game dalam beberapa menit. Selesaikan dan dapatkan 250 emas.
+MAINKAN TUTORIAL
+LEWATI
+TUTORIAL
+Berjalan
+Berjalanlah ke lingkaran hijau yang bersinar. PC: W A S D. HP: joystick di kiri.
+Lihat sekeliling
+Lihatlah ke sekelilingmu. PC: gerakkan mouse. HP: geser jari di layar.
+Lompat
+Lompat 3 kali. PC: SPASI. HP: JUMP.
+Lari
+Larilah ke lingkaran yang jauh. PC: tahan SHIFT. HP: RUN.
+Katup
+Pergi ke katup merah dan tekan E (HP: USE) 5 kali untuk menutupnya. Dalam ronde, setiap katup yang ditutup membuat ronde lebih singkat.
+Pukul
+Pukul sasaran 3 kali. PC: klik. HP: ketuk layar.
+Emote
+Lakukan emote. PC: tekan B. HP: EMOTE.
+Chat dan suara
+Tekan T atau ENTER untuk chat. Tekan N untuk bicara dengan suaramu. Bersikap baiklah kepada pemain lain!
+Monster
+Di setiap ronde satu pemain menjadi monster. Gorila berlari, bersembunyi, dan menutup katup sampai waktu habis. Monster memburu mereka.
+Lobi
+Ronde di lobi dimulai sendiri: pilih peta dan bersiaplah. Pintu-pintunya menuju Mal, Lemari Pakaian, Sarang Monster, Tambang, Pertanian, Taman Bermain, dan Latihan.
+Emas
+Menangkan ronde, tambang bijih, tanam tanaman, dan main catur untuk mendapat emas. Belanjakan untuk topi, kaus, bulu, dan monster.
+SELESAI!
+Sekarang kamu tahu semuanya. Selamat bersenang-senang!
+KE LOBI
+Tutorial selesai · +250 emas
+tutup katup
+AKU SUDAH PUNYA AKUN
+Namamu
+PENGATURAN
+BAHASA
+KECEPATAN PANDANG
+KECEPATAN LENGAN
+MUSIK
+EFEK SUARA
+GOYANGAN KEPALA
+AYUNAN KAMERA
+BALIK PANDANGAN
+NYALA
+MATI
+MULAI BERBURU
+TONTON
+PILIH PETA
+RONDE BERLANGSUNG
+RONDE BERIKUTNYA
+SERVER PUBLIK
+GABUNG DENGAN KODE
+COBA
+JADI GORILA
+LATIHAN
+SELESAI
+SIMPAN
+LOBI
+MAL GORILA
+SARANG MONSTER
+TAMBANG
+TAMAN BERMAIN
+LEMARI PAKAIAN
+PERTANIAN
+ARENA LATIHAN
+ARENA TUTORIAL
+PELAJARI GAME-NYA
+Chat butuh koneksi
+Pelan-pelan
+NAMA
+UBAH
+KAMERA STABIL
+BANTUAN HP
+Tekan LANJUT jika sudah siap.
+LANGKAH`,
+fil:`MALIGAYANG PAGDATING SA GORILLA HUNT
+Ano ang itatawag namin sa iyo?
+SUSUNOD
+PUMILI NG WIKA
+Puwede mo itong palitan mamaya sa SETTINGS.
+LARUIN ANG TUTORIAL?
+Matutunan ang buong laro sa ilang minuto. Tapusin ito at makakuha ng 250 ginto.
+LARUIN ANG TUTORIAL
+LAKTAWAN
+TUTORIAL
+Maglakad
+Maglakad papunta sa kumikinang na berdeng bilog. PC: W A S D. Phone: ang joystick sa kaliwa.
+Tumingin sa paligid
+Tumingin sa buong paligid mo. PC: igalaw ang mouse. Phone: i-drag ang daliri sa screen.
+Tumalon
+Tumalon nang 3 beses. PC: SPACE. Phone: JUMP.
+Tumakbo
+Tumakbo papunta sa malayong bilog. PC: pindutin nang matagal ang SHIFT. Phone: RUN.
+Mga balbula
+Pumunta sa pulang balbula at pindutin ang E (phone: USE) nang 5 beses para isara ito. Sa isang round, bawat naisarang balbula ay nagpapaikli sa round.
+Sumuntok
+Tamaan ang target nang 3 beses. PC: mag-click. Phone: i-tap ang screen.
+Emotes
+Gumawa ng emote. PC: pindutin ang B. Phone: EMOTE.
+Chat at boses
+Pindutin ang T o ENTER para mag-chat. Pindutin ang N para magsalita gamit ang boses. Maging mabait sa ibang manlalaro!
+Ang halimaw
+Sa bawat round, isang manlalaro ang halimaw. Tumatakbo, nagtatago at nagsasara ng mga balbula ang mga gorilya hanggang maubos ang oras. Hinahabol sila ng halimaw.
+Ang lobby
+Kusang nagsisimula ang mga round sa lobby: bumoto ng mapa at maghanda. Ang mga pinto ay papunta sa Mall, Wardrobe, Monster Den, Mines, Farm, Playground at Training.
+Ginto
+Manalo sa mga round, magmina, magtanim at maglaro ng chess para kumita ng ginto. Gastusin ito sa mga sumbrero, shirt, balahibo at halimaw.
+TAPOS NA!
+Alam mo na ang lahat. Magsaya ka!
+PUMUNTA SA LOBBY
+Tapos ang tutorial · +250 ginto
+isara ang balbula
+MAY ACCOUNT NA AKO
+Pangalan mo
+SETTINGS
+WIKA
+BILIS NG TINGIN
+BILIS NG BRASO
+MUSIKA
+SOUND FX
+GALAW NG ULO
+UGOY NG CAMERA
+BALIKTAD NA TINGIN
+ON
+OFF
+SIMULAN ANG HUNT
+MANOOD
+BUMOTO NG MAPA
+MAY ROUND NA NAGAGANAP
+SUSUNOD NA ROUND
+PUBLIC SERVER
+SUMALI GAMIT ANG CODE
+SUBUKAN
+MAGING GORILYA
+TRAINING
+TAPOS
+I-SAVE
+LOBBY
+GORILLA MALL
+MONSTER DEN
+ANG MINAHAN
+PALARUAN
+WARDROBE
+ANG BUKID
+TRAINING GROUND
+TUTORIAL GROUND
+MATUTUNAN ANG LARO
+Kailangan ng koneksyon para sa chat
+Dahan-dahan
+PANGALAN
+PALITAN
+STEADY CAM
+TULONG SA PHONE
+Pindutin ang SUSUNOD kapag handa ka na.
+HAKBANG`,
+vi:`CHÀO MỪNG ĐẾN GORILLA HUNT
+Chúng tôi nên gọi bạn là gì?
+TIẾP
+CHỌN NGÔN NGỮ
+Bạn có thể đổi lại sau trong CÀI ĐẶT.
+CHƠI HƯỚNG DẪN?
+Học toàn bộ trò chơi trong vài phút. Hoàn thành để nhận 250 vàng.
+CHƠI HƯỚNG DẪN
+BỎ QUA
+HƯỚNG DẪN
+Đi bộ
+Đi đến vòng tròn xanh đang phát sáng. PC: W A S D. Điện thoại: cần điều khiển bên trái.
+Nhìn xung quanh
+Nhìn khắp xung quanh. PC: di chuyển chuột. Điện thoại: kéo ngón tay trên màn hình.
+Nhảy
+Nhảy 3 lần. PC: SPACE. Điện thoại: JUMP.
+Chạy nhanh
+Chạy tới vòng tròn ở xa. PC: giữ SHIFT. Điện thoại: RUN.
+Van
+Đến chiếc van đỏ và nhấn E (điện thoại: USE) 5 lần để đóng nó. Trong một vòng chơi, mỗi van được đóng làm vòng chơi ngắn lại.
+Đánh
+Đánh trúng bia 3 lần. PC: nhấp chuột. Điện thoại: chạm vào màn hình.
+Biểu cảm
+Làm một biểu cảm. PC: nhấn B. Điện thoại: EMOTE.
+Trò chuyện và giọng nói
+Nhấn T hoặc ENTER để trò chuyện. Nhấn N để nói bằng giọng. Hãy tử tế với người chơi khác!
+Quái vật
+Mỗi vòng có một người chơi là quái vật. Khỉ đột chạy, trốn và đóng van cho đến khi hết giờ. Quái vật săn đuổi chúng.
+Sảnh
+Các vòng ở sảnh tự bắt đầu: bình chọn bản đồ và chuẩn bị. Các cửa dẫn tới Trung tâm mua sắm, Tủ quần áo, Hang quái vật, Hầm mỏ, Nông trại, Sân chơi và Khu luyện tập.
+Vàng
+Thắng các vòng, đào quặng, trồng cây và chơi cờ vua để kiếm vàng. Tiêu vàng cho mũ, áo, bộ lông và quái vật.
+XONG RỒI!
+Giờ bạn đã biết mọi thứ. Chơi vui nhé!
+ĐẾN SẢNH
+Hoàn thành hướng dẫn · +250 vàng
+đóng van
+TÔI ĐÃ CÓ TÀI KHOẢN
+Tên của bạn
+CÀI ĐẶT
+NGÔN NGỮ
+TỐC ĐỘ NHÌN
+TỐC ĐỘ TAY
+NHẠC
+HIỆU ỨNG ÂM THANH
+LẮC ĐẦU
+RUNG CAMERA
+ĐẢO NGƯỢC NHÌN
+BẬT
+TẮT
+BẮT ĐẦU SĂN
+XEM
+BÌNH CHỌN BẢN ĐỒ
+ĐANG TRONG VÒNG
+VÒNG TIẾP THEO
+MÁY CHỦ CÔNG KHAI
+VÀO BẰNG MÃ
+THỬ
+LÀM KHỈ ĐỘT
+LUYỆN TẬP
+XONG
+LƯU
+SẢNH
+TTTM KHỈ ĐỘT
+HANG QUÁI VẬT
+HẦM MỎ
+SÂN CHƠI
+TỦ QUẦN ÁO
+NÔNG TRẠI
+BÃI LUYỆN TẬP
+BÃI HƯỚNG DẪN
+HỌC CÁCH CHƠI
+Trò chuyện cần kết nối mạng
+Chậm lại
+TÊN
+ĐỔI
+CAMERA ỔN ĐỊNH
+TRỢ GIÚP ĐIỆN THOẠI
+Nhấn TIẾP khi bạn sẵn sàng.
+BƯỚC`,
+th:`ยินดีต้อนรับสู่ GORILLA HUNT
+เราจะเรียกคุณว่าอะไรดี?
+ถัดไป
+เลือกภาษาของคุณ
+คุณเปลี่ยนได้ภายหลังในการตั้งค่า
+เล่นบทสอนไหม?
+เรียนรู้ทั้งเกมในไม่กี่นาที เล่นจบแล้วรับทอง 250
+เล่นบทสอน
+ข้าม
+บทสอน
+เดิน
+เดินไปที่วงกลมสีเขียวที่เรืองแสง PC: W A S D มือถือ: จอยสติ๊กทางซ้าย
+มองไปรอบๆ
+มองไปรอบตัวคุณ PC: ขยับเมาส์ มือถือ: ลากนิ้วบนหน้าจอ
+กระโดด
+กระโดด 3 ครั้ง PC: SPACE มือถือ: JUMP
+วิ่ง
+วิ่งไปที่วงกลมที่อยู่ไกล PC: กด SHIFT ค้างไว้ มือถือ: RUN
+วาล์ว
+ไปที่วาล์วสีแดงแล้วกด E (มือถือ: USE) 5 ครั้งเพื่อปิด ในแต่ละรอบ วาล์วที่ปิดทุกอันจะทำให้รอบสั้นลง
+ต่อย
+ต่อยเป้า 3 ครั้ง PC: คลิก มือถือ: แตะหน้าจอ
+อีโมต
+ทำอีโมต PC: กด B มือถือ: EMOTE
+แชทและเสียง
+กด T หรือ ENTER เพื่อแชท กด N เพื่อพูดด้วยเสียง ทำดีกับผู้เล่นคนอื่นนะ!
+สัตว์ประหลาด
+ในแต่ละรอบจะมีผู้เล่นหนึ่งคนเป็นสัตว์ประหลาด กอริลลาจะวิ่ง ซ่อน และปิดวาล์วจนกว่าเวลาจะหมด สัตว์ประหลาดจะไล่ล่าพวกมัน
+ล็อบบี้
+รอบในล็อบบี้จะเริ่มเอง: โหวตแผนที่แล้วเตรียมตัว ประตูต่างๆ พาไปห้าง ตู้เสื้อผ้า ถ้ำสัตว์ประหลาด เหมือง ฟาร์ม สนามเด็กเล่น และลานฝึก
+ทอง
+ชนะรอบ ขุดแร่ ปลูกพืช และเล่นหมากรุกเพื่อหาทอง ใช้ทองซื้อหมวก เสื้อ ขน และสัตว์ประหลาด
+เสร็จแล้ว!
+ตอนนี้คุณรู้ทุกอย่างแล้ว ขอให้สนุก!
+ไปล็อบบี้
+จบบทสอน · +250 ทอง
+ปิดวาล์ว
+ฉันมีบัญชีอยู่แล้ว
+ชื่อของคุณ
+การตั้งค่า
+ภาษา
+ความเร็วการมอง
+ความเร็วแขน
+เพลง
+เสียงเอฟเฟกต์
+หัวโยก
+กล้องแกว่ง
+กลับด้านการมอง
+เปิด
+ปิด
+เริ่มล่า
+ดู
+โหวตแผนที่
+รอบกำลังเล่น
+รอบถัดไป
+เซิร์ฟเวอร์สาธารณะ
+เข้าด้วยรหัส
+ลองเลย
+เป็นกอริลลา
+ฝึกซ้อม
+เสร็จ
+บันทึก
+ล็อบบี้
+ห้างกอริลลา
+ถ้ำสัตว์ประหลาด
+เหมือง
+สนามเด็กเล่น
+ตู้เสื้อผ้า
+ฟาร์ม
+ลานฝึก
+ลานบทสอน
+เรียนรู้เกม
+แชทต้องใช้การเชื่อมต่อ
+ช้าลงหน่อย
+ชื่อ
+เปลี่ยน
+กล้องนิ่ง
+ตัวช่วยมือถือ
+กดถัดไปเมื่อพร้อม
+ขั้นที่`,
+zh:`欢迎来到 GORILLA HUNT
+我们该怎么称呼你？
+下一步
+选择你的语言
+之后可以在设置中更改。
+要玩新手教程吗？
+几分钟学会整个游戏。完成后获得 250 金币。
+开始教程
+跳过
+新手教程
+行走
+走到发光的绿色圆圈。电脑：W A S D。手机：左边的摇杆。
+环顾四周
+看看你的四周。电脑：移动鼠标。手机：在屏幕上滑动。
+跳跃
+跳 3 次。电脑：空格键。手机：JUMP。
+冲刺
+跑到远处的圆圈。电脑：按住 SHIFT。手机：RUN。
+阀门
+走到红色阀门前，按 E（手机：USE）5 次关闭它。在回合中，每关闭一个阀门，回合就会变短。
+挥拳
+击中靶子 3 次。电脑：点击鼠标。手机：点击屏幕。
+表情动作
+做一个表情动作。电脑：按 B。手机：EMOTE。
+聊天和语音
+按 T 或回车键聊天。按 N 用语音说话。对其他玩家友好一点！
+怪物
+每个回合有一名玩家是怪物。大猩猩们奔跑、躲藏并关闭阀门，直到时间结束。怪物会追捕它们。
+大厅
+回合会在大厅自动开始：投票选地图并做好准备。各扇门通往商场、衣柜、怪物巢穴、矿洞、农场、游乐场和训练场。
+金币
+赢得回合、挖矿、种庄稼和下国际象棋都能赚金币。用金币买帽子、T恤、毛皮和怪物。
+全部完成！
+现在你什么都会了。玩得开心！
+前往大厅
+教程完成 · +250 金币
+关闭阀门
+我已经有账号了
+你的名字
+设置
+语言
+视角灵敏度
+手臂速度
+音乐
+音效
+头部晃动
+镜头摇摆
+反转视角
+开
+关
+开始狩猎
+观战
+投票选地图
+回合进行中
+下一回合
+公共服务器
+用代码加入
+试试看
+变成大猩猩
+训练
+完成
+保存
+大厅
+大猩猩商场
+怪物巢穴
+矿洞
+游乐场
+衣柜
+农场
+训练场
+教程场地
+学习游戏
+聊天需要网络连接
+慢一点
+名字
+更改
+稳定镜头
+手机辅助
+准备好后按“下一步”。
+步骤`,
+ja:`GORILLA HUNT へようこそ
+なんて呼べばいい？
+次へ
+言語を選んでね
+あとで設定から変更できます。
+チュートリアルをプレイする？
+数分でゲームのすべてを覚えよう。クリアすると250ゴールドがもらえます。
+チュートリアルをプレイ
+スキップ
+チュートリアル
+歩く
+光る緑の円まで歩こう。PC：W A S D。スマホ：左のジョイスティック。
+見回す
+まわりをぐるっと見回そう。PC：マウスを動かす。スマホ：画面をドラッグ。
+ジャンプ
+3回ジャンプしよう。PC：スペース。スマホ：JUMP。
+ダッシュ
+遠くの円まで走ろう。PC：SHIFTを押しっぱなし。スマホ：RUN。
+バルブ
+赤いバルブまで行って、E（スマホ：USE）を5回押して閉めよう。ラウンド中は、バルブを閉めるたびにラウンドが短くなります。
+パンチ
+的を3回たたこう。PC：クリック。スマホ：画面をタップ。
+エモート
+エモートをしよう。PC：Bを押す。スマホ：EMOTE。
+チャットとボイス
+TかENTERでチャット。Nで声で話せます。ほかのプレイヤーにはやさしくね！
+モンスター
+毎ラウンド、1人のプレイヤーがモンスターになります。ゴリラたちは時間切れまで走って隠れてバルブを閉めます。モンスターはゴリラを追いかけます。
+ロビー
+ロビーではラウンドが自動で始まります：マップに投票して準備しよう。ドアの先はモール、ワードローブ、モンスターの巣、鉱山、農場、遊び場、トレーニング場です。
+ゴールド
+ラウンドに勝つ、鉱石を掘る、作物を育てる、チェスをするとゴールドがもらえます。帽子、シャツ、毛皮、モンスターに使おう。
+完了！
+これで全部わかったね。楽しんで！
+ロビーへ
+チュートリアル完了 · +250ゴールド
+バルブを閉める
+もうアカウントを持っている
+きみの名前
+設定
+言語
+視点の速さ
+腕の速さ
+音楽
+効果音
+頭の揺れ
+カメラの揺れ
+視点反転
+オン
+オフ
+ハント開始
+観戦
+マップに投票
+ラウンド中
+次のラウンド
+公開サーバー
+コードで参加
+ためす
+ゴリラになる
+トレーニング
+完了
+保存
+ロビー
+ゴリラモール
+モンスターの巣
+鉱山
+遊び場
+ワードローブ
+農場
+トレーニング場
+チュートリアル場
+ゲームを覚えよう
+チャットには接続が必要です
+ゆっくりね
+名前
+変更
+カメラ固定
+スマホ補助
+準備ができたら「次へ」を押してね。
+ステップ`,
+ko:`GORILLA HUNT에 오신 걸 환영해요
+뭐라고 부를까요?
+다음
+언어를 선택하세요
+나중에 설정에서 바꿀 수 있어요.
+튜토리얼을 할까요?
+몇 분 만에 게임 전체를 배워 보세요. 끝내면 골드 250을 받아요.
+튜토리얼 시작
+건너뛰기
+튜토리얼
+걷기
+빛나는 초록색 원까지 걸어가세요. PC: W A S D. 휴대폰: 왼쪽 조이스틱.
+둘러보기
+주위를 둘러보세요. PC: 마우스를 움직이세요. 휴대폰: 화면을 드래그하세요.
+점프
+3번 점프하세요. PC: 스페이스. 휴대폰: JUMP.
+달리기
+멀리 있는 원까지 달려가세요. PC: SHIFT를 누르고 있기. 휴대폰: RUN.
+밸브
+빨간 밸브로 가서 E(휴대폰: USE)를 5번 눌러 잠그세요. 라운드에서는 밸브를 잠글 때마다 라운드가 짧아져요.
+펀치
+과녁을 3번 맞히세요. PC: 클릭. 휴대폰: 화면을 탭.
+이모트
+이모트를 해 보세요. PC: B를 누르세요. 휴대폰: EMOTE.
+채팅과 음성
+T나 ENTER로 채팅하세요. N을 누르면 목소리로 말할 수 있어요. 다른 플레이어에게 친절하게 대해 주세요!
+몬스터
+매 라운드마다 한 플레이어가 몬스터가 돼요. 고릴라들은 시간이 끝날 때까지 달리고, 숨고, 밸브를 잠가요. 몬스터는 고릴라를 사냥해요.
+로비
+로비에서는 라운드가 자동으로 시작돼요: 맵에 투표하고 준비하세요. 문들은 쇼핑몰, 옷장, 몬스터 굴, 광산, 농장, 놀이터, 훈련장으로 이어져요.
+골드
+라운드에서 이기고, 광석을 캐고, 작물을 키우고, 체스를 두면 골드를 벌어요. 모자, 셔츠, 털, 몬스터에 쓰세요.
+완료!
+이제 다 알았어요. 즐거운 시간 보내세요!
+로비로 가기
+튜토리얼 완료 · 골드 +250
+밸브 잠그기
+이미 계정이 있어요
+이름
+설정
+언어
+시점 속도
+팔 속도
+음악
+효과음
+머리 흔들림
+카메라 흔들림
+시점 반전
+켬
+끔
+사냥 시작
+관전
+맵 투표
+라운드 진행 중
+다음 라운드
+공개 서버
+코드로 참가
+해 보기
+고릴라 되기
+훈련
+완료
+저장
+로비
+고릴라 몰
+몬스터 굴
+광산
+놀이터
+옷장
+농장
+훈련장
+튜토리얼 구역
+게임 배우기
+채팅하려면 연결이 필요해요
+천천히 하세요
+이름
+변경
+고정 카메라
+휴대폰 도움
+준비되면 다음을 누르세요.
+단계`};
+
 /* ================= save ================= */
+const firstTime=(()=>{try{return!localStorage.getItem('gorillahalls_v3')}catch(e){return false}})();
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const save=Object.assign({name:'',level:1,xp:0,gold:0,owned:[],hat:'hat_none',item:'it_none',rgb:[4,3,2],pick:'p_wood',bag:'b_sack',monster:'m_feral',
   settings:{look:5,arm:5,bob:true,sway:true,invert:false},bag_ores:{},bots:5,mode:'hunt',playAs:'gorilla',skill:'normal',roundLen:180,botNames:DEFAULT_BOTS.slice(),last:null},store.get('gorillahalls_v3',{}));
@@ -334,6 +2923,14 @@ if(!save.name)save.name='Gorilla'+((Math.random()*900+100)|0);
 while(save.botNames.length<8)save.botNames.push(DEFAULT_BOTS[save.botNames.length]);
 save.settings=Object.assign({look:5,arm:5,bob:true,sway:true,steady:false,invert:false,music:6,sfx:8,nugget:false,assist:isTouch,deepVoice:true,camOn:false,camFov:6,camDist:4,camH:5},save.settings||{});
 let wiping=false;const persist=()=>{if(!wiping)store.set('gorillahalls_v3',save)};persist();
+let LMAP=null;
+function setLang(code,quiet){if(!LANGS.some(l=>l[0]===code))code='en';save.lang=code;persist();LMAP=null;
+  if(code!=='en'&&LANG_T[code]){LMAP=new Map();LANG_T[code].split('\n').forEach((x,i)=>{if(x&&LANG_K[i])LMAP.set(LANG_K[i],x)})}
+  try{document.documentElement.lang=code}catch(e){}if(!quiet){try{hc={};redrawAll();setHudPlace();if(tut)tutRender()}catch(e){}}}
+const L=x=>(LMAP&&typeof x==='string'&&LMAP.get(x))||x;
+const langDir=()=>save.lang==='ar'?'rtl':'ltr';
+function guessLang(){const nl=String(navigator.language||'en').toLowerCase(),b=nl.split('-')[0];const al={nb:'no',nn:'no',tl:'fil'};const c=al[b]||b;return LANGS.some(l=>l[0]===c)?c:'en'}
+setLang(save.lang||'en',true);
 const SET=save.settings;const lookK=()=>SET.look/5,armK=()=>SET.arm/5,inv=()=>SET.invert?-1:1;
 const has=id=>save.owned.includes(id);
 const monUnlocked=m=>save.level>=m.lvl||has(m.id);
@@ -1107,10 +3704,10 @@ function makeBoard(w,h,draw){const cw=1024,ch=Math.round(cw*h/w);const c=documen
   const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.16,h+.16,.08),lam(0x2b2618));frame.position.z=-.05;m2.add(frame);return b}
 function redraw(b){const g=b.g;b.buttons=[];g.fillStyle='#141209';g.fillRect(0,0,b.cw,b.ch);g.textBaseline='middle';b.draw(b,g);b.tex.needsUpdate=true}
 const redrawAll=()=>boards.forEach(redraw);
-function T(b,x,y,s,str,size,color,align,font){const g=b.g;g.font=`${font==='d'?400:700} ${size}px ${font==='d'?FD:FM}`;g.fillStyle=color||'#f3ebb4';g.textAlign=align||'left';g.fillText(str,x,y)}
+function T(b,x,y,s,str,size,color,align,font){const g=b.g;g.font=`${font==='d'?400:700} ${size}px ${font==='d'?FD:FM}`;g.fillStyle=color||'#f3ebb4';g.textAlign=align||'left';const tr=L(str);if(tr!==str)g.fillText(tr,x,y,g.measureText(str).width*1.35+24);else g.fillText(str,x,y)}
 function BTN(b,x,y,w,h,label,fn,o){o=o||{};const i=b.buttons.length;b.buttons.push({x,y,w,h,fn:o.disabled?null:fn});const g=b.g,hov=b.hover===i&&!o.disabled;
   g.fillStyle=o.on?(o.color||'#ffd54a'):hov?'#f3ebb4':o.fill||'#2b2618';g.fillRect(x,y,w,h);g.strokeStyle=o.on?'#17150c':hov?'#ffd54a':'#6d6330';g.lineWidth=3;g.strokeRect(x+1.5,y+1.5,w-3,h-3);
-  g.globalAlpha=o.disabled?.4:1;g.font=`700 ${o.size||26}px ${FM}`;g.fillStyle=o.on||hov?'#17150c':(o.text||'#f3ebb4');g.textAlign='center';g.fillText(label,x+w/2,y+h/2+1);g.globalAlpha=1}
+  g.globalAlpha=o.disabled?.4:1;g.font=`700 ${o.size||26}px ${FM}`;g.fillStyle=o.on||hov?'#17150c':(o.text||'#f3ebb4');g.textAlign='center';g.fillText(L(label),x+w/2,y+h/2+1,w-12);g.globalAlpha=1}
 function HEAD(b,title,sub,accent){const g=b.g;g.fillStyle=accent||'#d6c55c';g.fillRect(0,0,b.cw,74);T(b,24,40,0,title,44,'#17150c','left','d');if(sub)T(b,b.cw-24,40,0,sub,20,'#17150c','right')}
 let edit=null;
 function KEYS(b,x,y,w){const rows=['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];const kw=(w-9*6)/10,kh=46;
@@ -1241,9 +3838,9 @@ function musicTick(dt){if(!actx||!(player.itemOn&&myItem()==='it_boom'&&player.r
   tone(220*Math.pow(2,n/12),.14,'square',.05);if(musicStep%4===0)tone(60,.2,'sine',.3,.4);if(musicStep%4===2)noise(.05,.08,6000,1,'highpass');musicStep++}
 
 /* ================= feedback ================= */
-function toast(text,cls){const d=document.createElement('div');d.className='toast '+(cls||'');d.textContent=text;const t=$('toasts');t.appendChild(d);while(t.children.length>4)t.firstChild.remove();setTimeout(()=>d.remove(),1650)}
+function toast(text,cls){text=L(text);const d=document.createElement('div');d.className='toast '+(cls||'');d.textContent=text;const t=$('toasts');t.appendChild(d);while(t.children.length>4)t.firstChild.remove();setTimeout(()=>d.remove(),1650)}
 let bannerT=null;
-function banner(big,small,red,ms){const b=$('banner');b.textContent=big;if(small){const s=document.createElement('small');s.textContent=small;b.appendChild(s)}b.classList.toggle('red',!!red);b.classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('on'),ms||2200)}
+function banner(big,small,red,ms){big=L(big);small=L(small);const b=$('banner');b.textContent=big;if(small){const s=document.createElement('small');s.textContent=small;b.appendChild(s)}b.classList.toggle('red',!!red);b.classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('on'),ms||2200)}
 function gainXp(n,label){if(evOn('xp2'))n*=2;save.xp+=n;if(label)toast(`+${n} XP  ${label}`,'xp');
   while(save.xp>=xpNeed(save.level)){save.xp-=xpNeed(save.level);save.level++;save.gold+=20;toast(`LEVEL ${save.level}!  +20 gold`,'lvl');sfx.level();const un=MONSTERS.filter(m=>m.lvl===save.level);if(un.length)setTimeout(()=>toast('Unlocked monster: '+un[0].name,'xp'),600)}persist();redrawAll()}
 function gainGold(n,label){if(player.luckT>0)n*=2;if(evOn('gold2'))n*=2;save.gold+=n;toast(`+${n} gold${label?'  '+label:''}`,'gold');sfx.coin();persist();redrawAll()}
@@ -1353,6 +3950,7 @@ const PLACE_DEFS={
   playground:{label:'PLAYGROUND',sub:'SWING · CLIMB · BOUNCE · CHILL',M:4,C:14,H:14,theme:'park',open:true,seed:17,decorate:decoratePlayground},
   wardrobe:{label:'WARDROBE',sub:'DRESS UP · OUTFITS',M:2,C:8,H:5,theme:'wardrobe',open:true,seed:13,decorate:decorateWardrobe},
   farm:{label:'THE FARM',sub:'PLANT · GROW · SELL',M:3,C:10,H:10,theme:'farm',open:true,seed:21,decorate:decorateFarm},
+  tutorial:{label:'TUTORIAL GROUND',sub:'LEARN THE GAME',M:3,C:10,H:6,theme:'training',open:true,seed:23,decorate:decorateTutorial},
   training:{label:'TRAINING GROUND',sub:'TRY EVERY MONSTER',M:5,C:8,H:6,theme:'training',open:true,seed:11,decorate:decorateTraining},
 };
 // an open doorway into a dark hallway (a painted view, so the wall behind stays solid)
@@ -1506,10 +4104,10 @@ function drawSettings(b,g){HEAD(b,'SETTINGS','camera · controls · fun','#7dff8
     for(let k=0;k<10;k++){g.fillStyle=k<SET[key]?'#7dff8a':'#2b2618';g.fillRect(400+k*40,y+9,34,34)}BTN(b,806,y,60,52,'+',()=>{SET[key]=Math.min(10,SET[key]+1);persist()},{size:28});T(b,b.cw-30,y+28,0,String(SET[key]),24,'#ffd54a','right')};
   slider(92,'LOOK SPEED','look');slider(154,'ARM SPEED','arm');slider(216,'MUSIC','music');slider(278,'SOUND FX','sfx');
   const tog=(x,y,label,key,fn)=>{T(b,x,y+26,0,label,19,'#f3ebb4');BTN(b,x+200,y,100,48,SET[key]?'ON':'OFF',()=>{SET[key]=!SET[key];persist();if(fn)fn()},{on:SET[key],size:20,color:key==='nugget'?'#ffc21a':'#7dff8a'})};
-  tog(24,350,'HEAD BOB','bob');tog(352,350,'CAMERA SWAY','sway');tog(680,350,'STEADY CAM','steady');tog(24,410,'INVERT LOOK','invert');tog(352,410,'PHONE HELP','assist');
+  tog(24,350,'HEAD BOB','bob');tog(352,350,'CAMERA SWAY','sway');tog(680,350,'STEADY CAM','steady');tog(24,410,'INVERT LOOK','invert');tog(352,410,'PHONE HELP','assist');T(b,680,436,0,'LANGUAGE',19,'#f3ebb4');BTN(b,880,410,120,48,'🌐 '+(save.lang||'en').toUpperCase(),()=>obOpen('lang'),{size:20,color:'#7dff8a'});
   g.fillStyle='#3a2a08';g.fillRect(24,470,b.cw-48,92);T(b,40,500,0,'🧀 CHEESE NUGGET MODE',26,'#ffc21a');T(b,40,536,0,'cheese instead of blood · dino nuggets · nugget T-Rex',17,'#e7c87a');
   BTN(b,b.cw-200,486,160,60,SET.nugget?'ON':'OFF',()=>{SET.nugget=!SET.nugget;persist();applyNugget()},{on:SET.nugget,size:24,color:'#ffc21a'});
-  T(b,30,606,0,'VIDEO CAMERA',22,'#ffd54a');BTN(b,250,580,140,50,SET.camOn?'ON':'OFF',()=>{setCamOn(!SET.camOn)},{on:SET.camOn,size:20,color:'#7dff8a'});
+  T(b,30,606,0,'VIDEO CAMERA',22,'#ffd54a');BTN(b,b.cw-250,580,220,50,'🎓 TUTORIAL',()=>startTutorial(),{size:20,color:'#7dff8a'});BTN(b,250,580,140,50,SET.camOn?'ON':'OFF',()=>{setCamOn(!SET.camOn)},{on:SET.camOn,size:20,color:'#7dff8a'});
   if(SET.camOn){T(b,410,606,0,`C place · V view · H hide HUD`,17,'#bfb27a');
     const mini=(x,y,label,key)=>{T(b,x,y+25,0,label,18,'#f3ebb4');BTN(b,x+96,y,50,48,'−',()=>{SET[key]=Math.max(1,SET[key]-1);persist()},{size:24});T(b,x+176,y+25,0,String(SET[key]),22,'#ffd54a','center');BTN(b,x+206,y,50,48,'+',()=>{SET[key]=Math.min(10,SET[key]+1);persist()},{size:24})};
     mini(30,642,'ZOOM','camFov');mini(350,642,'DIST','camDist');mini(670,642,'HEIGHT','camH');
@@ -1839,6 +4437,7 @@ function clearActors(){for(const st of strands)world&&world.remove(st.m);strands
 function resetPlayerBody(){Object.assign(player,{dis:null,invisT:0,frozenT:0,stunT:0,slowT:0,dashT:0,rushT:0,revT:0,downT:0,arms:2});$('blood').style.opacity=0}
 function travel(to){try{$('shBox').hidden=true;$('ltBox').hidden=true}catch(e){}camProp=null;avatar=null;ball.on=false;lobbyFx=null;lobbyBots.clear();
   const from=mode;if(from==='hunt'&&hunt.rid){net.leftRid=hunt.rid;net.last=''}clearActors();hunt.on=false;hunt.rid=null;if(from==='hunt')net.coolT=6;player.specOnly=false;player.emote=null;voteState=null;edit=null;
+  if(tut&&to!=='tutorial'){tut=null;try{$('tutBox').hidden=true}catch(e){}save.onboarded=1;persist()}
   if(from==='mall'&&to!=='mall'){trial.hat=trial.item=trial.pick=trial.fur=null}
   const def=PLACE_DEFS[to];place={id:to,label:def.label,sub:def.sub};save.visited=save.visited||{};if(!save.visited[to]){save.visited[to]=1;persist()}
   if(!(to==='training'&&player.role==='monster'))player.role='idle';
@@ -1847,7 +4446,7 @@ function travel(to){try{$('shBox').hidden=true;$('ltBox').hidden=true}catch(e){}
   if(to==='lobby'){if(from==='mines'){player.x=W-3;player.z=W/2;player.yaw=Math.PI/2}else if(from==='training'){player.x=3;player.z=W/2;player.yaw=-Math.PI/2}else if(from==='mall'){player.x=W-6;player.z=W-3;player.yaw=0}else if(from==='den'){player.x=7.6;player.z=W-3;player.yaw=0}else if(from==='wardrobe'){player.x=W/2+6.4;player.z=W-3;player.yaw=0}else if(from==='playground'){player.x=2.2;player.z=3;player.yaw=Math.PI}else if(from==='farm'){player.x=26.4;player.z=3;player.yaw=Math.PI}else{player.x=W/2;player.z=W-6.5;player.yaw=0}}
   else if(to==='mines'){player.x=2.8;player.z=centerOf((M/2)|0);player.yaw=-Math.PI/2}
   else if(to==='training'){player.x=W-3;player.z=W/2;player.yaw=Math.PI/2}
-  else if(to==='mall'||to==='den'||to==='wardrobe'||to==='playground'||to==='farm'){player.x=W/2;player.z=W-3;player.yaw=0}
+  else if(to==='mall'||to==='den'||to==='wardrobe'||to==='playground'||to==='farm'||to==='tutorial'){player.x=W/2;player.z=W-3;player.yaw=0}
   player.y=0;player.vy=0;player.vx=player.vz=0;player.pitch=0;
   buildView();setHudPlace();banner(def.label,def.sub,false,1800);netPlaceChanged();
 }
@@ -2124,6 +4723,7 @@ function swingHit(){
   const isMon=player.role==='monster';
   if(isMon){if(player.holding){const v=player.holding,w=weaponOf(player);if(w==='jaw'){finish(player,v,'head')}else if((v.arms||0)>0)ripArm(v,player);else finish(player,v,'rip');return}
     const r=weaponOf(player)==='hammer'||weaponOf(player)==='hook'?2.6:2.2;for(const a of actors){if(a.role!=='survivor'||a.grabbedBy)continue;if(inFront(a,r)&&Math.abs((a.y||0)-player.y)<2.2){monsterStrike(a);return}}return}
+  if(mode==='tutorial'&&tutTarget&&inFront(tutTarget,2.4)){tutHit();return}
   if(hitBall()||hitBalls())return;
   if(mode==='mines'||(mode==='mall'&&trial.pick)){
     for(const s of skitters){if(inFront(s,2.2)){hitSkitter(s);return}}
@@ -2416,7 +5016,7 @@ function updatePrompt(){nearUse=null;if(player.repair){showPrompt(`CLOSING THE V
   if(player.downT>0){showPrompt('KNOCKED DOWN');return}
   if(player.role!=='monster'){let best=null,bd=9;for(const st of stands2){if(st.y!=null&&Math.abs(player.y-st.y)>1.4)continue;const d=Math.hypot(st.x-player.x,st.z-player.z);if(d<st.r&&d<bd){bd=d;best=st}}if(best){nearUse=best.use;showPrompt(best.label());return}}
   showPrompt(null)}
-function showPrompt(t){const p=$('prompt');if(!t&&isTouch&&hoverBtn>=0){t='Tap USE or tap the button to press it';}if(!t){p.hidden=true;$('tUse').hidden=true;return}if(p.textContent!==t)p.textContent=t;p.hidden=false;$('tUse').hidden=!(isTouch&&(nearUse||hoverBtn>=0))}
+function showPrompt(t){t=L(t);const p=$('prompt');if(!t&&isTouch&&hoverBtn>=0){t='Tap USE or tap the button to press it';}if(!t){p.hidden=true;$('tUse').hidden=true;return}if(p.textContent!==t)p.textContent=t;p.hidden=false;$('tUse').hidden=!(isTouch&&(nearUse||hoverBtn>=0))}
 let hc={},heartT=0;
 function setTxt(id,v){if(hc[id]!==v){hc[id]=v;$(id).textContent=v}}
 function setHudPlace(){hc={};$('board').hidden=mode!=='hunt';$('tEmote').style.display=mode==='hunt'?'none':'';const on=player.role==='monster'&&!!byId(MONSTERS,player.monster).ab;$('abil').hidden=!on;$('tAbil').hidden=!(on&&isTouch);$('abKey').textContent=isTouch?'POWER':'Q'}
@@ -2432,7 +5032,7 @@ function updateHud(){
     const rows=[{n:save.name,r:player.role,me:true},...actors.map(a=>({n:a.name,r:a.role}))];
     const html=rows.map(r=>`<li class="${r.me?'me':''} ${r.r==='monster'?'mon':''} ${r.r==='caught'||r.r==='dead'?'out':''}"><span>${esc(r.n)}</span><b>${r.r==='monster'?'MONSTER':r.r==='caught'||r.r==='dead'?'DEAD':'ALIVE'}</b></li>`).join('');
     if(hc.board!==html){hc.board=html;$('board').innerHTML=html}}
-  else{setTxt('hTop',place?place.label:'');setTxt('hSub',player.role==='monster'?'TRIAL: '+byId(MONSTERS,player.monster).name.toUpperCase():place?place.sub:'')}
+  else{setTxt('hTop',place?L(place.label):'');setTxt('hSub',player.role==='monster'?'TRIAL: '+byId(MONSTERS,player.monster).name.toUpperCase():place?L(place.sub):'')}
   if(player.role==='monster'&&mode==='hunt'&&hunt.mode==='shape'){setTxt('abTxt',player.dis?'AS '+player.dis.n:'SHAPESHIFT');$('abil').classList.toggle('cd',el-(player.revAt||-99)<5)}
   else if(player.role==='monster'){const m=byId(MONSTERS,player.monster);setTxt('abTxt',player.abCd>0?`${m.abName} · ${Math.ceil(player.abCd)}s`:`${m.abName} ready`);$('abil').classList.toggle('cd',player.abCd>0)}
   const b=[];if(player.speedT>0)b.push(`LEMONADE ${Math.ceil(player.speedT)}s`);if(player.slowT>0)b.push('SLOWED');if(player.stunT>0)b.push('STUNNED');if(player.revT>0)b.push('REVVING');if(player.shieldT>0)b.push('SHIELD');if(player.invisT>0&&player.role!=='monster')b.push('CLOAKED');if(player.glideT>0)b.push('GLIDE');if(player.luckT>0)b.push('LUCKY');if(player.mineT>0)b.push('MEGA PICK');if(player.oreT>0)b.push('DOUBLE ORE');if(!isTouch&&player.role!=='monster'&&(save.abil[0]||save.abil[1]))b.push(save.abil.map((id,i)=>id?`[${i+1}] ${GABS.find(x=>x.id===id).name}${player['cd'+(i+1)]>0?' '+Math.ceil(player['cd'+(i+1)])+'s':''}`:'').filter(Boolean).join('  '));if(mode==='hunt'&&hunt.on&&hunt.release<=0)b.push(`REVEAL IN ${Math.ceil(hunt.pingT)}s`);
@@ -2678,9 +5278,9 @@ function netTick(dt){if(!net.room)return;
     const ghost=isZ()&&save.ghost&&!(mode==='hunt'&&!player.specOnly);const pl={v:4,pl:ghost?null:placeKey(),n:(save.badge&&!save.disguise&&!save.hideRank?'★ ':'')+dispName(),l:save.level,c:furColor(),h:save.hat,r:player.role==='monster'?1:0,m:player.monster,s:skinOf(player.monster),
       fs:save.furStyle||null,nn:dispName(),did:save.disguise?'':save.did,ce:myCert(),tk:save.tokens,lv:isMedia()&&save.live?1:0,cp:save.chan.p,ch:save.chan.h,nx:isMedia()&&save.next.d?DAYS[save.next.d]+' '+String(save.next.h).padStart(2,'0')+':00':'',rr:player.specOnly?'spec':player.role,gb:player.grabbedBy?1:0,dn:player.downT>0?1:0,at:player.swingT>=0?1:0,ar:player.arms==null?2:player.arms,ds:mode==='hunt'&&player.role==='monster'&&player.dis?[player.dis.n,player.dis.look.fur,player.dis.look.hat,player.dis.look.style||null,player.dis.dev]:null,
       em:player.emote?[player.emote.id,player.emote.n]:null,vt:voteState&&!voteState.host&&(voteState.mine>=0||voteState.mineM>=0)?[voteState.id,voteState.mine,voteState.mineM]:null,
-      afk:save.afk?1:0,lr:net.leftRid||null,hid:document.hidden?1:null,wl:isOwner()&&save.wipeList&&save.wipeList.length?save.wipeList.filter(x=>Date.now()-x.t<3*864e5).map(x=>({d:x.d,id:x.id,s:x.s})):null,cr:save.chess.elo,cg:chG&&!chG.over?1:null,sh:myShirt()!=='sh_none'?myShirt():null,tc:(save.tokCtl.r||save.tokCtl.del.length)?save.tokCtl:null,evs:isOwner()?evShare():null,an:isOwner()&&lastAnn&&Date.now()-lastAnn.t<90000?lastAnn:null,sp:save.species==='seal'?'seal':null,ek:ekPub||null,ml:isOwner()?(save.modList||[]).filter(x=>x.u>Date.now()).slice(-20).map(x=>({kind:x.kind,d:x.d,u:x.u,t:x.t,s:x.s})):null,dv:myDev,vh:save.verified?save.vh:null,p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};
+      afk:save.afk?1:0,lr:net.leftRid||null,hid:document.hidden?1:null,wl:isOwner()&&save.wipeList&&save.wipeList.length?save.wipeList.filter(x=>Date.now()-x.t<3*864e5).map(x=>({d:x.d,id:x.id,s:x.s})):null,cr:save.chess.elo,cg:chG&&!chG.over?1:null,sh:myShirt()!=='sh_none'?myShirt():null,tc:(save.tokCtl.r||save.tokCtl.del.length)?save.tokCtl:null,evs:isOwner()?evShare():null,an:isOwner()&&lastAnn&&Date.now()-lastAnn.t<90000?lastAnn:null,sp:save.species==='seal'?'seal':null,ek:ekPub||null,uo:isOwner()&&save.unownList&&save.unownList.length?save.unownList.slice(-20).map(x=>({d:x.d,t:x.t,s:x.s})):null,ml:isOwner()?(save.modList||[]).filter(x=>x.u>Date.now()).slice(-20).map(x=>({kind:x.kind,d:x.d,u:x.u,t:x.t,s:x.s})):null,dv:myDev,vh:save.verified?save.vh:null,p:[Math.round(player.x*100)/100,Math.round(player.y*100)/100,Math.round(player.z*100)/100,Math.round(player.yaw*100)/100]};
     const k=JSON.stringify(pl);if(k!==net.last){net.last=k;net.room.presence(pl)}}
-  updateVoice();net.tkT=(net.tkT||0)-dt;if(net.tkT<=0){net.tkT=2;chessTick();refreshOwnerCert();for(const p of net.room.peers())if(!(p.isMe&&p.sameTab)){const pr=p.presence||{};mergeTokens(pr.tk);if(Array.isArray(pr.ml))for(const e of pr.ml.slice(0,20))applyMod(e,true);if(Array.isArray(pr.evs))for(const e of pr.evs.slice(0,8))receiveEvt(e,true);if(pr.an&&typeof pr.an==='object')receiveAnn(pr.an);if(pr.tc)receiveTokCtl(pr.tc);if(Array.isArray(pr.wl))for(const w of pr.wl.slice(0,10))receiveWipe(w);if(!save.badges.metadmin&&pr.pl&&pr.pl===placeKey()&&certKind(pr.ce,safeStr(pr.nn,16))==='owner'){award('metadmin');toast('👑 The ADMIN is here with you!','gold')}}}
+  updateVoice();net.tkT=(net.tkT||0)-dt;if(net.tkT<=0){net.tkT=2;chessTick();refreshOwnerCert();for(const p of net.room.peers())if(!(p.isMe&&p.sameTab)){const pr=p.presence||{};mergeTokens(pr.tk);if(Array.isArray(pr.ml))for(const e of pr.ml.slice(0,20))applyMod(e,true);if(Array.isArray(pr.evs))for(const e of pr.evs.slice(0,8))receiveEvt(e,true);if(pr.an&&typeof pr.an==='object')receiveAnn(pr.an);if(pr.tc)receiveTokCtl(pr.tc);if(Array.isArray(pr.wl))for(const w of pr.wl.slice(0,10))receiveWipe(w);if(Array.isArray(pr.uo))for(const u of pr.uo.slice(0,20))receiveUnown(u);if(!save.badges.metadmin&&pr.pl&&pr.pl===placeKey()&&certKind(pr.ce,safeStr(pr.nn,16))==='owner'){award('metadmin');toast('👑 The ADMIN is here with you!','gold')}}}
   net.cntT=(net.cntT||0)-dt;if(net.cntT<=0){net.cntT=.5;lobbyBotSocial();const n=onlineCount()+lbOnlineSlots(Date.now()).length;const o=$('hOnline');const on=net.room.connected()&&n>0;o.hidden=!on;if(on)o.textContent=(net.kind==='public'?'● ':'🔒 '+net.code+' · ')+n+' ONLINE'}
   if(mode==='hunt'){if(hunt.rid)syncProxies();return}
   const seen=new Set();
@@ -2759,7 +5359,7 @@ const unb64=s=>{try{return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}catch(e){
 const enc=s=>new TextEncoder().encode(s);
 if(!save.did){save.did=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);persist()}
 // ---- Discord: join + verify for rewards. The bot reads your code in #verify and publishes a hash of it. ----
-const BUILD='1796042308';
+const BUILD='1796049869';
 function checkUpdate(){if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||String(j.v)===BUILD)return;let u=$('updBtn');if(!u){u=document.createElement('button');u.id='updBtn';u.type='button';u.textContent='🔄 NEW UPDATE · TAP TO RELOAD';u.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:30;font:700 14px IBM Plex Mono,monospace;background:#7dff8a;color:#0b0906;border:3px solid #000;padding:10px 16px;border-radius:6px;box-shadow:4px 4px 0 #000;cursor:pointer';u.onclick=()=>{location.href='play.html?v='+j.v};document.body.appendChild(u)}}).catch(()=>{})}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,120000);
 const DISCORD_URL='https://discord.gg/cDUvWbwFdx';
@@ -2823,13 +5423,13 @@ const vcache=new Map();let pkKey=null;
 function verifySig(msg,sig){const key=msg+'#'+sig;let e=vcache.get(key);if(e)return e;e={ok:null};vcache.set(key,e);
   (async()=>{try{e.ok=await edVerify(unb64(OWNER_PK),unb64(sig),enc(msg))}catch(x){e.ok=false}if(e.ok){netPlaceChanged();for(const a of actors)if(a.remote)a.tagKey=''}})();return e}
 // returns 'owner' | 'media' | null for a cert shown by a player called `name`
-function certKind(c,name){if(!c||typeof c!=='object'||!['media','owner'].includes(c.k)||typeof c.s!=='string'||typeof c.d!=='string')return null;
+function certKind(c,name){if(!c||typeof c!=='object'||!['media','owner'].includes(c.k)||typeof c.s!=='string'||typeof c.d!=='string')return null;if(c.k==='owner'&&ownerRevoked(c))return null;
   return verifySig(`${c.k}|${c.d}|${name}|${num(c.t,0)}`,c.s).ok?c.k:null}
 async function ownerSign(msg){return edSign(unb64(save.oseed),enc(msg))}
-async function makeCert(k,did,name){const t=k==='owner'?0:Date.now();return{k,d:did,t,s:await ownerSign(`${k}|${did}|${name}|${t}`)}}
+async function makeCert(k,did,name){const t=k==='owner'?(save.ocertT||0):Date.now();return{k,d:did,t,s:await ownerSign(`${k}|${did}|${name}|${t}`)}}
 async function pubFor(code){try{const base=await crypto.subtle.importKey('raw',enc(code),'PBKDF2',false,['deriveBits']);const seed=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc('gorilla-hunt-owner-v1'),iterations:150000,hash:'SHA-256'},base,256));return await edPub(seed)}catch(e){return null}}
 async function unlockOwner(code){try{const base=await crypto.subtle.importKey('raw',enc(code),'PBKDF2',false,['deriveBits']);
-  const seed=b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc('gorilla-hunt-owner-v1'),iterations:150000,hash:'SHA-256'},base,256));if(!await seedIsOwner(seed))return false;save.oseed=seed;ownerOk=true;persist();await refreshOwnerCert();hc.nm='';return true}catch(e){return false}}
+  const seed=b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc('gorilla-hunt-owner-v1'),iterations:150000,hash:'SHA-256'},base,256));if(!await seedIsOwner(seed))return false;save.oseed=seed;ownerOk=true;save.ownerMain=1;delete save.unowned;if(save.unownSeen&&save.unownSeen[save.did]){save.ocertT=Date.now();delete save.ocert}persist();await refreshOwnerCert();hc.nm='';return true}catch(e){return false}}
 async function refreshOwnerCert(){if(!isZ()||!save.oseed)return;if(save.ocert&&save.ocertName===save.name)return;try{save.ocert=await makeCert('owner',save.did,save.name);save.ocertName=save.name;persist();net.last=''}catch(e){}}
 const isOwner=()=>isZ()&&!!save.ocert;
 let zLinkShown=false,zGift='g10k';
@@ -2888,12 +5488,27 @@ let ekPair=null,ekPub='';(async()=>{try{ekPair=await crypto.subtle.generateKey({
 async function ekShared(theirPub){const k=await crypto.subtle.importKey('raw',unb64(theirPub),{name:'ECDH',namedCurve:'P-256'},false,[]);return crypto.subtle.deriveKey({name:'ECDH',public:k},ekPair.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 // owner: hand the owner key to another player (encrypted so only they can read it)
 async function grantOwner(peer){if(!isOwner()||!save.oseed||!ekPair)return false;const p=net.room&&net.room.peers().find(q=>String(q.peer)===String(peer));const ek=p&&p.presence&&p.presence.ek;if(typeof ek!=='string')return false;
-  const key=await ekShared(ek),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc(save.oseed));emit('ev',{k:'own',to:String(peer),ek:ekPub,iv:b64(iv),ct:b64(ct)});return true}
+  const key=await ekShared(ek),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc(save.oseed));emit('ev',{k:'own',to:String(peer),ek:ekPub,iv:b64(iv),ct:b64(ct)});
+  const did=p.presence.did;if(typeof did==='string'){save.grants=(save.grants||[]).filter(g=>g.d!==did).concat({d:did,n:safeStr(p.presence.nn,16),t:Date.now()}).slice(-30);save.unownList=(save.unownList||[]).filter(x=>x.d!==did);delete save.unownSeen[did];persist();net.last=''}return true}
 async function receiveOwner(d){if(d.to!==netMe()||!ekPair||typeof d.ek!=='string')return;try{const key=await ekShared(d.ek);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(String(d.iv||''))},key,unb64(String(d.ct||'')));const seed=new TextDecoder().decode(pt);
-  if(await linkOwner(seed)){banner('👑 YOU ARE NOW AN OWNER','THE OWNER GAVE YOU THE CROWN · OPEN THE 👑 ADMIN BUTTON',false,5000);sfx.level()}}catch(e){}}
+  save.ocertT=Date.now();if(await linkOwner(seed,true)){banner('👑 YOU ARE NOW AN OWNER','THE OWNER GAVE YOU THE CROWN · OPEN THE 👑 ADMIN BUTTON',false,5000);sfx.level()}}catch(e){}}
 // make another device / account an owner with the link code from an owner device
-async function linkOwner(code){const seed=String(code||'').trim().replace(/^GHO-/i,'');if(seed.length<40||!await seedIsOwner(seed))return false;save.oseed=seed;ownerOk=true;delete save.ocert;persist();await refreshOwnerCert();hc.nm='';net.last='';return true}
+async function linkOwner(code,granted){if(save.unowned&&!granted)return false;const seed=String(code||'').trim().replace(/^GHO-/i,'');if(seed.length<40||!await seedIsOwner(seed))return false;if(granted){delete save.unowned;save.ownerGranted=1}save.oseed=seed;ownerOk=true;delete save.ocert;persist();await refreshOwnerCert();hc.nm='';net.last='';return true}
 (()=>{const m=location.hash.match(/owner=(GHO-[A-Za-z0-9+/=]+)/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);linkOwner(m[1]).then(ok=>setTimeout(()=>toast(ok?'👑 This device is now an owner device':'That owner link is not right',ok?'gold':'bad'),2500))})();
+
+// ---- removing owners: a signed "unown" for one device. That device loses the crown and nobody shows it as owner any more.
+save.unownSeen=save.unownSeen&&typeof save.unownSeen==='object'?save.unownSeen:{};
+const unownDone=new Set();
+function ownerRevoked(c){const t=save.unownSeen[c.d];return t!=null&&num(c.t,0)<=t}
+async function ownerUnown(did,name){if(!isOwner()||!did||did===save.did)return false;save.ownerMain=1;const t=Date.now(),s=await ownerSign(`unown|${did}|${t}`);const e={d:did,t,s,n:safeStr(name,16)};
+  save.unownList=(save.unownList||[]).filter(x=>x.d!==did).concat(e).slice(-20);save.unownSeen[did]=t;save.grants=(save.grants||[]).filter(g=>g.d!==did);persist();
+  emit('ev',{k:'unown',d:did,t,s});net.last='';for(const a of actors)if(a.remote)a.tagKey='';return true}
+function receiveUnown(d){if(!d||typeof d.d!=='string'||typeof d.s!=='string')return;const t=num(d.t,0),key=d.d+'|'+t;if(unownDone.has(key))return;
+  if((save.unownSeen[d.d]||0)>=t&&!(d.d===save.did&&save.oseed&&(save.ocertT||0)<t)){unownDone.add(key);return}
+  const v=verifySig(`unown|${d.d}|${t}`,d.s);const done=()=>{if(v.ok===null){setTimeout(done,150);return}unownDone.add(key);if(!v.ok)return;
+    if((save.unownSeen[d.d]||0)<t){save.unownSeen[d.d]=t;persist()}for(const a of actors)if(a.remote)a.tagKey='';net.last='';
+    if(d.d===save.did&&save.oseed&&!save.ownerMain&&(save.ocertT||0)<t){delete save.oseed;delete save.ocert;delete save.ocertName;delete save.ocertT;delete save.ownerGranted;ownerOk=false;save.unowned=t;
+      delete save.hideRank;delete save.disguise;delete save.ghost;save.imm=false;save.badge=false;zLinkShown=false;persist();hc.nm='';refreshMe();if(zOpen)zToggle();redrawAll();banner('👑 OWNER REMOVED','THE OWNER TOOK BACK YOUR CROWN',true,5000)}};done()}
 let ownerOk=false;
 async function seedIsOwner(seedB64){try{const sd=unb64(seedB64);if(sd.length!==32)return false;return(await edPub(sd))===OWNER_PK}catch(e){return false}}
 (async()=>{if(save.oseed){ownerOk=await seedIsOwner(save.oseed);if(!ownerOk){delete save.oseed;delete save.ocert;persist()}else{await refreshOwnerCert();hc.nm=''}}})();
@@ -3058,6 +5673,7 @@ function onSocialEv(d,peer){
   if(d.k==='mvreq'||d.k==='mvdat'){onMoveEv(d);return true}
   if(d.k==='tok'){receiveTokCtl(d.c);return true}
   if(d.k==='wipe'){receiveWipe(d);return true}
+  if(d.k==='unown'){receiveUnown(d);return true}
   if(d.k==='ann'){receiveAnn(d);return true}
   if(d.k==='lights'){setLobbyLights(!!d.on,true);return true}
   if(d.k==='ball'){if(mode==='lobby'&&ball.on&&Array.isArray(d.p)&&d.p.length===6){const v=d.p.map(x=>num(x,0));ball.x=clamp(v[0],.5,W-.5);ball.y=clamp(v[1],.4,H);ball.z=clamp(v[2],.5,W-.5);ball.vx=clamp(v[3],-30,30);ball.vy=clamp(v[4],-30,30);ball.vz=clamp(v[5],-30,30)}return true}
@@ -3336,7 +5952,7 @@ const BADGES=[
   ['seal','🦭','Seal Mode','Become a seal in the Wardrobe.'],['rounds10','🎮','Regular','Play 10 rounds.'],['rounds50','🏅','Veteran','Play 50 rounds.'],['survive5','🛡️','Untouchable','Survive 5 rounds.'],
   ['kills10','🔪','Slaughter','Kill 10 gorillas as the monster.'],['valves10','🔧','Plumber','Close 10 valves.'],['ores500','💎','Deep Miner','Mine 500 ores.'],['bags','🎒','Pack Rat','Own the Void Pouch.'],
   ['swing','🪀','Sky High','Jump off a swing at full speed.'],['zip','🚡','Zipliner','Ride the zipline.'],['tramp','🤸','Bouncy','Bounce 50 times on trampolines.'],['outfit','👗','Stylist','Save an outfit in the Wardrobe.'],
-  ['explorer','🧭','Explorer','Visit every place in the game.'],['gift','🎁','Lucky Winner','Win an owner giveaway.'],['event','🎉','Party Animal','Join a live owner event.'],['farmer','🌽','Farmer','Harvest 50 crops.'],['goldcrop','✨','Golden Harvest','Get a golden harvest.'],['river','🛟','Lazy Day','Ride the lazy river.'],['chess','♟️','Grandmaster','Win a chess game.'],['metadmin','👑','Met the Admin','Be in the same place as the owner.'],['slayer','🗡','Admin Slayer','Kill the owner in a hunt.'],['mobs50','💀','Cave Hunter','Kill 50 mine monsters.'],['golem','🗿','Golem Breaker','Smash a Rock Golem.'],['gold100k','💸','Gold Hoarder','Have 100,000 gold at once.'],['hugger','🤗','Hug Lover','Hug the CritP Plush 10 times.'],
+  ['explorer','🧭','Explorer','Visit every place in the game.'],['gift','🎁','Lucky Winner','Win an owner giveaway.'],['event','🎉','Party Animal','Join a live owner event.'],['farmer','🌽','Farmer','Harvest 50 crops.'],['goldcrop','✨','Golden Harvest','Get a golden harvest.'],['river','🛟','Lazy Day','Ride the lazy river.'],['tutor','🎓','Graduate','Finish the tutorial.'],['chess','♟️','Grandmaster','Win a chess game.'],['metadmin','👑','Met the Admin','Be in the same place as the owner.'],['slayer','🗡','Admin Slayer','Kill the owner in a hunt.'],['mobs50','💀','Cave Hunter','Kill 50 mine monsters.'],['golem','🗿','Golem Breaker','Smash a Rock Golem.'],['gold100k','💸','Gold Hoarder','Have 100,000 gold at once.'],['hugger','🤗','Hug Lover','Hug the CritP Plush 10 times.'],
   ['tv13','📺','Channel 13','???','secret'],['ghost','👻','Ghost Sighting','???','secret'],['behind','🫣','Don\'t Turn Around','???','secret'],['watcher','👁️','The Watcher','???','secret'],
   ['dark','🔦','Lights Out','???','secret'],['whisper','🗣️','Whispers','???','secret'],['cave','💎','Cave Echo','???','secret'],['token','🪙','Gorilla Token','???','secret'],
 ].map(([id,icon,name,desc,secret])=>({id,icon,name,desc,secret:!!secret}));
@@ -3597,6 +6213,8 @@ function adminTp(peer){const p=net.room&&net.room.peers().find(x=>String(x.peer)
     player.yaw=Math.atan2(player.x-num(pos[0],0),player.z-num(pos[2],0));burst(player.x,1,player.z,0x7fe7ff,30,4,true);sfx.dash()};
   setTimeout(go,60);return`⚡ Teleported to ${n}`+(pl!==placeKey()?'':'')}
 function zPeers(){if(!net.room)return[];return net.room.peers().filter(p=>!(p.isMe&&p.sameTab)&&p.kind!=='agent').map(p=>{const pr=p.presence||{},d=typeof pr.did==='string'?pr.did:'';return{peer:String(p.peer),own:certKind(pr.ce,safeStr(pr.nn,16))==='owner',n:safeStr(pr.nn,16)||safeStr(pr.n,16)||'Gorilla',d,mu:!!modOf(d,'mute'),ban:!!modOf(d,'ban')}}).filter(q=>q.d)}
+function zOwnersHtml(){const online=new Set(zPeers().filter(q=>q.own).map(q=>q.d));const off=(save.grants||[]).filter(g=>!online.has(g.d));const gone=(save.unownList||[]).slice(-8).reverse();
+  return`<div class="l">👑 OWNERS YOU MADE · remove someone's owner powers</div><div style="display:grid;gap:6px">${[...zPeers().filter(q=>q.own).map(q=>`<div class="pl"><span>👑 ${esc(q.n)} · online</span><button class="bad" data-unown2="${esc(q.d)}" data-n="${esc(q.n)}">❌ REMOVE OWNER</button></div>`),...off.map(g=>`<div class="pl"><span>👑 ${esc(g.n)} · offline</span><button class="bad" data-unown2="${esc(g.d)}" data-n="${esc(g.n)}">❌ REMOVE OWNER</button></div>`)].join('')||'<span class="l">No other owners online, and you haven\'t made anyone owner yet.</span>'}</div>${gone.length?`<div class="l">REMOVED: ${gone.map(x=>esc(x.n||x.d.slice(0,6))).join(', ')} · they lose it as soon as they're online with you or another owner</div>`:''}`}
 function zRender(msg){const P=$('zxp');
   if(!isZ()){P.innerHTML=`<h3>OWNER LOGIN <button id="zc">CLOSE</button></h3><input id="zi" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" placeholder="owner code or link code (GHO-…)"><div class="r"><button class="on" id="zgo">LOG IN</button></div><div class="m" id="zm" style="overflow-wrap:anywhere;user-select:text">${msg||''}</div>`;
     $('zc').onclick=zToggle;const go=async()=>{const raw=$('zi').value.trim();if(!raw){sfx.deny();zRender('Type your code');return}$('zm').textContent='Checking…';
@@ -3616,7 +6234,8 @@ function zRender(msg){const P=$('zxp');
   <div class="l">INCOGNITO</div><div class="r"><button id="zhr" class="${save.hideRank?'on':''}">RANK ${save.hideRank?'HIDDEN':'SHOWN'}</button><button id="zgh" class="${save.ghost?'on':''}">GHOST ${save.ghost?'ON':'OFF'}</button><button id="zsp">SPECTATE ROUND</button></div>
   <div class="r"><input id="zdn" type="text" autocomplete="off" maxlength="14" placeholder="fake name" value="${esc(save.disguise||'')}"><button id="zdg">USE FAKE NAME</button><button id="zdc">REAL NAME</button></div>
   <div class="l">ONLINE PLAYERS · CHAT &amp; BANS</div>
-  <div style="display:grid;gap:6px;max-height:36vh;overflow:auto">${zPeers().map((q,i)=>`<div class="pl"><span>${esc(q.n)}${q.mu?' · 🔇':''}${q.ban?' · ⛔':''}</span>${q.mu?`<button data-um="${i}">UNMUTE</button>`:`<button data-mu="${i}" data-ms="600000">MUTE 10m</button><button data-mu="${i}" data-ms="86400000">MUTE 1d</button>`}${q.ban?`<button data-ub="${i}">UNBAN</button>`:`<button class="bad" data-bn="${i}" data-ms="86400000">BAN 1d</button><button class="bad" data-bn="${i}" data-ms="315360000000">BAN FOREVER</button>`}${q.own?'<span class="l">👑 OWNER</span>':`<button data-own="${i}" style="background:#ffd54a;color:#17150c">👑 MAKE OWNER</button><button data-tp="${i}" style="background:#7fe7ff;color:#17150c">⚡ TP</button><button data-gtok="${i}" style="background:#ffd54a;color:#17150c">🪙 TOKEN</button><button class="bad" data-wipe="${i}">🧹 WIPE</button>`}<button data-gift="${i}" style="background:#ff7ad9;color:#17150c">🎁 GIVE</button></div>`).join('')||'<span class="l">Nobody else is online on this server.</span>'}</div>
+  <div style="display:grid;gap:6px;max-height:36vh;overflow:auto">${zPeers().map((q,i)=>`<div class="pl"><span>${esc(q.n)}${q.mu?' · 🔇':''}${q.ban?' · ⛔':''}</span>${q.mu?`<button data-um="${i}">UNMUTE</button>`:`<button data-mu="${i}" data-ms="600000">MUTE 10m</button><button data-mu="${i}" data-ms="86400000">MUTE 1d</button>`}${q.ban?`<button data-ub="${i}">UNBAN</button>`:`<button class="bad" data-bn="${i}" data-ms="86400000">BAN 1d</button><button class="bad" data-bn="${i}" data-ms="315360000000">BAN FOREVER</button>`}${q.own?`<span class="l">👑 OWNER</span><button class="bad" data-unown="${i}">❌ REMOVE OWNER</button>`:`<button data-own="${i}" style="background:#ffd54a;color:#17150c">👑 MAKE OWNER</button><button data-tp="${i}" style="background:#7fe7ff;color:#17150c">⚡ TP</button><button data-gtok="${i}" style="background:#ffd54a;color:#17150c">🪙 TOKEN</button><button class="bad" data-wipe="${i}">🧹 WIPE</button>`}<button data-gift="${i}" style="background:#ff7ad9;color:#17150c">🎁 GIVE</button></div>`).join('')||'<span class="l">Nobody else is online on this server.</span>'}</div>
+  ${zOwnersHtml()}
   <div class="l">🏅 MY BADGES · tap to give yourself one (tap again to remove)</div>
   <div class="r" style="max-height:22vh;overflow:auto">${BADGES.map(b=>`<button data-bg="${b.id}" class="${save.badges[b.id]?'on':''}">${b.icon||''} ${esc(b.name)}</button>`).join('')}</div>
   <div class="l">🪙 GORILLA TOKENS · ${save.tokens.length} / ${TOKEN_MAX} found</div>
@@ -3649,13 +6268,15 @@ function zRender(msg){const P=$('zxp');
    P.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{zGift=b.dataset.gp;zRender('Prize: '+GIFTS[zGift].n)});
    P.querySelectorAll('[data-gift]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.gift];zRender((await ownerGift(q.peer,q.d,q.n,zGift))?`🎁 Gave ${GIFTS[zGift].n} to ${q.n}`:'Could not send the gift')});
    if($('zgr'))$('zgr').onclick=async()=>{const pool=ps.filter(q=>!q.ban);if(!pool.length){zRender('Nobody else is online');return}const q=pick(pool);zRender((await ownerGift(q.peer,q.d,q.n,zGift))?`🎁 ${q.n} won ${GIFTS[zGift].n}!`:'Could not send the gift')};
-   P.querySelectorAll('[data-own]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.own];if(!confirm(`Make ${q.n} an OWNER?\n\nThey get EVERYTHING you have: admin panel, bans, mutes, Media, gold, and they can make more owners. You can't take it back.`))return;zRender((await grantOwner(q.peer))?`👑 Sent the crown to ${q.n}.`:`Couldn't reach ${q.n}. Ask them to reload the game and try again.`)});
+   P.querySelectorAll('[data-own]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.own];if(!confirm(`Make ${q.n} an OWNER?\n\nThey get EVERYTHING you have: admin panel, bans, mutes, Media, gold, and they can make more owners. You can remove it later in 👑 OWNERS.`))return;zRender((await grantOwner(q.peer))?`👑 Sent the crown to ${q.n}.`:`Couldn't reach ${q.n}. Ask them to reload the game and try again.`)});
+   P.querySelectorAll('[data-unown]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.unown];if(!confirm(`Remove ${q.n} as OWNER?\n\nThey lose the crown, the admin panel and all owner powers on that device.`))return;zRender((await ownerUnown(q.d,q.n))?`❌ ${q.n} is not an owner any more`:'Could not sign')});
    P.querySelectorAll('[data-wipe]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.wipe];if(q.own){zRender('You can\'t wipe an owner');return}if(!confirm(`RESET ${q.n}'s WHOLE ACCOUNT?\n\nThey lose all gold, levels, items, hats, badges, monsters and stats. Only their name stays. This can't be undone.`))return;zRender((await ownerWipe(q.peer,q.d,q.n))?`🧹 Reset ${q.n}'s account`:'Could not sign')});
    P.querySelectorAll('[data-gtok]').forEach(b=>b.onclick=async()=>{const q=ps[+b.dataset.gtok];if(!confirm(`Give ${q.n} a Gorilla Token? (unlocks everything)`))return;zRender((await ownerGift(q.peer,q.d,q.n,'token'))?`🪙 Gave ${q.n} a token`:'Could not send')});
    P.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{const q=ps[+b.dataset.tp];const m=adminTp(q.peer);zRender(m);if(m.startsWith("⚡"))setTimeout(()=>{if(zOpen)zToggle()},500)});
    P.querySelectorAll('[data-lx]').forEach(b=>b.onclick=async()=>{const [k,d]=b.dataset.lx.split('|');const x=(save.modList||[]).find(y=>y.kind===k&&y.d===d);await ownerMod(k,d,0,x&&x.n);zRender('Removed')})}
+  P.querySelectorAll('[data-unown2]').forEach(b=>b.onclick=async()=>{const n=b.dataset.n;if(!confirm(`Remove ${n} as OWNER?\n\nThey lose the crown, the admin panel and all owner powers.`))return;zRender((await ownerUnown(b.dataset.unown2,n))?`❌ ${n} is not an owner any more`:'Could not sign')});
   $('zrst').onclick=()=>{if(!confirm('RESET YOUR WHOLE ACCOUNT?\n\nYou lose all gold, levels, items, hats, shirts, badges, monsters and stats.\nYou keep your NAME and your OWNER powers.\n\nThis can\'t be undone.'))return;
-    wiping=true;const keep={name:save.name,did:save.did,settings:save.settings,micAsked:true,oseed:save.oseed,wipes:save.wipes,wipeList:save.wipeList,modList:save.modList,tokCtl:save.tokCtl,tokens:(save.tokens||[]).filter(t=>t.d!==save.did)};
+    wiping=true;const keep={name:save.name,did:save.did,settings:save.settings,micAsked:true,oseed:save.oseed,ownerMain:save.ownerMain,unownList:save.unownList,unownSeen:save.unownSeen,grants:save.grants,wipes:save.wipes,wipeList:save.wipeList,modList:save.modList,tokCtl:save.tokCtl,tokens:(save.tokens||[]).filter(t=>t.d!==save.did)};
     try{localStorage.setItem('gorillahalls_v3',JSON.stringify(keep))}catch(e){}zRender('Resetting…');setTimeout(()=>location.reload(),600)};
   $('zhr').onclick=()=>{save.hideRank=!save.hideRank;persist();net.last='';hc.nm='';refreshMe();zRender(save.hideRank?'Nobody sees your rank':'Rank shown')};
   $('zgh').onclick=()=>{save.ghost=!save.ghost;persist();net.last='';zRender(save.ghost?'Ghost: other players can\'t see you outside a round':'Visible again')};
@@ -3691,6 +6312,7 @@ const cv=renderer.domElement;
 function lockPointer(){try{const p=cv.requestPointerLock&&cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function activate(){initAudio();active=true;$('touch').hidden=!isTouch;if(!save.micAsked&&net.room&&net.room.addStream)setTimeout(askMic,600)}
 addEventListener('keydown',e=>{
+  if(!$('obBox').hidden)return;
   if(arc){if(['Space','ArrowUp','KeyW'].includes(e.code)){if(!e.repeat)arcAct();e.preventDefault()}if(e.code==='Escape')closeArcade();keys[e.code]=true;return}
   if(zOpen)return;
   if(document.querySelector('.gbox:not([hidden])')){if(e.code==='Escape')for(const b of document.querySelectorAll('.gbox'))b.hidden=true;return}
@@ -3762,6 +6384,7 @@ function loop(now){
   requestAnimationFrame(loop);
   const rdt=Math.min(.05,(now-last)/1000);last=now;const dt=rdt;el+=dt;updateStrands(rdt);
   updatePlayer(dt);updateActors(dt);updateVote(dt);updateGabs(dt);
+  if(mode==='tutorial')tutTick(dt);
   if(mode==='hunt'){updateReveals(dt);horrorT-=dt;if(horrorT<=0){horrorT=rand(7,18);sfx.distant()}if(panels&&Math.random()<dt*.6){panels.material.color.setHex(0x3a3020);setTimeout(()=>{if(panels)panels.material.color.setHex(theme.panels)},rand(60,260))}if(hunt.on&&hunt.release<=0){hunt.pingT-=dt;if(hunt.pingT<=0){hunt.pingT=30;reveal()}}if(hunt.on){if(hunt.release>0){hunt.release-=dt;if(hunt.release<=0){banner('RELEASED',player.role==='monster'?'GO GET THEM':'RUN',player.role==='monster',1500);sfx.roar(.6)}}else{hunt.time-=dt;if(hunt.time<=0)endHunt('survivors')}}
     else if(hunt.ending>0){hunt.ending-=dt;if(hunt.ending<=0){travel('lobby');redrawAll()}}}
   if(mode==='mines'){for(const o of ores){if(o.shake>0){o.shake-=dt;o.g.position.x=o.x+Math.sin(el*80)*.05}else o.g.position.x=o.x}updateSkitters(dt);updateMobs(dt)}
@@ -3780,7 +6403,84 @@ window.GH={spec:()=>joinSpectate(),leave:()=>travel("lobby"),setAfk:v=>{save.afk
   state:()=>({mode,role:player.role,actors:actors.length,alive:survivorsLeft(),gold:save.gold,boards:boards.length,hover:hoverBtn,holding:!!player.holding,roles:actors.map(a=>a.role).join(',')}),
   give:n=>{save.gold+=n;save.level=Math.max(save.level,12);persist();redrawAll()},player,ability:()=>useAbility(player),item:useItem,click,tryMonster:trySpecies,save,
   look:(yaw,pitch)=>{player.yaw=yaw;player.pitch=pitch||0},reveal};
+
+/* ===== first-time setup (name → language → tutorial) ===== */
+const ob={step:null,first:false};
+function obOpen(step,first){ob.step=step;ob.first=!!first;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;obRender()}
+function obClose(){$('obBox').hidden=true;ob.step=null}
+function obRender(){const B=$('obBox'),C=$('obc');B.hidden=false;C.dir=langDir();
+  if(ob.step==='name'){C.innerHTML=`<div class="ico">🦍</div><h2>${esc(L('WELCOME TO GORILLA HUNT'))}</h2><p>${esc(L('What should we call you?'))}</p><input id="obName" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(L('Your name'))}"><button class="go" id="obNext">${esc(L('NEXT'))} ▶</button><button class="alt" id="obHave">📱↔💻 ${esc(L('I ALREADY HAVE AN ACCOUNT'))}</button>`;
+    const inp=$('obName');inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('obNext').click()};setTimeout(()=>{try{inp.focus()}catch(e){}},80);
+    $('obNext').onclick=()=>{const n=inp.value.replace(/[^\w \-.]/g,'').trim().slice(0,14);if(n&&n!==save.name){save.name=n;persist();refreshMe();net.last='';hc.nm=''}ob.step='lang';obRender()};
+    $('obHave').onclick=()=>{save.onboarded=1;persist();obClose();moveBox(true)};return}
+  if(ob.step==='lang'){const cur=save.lang||'en';C.innerHTML=`<div class="ico">🌐</div><h2>${esc(L('CHOOSE YOUR LANGUAGE'))}</h2><p>${esc(L('You can change it later in SETTINGS.'))}</p><div class="lgrid">${LANGS.map(([c,n,f])=>`<button data-lg="${c}" class="${c===cur?'on':''}"><span>${f}</span><b dir="auto">${esc(n)}</b></button>`).join('')}</div>${ob.first?'':`<button class="alt" id="obX">✕</button>`}`;
+    C.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lg);if(ob.first){ob.step='tut';obRender()}else{obClose();if(!isTouch&&active)lockPointer()}});
+    if($('obX'))$('obX').onclick=()=>{obClose();if(!isTouch&&active)lockPointer()};return}
+  if(ob.step==='tut'){C.innerHTML=`<div class="ico">🎓</div><h2>${esc(L('PLAY THE TUTORIAL?'))}</h2><p>${esc(L('Learn the whole game in a few minutes. Finish it to get 250 gold.'))}</p><button class="go" id="obTut">${esc(L('PLAY TUTORIAL'))} ▶</button><button class="alt" id="obSkip">${esc(L('SKIP'))}</button>`;
+    $('obTut').onclick=()=>{obClose();save.onboarded=1;persist();activate();startTutorial();if(!isTouch)lockPointer()};
+    $('obSkip').onclick=()=>{obClose();save.onboarded=1;persist();activate();if(!isTouch)lockPointer()}}}
+/* ===== the tutorial ground ===== */
+const TUT=[
+  {k:'walk',t:'Walk',d:'Walk to the glowing green circle. PC: W A S D. Phone: the joystick on the left.',at:[15,19.5]},
+  {k:'look',t:'Look around',d:'Look all around you. PC: move the mouse. Phone: drag on the screen.'},
+  {k:'jump',t:'Jump',d:'Jump 3 times. PC: SPACE. Phone: JUMP.'},
+  {k:'run',t:'Sprint',d:'Run to the far circle. PC: hold SHIFT. Phone: RUN.',at:[15,5]},
+  {k:'valve',t:'Valves',d:'Go to the red valve and press E (phone: USE) 5 times to close it. In a hunt every closed valve makes the round shorter.',at:[23.5,9]},
+  {k:'hit',t:'Swing',d:'Hit the target 3 times. PC: click. Phone: tap the screen.',at:[6.5,9]},
+  {k:'emote',t:'Emotes',d:'Do an emote. PC: press B. Phone: EMOTE.'},
+  {k:'info',t:'Chat and voice',d:'Press T or ENTER to chat. Press N to talk with your voice. Be nice to other players!'},
+  {k:'info',t:'The monster',d:'In every round one player is the monster. Gorillas run, hide and close valves until the time runs out. The monster hunts them down.',at:[8,21.5]},
+  {k:'info',t:'The lobby',d:'Rounds start by themselves in the lobby: vote for a map and get ready. The doors lead to the Mall, Wardrobe, Monster Den, Mines, Farm, Playground and Training.'},
+  {k:'info',t:'Gold',d:'Win rounds, mine ores, grow crops and play chess to earn gold. Spend it on hats, shirts, fur and monsters.'},
+  {k:'end',t:'ALL DONE!',d:'You know everything now. Have fun!'}];
+let tut=null,tutMk=null,tutValve=null,tutTarget=null;
+function decorateTutorial(){const c=W/2;
+  portalDoor(W-WT/2-.17,c,-Math.PI/2,'LOBBY →','lobby',0x3a3420);
+  const sign=makeBoard(4.4,1.5,(b)=>{HEAD(b,'TUTORIAL GROUND','','#7dff8a');T(b,b.cw/2,b.ch-60,0,'LEARN THE GAME',44,'#ffd54a','center','d')});placeBoard(sign,c,3,WT/2+.03,0);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.09,8,32),basic(0x7dff8a));ring.rotation.x=Math.PI/2;ring.position.y=.08;
+  const beam=new THREE.Mesh(G.cyl,new THREE.MeshBasicMaterial({color:0x7dff8a,transparent:true,opacity:.22,depthWrite:false}));beam.scale.set(.6,6,.6);beam.position.y=3;
+  tutMk=new THREE.Group();tutMk.add(ring,beam);tutMk.visible=false;world.add(tutMk);
+  const vx=23.5,vz=9,v=new THREE.Group();v.position.set(vx,0,vz);
+  v.add(mesh(G.cyl,lam(0x6b6b70),.13,1.25,.13,0,.62,0),mesh(G.box,lam(0x55555a),1.6,.22,.22,0,.25,0));
+  const wheel=new THREE.Group();wheel.position.y=1.28;const rim=new THREE.Mesh(new THREE.TorusGeometry(.42,.06,8,22),lam(0xd8322a));rim.rotation.x=Math.PI/2;wheel.add(rim);
+  for(let i=0;i<3;i++){const sp=mesh(G.box,lam(0xd8322a),.84,.05,.05,0,0,0);sp.rotation.y=i*Math.PI/3;wheel.add(sp)}v.add(wheel);
+  const lamp=mesh(G.sphereLo,lam(0xff3a2a,0x661010),.12,.12,.12,0,1.55,0);v.add(lamp);world.add(v);addSolid(vx-.25,vx+.25,vz-.25,vz+.25,0,1.3,false);
+  tutValve={x:vx,z:vz,wheel,lamp,n:0};
+  stands2.push({x:vx,z:vz,r:2.1,label:()=>`${isTouch?'USE':'E'} · ${L('close the valve')} ${tutValve.n}/5`,use:tutValveUse});
+  const tx=6.5,tz=9,t=new THREE.Group();t.position.set(tx,0,tz);t.add(mesh(G.cyl,lam(0x6b4423),.08,1.4,.08,0,.7,0));
+  const disc=new THREE.Group();disc.position.y=1.45;[[.62,0xd8322a,.05],[.44,0xf2f2f2,.06],[.24,0xd8322a,.07]].forEach(([r,col,h])=>{const d=mesh(G.cyl,lam(col),r,h,r,0,0,0);d.rotation.z=Math.PI/2;disc.add(d)});t.add(disc);world.add(t);
+  addSolid(tx-.15,tx+.15,tz-.15,tz+.15,0,2,false);tutTarget={x:tx,z:tz,disc,k:0};
+  pedestal(8,21.5,0xff3a2a,1.1);const mm=makeMonster('m_feral');mm.g.position.set(8,.48,21.5);mm.g.rotation.y=Math.PI*.7;world.add(mm.g);showcase.push(mm);
+  addCrates(25,24,2);addCrates(4,4,1)}
+function tutValveUse(){if(!tutValve)return;if(tutValve.n>=5){toast('VALVE CLOSED','gold');return}tutValve.n++;tutValve.wheel.rotation.y-=1.1;tone(300+tutValve.n*60,.08,'square',.04);
+  if(tutValve.n>=5){tutValve.lamp.material=lam(0x3aff5a,0x0a6a1a);burst(tutValve.x,1.4,tutValve.z,0x7dff8a,16,4,true);sfx.coin&&sfx.coin()}}
+function tutHit(){if(!tutTarget)return;tutTarget.k=1;burst(tutTarget.x,1.45,tutTarget.z,0xffd54a,10,3,true);tone(520,.06,'square',.05);if(tut&&TUT[tut.i].k==='hit')tut.c++}
+function startTutorial(){if(mode==='hunt'&&hunt.on){toast('Leave your round first','bad');return}travel('tutorial');tut={i:0,c:0,acc:0,yaw:player.yaw,air:false,prog:''};tutRender()}
+function tutStepStart(){const s=TUT[tut.i];tut.c=0;tut.acc=0;tut.yaw=player.yaw;tut.air=!player.onGround;tut.prog='';
+  if(s.k==='valve'&&tutValve){tutValve.n=0;tutValve.lamp.material=lam(0xff3a2a,0x661010)}
+  if((s.k==='info'||s.k==='end')&&document.pointerLockElement)document.exitPointerLock()}
+function tutNext(){if(!tut)return;tut.i=Math.min(TUT.length-1,tut.i+1);tutStepStart();sfx.coin&&sfx.coin();burst(player.x,1,player.z,0x7dff8a,14,3,true);tutRender()}
+function tutEnd(finished){if(!tut)return;tut=null;$('tutBox').hidden=true;save.onboarded=1;
+  if(finished&&!save.tutDone){save.tutDone=1;save.gold+=250;persist();award('tutor');toast('Tutorial done · +250 gold','gold')}persist();redrawAll();if(mode==='tutorial')travel('lobby')}
+function tutRender(){const B=$('tutBox');if(!tut){B.hidden=true;return}const s=TUT[tut.i],n=TUT.length;B.hidden=false;B.dir=langDir();
+  B.innerHTML=`<div class="tt"><span>🎓 ${esc(L('TUTORIAL'))} · ${esc(L('STEP'))} ${tut.i+1}/${n}</span>${s.k==='end'?'':`<button id="tutSk">${esc(L('SKIP'))} ✕</button>`}</div><h4>${esc(L(s.t))} <i id="tutProg">${esc(tut.prog||'')}</i></h4><p>${esc(L(s.d))}</p>${s.k==='info'?`<p class="h">${esc(L('Press NEXT when you are ready.'))}</p><button class="go" id="tutNx">${esc(L('NEXT'))} ▶</button>`:''}${s.k==='end'?`<button class="go" id="tutNx">${esc(L('GO TO THE LOBBY'))} ▶</button>`:''}<div class="bar"><b style="width:${Math.round(tut.i/(n-1)*100)}%"></b></div>`;
+  if($('tutSk'))$('tutSk').onclick=e=>{e.stopPropagation();tutEnd(false)};
+  if($('tutNx'))$('tutNx').onclick=e=>{e.stopPropagation();if(s.k==='end'){tutEnd(true);if(!isTouch)lockPointer();return}tutNext();const k=TUT[tut.i].k;if(k!=='info'&&k!=='end'&&!isTouch)lockPointer()}}
+function tutTick(dt){if(tutTarget&&tutTarget.k>0){tutTarget.k=Math.max(0,tutTarget.k-dt*3);tutTarget.disc.rotation.x=Math.sin(tutTarget.k*14)*.35*tutTarget.k}
+  if(!tut)return;const s=TUT[tut.i];
+  if(tutMk){tutMk.visible=!!s.at;if(s.at){tutMk.position.set(s.at[0],0,s.at[1]);tutMk.children[0].scale.setScalar(1+Math.sin(el*4)*.08)}}
+  let done=false,prog='';
+  if(s.k==='walk'||s.k==='run'){done=Math.hypot(player.x-s.at[0],player.z-s.at[1])<1.4}
+  else if(s.k==='look'){let d=player.yaw-tut.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));tut.yaw=player.yaw;tut.acc+=Math.abs(d);prog=Math.min(100,Math.round(tut.acc/5*100))+'%';done=tut.acc>=5}
+  else if(s.k==='jump'){const air=!player.onGround;if(air&&!tut.air&&player.vy>1)tut.c++;tut.air=air;prog=Math.min(3,tut.c)+'/3';done=tut.c>=3}
+  else if(s.k==='valve'){prog=tutValve?tutValve.n+'/5':'';done=!!tutValve&&tutValve.n>=5}
+  else if(s.k==='hit'){prog=Math.min(3,tut.c)+'/3';done=tut.c>=3}
+  else if(s.k==='emote'){done=!!player.emote}
+  if(prog!==tut.prog){tut.prog=prog;const p=$('tutProg');if(p)p.textContent=prog}
+  if(done)tutNext()}
+if(window.GH)Object.assign(window.GH,{tut:()=>tut&&{i:tut.i,k:TUT[tut.i].k,prog:tut.prog},tutStart:startTutorial,tutNext,tutHit,tutValveUse,ob:obOpen,setLang,L,unown:ownerUnown,ownState:()=>({own:isOwner(),unowned:save.unowned||0,seen:save.unownSeen,t:save.ocertT||0,main:save.ownerMain||0,grants:save.grants||[]}),grant:grantOwner});
 travel('lobby');
+if(!save.onboarded){if(firstTime){setLang(guessLang());obOpen('name',true)}else{save.onboarded=1;persist()}}
 if(SET.nugget){splatMat().color.setHex(CHEESE);bloodDrop.color.setHex(0xffb800)}
 requestAnimationFrame(loop);
 })();
