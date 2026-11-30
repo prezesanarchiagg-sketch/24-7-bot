@@ -2,6 +2,11 @@
   "name": "gorilla-hunt-discord-bot",
   "private": true,
   "type": "module",
-  "scripts": { "sync": "node sync.mjs" },
-  "dependencies": { "discord.js": "14.27.0" }
+  "scripts": {
+    "sync": "node sync.mjs"
+  },
+  "dependencies": {
+    "discord.js": "14.27.0",
+    "@anthropic-ai/sdk": "1.8.0"
+  }
 }

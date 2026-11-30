@@ -65,6 +65,7 @@ const LAYOUT = [
   ]},
   { category: '🦍 GORILLA HUNT', channels: [
     { name: '💬-general', topic: 'Talk about anything (follow the rules).' },
+    { name: '🤖-ask-ai', topic: 'Ask the Gorilla Hunt AI anything about the game, in any language. You can also @mention the bot anywhere or DM it.', slow: 10 },
     { name: '🎮-find-players', topic: 'Looking for people to hunt with? Post your private server code here.' },
     { name: '🎬-clips', topic: 'Your best kills, escapes and scares.', key: 'clips' },
     { name: '🐛-bug-reports', topic: 'Something broken? Make a post: what happened and on which device.', key: 'bugs', forum: true },

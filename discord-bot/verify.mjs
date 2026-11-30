@@ -32,7 +32,9 @@ async function api(method, p, body) {
 const bot = await api('GET', '/users/@me');
 const gid = process.env.GUILD_ID || (await api('GET', '/users/@me/guilds'))[0]?.id;
 if (!gid) { console.log('The bot is not in a server.'); process.exit(0); }
-let tt = {}, gate = {}, roleList = [], gateMsgId = null;
+let tt = {}, gate = {}, roleList = [], gateMsgId = null, aiChanId = null;
+const ai = await import('./ai.mjs').catch(e => { console.log('AI off:', e.message); return null; });
+if (ai && !ai.aiOn()) console.log('::notice::AI answers are off: add the ANTHROPIC_API_KEY secret on GitHub to turn them on.');
 const guildInfo = await api('GET', `/guilds/${gid}`);
 const find = async () => {
   const chans = await api('GET', `/guilds/${gid}/channels`);
@@ -40,6 +42,7 @@ const find = async () => {
   gate = { chan: chans.find(c => c.name === '🔓-start-here'), role: roles.find(r => r.name === '🦍 Player') };
   tt = { chan: chans.find(c => c.name === '📱-tiktok-proof'), admin: chans.find(c => c.name === '🛡-admin-approvals'), role: roles.find(r => r.name === '📱 TikTok Follower' || r.name === '📱 TikTok Fan') };
   roleList = roles;
+  aiChanId = chans.find(c => c.name === '🤖-ask-ai')?.id || null;
   return { chan: chans.find(c => c.name === '✅-verify'), role: roles.find(r => r.name === '✅ Verified Gamer' || r.name === '✅ Verified') };
 };
 let { chan, role } = await find();
@@ -209,6 +212,8 @@ async function gateTick() {
 // ---- stay connected to the Discord gateway so the bot shows as ONLINE ----
 // (REST calls alone never make a bot look online; only a live gateway session does.)
 let ws = null, hb = null, seq = null, gwStop = false;
+// GUILDS + GUILD_MESSAGES + DIRECT_MESSAGES (+ MESSAGE_CONTENT when it's turned on in the Developer Portal)
+let intents = 1 | 512 | 4096 | 32768;
 function gateway() {
   if (gwStop || typeof WebSocket === 'undefined') return;
   try { ws = new WebSocket('wss://gateway.discord.gg/?v=10&encoding=json'); } catch (e) { console.log('gateway:', e.message); setTimeout(gateway, 15e3); return; }
@@ -218,14 +223,48 @@ function gateway() {
     if (d.op === 10) {
       clearInterval(hb);
       hb = setInterval(() => { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }, d.d.heartbeat_interval);
-      ws.send(JSON.stringify({ op: 2, d: { token, intents: 1, properties: { os: 'linux', browser: 'gorilla-hunt', device: 'gorilla-hunt' },
+      ws.send(JSON.stringify({ op: 2, d: { token, intents, properties: { os: 'linux', browser: 'gorilla-hunt', device: 'gorilla-hunt' },
         presence: { status: 'online', afk: false, since: null, activities: [{ name: 'Gorilla Hunt 🦍', type: 0, state: '▶ Play free: prezesanarchiagg-sketch.github.io/24-7-bot' }] } } }));
     } else if (d.op === 1) { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }
     else if (d.op === 7 || d.op === 9) { try { ws.close(); } catch {} }
-    else if (d.t === 'READY') console.log('gateway: online as', d.d.user && d.d.user.username);
+    else if (d.t === 'READY') console.log('gateway: online as', d.d.user && d.d.user.username, 'intents', intents);
+    else if (d.t === 'MESSAGE_CREATE') onMessage(d.d).catch(e => console.log('ai:', e.message.slice(0, 200)));
   };
-  ws.onclose = ev => { clearInterval(hb); if (!gwStop) { console.log('gateway closed', ev.code, '· reconnecting'); setTimeout(gateway, 5e3); } };
+  ws.onclose = ev => { clearInterval(hb);
+    if (ev.code === 4014 && intents & 32768) { intents &= ~32768; console.log('::warning::MESSAGE CONTENT INTENT is off, so the AI only answers @mentions, replies and DMs. Turn it on in the Developer Portal (Bot page).'); }
+    if (!gwStop) { console.log('gateway closed', ev.code, '· reconnecting'); setTimeout(gateway, 5e3); } };
   ws.onerror = () => {};
+}
+
+// ---- AI answers (see ai.mjs) ----
+const mentionRe = () => new RegExp(`<@!?${bot.id}>`, 'g');
+let warnedContent = false;
+async function onMessage(m) {
+  if (!ai || !ai.aiOn() || !m.author || m.author.bot || m.author.id === bot.id) return;
+  if (m.type !== 0 && m.type !== 19) return;
+  const dm = !m.guild_id;
+  if (!dm && m.guild_id !== gid) return;
+  if (!dm && [chan?.id, tt.chan?.id, tt.admin?.id, gate.chan?.id].includes(m.channel_id)) return; // those channels have their own jobs
+  const mentioned = (m.mentions || []).some(u => u.id === bot.id);
+  const replyToMe = m.referenced_message?.author?.id === bot.id;
+  const inAsk = aiChanId && m.channel_id === aiChanId;
+  if (!dm && !mentioned && !replyToMe && !inAsk) return;
+  const text = (m.content || '').replace(mentionRe(), '').trim();
+  if (!text) {
+    if (inAsk && !m.content && !m.attachments?.length && !warnedContent) { warnedContent = true; console.log('::warning::Messages in #🤖-ask-ai come in empty: turn on MESSAGE CONTENT INTENT (Developer Portal → Bot).'); }
+    if (!mentioned) return;
+  }
+  let history = [];
+  if (dm) {
+    const msgs = await api('GET', `/channels/${m.channel_id}/messages?limit=8`).catch(() => []);
+    history = msgs.reverse().filter(x => x.id !== m.id).map(x => ({ role: x.author.id === bot.id ? 'assistant' : 'user', text: x.content || (x.embeds?.[0]?.description || '') }));
+  } else if (replyToMe) history.push({ role: 'assistant', text: m.referenced_message.content });
+  history.push({ role: 'user', text: text || 'Hi!' });
+  await api('POST', `/channels/${m.channel_id}/typing`).catch(() => {});
+  const out = await ai.answer(m.author.id, history);
+  if (!out) return;
+  await api('POST', `/channels/${m.channel_id}/messages`, { content: out, message_reference: { message_id: m.id, fail_if_not_exists: false }, allowed_mentions: { parse: [], replied_user: true } });
+  console.log('ai answered', dm ? 'dm' : m.channel_id);
 }
 gateway();
 

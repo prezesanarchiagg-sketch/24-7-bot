@@ -31,9 +31,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: discord-bot
       - run: node verify.mjs
         working-directory: discord-bot
         env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           GUILD_ID: ${{ vars.DISCORD_GUILD_ID }}
           LIST: ../data/verified.json
