@@ -330,6 +330,16 @@
     "🚫 Anti-link: links are blocked on Discord, except the game website, our Discord, TikTok and YouTube.",
     "🤖 The staff got an AI helper for moderation, and new bots need an admin's OK before they can do anything."
    ]
+  },
+  {
+   "id": "welcome-cards",
+   "date": "2026-11-30",
+   "title": "Your own welcome card on Discord",
+   "items": [
+    "🖼 Everyone who joins the Discord now gets their own welcome card in #🎅-welcome: a banner with their profile picture, their name and their member number.",
+    "🎄 Until January 7 the cards are in Christmas style, with the Nutcracker and the holiday hats.",
+    "✉️ New members also get a welcome DM with the game link, how to verify and the TikTok rewards."
+   ]
   }
  ],
  "event": {
