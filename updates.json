@@ -291,6 +291,17 @@
     "Works between phone, PC, Mac, Linux and the apps. No internet on one of them? Use the backup text instead.",
     "Never share your code or backup text: whoever has it gets your account."
    ]
+  },
+  {
+   "id": "tutorial",
+   "date": "2026-11-30",
+   "title": "Tutorial + 32 languages",
+   "items": [
+    "🦍 New players now pick a name, then a language, then can play a tutorial in the new TUTORIAL GROUND.",
+    "🎓 The tutorial teaches walking, looking around, jumping, sprinting, valves, swinging, emotes, chat, the monster, the lobby and gold. Skip it any time. Finish it for 250 gold and the 🎓 Graduate badge.",
+    "🌐 32 languages: English, Polski, Deutsch, Français, Español, Português, Italiano, Nederlands, Русский, Українська, Čeština, Slovenčina, Magyar, Română, Български, Hrvatski, Lietuvių, Ελληνικά, Türkçe, Svenska, Norsk, Dansk, Suomi, العربية, हिन्दी, Bahasa Indonesia, Filipino, Tiếng Việt, ไทย, 中文, 日本語, 한국어. The setup screen, the tutorial, settings, place names and main buttons are translated.",
+    "⚙ Change your language or replay the tutorial any time on the SETTINGS board in the lobby."
+   ]
   }
  ],
  "event": {
