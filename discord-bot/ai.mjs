@@ -37,15 +37,22 @@ function free(system, messages) {
   return job;
 }
 
-function updates() {
+// budget = max characters (the free AI takes 16,000 in total); newest updates are kept first
+function updates(budget = 1e9) {
   try {
     const d = JSON.parse(readFileSync('../docs/updates.json', 'utf8'));
-    return d.updates.map(u => `## ${u.title} (${u.date})\n` + u.items.map(i => '- ' + i).join('\n')).join('\n\n');
+    const out = [];
+    for (const u of [...d.updates].reverse()) {
+      const t = `## ${u.title} (${u.date})\n` + u.items.map(i => '- ' + i).join('\n');
+      if (out.join('\n\n').length + t.length > budget) break;
+      out.unshift(t);
+    }
+    return out.join('\n\n');
   } catch { return '(update log not available)'; }
 }
 
 const SITE = 'https://prezesanarchiagg-sketch.github.io/24-7-bot/';
-const SYSTEM = `You are the Gorilla Hunt helper bot on the official Gorilla Hunt Discord server. You answer players' questions about the game and the server.
+const makeSystem = budget => `You are the Gorilla Hunt helper bot on the official Gorilla Hunt Discord server. You answer players' questions about the game and the server.
 
 # How to answer
 - ALWAYS answer in the same language the person wrote in (Polish → Polish, German → German, and so on).
@@ -74,7 +81,9 @@ Gorilla Hunt is a free 3D multiplayer horror game that runs in the browser on PC
 - Main rules: be kind, no hate or bullying, no NSFW, no spam or mass pings, no ads for other servers, no cheating/duping/exploits, no trading for real money, never share personal info, don't impersonate staff. Breaking them: warning, then timeout, then kick; serious things are an instant ban.
 
 # Update log (oldest first, the last one is the newest)
-${updates()}`;
+${updates(budget)}`;
+const SYSTEM = makeSystem(1e9);
+const SYSTEM_FREE = makeSystem(0); const SYSTEM_FREE_FULL = makeSystem(12500 - SYSTEM_FREE.length);
 
 const hits = new Map(); let runCount = 0;
 function allowed(uid) {
@@ -94,7 +103,7 @@ export async function answer(uid, history) {
   }
   while (messages.length && messages[0].role !== 'user') messages.shift();
   if (!messages.length || messages[messages.length - 1].role !== 'user') return null;
-  if (!client) { const t = (await free(SYSTEM, messages) || '').trim(); return t ? t.slice(0, 1900) : null; }
+  if (!client) { let n = 0; for (let i = messages.length - 1; i >= 0; i--) { n += messages[i].content.length; if (n > 3000) { messages.splice(0, i + 1); break; } } const t = (await free(SYSTEM_FREE_FULL, messages) || '').trim(); return t ? t.slice(0, 1900) : null; }
   const res = await client.messages.create({
     model: MODEL, max_tokens: 1024,
     system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
