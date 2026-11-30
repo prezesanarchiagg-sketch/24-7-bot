@@ -219,7 +219,7 @@ function gateway() {
       clearInterval(hb);
       hb = setInterval(() => { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }, d.d.heartbeat_interval);
       ws.send(JSON.stringify({ op: 2, d: { token, intents: 1, properties: { os: 'linux', browser: 'gorilla-hunt', device: 'gorilla-hunt' },
-        presence: { status: 'online', afk: false, since: null, activities: [{ name: 'Gorilla Hunt 🦍', type: 0 }] } } }));
+        presence: { status: 'online', afk: false, since: null, activities: [{ name: 'Gorilla Hunt 🦍', type: 0, state: '▶ Play free: prezesanarchiagg-sketch.github.io/24-7-bot' }] } } }));
     } else if (d.op === 1) { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }
     else if (d.op === 7 || d.op === 9) { try { ws.close(); } catch {} }
     else if (d.t === 'READY') console.log('gateway: online as', d.d.user && d.d.user.username);
@@ -389,6 +389,22 @@ async function announceTick() {
   if (changed && !anQueue.length) { list.an = anMsg.id; list.aq = null; anMsg = null; anNext = 0; }
   if (changed) save();
 }
+
+// ---- the bot's profile: banner (profile-banner.jpg) and bio, set again only when they change ----
+async function profile() {
+  if (!existsSync('profile-banner.jpg')) return;
+  const img = readFileSync('profile-banner.jpg'), h = createHash('sha256').update(img).digest('hex').slice(0, 16);
+  if (list.pb !== h || !bot.banner) {
+    try { await api('PATCH', '/users/@me', { banner: 'data:image/jpeg;base64,' + img.toString('base64') }); list.pb = h; save(); console.log('profile banner set'); }
+    catch (e) { console.log('profile banner:', e.message.slice(0, 160)); }
+  }
+  const bio = '🦍 The Gorilla Hunt bot.\nFree 3D multiplayer horror game, play in your browser:\nhttps://prezesanarchiagg-sketch.github.io/24-7-bot/\n\n✅ Verify in #✅-verify for free rewards\n📣 I DM you every new update';
+  if (list.bio !== bio) {
+    try { await api('PATCH', '/applications/@me', { description: bio }); list.bio = bio; save(); console.log('bio set'); }
+    catch (e) { console.log('bio:', e.message.slice(0, 160)); }
+  }
+}
+await profile().catch(e => console.log('profile:', e.message));
 
 while (Date.now() - start < RUN_MS) {
   try { await tick(); } catch (e) { console.log('tick:', e.message); try { ({ chan, role } = await find()); } catch {} }
