@@ -67,8 +67,8 @@ const LAYOUT = [
     { name: '💬-general', topic: 'Talk about anything (follow the rules).' },
     { name: '🎮-find-players', topic: 'Looking for people to hunt with? Post your private server code here.' },
     { name: '🎬-clips', topic: 'Your best kills, escapes and scares.', key: 'clips' },
-    { name: '🐛-bug-reports', topic: 'Something broken? Say what happened and on which device.', key: 'bugs' },
-    { name: '💡-suggestions', topic: 'Ideas for the game.' },
+    { name: '🐛-bug-reports', topic: 'Something broken? Make a post: what happened and on which device.', key: 'bugs', forum: true },
+    { name: '💡-suggestions', topic: 'Ideas for the game. One idea per post.', forum: true },
   ]},
   { category: '🎥 MEDIA', channels: [
     { name: '🔴-live-now', topic: 'Media: post here when you go live.', mediaPost: true },
@@ -77,6 +77,7 @@ const LAYOUT = [
   { category: '🛡 STAFF', channels: [
     { name: '🛡-staff-chat', topic: 'Owner, Admins and Moderators only.', staffOnly: true },
     { name: '🛡-admin-approvals', topic: 'TikTok screenshots to approve. React ✅ to approve or ❌ to deny.', key: 'approvals', staffOnly: true },
+    { name: '🛡-mod-log', topic: 'AutoMod posts here every message it blocks.', key: 'modlog', staffOnly: true },
   ]},
   { category: '🔊 VOICE', channels: [
     { name: 'Lobby', voice: true },
@@ -151,7 +152,7 @@ for (const group of LAYOUT) {
   if (!cat) cat = await guild.channels.create({ name: group.category, type: ChannelType.GuildCategory, reason: 'Gorilla Hunt setup' });
   try { await cat.setPosition(pos++); } catch {}
   for (const c of group.channels) {
-    const type = c.voice ? ChannelType.GuildVoice : ChannelType.GuildText;
+    const type = c.voice ? ChannelType.GuildVoice : c.forum ? ChannelType.GuildForum : ChannelType.GuildText;
     const lowered = c.name.toLowerCase();
     let chan = byName(c.voice ? c.name : lowered, type);
     // one entry per role/member: merge allow and deny lists
@@ -159,6 +160,7 @@ for (const group of LAYOUT) {
     const put = (id, allow = [], deny = []) => { const o = ow.get(id) || { id, allow: [], deny: [] }; o.allow.push(...allow); o.deny.push(...deny); ow.set(id, o); };
     put(me.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions]);
     if (c.lock) put(everyone.id, [], [PermissionFlagsBits.SendMessages, PermissionFlagsBits.CreatePublicThreads]);
+    if (c.forum) put(roles.player.id, [PermissionFlagsBits.SendMessages, PermissionFlagsBits.SendMessagesInThreads, PermissionFlagsBits.ReadMessageHistory]);
     if (c.mediaPost) { put(everyone.id, [], [PermissionFlagsBits.SendMessages]); put(roles.media.id, [PermissionFlagsBits.SendMessages]); }
     if (c.staffOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); for (const k of STAFF) put(roles[k].id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions]); }
     if (c.mediaOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); put(roles.media.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages]); }
@@ -184,7 +186,7 @@ for (const group of LAYOUT) {
 
 // ---- the bot's own profile ----
 try { if (!client.user.avatar) { await client.user.setAvatar(readFileSync(ICON)); console.log('bot avatar set'); } } catch (e) { console.log('avatar skipped:', e.message); }
-try { await client.application.fetch(); const about = '🦍 The official Gorilla Hunt bot. Posts every game update, events and news.\n▶ Play free: ' + PLAY; if (client.application.description !== about) { await client.application.edit({ description: about }); console.log('bot about-me set'); } } catch (e) { console.log('about skipped:', e.message); }
+// (the bot's bio is set by verify.mjs)
 // ---- server look ----
 try { await guild.setSystemChannel(ch.welcome.id); } catch {}
 try { if (!guild.icon) await guild.setIcon(readFileSync(ICON), 'Gorilla Hunt icon'); } catch (e) { console.log('icon skipped:', e.message); }
@@ -337,6 +339,67 @@ if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
     try { await c.delete('Gorilla Hunt cleanup (asked by the owner)'); console.log('deleted', c.name); } catch (e) { console.log('could not delete', c.name, '-', e.message); }
   }
   if (!old.length) console.log('No old channels.');
+}
+
+// ---- tidy up: duplicate channels, channels outside any category ----
+{
+  const now = await guild.channels.fetch();
+  const staffCat = byName('🛡 STAFF', ChannelType.GuildCategory);
+  // a forum replaced the old text channel of the same name: remove the text one if nobody wrote in it
+  for (const g of LAYOUT) for (const c of g.channels.filter(x => x.forum)) {
+    const dup = [...now.values()].find(x => x && x.type === ChannelType.GuildText && x.name === c.name.toLowerCase());
+    if (!dup) continue;
+    const msgs = await dup.messages.fetch({ limit: 50 }).catch(() => null);
+    const people = msgs ? msgs.filter(m => !m.author.bot).size : 1;
+    if (!people) { await dup.delete('Duplicate of the forum with the same name').then(() => console.log('deleted duplicate #' + dup.name)).catch(e => console.log('duplicate', dup.name, e.message)); }
+    else { await dup.setName(dup.name + '-old').catch(() => {}); await dup.permissionOverwrites.edit(everyone, { SendMessages: false }).catch(() => {}); if (staffCat) await dup.setParent(staffCat.id, { lockPermissions: false }).catch(() => {}); console.log('::notice::#' + dup.name + ' has messages, so it was renamed to -old, locked and moved to STAFF instead of deleted'); }
+  }
+  // loose channels (no category) go to STAFF, hidden from normal members, still open to staff and bots
+  if (staffCat) for (const c of now.values()) {
+    if (!c || c.parentId || c.type === ChannelType.GuildCategory) continue;
+    try {
+      await c.setParent(staffCat.id, { lockPermissions: false });
+      await c.permissionOverwrites.edit(everyone, { ViewChannel: false });
+      for (const k of STAFF) await c.permissionOverwrites.edit(roles[k], { ViewChannel: true, SendMessages: true, ReadMessageHistory: true });
+      for (const r of guild.roles.cache.values()) if (r.managed) await c.permissionOverwrites.edit(r, { ViewChannel: true, SendMessages: true, EmbedLinks: true, ReadMessageHistory: true });
+      console.log('moved #' + c.name + ' into STAFF');
+    } catch (e) { console.log('move', c.name, e.message); }
+  }
+}
+
+// ---- AutoMod (Discord's own, works even when the bot is offline). Staff and admins are never blocked. ----
+{
+  const am = await guild.autoModerationRules.fetch().catch(e => { console.log('::warning::AutoMod: ' + e.message); return null; });
+  if (am) {
+    const alert = ch.modlog ? [{ type: 2, metadata: { channel: ch.modlog.id } }] : [];
+    const block = msg => ({ type: 1, metadata: { customMessage: msg } });
+    const exempt = [roles.owner, roles.admin, roles.mod].filter(Boolean).map(r => r.id);
+    const BAD_PL = ['kurw*', '*kurwa*', 'chuj*', '*chuj', 'jeba*', 'jebi*', 'jebany*', 'wyjeb*', 'zajeb*', 'pierdol*', '*pierdol*', 'pizd*', 'skurwysyn*', 'skurwiel*', 'cwel*', 'ciota*', 'dziwk*', 'szmat*', 'spierdalaj*', 'wypierdalaj*', 'debil*', 'kutas*', 'fiut*'];
+    const RULES_AM = [
+      { name: '🦍 Bad words (English)', triggerType: 4, triggerMetadata: { presets: [1, 2, 3] },
+        actions: [block('Watch your language 🦍 Be kind in the Gorilla Hunt server.'), ...alert] },
+      { name: '🦍 Bad words (Polish)', triggerType: 1, triggerMetadata: { keywordFilter: BAD_PL },
+        actions: [block('Bez przekleństw 🦍 Watch your language in the Gorilla Hunt server.'), ...alert] },
+      { name: '🦍 Links to other servers and scams', triggerType: 1,
+        triggerMetadata: { keywordFilter: ['*free nitro*', '*nitro free*', '*darmowe nitro*', '*steam gift*', '*@everyone nitro*'],
+          regexPatterns: ['(discord\\.gg|discord(app)?\\.com/invite|dsc\\.gg)/[a-z0-9-]+', 'st[e3]+am[ck]omm?un[il1]t[yi]\\.(ru|co|net|org)', 'grabify|iplogger'],
+          allowList: ['discord.gg/cDUvWbwFdx', 'discord.gg/cduvwbwfdx'] },
+        actions: [block('No ads or links to other servers, and no "free nitro" stuff 🦍'), ...alert] },
+      { name: '🦍 Spam', triggerType: 3, triggerMetadata: {}, actions: [block('That looks like spam 🦍'), ...alert] },
+    ];
+    for (const r of RULES_AM) {
+      const old = [...am.values()].find(x => x.name === r.name) || [...am.values()].find(x => x.triggerType === r.triggerType && (r.triggerType === 3 || r.triggerType === 4));
+      const body = { name: r.name, eventType: 1, triggerType: r.triggerType, triggerMetadata: r.triggerMetadata, actions: r.actions, enabled: true, exemptRoles: exempt, reason: 'Gorilla Hunt AutoMod' };
+      try {
+        if (old) { const { triggerType, ...edit } = body; await old.edit(edit); console.log('automod updated:', r.name); }
+        else { await guild.autoModerationRules.create(body); console.log('automod created:', r.name); }
+      } catch (e) { console.log('::warning::AutoMod', r.name + ':', e.message); }
+    }
+    // mention spam: Discord allows only one such rule, so update the one that exists
+    const ms = [...am.values()].find(x => x.triggerType === 5);
+    const msBody = { name: '🦍 Mention spam', eventType: 1, triggerMetadata: { mentionTotalLimit: 5, mentionRaidProtectionEnabled: true }, actions: [block('Too many pings 🦍'), ...alert], enabled: true, exemptRoles: exempt, reason: 'Gorilla Hunt AutoMod' };
+    try { if (ms) await ms.edit(msBody); else await guild.autoModerationRules.create({ ...msBody, triggerType: 5 }); console.log('automod mention spam ok'); } catch (e) { console.log('::warning::AutoMod mention spam:', e.message); }
+  }
 }
 // ---- audit: print the whole server so the owner can see what's there ----
 {
