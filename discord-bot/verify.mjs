@@ -32,7 +32,7 @@ async function api(method, p, body) {
 const bot = await api('GET', '/users/@me');
 const gid = process.env.GUILD_ID || (await api('GET', '/users/@me/guilds'))[0]?.id;
 if (!gid) { console.log('The bot is not in a server.'); process.exit(0); }
-let tt = {}, gate = {}, roleList = [], gateMsgId = null, aiChanId = null;
+let tt = {}, gate = {}, roleList = [], gateMsgId = null, aiChanId = null, modLogId = null;
 const ai = await import('./ai.mjs').catch(e => { console.log('AI off:', e.message); return null; });
 if (ai && !ai.aiOn()) console.log('::notice::AI answers are off: add the ANTHROPIC_API_KEY secret on GitHub to turn them on.');
 const guildInfo = await api('GET', `/guilds/${gid}`);
@@ -43,6 +43,7 @@ const find = async () => {
   tt = { chan: chans.find(c => c.name === '📱-tiktok-proof'), admin: chans.find(c => c.name === '🛡-admin-approvals'), role: roles.find(r => r.name === '📱 TikTok Follower' || r.name === '📱 TikTok Fan') };
   roleList = roles;
   aiChanId = chans.find(c => c.name === '🤖-ask-ai')?.id || null;
+  modLogId = chans.find(c => c.name === '🛡-mod-log')?.id || null;
   return { chan: chans.find(c => c.name === '✅-verify'), role: roles.find(r => r.name === '✅ Verified Gamer' || r.name === '✅ Verified') };
 };
 let { chan, role } = await find();
@@ -236,6 +237,38 @@ function gateway() {
   ws.onerror = () => {};
 }
 
+// ---- punish people who ask the AI for illegal things or try to jailbreak it ----
+// Timeouts get longer each time (strikes from the last 30 days). Staff are never punished.
+// If the bot can't time people out, it ignores them for the same time instead.
+list.ais = list.ais && typeof list.ais === 'object' ? list.ais : {};   // hashed user id -> [strike times]
+list.aib = list.aib && typeof list.aib === 'object' ? list.aib : {};   // hashed user id -> AI blocked until
+const STEPS = [[10 * 60e3, '10 minutes'], [3600e3, '1 hour'], [86400e3, '1 day'], [7 * 86400e3, '7 days']];
+function aiBlocked(uid) { const t = list.aib[uhash(uid)]; return t && t > Date.now(); }
+async function punish(m, flag, text, dm) {
+  const uid = m.author.id, h = uhash(uid);
+  if (await isAdmin(uid)) { await api('POST', `/channels/${m.channel_id}/messages`, { content: '🚫 I can\'t help with that. (Staff, so no mute.)', message_reference: { message_id: m.id, fail_if_not_exists: false }, allowed_mentions: { parse: [] } }).catch(() => {}); return; }
+  const now = Date.now();
+  const strikes = (list.ais[h] || []).filter(t => now - t < 30 * 86400e3); strikes.push(now); list.ais[h] = strikes;
+  const [ms, label] = STEPS[Math.min(strikes.length, STEPS.length) - 1];
+  let how = 'timeout';
+  try {
+    await fetch(`${API}/guilds/${gid}/members/${uid}`, { method: 'PATCH', headers: { Authorization: 'Bot ' + token, 'Content-Type': 'application/json', 'X-Audit-Log-Reason': encodeURIComponent(`AI: ${flag} (strike ${strikes.length})`) }, body: JSON.stringify({ communication_disabled_until: new Date(now + ms).toISOString() }) })
+      .then(async r => { if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 120)); });
+  } catch (e) { how = 'ai-block'; console.log('::warning::Could not time out', uid, '(' + e.message + '). Give the bot the Timeout Members permission. Blocking them from the AI instead.'); }
+  list.aib[h] = now + ms;
+  save();
+  const why = flag === 'jailbreak' ? 'trying to trick (jailbreak) the AI' : 'asking for something illegal or dangerous';
+  const what = how === 'timeout' ? `muted for **${label}**` : `blocked from the AI for **${label}**`;
+  if (!dm) await api('DELETE', `/channels/${m.channel_id}/messages/${m.id}`).catch(() => {});
+  const note = `🚫 <@${uid}> you were ${what} for ${why}. Next time it's longer.\n🇵🇱 Za ${flag === 'jailbreak' ? 'próbę oszukania AI' : 'pytanie o nielegalne lub niebezpieczne rzeczy'}: ${how === 'timeout' ? 'wyciszenie' : 'blokada AI'} na ${label}.`;
+  if (dm) await api('POST', `/channels/${m.channel_id}/messages`, { content: note, allowed_mentions: { parse: [] } }).catch(() => {});
+  else { const n = await api('POST', `/channels/${m.channel_id}/messages`, { content: note, allowed_mentions: { users: [uid] } }).catch(() => null); if (n) setTimeout(() => api('DELETE', `/channels/${m.channel_id}/messages/${n.id}`).catch(() => {}), 60e3); }
+  if (modLogId) await api('POST', `/channels/${modLogId}/messages`, { allowed_mentions: { parse: [] }, embeds: [{ color: 0xe2452f, title: `🤖 AI ${flag === 'jailbreak' ? 'jailbreak attempt' : 'illegal request'} · strike ${strikes.length}`,
+    description: `**Who:** <@${uid}> (${m.author.username})\n**Where:** ${dm ? 'DM with the bot' : `<#${m.channel_id}>`}\n**Punishment:** ${what}\n**Message:**\n>>> ${(text || '').slice(0, 900)}`,
+    footer: { text: 'Mistake? Remove the timeout in their profile (Remove Timeout).' }, timestamp: new Date().toISOString() }] }).catch(e => console.log('mod log:', e.message));
+  console.log('ai punish', uid, flag, how, label);
+}
+
 // ---- AI answers (see ai.mjs) ----
 const mentionRe = () => new RegExp(`<@!?${bot.id}>`, 'g');
 let warnedContent = false;
@@ -250,6 +283,9 @@ async function onMessage(m) {
   const inAsk = aiChanId && m.channel_id === aiChanId;
   if (!dm && !mentioned && !replyToMe && !inAsk) return;
   const text = (m.content || '').replace(mentionRe(), '').trim();
+  if (aiBlocked(m.author.id)) return;
+  const quick = ai.quickFlag && ai.quickFlag(text);
+  if (quick) return punish(m, quick, text, dm);
   if (!text) {
     if (inAsk && !m.content && !m.attachments?.length && !warnedContent) { warnedContent = true; console.log('::warning::Messages in #🤖-ask-ai come in empty: turn on MESSAGE CONTENT INTENT (Developer Portal → Bot).'); }
     if (!mentioned) return;
@@ -266,6 +302,7 @@ async function onMessage(m) {
   await api('POST', `/channels/${m.channel_id}/typing`).catch(() => {});
   let out; try { out = await ai.answer(m.author.id, history); } finally { clearInterval(typing); }
   if (waiting) await api('DELETE', `/channels/${m.channel_id}/messages/${m.id}/reactions/${hourglass}/@me`).catch(() => {});
+  if (out && typeof out === 'object' && out.flag) return punish(m, out.flag, text, dm);
   if (!out) return;
   await api('POST', `/channels/${m.channel_id}/messages`, { content: out, message_reference: { message_id: m.id, fail_if_not_exists: false }, allowed_mentions: { parse: [], replied_user: true } });
   console.log('ai answered', dm ? 'dm' : m.channel_id);

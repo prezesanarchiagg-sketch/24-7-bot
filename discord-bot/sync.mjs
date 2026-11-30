@@ -143,6 +143,8 @@ try {
 // the server owner always gets the Owner rank
 try { const owner = await guild.fetchOwner(); if (!owner.roles.cache.has(roles.owner.id)) { await owner.roles.add(roles.owner); console.log('gave the owner rank'); } } catch (e) { console.log('owner rank:', e.message); }
 
+// the bot needs Timeout Members to mute people who misuse the AI: give it the Moderator rank
+try { if (!me.roles.cache.has(roles.mod.id)) { await me.roles.add(roles.mod, 'So the bot can time out people who misuse the AI'); console.log('gave the bot the Moderator rank'); } } catch (e) { console.log('::warning::Could not give the bot the Moderator rank:', e.message); }
 // ---- channels ----
 const all = await guild.channels.fetch();
 const byName = (name, type) => all.find(c => c && c.name === name && (type === undefined || c.type === type));
