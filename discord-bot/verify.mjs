@@ -278,7 +278,7 @@ const SITE = 'https://prezesanarchiagg-sketch.github.io/24-7-bot/';
 list.wd = Array.isArray(list.wd) ? list.wd : [];
 const wdSet = new Set(list.wd);
 const uhash = id => createHash('sha256').update('u|' + id).digest('hex').slice(0, 12);
-let memberApi = true, wdNext = 0, wdPause = 0, wdQueue = [];
+let memberApi = true, memberRetry = 0, wdNext = 0, wdPause = 0, wdQueue = [];
 async function allMembers() {
   const out = []; let after = '0';
   for (let i = 0; i < 50; i++) {
@@ -312,7 +312,8 @@ async function welcomeTick() {
   if (!wdQueue.length && Date.now() >= wdNext) {
     wdNext = Date.now() + 60e3;
     let users = [];
-    if (memberApi) { try { users = await allMembers(); } catch (e) { memberApi = false; console.log('::warning::Can\'t read the member list (' + e.message.slice(0, 80) + '). Turn on SERVER MEMBERS INTENT on the bot page in the Discord Developer Portal so every member gets the welcome DM. Until then only people with a "joined" message in the system channel get it.'); } }
+    if (!memberApi && Date.now() >= memberRetry) memberApi = true;
+    if (memberApi) { try { users = await allMembers(); } catch (e) { memberApi = false; memberRetry = Date.now() + 10 * 60e3; console.log('::warning::Can\'t read the member list (' + e.message.slice(0, 80) + '). Turn on SERVER MEMBERS INTENT on the bot page in the Discord Developer Portal so every member gets the welcome DM. Until then only people with a "joined" message in the system channel get it.'); } }
     if (!memberApi) users = await joinedFromSystemChannel(list.wdInit ? 1 : 30);
     const seen = new Set();
     wdQueue = users.filter(u => u && !u.bot && u.id !== bot.id && !wdSet.has(uhash(u.id)) && !seen.has(u.id) && seen.add(u.id));
