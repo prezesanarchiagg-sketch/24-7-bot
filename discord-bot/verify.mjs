@@ -549,7 +549,7 @@ const SITE = 'https://prezesanarchiagg-sketch.github.io/24-7-bot/';
 list.wd = Array.isArray(list.wd) ? list.wd : [];
 const wdSet = new Set(list.wd);
 const uhash = id => createHash('sha256').update('u|' + id).digest('hex').slice(0, 12);
-let memberApi = true, memberRetry = 0, wdNext = 0, wdPause = 0, wdQueue = [];
+let wdCards = false, memberApi = true, memberRetry = 0, wdNext = 0, wdPause = 0, wdQueue = [];
 async function allMembers() {
   const out = []; let after = '0';
   for (let i = 0; i < 50; i++) {
@@ -578,6 +578,23 @@ function welcomeMsg(uid) {
     image: { url: SITE + 'banners/' + (XMAS ? 'christmas-out.jpg' : 'welcome.jpg') }, footer: { text: 'Gorilla Hunt · see you in the halls' } }],
     allowed_mentions: { users: [uid] } };
 }
+// a welcome card (banner with their avatar, name and member number) in the welcome channel
+const card = await import('./card.mjs').catch(e => { console.log('welcome cards off:', e.message); return null; });
+async function postPng(channelId, payload, buf, name) {
+  const fd = new FormData(); fd.append('files[0]', new Blob([buf], { type: 'image/png' }), name); payload.attachments = [{ id: 0, filename: name }]; fd.append('payload_json', JSON.stringify(payload));
+  for (let i = 0; i < 5; i++) { const r = await fetch(`${API}/channels/${channelId}/messages`, { method: 'POST', headers: { Authorization: 'Bot ' + token }, body: fd });
+    if (r.status === 429) { const j = await r.json().catch(() => ({})); await sleep((j.retry_after || 1) * 1000 + 100); continue; } if (!r.ok) throw new Error('upload ' + r.status + ' ' + (await r.text()).slice(0, 160)); return r.json(); }
+}
+async function welcomeCardFor(u) {
+  const ch = guildInfo.system_channel_id; if (!card || !ch) return;
+  const g = await api('GET', `/guilds/${gid}?with_counts=true`).catch(() => null);
+  const n = g?.approximate_member_count || 0;
+  const buf = await card.welcomeCard(u, n, XMAS);
+  const lines = XMAS ? [`🎄 **Merry Christmas & welcome, <@${u.id}>!** You're member **#${n}** 🦍`] : [`🦍 **Welcome to Gorilla Hunt, <@${u.id}>!** You're member **#${n}**`];
+  lines.push(`Press ✅ in ${gate.chan ? `<#${gate.chan.id}>` : '#start-here'} to unlock the server, then play free: ${SITE}`);
+  await postPng(ch, { content: lines.join('\n'), allowed_mentions: { users: [u.id] } }, buf, 'welcome.png');
+  console.log('welcome card for', u.id);
+}
 async function welcomeTick() {
   if (Date.now() < wdPause) return;
   if (!wdQueue.length && Date.now() >= wdNext) {
@@ -588,6 +605,7 @@ async function welcomeTick() {
     if (!memberApi) users = await joinedFromSystemChannel(list.wdInit ? 1 : 30);
     const seen = new Set();
     wdQueue = users.filter(u => u && !u.bot && u.id !== bot.id && !wdSet.has(uhash(u.id)) && !seen.has(u.id) && seen.add(u.id));
+    wdCards = !!list.wdInit && wdQueue.length < 15;   // no cards for the people already here on the very first run
     if (!list.wdInit) { list.wdInit = Date.now(); if (!wdQueue.length) save(); }
     if (wdQueue.length) console.log('welcome DMs to send:', wdQueue.length);
   }
@@ -603,6 +621,7 @@ async function welcomeTick() {
       if (/40003|429|rate limited/.test(e.message)) { wdQueue.unshift(u); wdPause = Date.now() + 10 * 60e3; console.log('welcome DMs paused for 10 minutes:', e.message.slice(0, 120)); break; }
       console.log('welcome DM failed (DMs closed?)', u.id, e.message.slice(0, 120));
     }
+    if (wdCards) await welcomeCardFor(u).catch(e => console.log('welcome card:', e.message));
     wdSet.add(h); list.wd.push(h); changed = true;
     await sleep(2500);
   }

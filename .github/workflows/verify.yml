@@ -4,7 +4,7 @@ name: Discord verify
 # 50 minutes and then starts the next one. Start it by hand from the Actions tab if it stops.
 on:
   push:
-    paths: ['discord-bot/verify.mjs', 'discord-bot/ai.mjs', 'discord-bot/package.json', '.github/workflows/verify.yml']
+    paths: ['discord-bot/verify.mjs', 'discord-bot/ai.mjs', 'discord-bot/card.mjs', 'discord-bot/package.json', '.github/workflows/verify.yml']
   workflow_dispatch:
   schedule:
     - cron: '*/30 * * * *'
