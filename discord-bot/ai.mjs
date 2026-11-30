@@ -1,16 +1,35 @@
 // Gorilla Hunt AI helper: answers questions on Discord in the language they were asked in.
 // Answers in #🤖-ask-ai, when someone @mentions the bot, when someone replies to the bot, and in DMs.
-// Needs the GitHub secret ANTHROPIC_API_KEY. Without it the bot simply doesn't answer.
+// Free by default: GitHub Models through the workflow's own GITHUB_TOKEN (needs `models: read`).
+// If the secret ANTHROPIC_API_KEY is set, it uses Claude instead.
 import Anthropic from '@anthropic-ai/sdk';
 import { readFileSync } from 'node:fs';
 
 const MODEL = process.env.AI_MODEL || 'claude-opus-5-5';
+// free GitHub Models, tried in this order (the first one that works is kept)
+const FREE_MODELS = (process.env.FREE_AI_MODELS || 'openai/gpt-4.1-mini,openai/gpt-4o-mini,meta/Llama-3.3-70B-Instruct').split(',');
+const GH_TOKEN = process.env.GITHUB_TOKEN;
 const PER_USER_HOUR = 10;   // questions per person per hour
-const PER_RUN = 300;        // questions per bot run (about 50 minutes), keeps the bill small
+const PER_RUN = 60;         // questions per bot run (about 50 minutes): the free service allows about 150 a day
 
 let client = null;
 try { if (process.env.ANTHROPIC_API_KEY) client = new Anthropic(); } catch (e) { console.log('ai:', e.message); }
-export const aiOn = () => !!client;
+export const aiOn = () => !!client || !!GH_TOKEN;
+export const aiName = () => client ? 'Claude' : GH_TOKEN ? 'GitHub Models (free)' : 'off';
+let freeIdx = 0;
+async function free(system, messages) {
+  for (; freeIdx < FREE_MODELS.length; freeIdx++) {
+    const r = await fetch('https://models.github.ai/inference/chat/completions', { method: 'POST',
+      headers: { Authorization: 'Bearer ' + GH_TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ model: FREE_MODELS[freeIdx], max_tokens: 700, temperature: 0.5, messages: [{ role: 'system', content: system }, ...messages] }) });
+    if (r.status === 429) return '😴 The AI is resting (free limit reached). Try again later! / Spróbuj później!';
+    const j = await r.json().catch(() => null);
+    if (r.ok) return j?.choices?.[0]?.message?.content || null;
+    console.log('free AI', FREE_MODELS[freeIdx], r.status, JSON.stringify(j).slice(0, 200));
+    if (r.status === 401 || r.status === 403) return null; // no permission: nothing else will work either
+  }
+  freeIdx = 0; return null;
+}
 
 function updates() {
   try {
@@ -60,7 +79,7 @@ function allowed(uid) {
 
 // history: [{ role: 'user'|'assistant', text }] oldest first, ending with the question
 export async function answer(uid, history) {
-  if (!client) return null;
+  if (!aiOn()) return null;
   if (!allowed(uid)) return '⏳ You asked a lot of questions. Try again a bit later! / Spróbuj ponownie za chwilę!';
   const messages = [];
   for (const h of history) {
@@ -70,6 +89,7 @@ export async function answer(uid, history) {
   }
   while (messages.length && messages[0].role !== 'user') messages.shift();
   if (!messages.length || messages[messages.length - 1].role !== 'user') return null;
+  if (!client) { const t = (await free(SYSTEM, messages) || '').trim(); return t ? t.slice(0, 1900) : null; }
   const res = await client.messages.create({
     model: MODEL, max_tokens: 1024,
     system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
@@ -79,4 +99,10 @@ export async function answer(uid, history) {
   for (const b of res.content) if (b.type === 'text') out += b.text;
   out = out.trim();
   return out ? out.slice(0, 1900) : null;
+}
+
+// `node ai.mjs --check`: ask one test question and print the answer (used by the sync workflow)
+if (process.argv[2] === '--check') {
+  console.log('AI provider:', aiName());
+  try { console.log('AI test answer:', await answer('check', [{ role: 'user', text: 'Cześć! Jak dostać darmowe nagrody?' }])); } catch (e) { console.log('AI test failed:', e.message); }
 }

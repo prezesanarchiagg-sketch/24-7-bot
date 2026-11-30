@@ -6,6 +6,9 @@ on:
     paths: ['docs/updates.json', 'discord-bot/**', '.github/workflows/discord.yml']
   workflow_dispatch:
 concurrency: discord-sync
+permissions:
+  contents: read
+  models: read
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -17,6 +20,11 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
         working-directory: discord-bot
+      - run: node ai.mjs --check
+        working-directory: discord-bot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - run: node sync.mjs
         working-directory: discord-bot
         env:
