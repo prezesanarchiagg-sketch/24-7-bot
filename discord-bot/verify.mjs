@@ -261,20 +261,87 @@ async function giveawayTick() {
     const pool = users.filter(u => !u.bot && u.id !== bot.id);
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     g.w = pool.slice(0, g.n).map(u => u.id); g.done = true;
-    const lines = g.w.map(id => { const v = list.v.find(e => e.u === id); return `🏆 <@${id}>${v ? ' · ✅ prize sent to your game' : ' · ⚠️ verify in #✅-verify to get it'}`; });
+    const lines = g.w.map(id => { const v = list.v.find(e => e.u === uhash(id)); return `🏆 <@${id}>${v ? ' · ✅ prize sent to your game' : ' · ⚠️ verify in #✅-verify to get it'}`; });
     await api('POST', `/channels/${g.chan}/messages`, {
       content: g.w.length ? `🎉 **GIVEAWAY OVER: ${GW.title}!**\n${lines.join('\n')}\n\nOpen Gorilla Hunt and the plush shows up by itself (it can take a minute). Congrats! 🧸` : `🎉 The ${GW.title} giveaway is over, but nobody entered 😢`,
       allowed_mentions: { users: g.w }, message_reference: { message_id: g.msg, fail_if_not_exists: false } });
     console.log('giveaway winners', g.w); save();
   }
   // winners who verify later still get their prize: publish their game hashes
-  if (g.done) { const wh = g.w.map(id => (list.v.filter(e => e.u === id).map(e => e.h))).flat(); if (JSON.stringify(wh) !== JSON.stringify(g.wh)) { g.wh = wh; save(); } }
+  if (g.done) { const wh = g.w.map(id => (list.v.filter(e => e.u === uhash(id)).map(e => e.h))).flat(); if (JSON.stringify(wh) !== JSON.stringify(g.wh)) { g.wh = wh; save(); } }
+}
+
+// ---- welcome DM: everyone on the server gets one DM with the game link, verify and TikTok rewards ----
+// Joins are found through the member list, or (if the Server Members Intent is off) through the
+// "X joined" messages Discord posts in the system channel. Hashed user ids go in list.wd so nobody gets it twice.
+const SITE = 'https://prezesanarchiagg-sketch.github.io/24-7-bot/';
+list.wd = Array.isArray(list.wd) ? list.wd : [];
+const wdSet = new Set(list.wd);
+const uhash = id => createHash('sha256').update('u|' + id).digest('hex').slice(0, 12);
+let memberApi = true, wdNext = 0, wdPause = 0, wdQueue = [];
+async function allMembers() {
+  const out = []; let after = '0';
+  for (let i = 0; i < 50; i++) {
+    const page = await api('GET', `/guilds/${gid}/members?limit=1000&after=${after}`);
+    out.push(...page.map(m => m.user)); if (page.length < 1000) break; after = page[page.length - 1].user.id;
+  }
+  return out;
+}
+async function joinedFromSystemChannel(pages) {
+  const sc = guildInfo.system_channel_id; if (!sc) return [];
+  const out = []; let before = '';
+  for (let i = 0; i < pages; i++) {
+    const page = await api('GET', `/channels/${sc}/messages?limit=100${before ? '&before=' + before : ''}`);
+    for (const m of page) if (m.type === 7) out.push(m.author);
+    if (page.length < 100) break; before = page[page.length - 1].id;
+  }
+  return out;
+}
+function welcomeMsg(uid) {
+  const v = chan ? `<#${chan.id}>` : '#✅-verify', t = tt.chan ? `<#${tt.chan.id}>` : '#📱-tiktok-proof';
+  return { content: `Hey <@${uid}>, welcome to the **${guildInfo.name}** server! 🦍`, embeds: [{
+    title: '🦍 Welcome to Gorilla Hunt!', url: SITE, color: 0xffd54a,
+    description: `Gorilla Hunt is a free 3D multiplayer horror game. Play it right in your browser, on PC or phone:\n**▶ ${SITE}**\n\n` +
+      `**✅ Verify with Discord: 500 gold + Discord Fur + Discord Cap**\n1. Open the game and find the **DISCORD** board in the lobby.\n2. Copy your code (it looks like \`GH-AB12CD\`).\n3. Post it in ${v}, then press **CHECK** in the game.\n\n` +
+      `**📱 Follow us on TikTok: 2000 gold + Glitch Fur + Glitch Cap**\n1. Follow Gorilla Hunt: https://vm.tiktok.com/ZN8H5PTMK/\n2. Post a screenshot that shows you follow, with your game code, in ${t}.\n3. When an admin approves it, press **CHECK** on the SOCIALS board (TIKTOK tab).\n\nHave fun, and watch out for the monster 👀`,
+    image: { url: SITE + 'banners/welcome.jpg' }, footer: { text: 'Gorilla Hunt · see you in the halls' } }],
+    allowed_mentions: { users: [uid] } };
+}
+async function welcomeTick() {
+  if (Date.now() < wdPause) return;
+  if (!wdQueue.length && Date.now() >= wdNext) {
+    wdNext = Date.now() + 60e3;
+    let users = [];
+    if (memberApi) { try { users = await allMembers(); } catch (e) { memberApi = false; console.log('::warning::Can\'t read the member list (' + e.message.slice(0, 80) + '). Turn on SERVER MEMBERS INTENT on the bot page in the Discord Developer Portal so every member gets the welcome DM. Until then only people with a "joined" message in the system channel get it.'); } }
+    if (!memberApi) users = await joinedFromSystemChannel(list.wdInit ? 1 : 30);
+    const seen = new Set();
+    wdQueue = users.filter(u => u && !u.bot && u.id !== bot.id && !wdSet.has(uhash(u.id)) && !seen.has(u.id) && seen.add(u.id));
+    if (!list.wdInit) { list.wdInit = Date.now(); if (!wdQueue.length) save(); }
+    if (wdQueue.length) console.log('welcome DMs to send:', wdQueue.length);
+  }
+  // a few per tick and slowly, so Discord doesn't think the bot is spamming
+  let changed = false;
+  for (let n = 0; n < 5 && wdQueue.length; n++) {
+    const u = wdQueue.shift(), h = uhash(u.id);
+    try {
+      const dm = await api('POST', '/users/@me/channels', { recipient_id: u.id });
+      await api('POST', `/channels/${dm.id}/messages`, welcomeMsg(u.id));
+      console.log('welcomed', u.id);
+    } catch (e) {
+      if (/40003|429|rate limited/.test(e.message)) { wdQueue.unshift(u); wdPause = Date.now() + 10 * 60e3; console.log('welcome DMs paused for 10 minutes:', e.message.slice(0, 120)); break; }
+      console.log('welcome DM failed (DMs closed?)', u.id, e.message.slice(0, 120));
+    }
+    wdSet.add(h); list.wd.push(h); changed = true;
+    await sleep(2500);
+  }
+  if (changed) { list.wd = list.wd.slice(-20000); save(); }
 }
 
 while (Date.now() - start < RUN_MS) {
   try { await tick(); } catch (e) { console.log('tick:', e.message); try { ({ chan, role } = await find()); } catch {} }
   try { await gateTick(); } catch (e) { console.log('gate:', e.message); gateMsgId = null; }
   try { await giveawayTick(); } catch (e) { console.log('giveaway:', e.message); }
+  try { await welcomeTick(); } catch (e) { console.log('welcome:', e.message); }
   try { await tiktokTick(); } catch (e) { console.log('tiktok:', e.message); try { ({ chan, role } = await find()); } catch {} }
   await sleep(gate.chan ? 8e3 : 20e3);
 }
