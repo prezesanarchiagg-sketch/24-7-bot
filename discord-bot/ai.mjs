@@ -127,6 +127,14 @@ export async function answer(uid, history) {
   return out ? out.slice(0, 1900) : null;
 }
 
+// one-off request with its own instructions (used by the admin helper). Returns the text or null.
+export async function complete(system, text) {
+  const messages = [{ role: 'user', content: String(text).slice(0, 3000) }];
+  if (!client) { const t = await free(system.slice(0, 12000), messages); return t && !t.startsWith('😴') ? t : null; }
+  const res = await client.messages.create({ model: MODEL, max_tokens: 1024, system, messages });
+  return res.content.filter(b => b.type === 'text').map(b => b.text).join('').trim() || null;
+}
+
 // `node ai.mjs --check`: ask one test question and print the answer (used by the sync workflow)
 if (process.argv[2] === '--check') {
   console.log('AI provider:', aiName());

@@ -71,6 +71,7 @@ const LAYOUT = [
   ]},
   { category: '🦍 GORILLA HUNT', channels: [
     { name: '💬-general', topic: 'Talk about anything (follow the rules).' },
+    { name: '📈-levels', topic: 'Chat to earn XP and coins. Press the buttons to see your level, the top 10, or send your coins to the game as gold.', lock: true, key: 'levels' },
     { name: '🤖-ask-ai', topic: 'Ask the Gorilla Hunt AI anything about the game, in any language. You can also @mention the bot anywhere or DM it.', slow: 10 },
     { name: '🎮-find-players', topic: 'Looking for people to hunt with? Post your private server code here.' },
     { name: '🎬-clips', topic: 'Your best kills, escapes and scares.', key: 'clips' },
@@ -293,6 +294,17 @@ const gateMsg = await upsert(ch.gate, 'gate', new EmbedBuilder().setColor(MUSTAR
   .setImage(THUMB));
 if (!gateMsg.reactions.cache.get('✅')?.me) await gateMsg.react('✅').catch(() => {});
 
+// ---- the levels panel with buttons (the verify bot answers the button presses) ----
+{
+  const lv = await upsert(ch.levels, 'levels', new EmbedBuilder().setColor(0xffd54a).setTitle('📈 Levels · chat, level up, get gold')
+    .setDescription(['Every minute you chat on the server you get **XP** and **🪙 3 coins** (up to 300 coins a day).', 'Every new level gives a **coin bonus** (50 × the level).', '',
+      '**💰 Cash out:** link your game first in ' + ch.verify + ', then press **SEND COINS TO GAME**. Every coin = **1 gold** in Gorilla Hunt.', 'In the game press **CHECK** on the DISCORD board to get it.', '', '_Spamming doesn\'t help: XP only counts once a minute._'].join('\n')));
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId('lv_me').setStyle(ButtonStyle.Primary).setLabel('📊 My level'),
+    new ButtonBuilder().setCustomId('lv_top').setStyle(ButtonStyle.Secondary).setLabel('🏆 Top 10'),
+    new ButtonBuilder().setCustomId('lv_ex').setStyle(ButtonStyle.Success).setLabel('💰 Send coins to game'));
+  if (!lv.components?.length) await lv.edit({ components: [row] });
+}
 // ---- take back posts the owner asked to remove ----
 for (const id of data.retracted || []) {
   const tag = 'Gorilla Hunt · update:' + id;
@@ -419,11 +431,15 @@ if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
           regexPatterns: ['(discord\\.gg|discord(app)?\\.com/invite|dsc\\.gg)/[a-z0-9-]+', 'st[e3]+am[ck]omm?un[il1]t[yi]\\.(ru|co|net|org)', 'grabify|iplogger'],
           allowList: ['discord.gg/cDUvWbwFdx', 'discord.gg/cduvwbwfdx'] },
         actions: [block('No ads or links to other servers, and no "free nitro" stuff 🦍'), ...alert] },
+      { name: '🦍 Anti-link', triggerType: 1, exemptExtra: [roles.media?.id].filter(Boolean),
+        triggerMetadata: { regexPatterns: ['https?://\\S+', '\\bwww\\.\\S+', '\\b[a-z0-9-]+\\.(com|net|org|ru|xyz|gg|io|ly|me|co|tk|top|link|click|app|site|online|shop)/\\S*'],
+          allowList: ['*prezesanarchiagg-sketch.github.io*', '*discord.gg/cDUvWbwFdx*', '*tiktok.com*', '*youtube.com*', '*youtu.be*', '*tenor.com*', '*giphy.com*', '*cdn.discordapp.com*', '*media.discordapp.net*'] },
+        actions: [block('No links please 🦍 Only the game website, TikTok and YouTube links are allowed.'), ...alert] },
       { name: '🦍 Spam', triggerType: 3, triggerMetadata: {}, actions: [block('That looks like spam 🦍'), ...alert] },
     ];
     for (const r of RULES_AM) {
       const old = [...am.values()].find(x => x.name === r.name) || [...am.values()].find(x => x.triggerType === r.triggerType && (r.triggerType === 3 || r.triggerType === 4));
-      const body = { name: r.name, eventType: 1, triggerType: r.triggerType, triggerMetadata: r.triggerMetadata, actions: r.actions, enabled: true, exemptRoles: exempt, reason: 'Gorilla Hunt AutoMod' };
+      const body = { name: r.name, eventType: 1, triggerType: r.triggerType, triggerMetadata: r.triggerMetadata, actions: r.actions, enabled: true, exemptRoles: [...exempt, ...(r.exemptExtra || [])], reason: 'Gorilla Hunt AutoMod' };
       try {
         if (old) { const { triggerType, ...edit } = body; await old.edit(edit); console.log('automod updated:', r.name); }
         else { await guild.autoModerationRules.create(body); console.log('automod created:', r.name); }

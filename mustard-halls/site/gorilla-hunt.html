@@ -5446,6 +5446,7 @@ async function loadVerified(manual){if(vBusy)return;vBusy=true;vLast=Date.now();
       if(tt.has(mine)&&!save.tiktok)grantTikTok();
       if(Array.isArray(j.gw))for(const g of j.gw.slice(-10)){if(!g||typeof g.id!=='string'||!Array.isArray(g.wh)||!g.wh.includes(mine))continue;save.gwGot=save.gwGot||[];if(save.gwGot.includes(g.id))continue;save.gwGot.push(g.id);
         if(g.item==='plush'){save.plushes=(save.plushes||0)+1;if(!has('it_critp'))save.owned.push('it_critp');award('plush')}persist();award('gift');refreshMe();redrawAll();banner('🎉 YOU WON THE DISCORD GIVEAWAY!',g.item==='plush'?'A CRITP PLUSH IS YOURS · HOLD IT AND PRESS G TO HUG':'YOUR PRIZE IS HERE',false,6000);sfx.level();chatLine('','🎉 You won the Discord giveaway!','sys')}
+      if(j.lx&&typeof j.lx==='object'){const tot=Math.floor(num(j.lx[mine],0));if(tot>(save.lxGot||0)&&tot<1e7){const n=tot-(save.lxGot||0);save.lxGot=tot;save.gold+=n;persist();banner('💰 DISCORD LEVEL GOLD',`+${n} GOLD FROM YOUR DISCORD COINS`,false,4500);sfx.coin();chatLine('',`💰 +${n} gold from your Discord level coins`,'sys')}}
       if(vList.has(mine)){if(!save.verified)grantVerified(vList.get(mine),mine);vMsg=''}else if(manual&&socTab!=='tt')vMsg='Not verified yet. Post your code in #verify, wait about a minute, then press CHECK again.';
       if(manual&&socTab==='tt')vMsg=save.tiktok?'':'Not approved yet. An admin checks every screenshot, so it can take a while. Press CHECK later.'}
     else if(manual)vMsg='Could not check right now. Try again in a minute.'}

@@ -33,7 +33,7 @@ async function api(method, p, body) {
 const bot = await api('GET', '/users/@me');
 const gid = process.env.GUILD_ID || (await api('GET', '/users/@me/guilds'))[0]?.id;
 if (!gid) { console.log('The bot is not in a server.'); process.exit(0); }
-let tt = {}, gate = {}, roleList = [], gateMsgId = null, aiChanId = null, modLogId = null;
+let tt = {}, gate = {}, roleList = [], gateMsgId = null, aiChanId = null, modLogId = null, staffChanId = null, levelsChanId = null;
 const ai = await import('./ai.mjs').catch(e => { console.log('AI off:', e.message); return null; });
 if (ai && !ai.aiOn()) console.log('::notice::AI answers are off: add the ANTHROPIC_API_KEY secret on GitHub to turn them on.');
 const guildInfo = await api('GET', `/guilds/${gid}`);
@@ -45,6 +45,8 @@ const find = async () => {
   roleList = roles;
   aiChanId = chans.find(c => c.name === '🤖-ask-ai')?.id || null;
   modLogId = chans.find(c => c.name === '🛡-mod-log')?.id || null;
+  staffChanId = chans.find(c => c.name === '🛡-staff-chat')?.id || null;
+  levelsChanId = chans.find(c => c.name === '📈-levels')?.id || null;
   return { chan: chans.find(c => c.name === '✅-verify'), role: roles.find(r => r.name === '✅ Verified Gamer' || r.name === '✅ Verified') };
 };
 let { chan, role } = await find();
@@ -230,6 +232,7 @@ function gateway() {
     } else if (d.op === 1) { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }
     else if (d.op === 7 || d.op === 9) { try { ws.close(); } catch {} }
     else if (d.t === 'READY') console.log('gateway: online as', d.d.user && d.d.user.username, 'intents', intents);
+    else if (d.t === 'INTERACTION_CREATE') onInteraction(d.d).catch(e => console.log('interaction:', e.message));
     else if (d.t === 'MESSAGE_CREATE') onMessage(d.d).catch(e => console.log('ai:', e.message.slice(0, 200)));
   };
   ws.onclose = ev => { clearInterval(hb);
@@ -257,6 +260,7 @@ async function punish(m, flag, text, dm) {
       .then(async r => { if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 120)); });
   } catch (e) { how = 'ai-block'; console.log('::warning::Could not time out', uid, '(' + e.message + '). Give the bot the Timeout Members permission. Blocking them from the AI instead.'); }
   list.aib[h] = now + ms;
+  if (how === 'timeout') { list.pun[h] = { k: 'mute', until: now + ms, ap: 0, r: flag === 'jailbreak' ? 'trying to jailbreak the AI' : 'asking the AI for something illegal' }; dm(uid, appealText('mute', list.pun[h].r, label)).catch(() => {}); }
   save();
   const why = flag === 'jailbreak' ? 'trying to trick (jailbreak) the AI' : 'asking for something illegal or dangerous';
   const what = how === 'timeout' ? `muted for **${label}**` : `blocked from the AI for **${label}**`;
@@ -270,11 +274,197 @@ async function punish(m, flag, text, dm) {
   console.log('ai punish', uid, flag, how, label);
 }
 
+// ======================= moderation, appeals, new bots, levels =======================
+const INVITE = 'https://discord.gg/cDUvWbwFdx';
+list.pun = list.pun && typeof list.pun === 'object' ? list.pun : {};   // hashed id -> { k: 'mute'|'ban', until, ap: 0 none | 1 waiting | 2 decided, r: reason }
+list.bots = Array.isArray(list.bots) ? list.bots : null;                // hashed ids of bots that are allowed
+list.lvl = list.lvl && typeof list.lvl === 'object' ? list.lvl : {};   // hashed id -> { x: xp, c: coins, l: level, t: last xp time, n: name, d: day, dc: coins that day }
+list.lx = list.lx && typeof list.lx === 'object' ? list.lx : {};       // game code hash -> total gold sent to that game (the game pays the difference)
+let lvlDirty = false, lvlSaved = Date.now();
+const fmtMin = m => m >= 1440 ? `${Math.round(m / 1440)} day${m >= 2880 ? 's' : ''}` : m >= 60 ? `${Math.round(m / 60)} hour${m >= 120 ? 's' : ''}` : `${m} minute${m > 1 ? 's' : ''}`;
+async function dm(uid, body) { const c = await api('POST', '/users/@me/channels', { recipient_id: uid }); return api('POST', `/channels/${c.id}/messages`, typeof body === 'string' ? { content: body } : body); }
+const reasonHdr = r => ({ 'X-Audit-Log-Reason': encodeURIComponent(String(r || 'Gorilla Hunt bot').slice(0, 400)) });
+async function raw(method, p, body, hdr) {
+  const r = await fetch(API + p, { method, headers: { Authorization: 'Bot ' + token, 'Content-Type': 'application/json', ...(hdr || {}) }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok && r.status !== 204) throw new Error(r.status + ' ' + (await r.text()).slice(0, 160)); return r.status === 204 ? null : r.json().catch(() => null);
+}
+const appealText = (k, reason, label) => `${k === 'ban' ? '⛔ You were **banned** from the Gorilla Hunt Discord' : `🔇 You were **muted** in the Gorilla Hunt Discord for **${label}**`}${reason ? ` for: *${String(reason).slice(0, 200)}*` : ''}.\n\n` +
+  `**Think it was a mistake?** Reply to this message with your appeal (say what happened). The admins will read it and you'll get an answer here.\n🇵🇱 Myślisz, że to pomyłka? Odpisz tutaj, a admini sprawdzą twoje odwołanie.`;
+// mute / ban that also tells the person how to appeal
+async function doMute(uid, minutes, reason, by) {
+  minutes = Math.max(1, Math.min(40320, Math.round(minutes || 60)));
+  await raw('PATCH', `/guilds/${gid}/members/${uid}`, { communication_disabled_until: new Date(Date.now() + minutes * 60e3).toISOString() }, reasonHdr(`${by || 'bot'}: ${reason || ''}`));
+  list.pun[uhash(uid)] = { k: 'mute', until: Date.now() + minutes * 60e3, ap: 0, r: String(reason || '').slice(0, 200) }; save();
+  await dm(uid, appealText('mute', reason, fmtMin(minutes))).catch(() => {});
+  return fmtMin(minutes);
+}
+async function doBan(uid, reason, by) {
+  list.pun[uhash(uid)] = { k: 'ban', until: 0, ap: 0, r: String(reason || '').slice(0, 200) }; save();
+  await dm(uid, appealText('ban', reason)).catch(() => {});   // before the ban, while we still share the server
+  await raw('PUT', `/guilds/${gid}/bans/${uid}`, { delete_message_seconds: 0 }, reasonHdr(`${by || 'bot'}: ${reason || ''}`));
+}
+async function undo(uid, k) {
+  if (k === 'ban') await raw('DELETE', `/guilds/${gid}/bans/${uid}`, null, reasonHdr('appeal accepted'));
+  else await raw('PATCH', `/guilds/${gid}/members/${uid}`, { communication_disabled_until: null }, reasonHdr('appeal accepted'));
+  delete list.pun[uhash(uid)]; delete list.aib[uhash(uid)]; save();
+}
+
+// ---- appeals: a punished person writes to the bot in DM -> admin approvals (✅ / ❌) ----
+async function punishmentOf(uid) {
+  const h = uhash(uid), p = list.pun[h];
+  if (p && (p.k === 'ban' || p.until > Date.now())) return p;
+  // muted or banned by staff by hand: look it up
+  try { const mem = await api('GET', `/guilds/${gid}/members/${uid}`); const u = mem.communication_disabled_until && Date.parse(mem.communication_disabled_until);
+    if (u && u > Date.now()) return (list.pun[h] = { k: 'mute', until: u, ap: p?.ap || 0, r: p?.r || '' }); return null }
+  catch { try { await api('GET', `/guilds/${gid}/bans/${uid}`); return (list.pun[h] = { k: 'ban', until: 0, ap: p?.ap || 0, r: p?.r || '' }) } catch { return null } }
+}
+async function appealFromDm(m) {
+  const p = await punishmentOf(m.author.id); if (!p) return false;
+  if (p.ap === 1) { await api('POST', `/channels/${m.channel_id}/messages`, { content: '⏳ Your appeal is already with the admins. You\'ll get an answer here. / Twoje odwołanie czeka na adminów.' }); return true; }
+  if (p.ap === 2) { await api('POST', `/channels/${m.channel_id}/messages`, { content: 'Your appeal was already answered. / Twoje odwołanie zostało już rozpatrzone.' }); return true; }
+  if (!tt.admin) return false;
+  const sent = await api('POST', `/channels/${tt.admin.id}/messages`, { allowed_mentions: { parse: [] }, embeds: [{ color: 0xffb02e, title: `📨 ${p.k === 'ban' ? 'Ban' : 'Mute'} appeal: waiting`,
+    description: `**From:** <@${m.author.id}> (${m.author.username})\n**Punishment:** ${p.k === 'ban' ? 'banned' : `muted until <t:${Math.floor(p.until / 1000)}:f>`}${p.r ? `\n**Reason:** ${p.r}` : ''}\n**Their appeal:**\n>>> ${(m.content || '(no text)').slice(0, 1500)}`,
+    footer: { text: `appeal|${p.k}|${m.author.id}` }, timestamp: new Date().toISOString() }] });
+  for (const e of ['✅', '❌']) await api('PUT', `/channels/${tt.admin.id}/messages/${sent.id}/reactions/${encodeURIComponent(e)}/@me`).catch(() => {});
+  p.ap = 1; save();
+  await api('POST', `/channels/${m.channel_id}/messages`, { content: '📨 Your appeal was sent to the admins. You\'ll get an answer here. / Wysłano odwołanie do adminów.' });
+  console.log('appeal from', m.author.id); return true;
+}
+// decisions in admin approvals: appeals and new bots
+async function approvalsTick() {
+  if (!tt.admin) return;
+  const msgs = await api('GET', `/channels/${tt.admin.id}/messages?limit=50`);
+  for (const m of msgs) {
+    const e = m.embeds?.[0], f = e?.footer?.text || '';
+    if (m.author.id !== bot.id || !(f.startsWith('appeal|') || f.startsWith('newbot|')) || !/waiting/.test(e.title || '')) continue;
+    let verdict = null, by = null;
+    for (const [emoji, v] of [['✅', 'yes'], ['❌', 'no']]) {
+      const r = (m.reactions || []).find(x => x.emoji?.name === emoji); if (!r || r.count < 2) continue;
+      for (const u of await api('GET', `/channels/${tt.admin.id}/messages/${m.id}/reactions/${encodeURIComponent(emoji)}?limit=20`)) if (u.id !== bot.id && await isAdmin(u.id)) { verdict = v; by = u; break; }
+      if (verdict) break;
+    }
+    if (!verdict) continue;
+    const who = by.global_name || by.username;
+    if (f.startsWith('appeal|')) {
+      const [, k, uid] = f.split('|'), p = list.pun[uhash(uid)];
+      if (verdict === 'yes') {
+        try { await undo(uid, k); } catch (err) { console.log('undo:', err.message); }
+        await dm(uid, k === 'ban' ? `✅ **Your appeal was accepted!** You're unbanned. Join again here: ${INVITE}\nPlease follow the rules. 🦍\n🇵🇱 Odwołanie przyjęte, ban zdjęty. Dołącz ponownie: ${INVITE}` : '✅ **Your appeal was accepted!** You\'re unmuted. Please follow the rules. 🦍\n🇵🇱 Odwołanie przyjęte, wyciszenie zdjęte.').catch(err => console.log('appeal dm:', err.message));
+      } else { if (p) { p.ap = 2; save(); } await dm(uid, '❌ **Your appeal was denied.** The punishment stays. / Odwołanie odrzucone.').catch(() => {}); }
+    } else {
+      const [, bid] = f.split('|');
+      if (verdict === 'yes') { list.bots = [...new Set([...(list.bots || []), uhash(bid)])]; save(); await raw('PATCH', `/guilds/${gid}/members/${bid}`, { communication_disabled_until: null }).catch(() => {}); }
+      else await raw('DELETE', `/guilds/${gid}/members/${bid}`, null, reasonHdr('bot not approved by an admin')).catch(err => console.log('kick bot:', err.message));
+    }
+    await api('PATCH', `/channels/${tt.admin.id}/messages/${m.id}`, { embeds: [{ ...e, title: e.title.replace('waiting', verdict === 'yes' ? `✅ accepted by ${who}` : `❌ ${f.startsWith('newbot|') ? 'kicked' : 'denied'} by ${who}`), color: verdict === 'yes' ? 0x2ecc71 : 0x555555 }] });
+    console.log('approval', f.split('|')[0], verdict);
+  }
+}
+// new bots: anyone adding a bot needs an admin's ✅, until then it's timed out
+async function checkNewBots(users) {
+  const bots = users.filter(u => u && u.bot && u.id !== bot.id);
+  if (!list.bots) { list.bots = bots.map(u => uhash(u.id)); save(); return; }   // first run: the bots already here are fine
+  for (const u of bots) {
+    const h = uhash(u.id); if (list.bots.includes(h) || (list.botWait || []).includes(h)) continue;
+    list.botWait = [...(list.botWait || []), h].slice(-50); save();
+    let held = true; await raw('PATCH', `/guilds/${gid}/members/${u.id}`, { communication_disabled_until: new Date(Date.now() + 7 * 86400e3).toISOString() }, reasonHdr('new bot waiting for approval')).catch(() => { held = false; });
+    if (!tt.admin) continue;
+    const sent = await api('POST', `/channels/${tt.admin.id}/messages`, { allowed_mentions: { parse: [] }, embeds: [{ color: 0x5865f2, title: '🤖 New bot: waiting',
+      description: `**${u.username}** (<@${u.id}>) was added to the server.\n${held ? 'It is **timed out** until an admin decides.' : 'I could not time it out.'}\nReact ✅ to keep it or ❌ to kick it.`, footer: { text: `newbot|${u.id}` }, timestamp: new Date().toISOString() }] });
+    for (const e of ['✅', '❌']) await api('PUT', `/channels/${tt.admin.id}/messages/${sent.id}/reactions/${encodeURIComponent(e)}/@me`).catch(() => {});
+    console.log('new bot', u.id);
+  }
+}
+
+// ---- AI helper for staff: "@bot mute @kid 1 hour for spam" in #🛡-staff-chat ----
+const ADMIN_AI = `You turn a Discord staff member's request into actions for the Gorilla Hunt server bot. The request can be in any language.
+Reply with ONLY one JSON object, no other text:
+{"actions":[...],"reply":"short answer in the same language as the request"}
+Action types (use the ids exactly as given in the lists below):
+{"type":"mute","user":"ID","minutes":60,"reason":"..."}  (1 to 40320 minutes)
+{"type":"unmute","user":"ID"}
+{"type":"ban","user":"ID","reason":"..."}
+{"type":"unban","user":"ID"}
+{"type":"kick","user":"ID","reason":"..."}
+{"type":"warn","user":"ID","reason":"..."}  (sends them a warning DM)
+{"type":"purge","channel":"ID","count":20}  (delete the last 1-100 messages)
+{"type":"slowmode","channel":"ID","seconds":10}  (0 turns it off)
+{"type":"lock","channel":"ID"} / {"type":"unlock","channel":"ID"}
+{"type":"say","channel":"ID","text":"..."}  (the bot posts a message)
+Only use users and channels from the lists. If something is unclear or not allowed, use no actions and explain in "reply". Never invent ids.`;
+async function adminAi(m) {
+  const users = (m.mentions || []).filter(u => u.id !== bot.id).map(u => `${u.id} = ${u.global_name || u.username}`);
+  const chans = [...new Set([...(m.content.match(/<#(\d+)>/g) || []).map(x => x.slice(2, -1)), m.channel_id])];
+  const text = m.content.replace(mentionRe(), '').trim();
+  const out = await ai.complete(ADMIN_AI, `Users mentioned: ${users.join(', ') || 'none'}\nChannels: ${chans.map(c => c === m.channel_id ? c + ' (this channel)' : c).join(', ')}\nRequest: ${text}`);
+  let plan = null; try { plan = JSON.parse((out || '').slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch {}
+  const reply = t => api('POST', `/channels/${m.channel_id}/messages`, { content: t.slice(0, 1900), message_reference: { message_id: m.id, fail_if_not_exists: false }, allowed_mentions: { parse: [] } });
+  if (!plan || !Array.isArray(plan.actions)) return reply(out ? '🤔 I didn\'t understand that. Try: `@bot mute @someone 1 hour for spam`' : '😴 The AI is busy, try again in a minute.');
+  const okU = new Set((m.mentions || []).map(u => u.id)), okC = new Set(chans), done = [];
+  for (const a of plan.actions.slice(0, 10)) {
+    try {
+      if (a.user) { if (!okU.has(String(a.user)) || a.user === bot.id) { done.push(`⚠️ skipped ${a.type}: unknown user`); continue; } if (a.type !== 'unmute' && a.type !== 'unban' && await isAdmin(a.user)) { done.push(`⚠️ <@${a.user}> is staff, skipped ${a.type}`); continue; } }
+      if (a.channel && !okC.has(String(a.channel))) { done.push(`⚠️ skipped ${a.type}: unknown channel`); continue; }
+      const by = m.author.username, r = a.reason || '';
+      if (a.type === 'mute') done.push(`🔇 muted <@${a.user}> for ${await doMute(a.user, +a.minutes || 60, r, by)}`);
+      else if (a.type === 'unmute') { await undo(a.user, 'mute'); done.push(`🔊 unmuted <@${a.user}>`); }
+      else if (a.type === 'ban') { await doBan(a.user, r, by); done.push(`⛔ banned <@${a.user}>`); }
+      else if (a.type === 'unban') { await undo(a.user, 'ban'); await dm(a.user, `✅ You were unbanned. Join again: ${INVITE}`).catch(() => {}); done.push(`✅ unbanned <@${a.user}>`); }
+      else if (a.type === 'kick') { await dm(a.user, `👢 You were kicked from the Gorilla Hunt Discord${r ? ` for: *${r}*` : ''}. You can join again: ${INVITE}`).catch(() => {}); await raw('DELETE', `/guilds/${gid}/members/${a.user}`, null, reasonHdr(`${by}: ${r}`)); done.push(`👢 kicked <@${a.user}>`); }
+      else if (a.type === 'warn') { await dm(a.user, `⚠️ **Warning from the Gorilla Hunt staff**${r ? `: ${r}` : ''}. Please follow the rules, or you'll be muted.`); done.push(`⚠️ warned <@${a.user}>`); }
+      else if (a.type === 'purge') { const n = Math.max(1, Math.min(100, +a.count || 10)); const ms = (await api('GET', `/channels/${a.channel}/messages?limit=${Math.min(100, n + (a.channel === m.channel_id ? 1 : 0))}`)).filter(x => x.id !== m.id && Date.now() - Date.parse(x.timestamp) < 13 * 86400e3).slice(0, n).map(x => x.id);
+        if (ms.length > 1) await raw('POST', `/channels/${a.channel}/messages/bulk-delete`, { messages: ms }); else if (ms.length) await raw('DELETE', `/channels/${a.channel}/messages/${ms[0]}`); done.push(`🧹 deleted ${ms.length} messages in <#${a.channel}>`); }
+      else if (a.type === 'slowmode') { const s = Math.max(0, Math.min(21600, +a.seconds || 0)); await raw('PATCH', `/channels/${a.channel}`, { rate_limit_per_user: s }); done.push(`🐢 slowmode ${s}s in <#${a.channel}>`); }
+      else if (a.type === 'lock' || a.type === 'unlock') { const c = await api('GET', `/channels/${a.channel}`); const o = (c.permission_overwrites || []).find(x => x.id === gid) || { allow: '0', deny: '0' };
+        let deny = BigInt(o.deny); deny = a.type === 'lock' ? deny | 2048n : deny & ~2048n; await raw('PUT', `/channels/${a.channel}/permissions/${gid}`, { type: 0, allow: o.allow, deny: String(deny) }); done.push(`${a.type === 'lock' ? '🔒 locked' : '🔓 unlocked'} <#${a.channel}>`); }
+      else if (a.type === 'say') { await api('POST', `/channels/${a.channel}/messages`, { content: String(a.text || '').slice(0, 1900), allowed_mentions: { parse: [] } }); done.push(`💬 posted in <#${a.channel}>`); }
+    } catch (err) { done.push(`❌ ${a.type} failed: ${err.message.slice(0, 80)}${/403/.test(err.message) ? ' (the bot needs that permission)' : ''}`); }
+  }
+  await reply([plan.reply || '', ...done].filter(Boolean).join('\n') || 'Nothing to do.');
+  if (modLogId && done.length) await api('POST', `/channels/${modLogId}/messages`, { allowed_mentions: { parse: [] }, content: `🤖 **AI admin** for <@${m.author.id}>: “${text.slice(0, 200)}”\n${done.join('\n')}` }).catch(() => {});
+}
+
+// ---- levels: chatting earns XP and coins; coins can be sent to the game as gold ----
+const levelOf = x => Math.floor(Math.sqrt(x / 100));
+async function levelMsg(m) {
+  if (!m.guild_id || m.guild_id !== gid || m.author.bot || (m.type !== 0 && m.type !== 19)) return;
+  const h = uhash(m.author.id), now = Date.now(), day = new Date().toISOString().slice(0, 10);
+  const e = list.lvl[h] || (list.lvl[h] = { x: 0, c: 0, l: 0, t: 0 });
+  e.n = (m.member?.nick || m.author.global_name || m.author.username || '').slice(0, 24);
+  if (now - e.t < 60e3) return;                 // XP once a minute, so spamming doesn't help
+  if (e.d !== day) { e.d = day; e.dc = 0; }
+  e.t = now; e.x += 15 + Math.floor(Math.random() * 11);
+  if (e.dc < 300) { e.c += 3; e.dc += 3; }       // up to 300 coins a day from chatting
+  const L = levelOf(e.x); lvlDirty = true;
+  if (L > e.l) { e.l = L; const bonus = 50 * L; e.c += bonus;
+    if (levelsChanId) await api('POST', `/channels/${levelsChanId}/messages`, { content: `🎉 <@${m.author.id}> reached **level ${L}**! **+${bonus} coins** 🪙 (cash them out as gold in the game with the buttons in this channel)`, allowed_mentions: { users: [m.author.id] } }).catch(() => {}); }
+}
+function lvlSaveTick() { if (lvlDirty && Date.now() - lvlSaved > 120e3) { lvlDirty = false; lvlSaved = Date.now(); save(); } }
+async function onInteraction(d) {
+  const id = d.data?.custom_id; if (!id || !id.startsWith('lv_')) return;
+  const uid = d.member?.user?.id || d.user?.id, h = uhash(uid), e = list.lvl[h] || { x: 0, c: 0, l: 0 };
+  let text;
+  if (id === 'lv_me') { const L = levelOf(e.x), next = (L + 1) ** 2 * 100; text = `📊 **Level ${L}** · ${e.x} XP (next level at ${next} XP)\n🪙 **${e.c} coins** ready to cash out\n\nChat to earn XP (once a minute). Every level gives a coin bonus.`; }
+  else if (id === 'lv_top') { const top = Object.values(list.lvl).sort((a, b) => b.x - a.x).slice(0, 10); text = '🏆 **Top 10**\n' + (top.map((t, i) => `${i + 1}. ${t.n || '?'} · level ${levelOf(t.x)} · ${t.x} XP`).join('\n') || 'Nobody yet!'); }
+  else if (id === 'lv_ex') {
+    const mine = list.v.filter(v => v.u === h).sort((a, b) => b.t - a.t)[0];
+    if (!mine) text = `🔗 First link your game: post your code from the DISCORD board in the lobby in <#${chan.id}>. Then press this button again.`;
+    else if (!e.c) text = '🪙 You have no coins yet. Chat on the server to earn some!';
+    else { const n = e.c; list.lx[mine.h] = (list.lx[mine.h] || 0) + n; e.c = 0; list.lvl[h] = e; save(); text = `💰 **${n} gold** is on its way to your game! Open Gorilla Hunt and press **CHECK** on the DISCORD board (it can take a minute).`; console.log('extract', n); }
+  }
+  if (text) await api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 4, data: { content: text, flags: 64 } }).catch(err => console.log('interaction:', err.message));
+}
+
 // ---- AI answers (see ai.mjs) ----
 const mentionRe = () => new RegExp(`<@!?${bot.id}>`, 'g');
 let warnedContent = false;
 async function onMessage(m) {
-  if (!ai || !ai.aiOn() || !m.author || m.author.bot || m.author.id === bot.id) return;
+  if (!m.author || m.author.bot || m.author.id === bot.id) return;
+  levelMsg(m).catch(e => console.log('levels:', e.message));
+  if (!m.guild_id && await appealFromDm(m).catch(e => { console.log('appeal:', e.message); return false; })) return;
+  if (m.guild_id && staffChanId && m.channel_id === staffChanId && ai && (m.mentions || []).some(u => u.id === bot.id)) { if (await isAdmin(m.author.id)) return adminAi(m); }
+  if (!ai || !ai.aiOn()) return;
   if (m.type !== 0 && m.type !== 19) return;
   const dm = !m.guild_id;
   if (!dm && m.guild_id !== gid) return;
@@ -394,7 +584,7 @@ async function welcomeTick() {
     wdNext = Date.now() + 60e3;
     let users = [];
     if (!memberApi && Date.now() >= memberRetry) memberApi = true;
-    if (memberApi) { try { users = await allMembers(); } catch (e) { memberApi = false; memberRetry = Date.now() + 10 * 60e3; console.log('::warning::Can\'t read the member list (' + e.message.slice(0, 80) + '). Turn on SERVER MEMBERS INTENT on the bot page in the Discord Developer Portal so every member gets the welcome DM. Until then only people with a "joined" message in the system channel get it.'); } }
+    if (memberApi) { try { users = await allMembers(); checkNewBots(users).catch(e => console.log('new bots:', e.message)); } catch (e) { memberApi = false; memberRetry = Date.now() + 10 * 60e3; console.log('::warning::Can\'t read the member list (' + e.message.slice(0, 80) + '). Turn on SERVER MEMBERS INTENT on the bot page in the Discord Developer Portal so every member gets the welcome DM. Until then only people with a "joined" message in the system channel get it.'); } }
     if (!memberApi) users = await joinedFromSystemChannel(list.wdInit ? 1 : 30);
     const seen = new Set();
     wdQueue = users.filter(u => u && !u.bot && u.id !== bot.id && !wdSet.has(uhash(u.id)) && !seen.has(u.id) && seen.add(u.id));
@@ -496,10 +686,13 @@ while (Date.now() - start < RUN_MS) {
   try { await gateTick(); } catch (e) { console.log('gate:', e.message); gateMsgId = null; }
   try { await giveawayTick(); } catch (e) { console.log('giveaway:', e.message); }
   try { await welcomeTick(); } catch (e) { console.log('welcome:', e.message); }
+  try { await approvalsTick(); } catch (e) { console.log('approvals:', e.message); }
+  lvlSaveTick();
   try { await announceTick(); } catch (e) { console.log('announce:', e.message); anNext = Date.now() + 60e3; }
   try { await tiktokTick(); } catch (e) { console.log('tiktok:', e.message); try { ({ chan, role } = await find()); } catch {} }
   await sleep(gate.chan ? 8e3 : 20e3);
 }
+if (lvlDirty) save();
 gwStop = true; clearInterval(hb); try { ws && ws.close(); } catch {}
 // hand over to the next run so verification keeps working
 const gh = process.env.GITHUB_TOKEN, repo = process.env.GITHUB_REPOSITORY, ref = process.env.REF;

@@ -21,3 +21,9 @@ What it does:
 5. On GitHub, open **Actions → Discord sync → Run workflow**. Or just push any change to `docs/updates.json`.
 
 To post a new update, add an entry to `docs/updates.json` and push it.
+
+## Moderation and levels (verify.mjs, always running)
+- **AI admin:** in #🛡-staff-chat, staff @mention the bot with a request in any language, like `@bot mute @someone 1 hour for spam`. It can mute, unmute, ban, unban, kick, warn, clear messages, set slowmode, lock or unlock a channel and post a message. Staff can't be punished this way. Everything goes to #🛡-mod-log. Banning needs the **Ban Members** permission on the bot's role.
+- **Appeals:** muted or banned people get a DM. Their reply goes to #🛡-admin-approvals; ✅ unmutes or unbans them (and sends the invite link), ❌ denies it.
+- **New bots** are timed out and posted in #🛡-admin-approvals: ✅ keeps them, ❌ kicks them.
+- **#📈-levels:** XP and coins for chatting, with buttons to see your level, the top 10, and send coins to the game as gold.
