@@ -110,6 +110,9 @@ if (process.argv[2] === '--probe') {
     ['https://models.inference.ai.azure.com/chat/completions', 'gpt-4o-mini', {}],
     ['https://models.github.ai/orgs/' + (process.env.GITHUB_REPOSITORY_OWNER || 'x') + '/inference/chat/completions', 'openai/gpt-4.1-mini', { Accept: 'application/vnd.github+json' }],
   ];
+  for (const u of ['https://models.github.ai/catalog/models', 'https://api.github.com/zen', 'https://models.github.ai/']) {
+    try { const r = await fetch(u, { headers: { Authorization: 'Bearer ' + GH_TOKEN, Accept: 'application/vnd.github+json' } }); console.log('PROBE GET', u, r.status, r.headers.get('content-type'), (await r.text()).replace(/\s+/g, ' ').slice(0, 300)); } catch (e) { console.log('PROBE GET', u, e.message); }
+  }
   for (const [u, m, h] of tries) {
     try {
       const r = await fetch(u, { method: 'POST', headers: { Authorization: 'Bearer ' + GH_TOKEN, 'Content-Type': 'application/json', ...h }, body: JSON.stringify({ model: m, messages: [{ role: 'user', content: 'Say hi in Polish' }], max_tokens: 30 }) });
