@@ -27,3 +27,8 @@ To post a new update, add an entry to `docs/updates.json` and push it.
 - **Appeals:** muted or banned people get a DM. Their reply goes to #🛡-admin-approvals; ✅ unmutes or unbans them (and sends the invite link), ❌ denies it.
 - **New bots** are timed out and posted in #🛡-admin-approvals: ✅ keeps them, ❌ kicks them.
 - **#📈-levels:** XP and coins for chatting, with buttons to see your level, the top 10, and send coins to the game as gold.
+
+## Game accounts (Firebase)
+- The game's login screen (email + password, Google, or guest) turns on when `FIREBASE_CONFIG` in `mustard-halls/game.html` is filled in.
+- With the GitHub secret `FIREBASE_SERVICE_ACCOUNT`, the bot posts the account list, new sign-ups and logins in **#🔒-accounts**, which only the server owner can open. (Anyone with the Administrator permission can still see every channel; that's how Discord works.)
+- Passwords and email codes are never stored or shown anywhere: Firebase handles them.

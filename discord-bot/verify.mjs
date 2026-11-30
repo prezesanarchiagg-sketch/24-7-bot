@@ -456,6 +456,50 @@ async function onInteraction(d) {
   if (text) await api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 4, data: { content: text, flags: 64 } }).catch(err => console.log('interaction:', err.message));
 }
 
+// ---- game accounts (Firebase) -> owner-only #🔒-accounts: new sign-ups and logins ----
+// Needs the GitHub secret FIREBASE_SERVICE_ACCOUNT. Emails only go to that private channel, never to the public data file
+// (which only keeps a hash of the account id and the last login time).
+const SA = (() => { try { return process.env.FIREBASE_SERVICE_ACCOUNT ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT) : null; } catch { console.log('::warning::FIREBASE_SERVICE_ACCOUNT is not valid JSON.'); return null; } })();
+list.acc = list.acc && typeof list.acc === 'object' ? list.acc : null;   // hashed uid -> last login (ms)
+let gTok = null, gTokT = 0, accNext = 0, accChanId = null;
+const b64u = b => Buffer.from(b).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+async function googleToken() {
+  if (gTok && Date.now() < gTokT) return gTok;
+  const now = Math.floor(Date.now() / 1000), head = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const body = b64u(JSON.stringify({ iss: SA.client_email, scope: 'https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/cloud-platform', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
+  const { createSign } = await import('node:crypto'); const sig = createSign('RSA-SHA256').update(head + '.' + body).sign(SA.private_key);
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + head + '.' + body + '.' + b64u(sig) });
+  const j = await r.json(); if (!j.access_token) throw new Error('google token: ' + JSON.stringify(j).slice(0, 160));
+  gTok = j.access_token; gTokT = Date.now() + 50 * 60e3; return gTok;
+}
+async function accountsTick() {
+  if (!SA || Date.now() < accNext) return; accNext = Date.now() + 3 * 60e3;
+  if (!accChanId) { const chans = await api('GET', `/guilds/${gid}/channels`); accChanId = chans.find(c => c.name === '🔒-accounts')?.id; if (!accChanId) return; }
+  const tok = await googleToken(), users = []; let next = '';
+  for (let i = 0; i < 40; i++) {
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${SA.project_id}/accounts:batchGet?maxResults=1000${next ? '&nextPageToken=' + next : ''}`, { headers: { Authorization: 'Bearer ' + tok } });
+    const j = await r.json(); if (!r.ok) throw new Error('accounts: ' + JSON.stringify(j).slice(0, 160));
+    users.push(...(j.users || [])); next = j.nextPageToken; if (!next) break;
+  }
+  const how = u => (u.providerUserInfo || []).some(p => p.providerId === 'google.com') ? 'Google' : 'email';
+  const line = u => `**${u.email || '(no email)'}** · ${u.displayName || '?'} · ${how(u)}${u.emailVerified ? '' : ' · ⚠️ not verified'}`;
+  const post = content => api('POST', `/channels/${accChanId}/messages`, { content: content.slice(0, 1990), allowed_mentions: { parse: [] } });
+  if (!list.acc) {   // first run: one list of everyone so far
+    list.acc = {}; for (const u of users) list.acc[uhash(u.localId)] = +u.lastLoginAt || 0; save();
+    const rows = users.sort((a, b) => (+b.createdAt) - (+a.createdAt)).map(u => `• ${line(u)} · joined <t:${Math.floor(+u.createdAt / 1000)}:d> · last login <t:${Math.floor((+u.lastLoginAt || +u.createdAt) / 1000)}:R>`);
+    await post(`📋 **Game accounts so far: ${users.length}**`); for (let i = 0; i < rows.length; i += 15) await post(rows.slice(i, i + 15).join('\n'));
+    return;
+  }
+  let changed = false;
+  for (const u of users) {
+    const h = uhash(u.localId), last = +u.lastLoginAt || 0, seen = list.acc[h];
+    if (seen === undefined) await post(`🆕 **New account:** ${line(u)} · <t:${Math.floor(+u.createdAt / 1000)}:f>`);
+    else if (last > seen) await post(`🔑 **Logged in:** ${line(u)} · <t:${Math.floor(last / 1000)}:f>`);
+    if (seen !== last) { list.acc[h] = last; changed = true; }
+  }
+  if (changed) save();
+}
+
 // ---- AI answers (see ai.mjs) ----
 const mentionRe = () => new RegExp(`<@!?${bot.id}>`, 'g');
 let warnedContent = false;
@@ -705,6 +749,7 @@ while (Date.now() - start < RUN_MS) {
   try { await gateTick(); } catch (e) { console.log('gate:', e.message); gateMsgId = null; }
   try { await giveawayTick(); } catch (e) { console.log('giveaway:', e.message); }
   try { await welcomeTick(); } catch (e) { console.log('welcome:', e.message); }
+  try { await accountsTick(); } catch (e) { console.log('accounts:', e.message); accNext = Date.now() + 10 * 60e3; }
   try { await approvalsTick(); } catch (e) { console.log('approvals:', e.message); }
   lvlSaveTick();
   try { await announceTick(); } catch (e) { console.log('announce:', e.message); anNext = Date.now() + 60e3; }

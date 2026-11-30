@@ -85,6 +85,7 @@ const LAYOUT = [
   { category: '🛡 STAFF', channels: [
     { name: '🛡-staff-chat', topic: 'Owner, Admins and Moderators only.', staffOnly: true },
     { name: '🛡-admin-approvals', topic: 'TikTok screenshots to approve. React ✅ to approve or ❌ to deny.', key: 'approvals', staffOnly: true },
+    { name: '🔒-accounts', topic: 'Owner only: game accounts (email, sign-up, last login). Never share this.', key: 'accounts', ownerOnly: true },
     { name: '🛡-mod-log', topic: 'AutoMod posts here every message it blocks.', key: 'modlog', staffOnly: true },
   ]},
   { category: '🔊 VOICE', channels: [
@@ -170,16 +171,17 @@ for (const group of LAYOUT) {
     if (chan && chan.name !== (c.voice ? want : lowered)) { await chan.setName(want).catch(e => console.log('rename', want, e.message)); console.log('renamed to', want); }
     // one entry per role/member: merge allow and deny lists
     const ow = new Map();
-    const put = (id, allow = [], deny = []) => { const o = ow.get(id) || { id, allow: [], deny: [] }; o.allow.push(...allow); o.deny.push(...deny); ow.set(id, o); };
+    const put = (id, allow = [], deny = []) => { const o = ow.get(id) || { id, allow: [], deny: [] }; o.allow.push(...allow); o.deny.push(...deny); if (id === guild.ownerId) o.type = 1; ow.set(id, o); };
     put(me.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions, ...(c.key === 'news' ? [PermissionFlagsBits.MentionEveryone] : [])]);
     if (c.lock) put(everyone.id, [], [PermissionFlagsBits.SendMessages, PermissionFlagsBits.CreatePublicThreads]);
     if (c.forum) put(roles.player.id, [PermissionFlagsBits.SendMessages, PermissionFlagsBits.SendMessagesInThreads, PermissionFlagsBits.ReadMessageHistory]);
     if (c.mediaPost) { put(everyone.id, [], [PermissionFlagsBits.SendMessages]); put(roles.media.id, [PermissionFlagsBits.SendMessages]); }
     if (c.staffOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); for (const k of STAFF) put(roles[k].id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions]); }
+    if (c.ownerOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); put(guild.ownerId, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory]); }
     if (c.mediaOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); put(roles.media.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages]); }
     // the gate: until you press ✅ in #start-here you only see that one channel
     if (c.gate) put(everyone.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions], [PermissionFlagsBits.SendMessages]);
-    else if (!c.staffOnly && !c.mediaOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); put(roles.player.id, [PermissionFlagsBits.ViewChannel]); }
+    else if (!c.staffOnly && !c.mediaOnly && !c.ownerOnly) { put(everyone.id, [], [PermissionFlagsBits.ViewChannel]); put(roles.player.id, [PermissionFlagsBits.ViewChannel]); }
     if (!c.voice) put(everyone.id, [], [PermissionFlagsBits.MentionEveryone]);
     const overwrites = [...ow.values()];
     if (!chan) {

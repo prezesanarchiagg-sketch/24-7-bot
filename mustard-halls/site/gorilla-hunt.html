@@ -56,6 +56,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hpBar{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(60vw,300px);height:18px;background:rgba(23,21,12,.8);border:2px solid #fff;border-radius:10px;overflow:hidden;z-index:20;pointer-events:none}#hpBar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#ff5a5a,#c21818);transition:width .2s}#hpBar span{position:relative;display:block;text-align:center;font:12px/18px var(--fd);color:#fff;text-shadow:0 1px 0 #000}#hpBar.low{animation:hpb .5s infinite alternate}@keyframes hpb{to{border-color:#ff3b2a}}
 #ltBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,560px);max-height:82vh;overflow:auto;background:#17150c;color:#fff;border:3px solid #ffd34d;border-radius:16px;padding:14px;z-index:60;font-family:var(--fd)}#ltBox h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;color:#ffd34d}#ltBox .src{margin:10px 0 4px;font-size:15px;color:#7fe7ff}#ltBox .row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 6px;border-radius:6px}#ltBox .row:nth-child(odd){background:rgba(255,255,255,.05)}#ltBox .row b{color:#ffd34d;font-weight:normal}#ltBox .row.r1 span{color:#7fe7ff}#ltBox .row.r2 span{color:#c38bff}#ltBox .row.r3 span{color:#ff7ad9}#ltBox button{font:inherit;background:#ffd34d;color:#17150c;border:0;border-radius:8px;padding:4px 10px;cursor:pointer}#ltBox .sm{font-size:11px;opacity:.7}
 .gbox,#ltBox,#chInv{pointer-events:auto}
+#acBox{position:fixed;inset:0;z-index:91;background:radial-gradient(circle at 50% 30%,rgba(40,34,12,.95),rgba(8,7,3,.98));display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:var(--fd)}
+#acBox[hidden]{display:none}#acBox input{margin-bottom:8px;font-size:20px}.acrow{display:flex;gap:8px}.acrow .go{flex:1;width:auto}.acor{color:#bfb27a;margin:10px 0;font-family:var(--fm);font-size:14px}
+.obc .google{background:#fff;color:#222;font-weight:700}.aclink{background:none;border:0;color:#7fb8ff;text-decoration:underline;font:inherit;font-size:15px;cursor:pointer;margin:6px 0 12px}.acmsg{color:#ffb0a0!important}.acsmall{font-size:13px!important;color:#bfb27a!important}
 #obBox{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 30%,rgba(40,34,12,.95),rgba(8,7,3,.98));display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:var(--fd)}
 #obBox[hidden],#tutBox[hidden]{display:none}
 .obc{width:min(640px,100%);max-height:100%;overflow:auto;background:#17150c;border:3px solid #ffd54a;border-radius:18px;padding:20px;color:#fff;text-align:center;box-sizing:border-box}
@@ -189,7 +192,7 @@ body.bview .tbtn,body.bview #armPad,body.bview #stickBase{opacity:.3}
 </style>
 
 <div id="game"></div>
-<div id="obBox" hidden><div class="obc" id="obc"></div></div><div id="tutBox" hidden></div>
+<div id="acBox" hidden><div class="obc" id="acc"></div></div><div id="obBox" hidden><div class="obc" id="obc"></div></div><div id="tutBox" hidden></div>
 <div id="hud">
   <div class="tl chip"><div class="nm" id="hName">You</div><div class="lv"><span id="hOnline" class="online" hidden></span>LV <b id="hLvl">1</b> · <span id="hXpTxt">0 / 100 XP</span></div><div class="xpbar"><i id="hXp"></i></div></div>
   <div class="placard" id="placard"><b id="hTop">LOBBY</b><small id="hSub">GORILLA HUNT</small></div>
@@ -2917,7 +2920,7 @@ for(const id of['p_wood','b_sack','hat_none','it_none','m_feral','em_wave'])if(!
 if(!save.name)save.name='Gorilla'+((Math.random()*900+100)|0);
 while(save.botNames.length<8)save.botNames.push(DEFAULT_BOTS[save.botNames.length]);
 save.settings=Object.assign({look:5,arm:5,bob:true,sway:true,steady:false,invert:false,music:6,sfx:8,nugget:false,assist:isTouch,deepVoice:true,camOn:false,camFov:6,camDist:4,camH:5},save.settings||{});
-let wiping=false;const persist=()=>{if(!wiping)store.set('gorillahalls_v3',save)};persist();
+let wiping=false;const persist=()=>{if(!wiping){store.set('gorillahalls_v3',save);if(window.__acDirty)window.__acDirty()}};persist();
 let LMAP=null;
 function setLang(code,quiet){if(!LANGS.some(l=>l[0]===code))code='en';save.lang=code;persist();LMAP=null;
   if(code!=='en'&&LANG_T[code]){LMAP=new Map();LANG_T[code].split('\n').forEach((x,i)=>{if(x&&LANG_K[i])LMAP.set(LANG_K[i],x)})}
@@ -4130,6 +4133,7 @@ function drawSettings(b,g){HEAD(b,'SETTINGS','camera · controls · fun','#7dff8
     BTN(b,30,702,300,54,'PLACE HERE',()=>{placeCam()},{size:20});BTN(b,345,702,300,54,['FIRST PERSON','PLACED CAM','FOLLOW CAM'][camMode],()=>{cycleCam()},{on:camMode>0,size:20});BTN(b,660,702,334,54,clean?'HUD HIDDEN':'HUD SHOWN',()=>{setClean(!clean)},{on:clean,size:20})}
   else T(b,410,606,0,'Turn it on to record videos.',17,'#bfb27a');
   tog(30,772,'GORILLA VOICE','deepVoice');T(b,420,798,0,'makes your voice chat deeper',16,'#bfb27a');
+  if(acOn())BTN(b,b.cw-250,772,220,50,acUser?'👤 ACCOUNT':'🔐 LOG IN',()=>acOpen(acUser&&acVerified(acUser)?'me':acUser?'verify':'start'),{size:20,color:'#7fb8ff',on:!!acUser});
   T(b,30,b.ch-22,0,'Saved automatically.',16,'#bfb27a');T(b,b.cw-20,b.ch-18,0,'v1.5',14,'#3a3420','right');b.buttons.push({x:b.cw-110,y:b.ch-46,w:100,h:46,fn:zTap})}
 
 function npcSay(text){if(!npcBubble)return;const c=document.createElement('canvas');c.width=512;c.height=176;const g=c.getContext('2d');
@@ -6381,7 +6385,7 @@ const cv=renderer.domElement;
 function lockPointer(){try{const p=cv.requestPointerLock&&cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function activate(){initAudio();active=true;$('touch').hidden=!isTouch;if(!save.micAsked&&net.room&&net.room.addStream)setTimeout(askMic,600)}
 addEventListener('keydown',e=>{
-  if(!$('obBox').hidden)return;
+  if(!$('obBox').hidden||!$('acBox').hidden)return;
   if(arc){if(['Space','ArrowUp','KeyW'].includes(e.code)){if(!e.repeat)arcAct();e.preventDefault()}if(e.code==='Escape')closeArcade();keys[e.code]=true;return}
   if(zOpen)return;
   if(document.querySelector('.gbox:not([hidden])')){if(e.code==='Escape')for(const b of document.querySelectorAll('.gbox'))b.hidden=true;return}
@@ -6547,9 +6551,68 @@ function tutTick(dt){if(tutTarget&&tutTarget.k>0){tutTarget.k=Math.max(0,tutTarg
   else if(s.k==='emote'){done=!!player.emote}
   if(prog!==tut.prog){tut.prog=prog;const p=$('tutProg');if(p)p.textContent=prog}
   if(done)tutNext()}
-if(window.GH)Object.assign(window.GH,{xm:{save:()=>save,player:()=>player,advent:adventOpen,today:adventToday,throwSnow:throwSnowball,snow:()=>snowballs.length,lights:()=>xmasLights.length,flakes:()=>snowPts?snowPts.geometry.attributes.position.count:0,mons:()=>actors.filter(a=>a.role==='monster').map(a=>[a.x,a.z,a.stunT||0]),ores:()=>ores.map(o=>o.type),go:p=>travel(p),W:()=>W,icon:(o)=>{o=o||{};const sc=new THREE.Scene();sc.background=new THREE.Color(o.bg||0x1f6b35);sc.add(new THREE.HemisphereLight(0xffffff,0x444444,1.1));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,4,5);sc.add(dl);const m=makeGorilla({fur:0x4a3222,hat:o.hat||'hat_santa',item:'it_none',shirt:o.shirt||'sh_sweater'});sc.add(m.g);m.g.rotation.y=o.ry||0;const c=new THREE.PerspectiveCamera(o.fov||28,1,.1,50);c.position.set(0,o.cy||1.55,o.cz||3.2);c.lookAt(0,o.ly||1.45,0);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(512,512);r.render(sc,c);return r.domElement.toDataURL('image/png')},show:()=>{for(const a of actors)if(a.mdl)a.mdl.g.visible=false;const xs=[];const add=(m,x)=>{m.g.position.set(W/2-5+x,0,W/2);m.g.rotation.y=0;world.add(m.g);xs.push(m)};add(makeMonster('m_nut','normal'),0);add(makeMonster('m_nut','santa'),2.4);add(makeMonster('m_feral','ginger'),4.8);add(makeMonster('m_butcher','santa'),7.2);add(makeGorilla({fur:0x6b4a2a,hat:'hat_santa',item:'it_snow',shirt:'sh_sweater'}),9.4);add(makeGorilla({fur:0x4a3a2a,hat:'hat_elf',item:'it_none',shirt:'sh_none'}),10.8);add(makeGorilla({fur:0x8a6a4a,hat:'hat_reindeer',item:'it_none',shirt:'sh_sweater'}),12.2);for(const m of xs)m.anim&&m.anim(.3,0,{});player.x=W/2+1;player.z=W/2+7.5;player.yaw=0;player.pitch=-.05;return xs.length},top:()=>{const c=new THREE.OrthographicCamera(-W/2,W/2,W/2,-W/2,.05,60);c.position.set(W/2,H-.05,W/2);c.up.set(0,0,-1);c.lookAt(W/2,0,W/2);renderer.render(scene,c);return renderer.domElement.toDataURL('image/png')},hunt:m=>startHunt(m),mineHit:o=>mineHit(o),oreObjs:()=>ores,cam:(x,z,yaw,pitch)=>{player.x=x;player.z=z;player.yaw=yaw;player.pitch=pitch||0},mon:(id,sk)=>{save.monster=id;(save.monSkin=save.monSkin||{})[id]=sk||'normal';persist()}},tut:()=>tut&&{i:tut.i,k:TUT[tut.i].k,prog:tut.prog},tutStart:startTutorial,tutNext,tutHit,tutValveUse,ob:obOpen,setLang,L,unown:ownerUnown,ownState:()=>({own:isOwner(),unowned:save.unowned||0,seen:save.unownSeen,t:save.ocertT||0,main:save.ownerMain||0,grants:save.grants||[]}),grant:grantOwner});
+if(window.GH)Object.assign(window.GH,{xm:{save:()=>save,player:()=>player,advent:adventOpen,today:adventToday,throwSnow:throwSnowball,snow:()=>snowballs.length,lights:()=>xmasLights.length,flakes:()=>snowPts?snowPts.geometry.attributes.position.count:0,mons:()=>actors.filter(a=>a.role==='monster').map(a=>[a.x,a.z,a.stunT||0]),ores:()=>ores.map(o=>o.type),go:p=>travel(p),W:()=>W,ac:()=>({user:!!acUser,ver:acVerified(acUser),fb:!!fb,ct:save.cloudT||0}),acUp:()=>acUpload(true),icon:(o)=>{o=o||{};const sc=new THREE.Scene();sc.background=new THREE.Color(o.bg||0x1f6b35);sc.add(new THREE.HemisphereLight(0xffffff,0x444444,1.1));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,4,5);sc.add(dl);const m=makeGorilla({fur:0x4a3222,hat:o.hat||'hat_santa',item:'it_none',shirt:o.shirt||'sh_sweater'});sc.add(m.g);m.g.rotation.y=o.ry||0;const c=new THREE.PerspectiveCamera(o.fov||28,1,.1,50);c.position.set(0,o.cy||1.55,o.cz||3.2);c.lookAt(0,o.ly||1.45,0);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(512,512);r.render(sc,c);return r.domElement.toDataURL('image/png')},show:()=>{for(const a of actors)if(a.mdl)a.mdl.g.visible=false;const xs=[];const add=(m,x)=>{m.g.position.set(W/2-5+x,0,W/2);m.g.rotation.y=0;world.add(m.g);xs.push(m)};add(makeMonster('m_nut','normal'),0);add(makeMonster('m_nut','santa'),2.4);add(makeMonster('m_feral','ginger'),4.8);add(makeMonster('m_butcher','santa'),7.2);add(makeGorilla({fur:0x6b4a2a,hat:'hat_santa',item:'it_snow',shirt:'sh_sweater'}),9.4);add(makeGorilla({fur:0x4a3a2a,hat:'hat_elf',item:'it_none',shirt:'sh_none'}),10.8);add(makeGorilla({fur:0x8a6a4a,hat:'hat_reindeer',item:'it_none',shirt:'sh_sweater'}),12.2);for(const m of xs)m.anim&&m.anim(.3,0,{});player.x=W/2+1;player.z=W/2+7.5;player.yaw=0;player.pitch=-.05;return xs.length},top:()=>{const c=new THREE.OrthographicCamera(-W/2,W/2,W/2,-W/2,.05,60);c.position.set(W/2,H-.05,W/2);c.up.set(0,0,-1);c.lookAt(W/2,0,W/2);renderer.render(scene,c);return renderer.domElement.toDataURL('image/png')},hunt:m=>startHunt(m),mineHit:o=>mineHit(o),oreObjs:()=>ores,cam:(x,z,yaw,pitch)=>{player.x=x;player.z=z;player.yaw=yaw;player.pitch=pitch||0},mon:(id,sk)=>{save.monster=id;(save.monSkin=save.monSkin||{})[id]=sk||'normal';persist()}},tut:()=>tut&&{i:tut.i,k:TUT[tut.i].k,prog:tut.prog},tutStart:startTutorial,tutNext,tutHit,tutValveUse,ob:obOpen,setLang,L,unown:ownerUnown,ownState:()=>({own:isOwner(),unowned:save.unowned||0,seen:save.unownSeen,t:save.ocertT||0,main:save.ownerMain||0,grants:save.grants||[]}),grant:grantOwner});
 travel('lobby');
-if(!save.onboarded){if(firstTime){setLang(guessLang());obOpen('name',true)}else{save.onboarded=1;persist()}}
+/* ================= accounts (Firebase Login) ================= */
+// Off until FIREBASE_CONFIG is filled in. Passwords and email links are handled by Firebase: the game never stores them.
+// Progress is saved to Firestore (saves/<uid>) so you can log in on any device. Guests play on this device only.
+var FIREBASE_CONFIG=null;
+var fb=null,acUser=null,acMsg='',acMode='start',acThen=null,acUpT=null,acBusy=false;
+function acOn(){return!!FIREBASE_CONFIG}
+function acLoad(){return new Promise((res,rej)=>{if(window.firebase&&firebase.auth)return res();const V='10.14.1',files=['app','auth','firestore'];let n=0;
+  for(const f of files){const s=document.createElement('script');s.src=`https://www.gstatic.com/firebasejs/${V}/firebase-${f}-compat.js`;s.async=false;s.onload=()=>{if(++n===files.length)res()};s.onerror=rej;document.head.appendChild(s)}})}
+const acErr=e=>{const c=(e&&e.code)||'';return{'auth/invalid-email':'That email doesn\'t look right.','auth/missing-password':'Type a password.','auth/weak-password':'The password needs at least 6 characters.','auth/email-already-in-use':'That email already has an account. Press LOG IN instead.',
+  'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email. Press CREATE ACCOUNT.','auth/too-many-requests':'Too many tries. Wait a minute.','auth/popup-closed-by-user':'Google sign-in was closed.','auth/network-request-failed':'No internet connection.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.'}[c]||('Something went wrong'+(c?' ('+c+')':'')+'.')};
+function acVerified(u){return!!u&&(u.emailVerified||(u.providerData||[]).some(p=>p.providerId==='google.com'))}
+function acOpen(mode,then){if(!acOn())return;acMode=mode||'start';if(then)acThen=then;acMsg='';$('acBox').hidden=false;if(document.pointerLockElement)document.exitPointerLock();acRender()}
+function acClose(){$('acBox').hidden=true;const t=acThen;acThen=null;if(t)t()}
+function acRender(){const box=$('acc'),u=acUser,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let h='';
+  if(!fb)h=`<div class="ico">🔐</div><h2>${L('ACCOUNT')}</h2><p>${L('Loading…')}</p>`;
+  else if(acMode==='verify'&&u)h=`<div class="ico">✉️</div><h2>${L('CHECK YOUR EMAIL')}</h2><p>${L('We sent a link to')} <b>${esc(u.email)}</b>. ${L('Click it, then press I CLICKED IT.')}</p>
+    <button class="go" id="acDone">${L('I CLICKED IT')}</button><button class="alt" id="acResend">${L('SEND IT AGAIN')}</button><button class="alt" id="acOut">${L('USE ANOTHER ACCOUNT')}</button>`;
+  else if(acMode==='me'&&u)h=`<div class="ico">👤</div><h2>${L('YOUR ACCOUNT')}</h2><p><b>${esc(u.email||'')}</b><br>${L('Your progress is saved to your account. Log in on any device to keep playing.')}</p>
+    <button class="alt" id="acClose">${L('BACK TO THE GAME')}</button><button class="alt" id="acOut">${L('LOG OUT')}</button>`;
+  else h=`<div class="ico">🔐</div><h2>${L('LOG IN OR CREATE AN ACCOUNT')}</h2><p>${L('Save your progress and play on any device.')}</p>
+    <button class="go google" id="acGoogle">G&nbsp; ${L('Sign in with Google')}</button><div class="acor">${L('or with email')}</div>
+    <input id="acMail" type="email" autocomplete="email" placeholder="${L('email')}" maxlength="80"><input id="acPass" type="password" autocomplete="current-password" placeholder="${L('password (6+ characters)')}" maxlength="80">
+    <div class="acrow"><button class="go" id="acIn">${L('LOG IN')}</button><button class="go" id="acUp">${L('CREATE ACCOUNT')}</button></div>
+    <button class="aclink" id="acForgot">${L('Forgot your password?')}</button>
+    <button class="alt" id="acGuest">👤 ${L('PLAY AS GUEST')}</button><p class="acsmall">${L('As a guest your progress stays on this device only. You can make an account later in SETTINGS.')}</p>`;
+  const keepM=$('acMail')&&$('acMail').value,keepP=$('acPass')&&$('acPass').value;
+  box.innerHTML=h+(acMsg?`<p class="acmsg">${esc(acMsg)}</p>`:'');
+  if(keepM&&$('acMail'))$('acMail').value=keepM;if(keepP&&$('acPass'))$('acPass').value=keepP;
+  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=async()=>{if(acBusy)return;acBusy=true;acMsg='';try{await fn()}catch(err){acMsg=acErr(err)}acBusy=false;acRender()}};
+  const mail=()=>($('acMail').value||'').trim(),pass=()=>$('acPass').value||'';
+  on('acGoogle',()=>fb.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()));
+  on('acIn',async()=>{await fb.auth().signInWithEmailAndPassword(mail(),pass())});
+  on('acUp',async()=>{const r=await fb.auth().createUserWithEmailAndPassword(mail(),pass());await r.user.updateProfile({displayName:save.name||'Gorilla'}).catch(()=>{});await r.user.sendEmailVerification();acMode='verify'});
+  on('acForgot',async()=>{if(!mail()){acMsg=L('Type your email first.');return}await fb.auth().sendPasswordResetEmail(mail());acMsg=L('We sent you an email to set a new password.')});
+  on('acGuest',async()=>{save.guest=1;persist();acClose()});
+  on('acDone',async()=>{await acUser.reload();if(acVerified(fb.auth().currentUser))await acReady(fb.auth().currentUser);else acMsg=L('Not clicked yet. Check your inbox and spam folder.')});
+  on('acResend',async()=>{await acUser.sendEmailVerification();acMsg=L('Sent again. Check your spam folder too.')});
+  on('acClose',async()=>acClose());
+  on('acOut',async()=>{if(!confirm(L('Log out? This device goes back to a new guest game. Your progress stays in your account.')))return;await acUpload(true);await fb.auth().signOut();
+    wiping=true;try{localStorage.removeItem('gorillahalls_v3')}catch(e){}location.reload()});
+  const pw=$('acPass');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')$('acIn').click()}}
+async function acReady(u){acUser=u;save.acct={uid:u.uid,email:u.email||''};delete save.guest;persist();
+  try{const doc=await fb.firestore().collection('saves').doc(u.uid).get();const d=doc.exists?doc.data():null;
+    if(d&&typeof d.save==='string'&&(d.t||0)>(save.cloudT||0)&&sessionStorage.getItem('acLoaded')!==String(d.t)){   // newer progress in the account: load it
+      const o=JSON.parse(d.save);o.acct=save.acct;o.cloudT=d.t;delete o.guest;sessionStorage.setItem('acLoaded',String(d.t));
+      wiping=true;localStorage.setItem('gorillahalls_v3',JSON.stringify(o));banner('👤 LOGGED IN','LOADING YOUR PROGRESS…',false,3000);setTimeout(()=>location.reload(),800);return}
+    await acUpload(true)}catch(e){console.warn('cloud save',e)}
+  toast('👤 Logged in · progress saved to your account','info');refreshMe&&refreshMe();redrawAll();acClose()}
+async function acUpload(now){if(wiping||!fb||!acUser||!acVerified(acUser))return;clearTimeout(acUpT);
+  const go=async()=>{if(wiping)return;const t=Date.now();save.cloudT=t;store.set('gorillahalls_v3',save);try{await fb.firestore().collection('saves').doc(acUser.uid).set({save:JSON.stringify(save),t,name:save.name||''})}catch(e){console.warn('cloud save',e)}};
+  acUpT=null;if(now)return go();acUpT=setTimeout(()=>{acUpT=null;go()},20000)}
+window.__acDirty=()=>{if(acUser&&!acUpT)acUpT=setTimeout(()=>{acUpT=null;acUpload(true)},20000)};   // at most one upload every 20 s
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&acUser&&!wiping)acUpload(true)});addEventListener('pagehide',()=>{if(acUser&&!wiping)acUpload(true)});
+async function acInit(){if(!acOn())return;try{await acLoad();fb=firebase.apps.length?firebase.app():firebase.initializeApp(FIREBASE_CONFIG)}catch(e){console.warn('accounts off',e);fb=null;return}
+  if(!$('acBox').hidden)acRender();
+  fb.auth().onAuthStateChanged(u=>{if(!u){acUser=null;if(!$('acBox').hidden)acRender();return}acUser=u;if(acVerified(u))acReady(u);else{acMode='verify';if($('acBox').hidden)acOpen('verify');else acRender()}})}
+
+acInit();
+if(!save.onboarded){if(firstTime){setLang(guessLang());if(acOn())acOpen('start',()=>{if(!save.onboarded)obOpen('name',true)});else obOpen('name',true)}else{save.onboarded=1;persist()}}
+else if(acOn()&&!save.acct&&!save.guest)acOpen('start');
 if(SET.nugget){splatMat().color.setHex(CHEESE);bloodDrop.color.setHex(0xffb800)}
 requestAnimationFrame(loop);
 })();
