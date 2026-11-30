@@ -338,5 +338,17 @@ if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
   }
   if (!old.length) console.log('No old channels.');
 }
+// ---- audit: print the whole server so the owner can see what's there ----
+{
+  const now = await guild.channels.fetch(), rl = await guild.roles.fetch();
+  const cats = [...now.values()].filter(c => c && c.type === ChannelType.GuildCategory).sort((a, b) => a.position - b.position);
+  const kids = p => [...now.values()].filter(c => c && c.type !== ChannelType.GuildCategory && c.parentId === p).sort((a, b) => a.position - b.position);
+  console.log('AUDIT channels:');
+  for (const c of kids(null)) console.log('AUDIT   (no category)', c.name, c.type);
+  for (const k of cats) { console.log('AUDIT [' + k.name + ']'); for (const c of kids(k.id)) console.log('AUDIT   ', c.name, c.type); }
+  console.log('AUDIT roles:', [...rl.values()].sort((a, b) => b.position - a.position).map(r => `${r.name}${r.managed ? '(bot)' : ''}`).join(' | '));
+  try { const am = await guild.autoModerationRules.fetch(); console.log('AUDIT automod:', [...am.values()].map(r => r.name + (r.enabled ? '' : '(off)')).join(' | ') || 'none'); } catch (e) { console.log('AUDIT automod: cannot read', e.message); }
+  console.log('AUDIT members:', guild.memberCount);
+}
 console.log('Done.');
 await client.destroy();
