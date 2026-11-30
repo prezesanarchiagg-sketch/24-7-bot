@@ -399,7 +399,7 @@ if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
     // mention spam: Discord allows only one such rule, so update the one that exists
     const ms = [...am.values()].find(x => x.triggerType === 5);
     const msBody = { name: '🦍 Mention spam', eventType: 1, triggerMetadata: { mentionTotalLimit: 5, mentionRaidProtectionEnabled: true }, actions: [block('Too many pings 🦍'), ...alert], enabled: true, exemptRoles: exempt, reason: 'Gorilla Hunt AutoMod' };
-    try { if (ms) await ms.edit(msBody); else await guild.autoModerationRules.create({ ...msBody, triggerType: 5 }); console.log('automod mention spam ok'); } catch (e) { console.log('::warning::AutoMod mention spam:', e.message); }
+    try { if (ms) { if (ms.enabled) console.log('automod mention spam: kept', ms.name); else await ms.setEnabled(true); } else await guild.autoModerationRules.create({ ...msBody, triggerType: 5 }); console.log('automod mention spam ok'); } catch (e) { console.log('::warning::AutoMod mention spam:', e.message); }
   }
 }
 // ---- audit: print the whole server so the owner can see what's there ----
