@@ -303,7 +303,7 @@ function welcomeMsg(uid) {
     title: '🦍 Welcome to Gorilla Hunt!', url: SITE, color: 0xffd54a,
     description: `Gorilla Hunt is a free 3D multiplayer horror game. Play it right in your browser, on PC or phone:\n**▶ ${SITE}**\n\n` +
       `**✅ Verify with Discord: 500 gold + Discord Fur + Discord Cap**\n1. Open the game and find the **DISCORD** board in the lobby.\n2. Copy your code (it looks like \`GH-AB12CD\`).\n3. Post it in ${v}, then press **CHECK** in the game.\n\n` +
-      `**📱 Follow us on TikTok: 2000 gold + Glitch Fur + Glitch Cap**\n1. Follow Gorilla Hunt: https://vm.tiktok.com/ZN8H5PTMK/\n2. Post a screenshot that shows you follow, with your game code, in ${t}.\n3. When an admin approves it, press **CHECK** on the SOCIALS board (TIKTOK tab).\n\nHave fun, and watch out for the monster 👀`,
+      `**📱 Follow us on TikTok: 2000 gold + Glitch Fur + Glitch Cap**\n1. Follow Gorilla Hunt: https://vm.tiktok.com/ZN8H5PTMK/\n2. Post a screenshot that shows you follow, with your game code, in ${t}.\n3. When an admin approves it, press **CHECK** on the SOCIALS board (TIKTOK tab).\n\n📣 **I'll also DM you every new update and announcement**, so you never miss new stuff.\n\nHave fun, and watch out for the monster 👀`,
     image: { url: SITE + 'banners/welcome.jpg' }, footer: { text: 'Gorilla Hunt · see you in the halls' } }],
     allowed_mentions: { users: [uid] } };
 }
@@ -338,11 +338,64 @@ async function welcomeTick() {
   if (changed) { list.wd = list.wd.slice(-20000); save(); }
 }
 
+// ---- announcement DMs: every new post in #📣-announcements is sent to every member by DM ----
+// State: list.an = last announcement id handled, list.aq = { m: message id, done: [hashed user ids] } while sending.
+let anChan = null, anNext = 0, anMsg = null, anQueue = [];
+const cleanEmbed = e => ({ title: e.title, description: e.description, url: e.url, color: e.color, fields: e.fields,
+  image: e.image ? { url: e.image.url } : undefined, thumbnail: e.thumbnail ? { url: e.thumbnail.url } : undefined,
+  footer: e.footer ? { text: e.footer.text } : undefined, timestamp: e.timestamp });
+function anDm(m) {
+  const link = `https://discord.com/channels/${gid}/${anChan.id}/${m.id}`;
+  const embeds = (m.embeds || []).filter(e => e.type === 'rich' || e.title || e.description).slice(0, 9).map(cleanEmbed);
+  const img = (m.attachments || []).find(a => /^image\//.test(a.content_type || ''));
+  if (img && embeds.length < 10) embeds.push({ image: { url: img.url }, color: 0xffd54a });
+  const rows = (m.components || []).map(r => ({ type: 1, components: (r.components || []).filter(c => c.type === 2 && c.style === 5 && c.url).map(c => ({ type: 2, style: 5, label: c.label, url: c.url, emoji: c.emoji })) })).filter(r => r.components.length);
+  const text = (m.content || '').replace(/@everyone|@here/g, '').trim();
+  return { content: `📣 **New from Gorilla Hunt!**${text ? '\n' + text.slice(0, 1700) : ''}\n${link}`, embeds, components: rows.slice(0, 5), allowed_mentions: { parse: [] } };
+}
+async function announceTick() {
+  if (Date.now() < wdPause) return;
+  if (!anQueue.length && Date.now() >= anNext) {
+    anNext = Date.now() + 60e3;
+    if (!anChan) { const chans = await api('GET', `/guilds/${gid}/channels`); anChan = chans.find(c => c.name === '📣-announcements'); if (!anChan) return; }
+    if (list.aq && !anMsg) { anMsg = await api('GET', `/channels/${anChan.id}/messages/${list.aq.m}`).catch(() => null); if (!anMsg) { list.aq = null; save(); } }
+    if (!anMsg) {
+      if (!list.an) { const last = await api('GET', `/channels/${anChan.id}/messages?limit=1`); list.an = last[0]?.id || '0'; save(); return; } // start from now, don't resend old posts
+      const msgs = (await api('GET', `/channels/${anChan.id}/messages?after=${list.an}&limit=20`)).filter(m => m.type === 0 || m.type === 19).sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
+      if (!msgs.length) return;
+      anMsg = msgs[0]; list.aq = { m: anMsg.id, done: [] }; save();
+    }
+    if (!memberApi) return; // needs the member list
+    let users; try { users = await allMembers(); } catch { return; }
+    const done = new Set(list.aq.done);
+    anQueue = users.filter(u => u && !u.bot && u.id !== bot.id && !done.has(uhash(u.id)));
+    console.log('announcement', anMsg.id, 'DMs to send:', anQueue.length);
+    if (!anQueue.length) { list.an = anMsg.id; list.aq = null; anMsg = null; anNext = 0; save(); return; }
+  }
+  if (!anMsg) return;
+  let changed = false;
+  for (let n = 0; n < 5 && anQueue.length; n++) {
+    const u = anQueue.shift();
+    try {
+      const dm = await api('POST', '/users/@me/channels', { recipient_id: u.id });
+      await api('POST', `/channels/${dm.id}/messages`, anDm(anMsg));
+    } catch (e) {
+      if (/40003|429|rate limited/.test(e.message)) { anQueue.unshift(u); wdPause = Date.now() + 10 * 60e3; console.log('DMs paused for 10 minutes:', e.message.slice(0, 120)); break; }
+      console.log('announcement DM failed', u.id, e.message.slice(0, 100));
+    }
+    list.aq.done.push(uhash(u.id)); changed = true;
+    await sleep(2500);
+  }
+  if (changed && !anQueue.length) { list.an = anMsg.id; list.aq = null; anMsg = null; anNext = 0; }
+  if (changed) save();
+}
+
 while (Date.now() - start < RUN_MS) {
   try { await tick(); } catch (e) { console.log('tick:', e.message); try { ({ chan, role } = await find()); } catch {} }
   try { await gateTick(); } catch (e) { console.log('gate:', e.message); gateMsgId = null; }
   try { await giveawayTick(); } catch (e) { console.log('giveaway:', e.message); }
   try { await welcomeTick(); } catch (e) { console.log('welcome:', e.message); }
+  try { await announceTick(); } catch (e) { console.log('announce:', e.message); anNext = Date.now() + 60e3; }
   try { await tiktokTick(); } catch (e) { console.log('tiktok:', e.message); try { ({ chan, role } = await find()); } catch {} }
   await sleep(gate.chan ? 8e3 : 20e3);
 }

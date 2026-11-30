@@ -10,6 +10,7 @@ What it does:
 - Creates the Christmas Update event for December 1 and posts it in #events.
 - Sets the server icon if the server has none, and makes #welcome the system channel.
 - (verify.mjs) Sends every member one welcome DM with the game link, how to verify and the TikTok rewards, with `docs/banners/welcome.jpg`. Turn on **Server Members Intent** (Developer Portal → Bot) so it can see every member.
+- (verify.mjs) Sends every new post in #📣-announcements (new updates included) to every member by DM.
 
 ## Setup (5 minutes, once)
 1. Go to https://discord.com/developers/applications and click **New Application**. Name it "Gorilla Hunt".
