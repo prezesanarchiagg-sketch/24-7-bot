@@ -1,35 +1,40 @@
 // Gorilla Hunt AI helper: answers questions on Discord in the language they were asked in.
 // Answers in #🤖-ask-ai, when someone @mentions the bot, when someone replies to the bot, and in DMs.
-// Free by default: GitHub Models through the workflow's own GITHUB_TOKEN (needs `models: read`).
+// Free by default: Pollinations (no key, about one answer every 45 seconds, so answers wait in a queue).
 // If the secret ANTHROPIC_API_KEY is set, it uses Claude instead.
 import Anthropic from '@anthropic-ai/sdk';
 import { readFileSync } from 'node:fs';
 
 const MODEL = process.env.AI_MODEL || 'claude-opus-5-5';
-// free GitHub Models, tried in this order (the first one that works is kept)
-const FREE_MODELS = (process.env.FREE_AI_MODELS || 'openai/gpt-4.1-mini,openai/gpt-4o-mini,meta/Llama-3.3-70B-Instruct').split(',');
-const GH_TOKEN = process.env.GITHUB_TOKEN;
+const FREE_URL = 'https://text.pollinations.ai/openai'; // free, no key: about 1 answer every 45 seconds
 const PER_USER_HOUR = 10;   // questions per person per hour
-const PER_RUN = 60;         // questions per bot run (about 50 minutes): the free service allows about 150 a day
+const PER_RUN = 60;         // questions per bot run (about 50 minutes): the free AI answers about one every 45 seconds
 
 let client = null;
 try { if (process.env.ANTHROPIC_API_KEY) client = new Anthropic(); } catch (e) { console.log('ai:', e.message); }
-export const aiOn = () => !!client || !!GH_TOKEN;
-export const aiName = () => client ? 'Claude' : GH_TOKEN ? 'GitHub Models (free)' : 'off';
-let freeIdx = 0;
-async function free(system, messages) {
-  for (; freeIdx < FREE_MODELS.length; freeIdx++) {
-    const r = await fetch('https://models.github.ai/inference/chat/completions', { method: 'POST',
-      headers: { Authorization: 'Bearer ' + GH_TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ model: FREE_MODELS[freeIdx], max_tokens: 700, temperature: 0.5, messages: [{ role: 'system', content: system }, ...messages] }) });
-    if (r.status === 429) return '😴 The AI is resting (free limit reached). Try again later! / Spróbuj później!';
-    const raw = await r.text(); let j = null; try { j = JSON.parse(raw); } catch { console.log('free AI non-JSON', r.status, raw.slice(0, 200)); }
-    if (r.ok && j?.choices?.[0]?.message?.content) return j.choices[0].message.content;
-    if (r.ok) { console.log('free AI empty answer', FREE_MODELS[freeIdx], JSON.stringify(j).slice(0, 300)); continue; }
-    console.log('free AI', FREE_MODELS[freeIdx], r.status, JSON.stringify(j).slice(0, 200));
-    if (r.status === 401 || r.status === 403) return null; // no permission: nothing else will work either
-  }
-  freeIdx = 0; return null;
+export const aiOn = () => true;
+export const aiName = () => client ? 'Claude' : 'Pollinations (free)';
+// the free AI allows one answer every ~45 seconds, so questions wait in line
+let freeChain = Promise.resolve(), freeLast = 0, freeWaiting = 0;
+const pause = ms => new Promise(r => setTimeout(r, ms));
+export const queueLength = () => freeWaiting;
+function free(system, messages) {
+  freeWaiting++;
+  const job = freeChain.then(async () => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const wait = freeLast + 46e3 - Date.now(); if (wait > 0) await pause(wait);
+      freeLast = Date.now();
+      const r = await fetch(FREE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'openai', messages: [{ role: 'system', content: system }, ...messages] }) }).catch(e => ({ ok: false, status: 0, text: async () => e.message }));
+      const raw = await r.text();
+      if (r.ok) { try { const t = JSON.parse(raw).choices?.[0]?.message?.content; if (t) return t; } catch {} }
+      console.log('free AI', r.status, raw.replace(/\s+/g, ' ').slice(0, 200));
+      if (r.status !== 402 && r.status !== 429 && r.status < 500) return null;
+    }
+    return null;
+  }).finally(() => { freeWaiting--; });
+  freeChain = job.catch(() => {});
+  return job;
 }
 
 function updates() {
@@ -80,8 +85,7 @@ function allowed(uid) {
 
 // history: [{ role: 'user'|'assistant', text }] oldest first, ending with the question
 export async function answer(uid, history) {
-  if (!aiOn()) return null;
-  if (!allowed(uid)) return '⏳ You asked a lot of questions. Try again a bit later! / Spróbuj ponownie za chwilę!';
+    if (!allowed(uid)) return '⏳ You asked a lot of questions. Try again a bit later! / Spróbuj ponownie za chwilę!';
   const messages = [];
   for (const h of history) {
     const text = (h.text || '').slice(0, 1500).trim(); if (!text) continue;
@@ -103,27 +107,6 @@ export async function answer(uid, history) {
 }
 
 // `node ai.mjs --check`: ask one test question and print the answer (used by the sync workflow)
-if (process.argv[2] === '--probe') {
-  const tries = [
-    ['https://models.github.ai/inference/chat/completions', 'openai/gpt-4.1-mini', { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }],
-    ['https://models.github.ai/inference/chat/completions', 'openai/gpt-4o-mini', {}],
-    ['https://models.inference.ai.azure.com/chat/completions', 'gpt-4o-mini', {}],
-    ['https://models.github.ai/orgs/' + (process.env.GITHUB_REPOSITORY_OWNER || 'x') + '/inference/chat/completions', 'openai/gpt-4.1-mini', { Accept: 'application/vnd.github+json' }],
-  ];
-  for (const u of ['https://models.github.ai/catalog/models', 'https://api.github.com/zen', 'https://models.github.ai/']) {
-    try { const r = await fetch(u, { headers: { Authorization: 'Bearer ' + GH_TOKEN, Accept: 'application/vnd.github+json' } }); console.log('PROBE GET', u, r.status, r.headers.get('content-type'), (await r.text()).replace(/\s+/g, ' ').slice(0, 300)); } catch (e) { console.log('PROBE GET', u, e.message); }
-  }
-  for (const [u, body] of [['https://text.pollinations.ai/openai', { model: 'openai', messages: [{ role: 'system', content: 'Answer in the language of the question.' }, { role: 'user', content: 'Jak się masz?' }] }], ['https://gen.pollinations.ai/v1/chat/completions', { model: 'openai', messages: [{ role: 'user', content: 'Hallo, wie geht es?' }] }]]) {
-    try { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); console.log('PROBE FREE', u, r.status, (await r.text()).replace(/\s+/g, ' ').slice(0, 400)); } catch (e) { console.log('PROBE FREE', u, e.message); }
-  }
-  try { const r = await fetch('https://text.pollinations.ai/' + encodeURIComponent('Say hi in Polish')); console.log('PROBE FREE GET', r.status, (await r.text()).slice(0, 200)); } catch (e) { console.log('PROBE FREE GET', e.message); }
-  for (const [u, m, h] of tries) {
-    try {
-      const r = await fetch(u, { method: 'POST', headers: { Authorization: 'Bearer ' + GH_TOKEN, 'Content-Type': 'application/json', ...h }, body: JSON.stringify({ model: m, messages: [{ role: 'user', content: 'Say hi in Polish' }], max_tokens: 30 }) });
-      console.log('PROBE', u, m, r.status, (await r.text()).replace(/\s+/g, ' ').slice(0, 250));
-    } catch (e) { console.log('PROBE', u, 'error', e.message); }
-  }
-}
 if (process.argv[2] === '--check') {
   console.log('AI provider:', aiName());
   try { console.log('AI test answer:', await answer('check', [{ role: 'user', text: 'Cześć! Jak dostać darmowe nagrody?' }])); } catch (e) { console.log('AI test failed:', e.message); }

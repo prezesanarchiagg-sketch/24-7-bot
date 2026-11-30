@@ -260,8 +260,12 @@ async function onMessage(m) {
     history = msgs.reverse().filter(x => x.id !== m.id).map(x => ({ role: x.author.id === bot.id ? 'assistant' : 'user', text: x.content || (x.embeds?.[0]?.description || '') }));
   } else if (replyToMe) history.push({ role: 'assistant', text: m.referenced_message.content });
   history.push({ role: 'user', text: text || 'Hi!' });
+  const hourglass = encodeURIComponent('⏳'), waiting = ai.queueLength && ai.queueLength() > 0;
+  if (waiting) await api('PUT', `/channels/${m.channel_id}/messages/${m.id}/reactions/${hourglass}/@me`).catch(() => {});
+  const typing = setInterval(() => api('POST', `/channels/${m.channel_id}/typing`).catch(() => {}), 9e3);
   await api('POST', `/channels/${m.channel_id}/typing`).catch(() => {});
-  const out = await ai.answer(m.author.id, history);
+  let out; try { out = await ai.answer(m.author.id, history); } finally { clearInterval(typing); }
+  if (waiting) await api('DELETE', `/channels/${m.channel_id}/messages/${m.id}/reactions/${hourglass}/@me`).catch(() => {});
   if (!out) return;
   await api('POST', `/channels/${m.channel_id}/messages`, { content: out, message_reference: { message_id: m.id, fail_if_not_exists: false }, allowed_mentions: { parse: [], replied_user: true } });
   console.log('ai answered', dm ? 'dm' : m.channel_id);

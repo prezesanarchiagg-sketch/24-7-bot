@@ -14,7 +14,6 @@ concurrency:
 permissions:
   contents: write
   actions: write
-  models: read
 jobs:
   verify:
     runs-on: ubuntu-latest
