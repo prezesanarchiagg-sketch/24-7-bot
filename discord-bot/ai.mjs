@@ -23,8 +23,9 @@ async function free(system, messages) {
       headers: { Authorization: 'Bearer ' + GH_TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ model: FREE_MODELS[freeIdx], max_tokens: 700, temperature: 0.5, messages: [{ role: 'system', content: system }, ...messages] }) });
     if (r.status === 429) return '😴 The AI is resting (free limit reached). Try again later! / Spróbuj później!';
-    const j = await r.json().catch(() => null);
-    if (r.ok) return j?.choices?.[0]?.message?.content || null;
+    const raw = await r.text(); let j = null; try { j = JSON.parse(raw); } catch { console.log('free AI non-JSON', r.status, raw.slice(0, 200)); }
+    if (r.ok && j?.choices?.[0]?.message?.content) return j.choices[0].message.content;
+    if (r.ok) { console.log('free AI empty answer', FREE_MODELS[freeIdx], JSON.stringify(j).slice(0, 300)); continue; }
     console.log('free AI', FREE_MODELS[freeIdx], r.status, JSON.stringify(j).slice(0, 200));
     if (r.status === 401 || r.status === 403) return null; // no permission: nothing else will work either
   }
