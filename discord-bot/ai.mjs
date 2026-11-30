@@ -103,6 +103,20 @@ export async function answer(uid, history) {
 }
 
 // `node ai.mjs --check`: ask one test question and print the answer (used by the sync workflow)
+if (process.argv[2] === '--probe') {
+  const tries = [
+    ['https://models.github.ai/inference/chat/completions', 'openai/gpt-4.1-mini', { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }],
+    ['https://models.github.ai/inference/chat/completions', 'openai/gpt-4o-mini', {}],
+    ['https://models.inference.ai.azure.com/chat/completions', 'gpt-4o-mini', {}],
+    ['https://models.github.ai/orgs/' + (process.env.GITHUB_REPOSITORY_OWNER || 'x') + '/inference/chat/completions', 'openai/gpt-4.1-mini', { Accept: 'application/vnd.github+json' }],
+  ];
+  for (const [u, m, h] of tries) {
+    try {
+      const r = await fetch(u, { method: 'POST', headers: { Authorization: 'Bearer ' + GH_TOKEN, 'Content-Type': 'application/json', ...h }, body: JSON.stringify({ model: m, messages: [{ role: 'user', content: 'Say hi in Polish' }], max_tokens: 30 }) });
+      console.log('PROBE', u, m, r.status, (await r.text()).replace(/\s+/g, ' ').slice(0, 250));
+    } catch (e) { console.log('PROBE', u, 'error', e.message); }
+  }
+}
 if (process.argv[2] === '--check') {
   console.log('AI provider:', aiName());
   try { console.log('AI test answer:', await answer('check', [{ role: 'user', text: 'Cześć! Jak dostać darmowe nagrody?' }])); } catch (e) { console.log('AI test failed:', e.message); }

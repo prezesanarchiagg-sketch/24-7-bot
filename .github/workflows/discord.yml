@@ -20,6 +20,10 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
         working-directory: discord-bot
+      - run: node ai.mjs --probe
+        working-directory: discord-bot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: node ai.mjs --check
         working-directory: discord-bot
         env:
