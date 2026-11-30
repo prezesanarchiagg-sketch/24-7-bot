@@ -302,15 +302,43 @@
     "🌐 32 languages: English, Polski, Deutsch, Français, Español, Português, Italiano, Nederlands, Русский, Українська, Čeština, Slovenčina, Magyar, Română, Български, Hrvatski, Lietuvių, Ελληνικά, Türkçe, Svenska, Norsk, Dansk, Suomi, العربية, हिन्दी, Bahasa Indonesia, Filipino, Tiếng Việt, ไทย, 中文, 日本語, 한국어. The setup screen, the tutorial, settings, place names and main buttons are translated.",
     "⚙ Change your language or replay the tutorial any time on the SETTINGS board in the lobby."
    ]
+  },
+  {
+   "id": "christmas-out",
+   "date": "2026-11-30",
+   "title": "🎄 Merry Christmas! The Christmas Update is out",
+   "items": [
+    "🥜 New monster: THE NUTCRACKER. A tall black hat, a red coat and a wooden jaw that cracks skulls like walnuts. Buy it in the Monster Den.",
+    "❄️ New map: SNOWED-IN HALLS. Snow falls, presents and snowdrifts block the halls, and the lights flicker red and green.",
+    "🎅 New skins for every monster: SANTA'S BUTCHER and GINGERBREAD (it crumbles when it swings).",
+    "🎩 Holiday hats: Santa Hat, Reindeer Antlers and Elf Hat. Plus the UGLY SWEATER shirt.",
+    "⛄ Snowballs: hold them and press G to throw. Hit the monster in the face to freeze it for a second.",
+    "🎁 Presents in the Mines: break them for random gold inside.",
+    "📅 Advent calendar next to the tree in the lobby: a free gift every day from December 1 to 25. Door 25 gives THE NUTCRACKER. Open your launch gift now for 100 gold and snowballs!",
+    "💃 New emotes at the Mall: Snow Angel and Jingle.",
+    "🎄 A Christmas tree with blinking lights in the lobby, and the 🎄 Merry Christmas badge."
+   ]
   }
  ],
  "event": {
   "name": "🎄 Christmas Update",
   "start": "2026-12-01T00:00:00+01:00",
   "end": "2026-12-01T03:00:00+01:00",
-  "description": "The Christmas update drops! The Nutcracker monster, the Snowed-In Halls map, Santa's Butcher and Gingerbread skins, holiday hats, snowballs, present ore, an advent calendar and two new emotes."
+  "description": "The Christmas update is OUT NOW! Join us in the lobby at midnight for the first advent calendar door, and try the Nutcracker in the new Snowed-In Halls map. 🎄"
  },
  "retracted": [
   "lobbybots"
- ]
+ ],
+ "announce": {
+  "id": "christmas-2026",
+  "ping": "🎄 **MERRY CHRISTMAS!** The Christmas update for Gorilla Hunt is **OUT NOW!** 🎁",
+  "title": "🎄 THE CHRISTMAS UPDATE IS HERE!",
+  "text": "Snow is falling in the halls and something under the tree is still breathing...\n\n🥜 **The Nutcracker**: a new monster with a wooden jaw that cracks skulls like walnuts\n❄️ **Snowed-In Halls**: a new map where the lights flicker red and green\n🎅 **Santa's Butcher** and 🍪 **Gingerbread** skins for every monster\n🎩 **Santa Hat, Reindeer Antlers, Elf Hat** and the **Ugly Sweater**\n⛄ **Snowballs**: throw them (G) and freeze the monster for a second\n🎁 **Presents in the Mines** with gold inside\n📅 **Advent calendar** by the tree: a free gift every day until December 25, and door 25 gives **THE NUTCRACKER**\n💃 **Snow Angel** and **Jingle** emotes\n\n🎁 **Open your FREE launch gift at the tree in the lobby right now!**\n▶ Play free: https://prezesanarchiagg-sketch.github.io/24-7-bot/play.html\n\nMerry Christmas from the Gorilla Hunt team! 🦍🎄",
+  "image": "christmas-out.jpg",
+  "react": [
+   "🎄",
+   "🎁",
+   "❤️"
+  ]
+ }
 }

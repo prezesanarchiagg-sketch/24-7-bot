@@ -15,6 +15,7 @@ const API = 'https://discord.com/api/v10';
 const LIST = process.env.LIST || 'verified.json';
 const RUN_MS = (+process.env.RUN_MINUTES || 50) * 60e3;
 const start = Date.now();
+const XMAS = Date.now() < Date.UTC(2027, 0, 7);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function api(method, p, body) {
@@ -225,7 +226,7 @@ function gateway() {
       clearInterval(hb);
       hb = setInterval(() => { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }, d.d.heartbeat_interval);
       ws.send(JSON.stringify({ op: 2, d: { token, intents, properties: { os: 'linux', browser: 'gorilla-hunt', device: 'gorilla-hunt' },
-        presence: { status: 'online', afk: false, since: null, activities: [{ name: 'Gorilla Hunt 🦍', type: 0, state: '▶ Play free: prezesanarchiagg-sketch.github.io/24-7-bot' }] } } }));
+        presence: { status: 'online', afk: false, since: null, activities: [{ name: XMAS ? 'Gorilla Hunt 🎄' : 'Gorilla Hunt 🦍', type: 0, state: XMAS ? '🎄 Merry Christmas! Play free: prezesanarchiagg-sketch.github.io/24-7-bot' : '▶ Play free: prezesanarchiagg-sketch.github.io/24-7-bot' }] } } }));
     } else if (d.op === 1) { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }
     else if (d.op === 7 || d.op === 9) { try { ws.close(); } catch {} }
     else if (d.t === 'READY') console.log('gateway: online as', d.d.user && d.d.user.username, 'intents', intents);
@@ -379,12 +380,12 @@ async function joinedFromSystemChannel(pages) {
 }
 function welcomeMsg(uid) {
   const v = chan ? `<#${chan.id}>` : '#✅-verify', t = tt.chan ? `<#${tt.chan.id}>` : '#📱-tiktok-proof';
-  return { content: `Hey <@${uid}>, welcome to the **${guildInfo.name}** server! 🦍`, embeds: [{
-    title: '🦍 Welcome to Gorilla Hunt!', url: SITE, color: 0xffd54a,
-    description: `Gorilla Hunt is a free 3D multiplayer horror game. Play it right in your browser, on PC or phone:\n**▶ ${SITE}**\n\n` +
+  return { content: XMAS ? `Hey <@${uid}>, welcome to the Gorilla Hunt server, and **Merry Christmas!** 🎄🦍` : `Hey <@${uid}>, welcome to the **${guildInfo.name}** server! 🦍`, embeds: [{
+    title: XMAS ? '🎄 Merry Christmas & welcome to Gorilla Hunt!' : '🦍 Welcome to Gorilla Hunt!', url: SITE, color: 0xffd54a,
+    description: `Gorilla Hunt is a free 3D multiplayer horror game. Play it right in your browser, on PC or phone:\n**▶ ${SITE}**\n\n` + (XMAS ? `🎄 **The Christmas update is out!** Open your free launch gift at the tree in the lobby, and a new advent calendar door every day until December 25.\n\n` : '') +
       `**✅ Verify with Discord: 500 gold + Discord Fur + Discord Cap**\n1. Open the game and find the **DISCORD** board in the lobby.\n2. Copy your code (it looks like \`GH-AB12CD\`).\n3. Post it in ${v}, then press **CHECK** in the game.\n\n` +
       `**📱 Follow us on TikTok: 2000 gold + Glitch Fur + Glitch Cap**\n1. Follow Gorilla Hunt: https://vm.tiktok.com/ZN8H5PTMK/\n2. Post a screenshot that shows you follow, with your game code, in ${t}.\n3. When an admin approves it, press **CHECK** on the SOCIALS board (TIKTOK tab).\n\n📣 **I'll also DM you every new update and announcement**, so you never miss new stuff.\n\nHave fun, and watch out for the monster 👀`,
-    image: { url: SITE + 'banners/welcome.jpg' }, footer: { text: 'Gorilla Hunt · see you in the halls' } }],
+    image: { url: SITE + 'banners/' + (XMAS ? 'christmas-out.jpg' : 'welcome.jpg') }, footer: { text: 'Gorilla Hunt · see you in the halls' } }],
     allowed_mentions: { users: [uid] } };
 }
 async function welcomeTick() {
@@ -478,7 +479,11 @@ async function profile() {
     try { await api('PATCH', '/users/@me', { banner: 'data:image/jpeg;base64,' + img.toString('base64') }); list.pb = h; save(); console.log('profile banner set'); }
     catch (e) { console.log('profile banner:', e.message.slice(0, 160)); }
   }
-  const bio = '🦍 The Gorilla Hunt bot.\nFree 3D multiplayer horror game, play in your browser:\nhttps://prezesanarchiagg-sketch.github.io/24-7-bot/\n\n✅ Verify in #✅-verify for free rewards\n📣 I DM you every new update';
+  if (existsSync('profile-avatar.png')) {
+    const av = readFileSync('profile-avatar.png'), ah = createHash('sha256').update(av).digest('hex').slice(0, 16);
+    if (list.pa !== ah) { try { await api('PATCH', '/users/@me', { avatar: 'data:image/png;base64,' + av.toString('base64') }); list.pa = ah; save(); console.log('avatar set'); } catch (e) { console.log('avatar:', e.message.slice(0, 160)); } }
+  }
+  const bio = (XMAS ? '🎄 Merry Christmas from Gorilla Hunt!\n' : '') + '🦍 The Gorilla Hunt bot.\nFree 3D multiplayer horror game, play in your browser:\nhttps://prezesanarchiagg-sketch.github.io/24-7-bot/\n\n✅ Verify in #✅-verify for free rewards\n📣 I DM you every new update';
   if (list.bio !== bio) {
     try { await api('PATCH', '/applications/@me', { description: bio }); list.bio = bio; save(); console.log('bio set'); }
     catch (e) { console.log('bio:', e.message.slice(0, 160)); }

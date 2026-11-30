@@ -49,6 +49,12 @@ const DISCORD_RULES = [
   'Ban evasion with another account = permanent ban.',
 ];
 
+// 🎄 Christmas: some channel and category names get a festive look until January 7 (the bot finds them by either name)
+const XMAS = Date.now() < Date.UTC(2027, 0, 7);
+const XMAS_NAMES = { '📢 INFO': '🎅 INFO', '🦍 GORILLA HUNT': '🎄 GORILLA HUNT', '🎥 MEDIA': '⛄ MEDIA', '🔊 VOICE': '🔔 VOICE',
+  '👋-welcome': '🎅-welcome', '💬-general': '🎄-general', '🎮-find-players': '🎁-find-players', '🎬-clips': '⛄-clips', 'Lobby': '🎄 Lobby', 'Hunt Squad': '❄️ Hunt Squad' };
+const season = n => (XMAS && XMAS_NAMES[n]) || n;
+const otherName = n => XMAS ? n : (Object.entries(XMAS_NAMES).find(([, v]) => v === n) || [])[0];
 // What the server should look like. `lock` = only staff can post.
 const LAYOUT = [
   { category: '🚪 START HERE', channels: [
@@ -151,17 +157,20 @@ const byName = (name, type) => all.find(c => c && c.name === name && (type === u
 const ch = {};
 let pos = 0;
 for (const group of LAYOUT) {
-  let cat = byName(group.category, ChannelType.GuildCategory);
-  if (!cat) cat = await guild.channels.create({ name: group.category, type: ChannelType.GuildCategory, reason: 'Gorilla Hunt setup' });
+  const catName = season(group.category);
+  let cat = byName(catName, ChannelType.GuildCategory) || byName(group.category, ChannelType.GuildCategory) || byName(XMAS_NAMES[group.category], ChannelType.GuildCategory);
+  if (!cat) cat = await guild.channels.create({ name: catName, type: ChannelType.GuildCategory, reason: 'Gorilla Hunt setup' });
+  else if (cat.name !== catName) { await cat.setName(catName).catch(e => console.log('rename', catName, e.message)); console.log('renamed category to', catName); }
   try { await cat.setPosition(pos++); } catch {}
   for (const c of group.channels) {
     const type = c.voice ? ChannelType.GuildVoice : c.forum ? ChannelType.GuildForum : ChannelType.GuildText;
-    const lowered = c.name.toLowerCase();
-    let chan = byName(c.voice ? c.name : lowered, type);
+    const want = season(c.name), lowered = want.toLowerCase();
+    let chan = byName(c.voice ? want : lowered, type) || byName(c.voice ? c.name : c.name.toLowerCase(), type) || (XMAS_NAMES[c.name] ? byName(c.voice ? XMAS_NAMES[c.name] : XMAS_NAMES[c.name].toLowerCase(), type) : null);
+    if (chan && chan.name !== (c.voice ? want : lowered)) { await chan.setName(want).catch(e => console.log('rename', want, e.message)); console.log('renamed to', want); }
     // one entry per role/member: merge allow and deny lists
     const ow = new Map();
     const put = (id, allow = [], deny = []) => { const o = ow.get(id) || { id, allow: [], deny: [] }; o.allow.push(...allow); o.deny.push(...deny); ow.set(id, o); };
-    put(me.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions]);
+    put(me.id, [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions, ...(c.key === 'news' ? [PermissionFlagsBits.MentionEveryone] : [])]);
     if (c.lock) put(everyone.id, [], [PermissionFlagsBits.SendMessages, PermissionFlagsBits.CreatePublicThreads]);
     if (c.forum) put(roles.player.id, [PermissionFlagsBits.SendMessages, PermissionFlagsBits.SendMessagesInThreads, PermissionFlagsBits.ReadMessageHistory]);
     if (c.mediaPost) { put(everyone.id, [], [PermissionFlagsBits.SendMessages]); put(roles.media.id, [PermissionFlagsBits.SendMessages]); }
@@ -173,9 +182,9 @@ for (const group of LAYOUT) {
     if (!c.voice) put(everyone.id, [], [PermissionFlagsBits.MentionEveryone]);
     const overwrites = [...ow.values()];
     if (!chan) {
-      try { chan = await guild.channels.create({ name: c.name, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' }); }
-      catch (e) { for (const o of overwrites) o.deny = o.deny.filter(x => x !== PermissionFlagsBits.MentionEveryone); chan = await guild.channels.create({ name: c.name, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' }); }
-      console.log('created', c.name);
+      try { chan = await guild.channels.create({ name: want, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' }); }
+      catch (e) { for (const o of overwrites) o.deny = o.deny.filter(x => x !== PermissionFlagsBits.MentionEveryone); chan = await guild.channels.create({ name: want, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' }); }
+      console.log('created', want);
     } else {
       if (chan.parentId !== cat.id) await chan.setParent(cat.id, { lockPermissions: false });
       if (!c.voice && c.topic && chan.topic !== c.topic) await chan.setTopic(c.topic);
@@ -193,6 +202,15 @@ try { if (!client.user.avatar) { await client.user.setAvatar(readFileSync(ICON))
 // ---- server look ----
 try { await guild.setSystemChannel(ch.welcome.id); } catch {}
 try { if (!guild.icon) await guild.setIcon(readFileSync(ICON), 'Gorilla Hunt icon'); } catch (e) { console.log('icon skipped:', e.message); }
+// 🎄 Christmas look for the server: name and icon (back to normal after January 7)
+try {
+  const base = guild.name.replace(/^🎄\s*/, '').replace(/\s*·\s*Merry Christmas.*$/i, '').trim() || 'Gorilla Hunt';
+  const want = XMAS ? `🎄 ${base} · Merry Christmas` : base;
+  if (guild.name !== want) { await guild.setName(want, 'Season'); console.log('server name:', want); }
+  const XICON = path.join(here, 'xmas-icon.png');
+  if (XMAS && !guild.icon?.startsWith('a_')) { await guild.setIcon(readFileSync(XICON), 'Christmas icon'); console.log('server icon: Christmas'); }
+  else if (!XMAS && process.env.RESET_ICON === '1') await guild.setIcon(readFileSync(ICON), 'Normal icon');
+} catch (e) { console.log('season look skipped:', e.message); }
 
 // ---- the bot's own pinned messages (edited in place, never duplicated) ----
 async function upsert(channel, tag, embed) {
@@ -308,6 +326,19 @@ for (const u of data.updates) {
   console.log('posted update', u.id);
 }
 
+// ---- big announcements (updates.json "announce"): posted once in #announcements with @everyone.
+// The verify bot then DMs every member a copy. ----
+if (data.announce?.id) {
+  const A = data.announce, tag = 'Gorilla Hunt · announce:' + A.id;
+  const msgs = await ch.news.messages.fetch({ limit: 50 });
+  if (!msgs.find(m => m.author.id === client.user.id && m.embeds[0]?.footer?.text === tag)) {
+    const m = await ch.news.send({ content: '@everyone ' + A.ping, allowedMentions: { parse: ['everyone'] },
+      embeds: [new EmbedBuilder().setColor(0xe2263a).setTitle(A.title).setDescription(A.text).setImage(SITE + 'banners/' + A.image).setFooter({ text: tag }).setTimestamp(new Date())],
+      components: buttons() });
+    for (const e of A.react || []) await m.react(e).catch(() => {});
+    console.log('announced', A.id);
+  }
+}
 // ---- the upcoming event ----
 const ev = data.event;
 if (ev && new Date(ev.end) > new Date()) {
@@ -330,7 +361,7 @@ if (ev && new Date(ev.end) > new Date()) {
 let cleanup = { mode: 'off' };
 try { cleanup = JSON.parse(readFileSync(path.join(here, 'cleanup.json'), 'utf8')); } catch {}
 if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
-  const keepNames = new Set(LAYOUT.flatMap(g => [g.category, ...g.channels.map(c => c.voice ? c.name : c.name.toLowerCase())]));
+  const keepNames = new Set(LAYOUT.flatMap(g => [g.category, season(g.category), ...g.channels.flatMap(c => [c.name, season(c.name)].map(n => c.voice ? n : n.toLowerCase()))]));
   const keepIds = new Set((cleanup.keep || []).map(String));
   const now = await guild.channels.fetch();
   const only = (cleanup.only || []).map(x => x.toLowerCase());
