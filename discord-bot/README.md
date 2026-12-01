@@ -32,3 +32,12 @@ To post a new update, add an entry to `docs/updates.json` and push it.
 - The game's login screen (email + password, Google, or guest) turns on when `FIREBASE_CONFIG` in `mustard-halls/game.html` is filled in.
 - With the GitHub secret `FIREBASE_SERVICE_ACCOUNT`, the bot posts the account list, new sign-ups and logins in **#🔒-accounts**, which only the server owner can open. (Anyone with the Administrator permission can still see every channel; that's how Discord works.)
 - Passwords and email codes are never stored or shown anywhere: Firebase handles them.
+
+## Invite rewards (1000 gold per friend)
+
+- The `#📈-levels` channel has a second panel with **🔗 Get my invite link**, **👥 My invites** and **🏆 Top inviters**.
+- `verify.mjs` reads the server invites and compares their use counts every time someone joins (gateway `GUILD_MEMBER_ADD`), so it knows which invite was used.
+- **The bot needs the Manage Server permission** to read invites, and **Server Members Intent** must be on.
+- A join counts if the new account is at least 7 days old, was never on the server before, and is still on the server 1 hour later. Each person gets at most 10 rewards a day.
+- The gold goes into the same `lx` total as the level coins, so the game pays it out when the player presses CHECK on the DISCORD board. Anyone who hasn't linked a game yet gets it right after they verify.
+- Who owns a personal invite link is stored encrypted in `verified.json` (`ic`), so only the bot can read it.

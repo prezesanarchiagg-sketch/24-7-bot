@@ -307,6 +307,19 @@ if (!gateMsg.reactions.cache.get('✅')?.me) await gateMsg.react('✅').catch(()
     new ButtonBuilder().setCustomId('lv_ex').setStyle(ButtonStyle.Success).setLabel('💰 Send coins to game'));
   if (!lv.components?.length) await lv.edit({ components: [row] });
 }
+// ---- invite rewards panel (the verify bot answers the buttons) ----
+{
+  const iv = await upsert(ch.levels, 'invites', new EmbedBuilder().setColor(0x57f287).setTitle('👥 Invite friends · 1000 gold each')
+    .setDescription(['Every friend you invite to this server = **💰 1000 gold** in Gorilla Hunt!', '',
+      '1. Press **GET MY INVITE LINK** and send the link to your friends.', '2. When a friend joins with it and stays **1 hour**, you get 1000 gold.', '3. Link your game in ' + ch.verify + ' and press **CHECK** on the DISCORD board in the game.', '',
+      '_Only new friends count: their Discord account must be at least 7 days old and they can\'t have been on the server before. Up to 10 rewards a day. Alt accounts = ban._'].join('\n')));
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId('inv_link').setStyle(ButtonStyle.Success).setLabel('🔗 Get my invite link'),
+    new ButtonBuilder().setCustomId('inv_me').setStyle(ButtonStyle.Primary).setLabel('👥 My invites'),
+    new ButtonBuilder().setCustomId('inv_top').setStyle(ButtonStyle.Secondary).setLabel('🏆 Top inviters'));
+  if (!iv.components?.length) await iv.edit({ components: [row] });
+  if (!me.permissions.has(PermissionFlagsBits.ManageGuild)) console.log('::warning::The bot needs the MANAGE SERVER permission to see who invited new members (invite rewards). Give it in Server Settings > Roles.');
+}
 // ---- take back posts the owner asked to remove ----
 for (const id of data.retracted || []) {
   const tag = 'Gorilla Hunt · update:' + id;

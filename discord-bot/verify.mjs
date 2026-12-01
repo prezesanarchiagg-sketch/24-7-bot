@@ -216,8 +216,8 @@ async function gateTick() {
 // ---- stay connected to the Discord gateway so the bot shows as ONLINE ----
 // (REST calls alone never make a bot look online; only a live gateway session does.)
 let ws = null, hb = null, seq = null, gwStop = false;
-// GUILDS + GUILD_MESSAGES + DIRECT_MESSAGES (+ MESSAGE_CONTENT when it's turned on in the Developer Portal)
-let intents = 1 | 512 | 4096 | 32768;
+// GUILDS + GUILD_MEMBERS + GUILD_MESSAGES + DIRECT_MESSAGES (+ MESSAGE_CONTENT when it's turned on in the Developer Portal)
+let intents = 1 | 2 | 512 | 4096 | 32768;   // + GUILD_MEMBERS for invite rewards
 function gateway() {
   if (gwStop || typeof WebSocket === 'undefined') return;
   try { ws = new WebSocket('wss://gateway.discord.gg/?v=10&encoding=json'); } catch (e) { console.log('gateway:', e.message); setTimeout(gateway, 15e3); return; }
@@ -232,10 +232,12 @@ function gateway() {
     } else if (d.op === 1) { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }
     else if (d.op === 7 || d.op === 9) { try { ws.close(); } catch {} }
     else if (d.t === 'READY') console.log('gateway: online as', d.d.user && d.d.user.username, 'intents', intents);
+    else if (d.t === 'GUILD_MEMBER_ADD') onMemberAdd(d.d);
     else if (d.t === 'INTERACTION_CREATE') onInteraction(d.d).catch(e => console.log('interaction:', e.message));
     else if (d.t === 'MESSAGE_CREATE') onMessage(d.d).catch(e => console.log('ai:', e.message.slice(0, 200)));
   };
   ws.onclose = ev => { clearInterval(hb);
+    if (ev.code === 4014 && !(intents & 32768) && intents & 2) { intents &= ~2; console.log('::warning::SERVER MEMBERS INTENT is off, so invite rewards can\'t see new members. Turn it on in the Developer Portal (Bot page).'); }
     if (ev.code === 4014 && intents & 32768) { intents &= ~32768; console.log('::warning::MESSAGE CONTENT INTENT is off, so the AI only answers @mentions, replies and DMs. Turn it on in the Developer Portal (Bot page).'); }
     if (!gwStop) { console.log('gateway closed', ev.code, '· reconnecting'); setTimeout(gateway, 5e3); } };
   ws.onerror = () => {};
@@ -442,9 +444,10 @@ async function levelMsg(m) {
 }
 function lvlSaveTick() { if (lvlDirty && Date.now() - lvlSaved > 120e3) { lvlDirty = false; lvlSaved = Date.now(); save(); } }
 async function onInteraction(d) {
-  const id = d.data?.custom_id; if (!id || !id.startsWith('lv_')) return;
+  const id = d.data?.custom_id; if (!id || !/^(lv|inv)_/.test(id)) return;
   const uid = d.member?.user?.id || d.user?.id, h = uhash(uid), e = list.lvl[h] || { x: 0, c: 0, l: 0 };
   let text;
+  if (id.startsWith('inv_')) { try { text = await inviteButton(id, uid); } catch (err) { console.log('invite button:', err.message); text = '❌ Something went wrong, try again in a minute.'; } }
   if (id === 'lv_me') { const L = levelOf(e.x), next = (L + 1) ** 2 * 100; text = `📊 **Level ${L}** · ${e.x} XP (next level at ${next} XP)\n🪙 **${e.c} coins** ready to cash out\n\nChat to earn XP (once a minute). Every level gives a coin bonus.`; }
   else if (id === 'lv_top') { const top = Object.values(list.lvl).sort((a, b) => b.x - a.x).slice(0, 10); text = '🏆 **Top 10**\n' + (top.map((t, i) => `${i + 1}. ${t.n || '?'} · level ${levelOf(t.x)} · ${t.x} XP`).join('\n') || 'Nobody yet!'); }
   else if (id === 'lv_ex') {
@@ -618,7 +621,7 @@ function welcomeMsg(uid) {
     title: XMAS ? '🎄 Merry Christmas & welcome to Gorilla Hunt!' : '🦍 Welcome to Gorilla Hunt!', url: SITE, color: 0xffd54a,
     description: `Gorilla Hunt is a free 3D multiplayer horror game. Play it right in your browser, on PC or phone:\n**▶ ${SITE}**\n\n` + (XMAS ? `🎄 **The Christmas update is out!** Open your free launch gift at the tree in the lobby, and a new advent calendar door every day until December 25.\n\n` : '') +
       `**✅ Verify with Discord: 500 gold + Discord Fur + Discord Cap**\n1. Open the game and find the **DISCORD** board in the lobby.\n2. Copy your code (it looks like \`GH-AB12CD\`).\n3. Post it in ${v}, then press **CHECK** in the game.\n\n` +
-      `**📱 Follow us on TikTok: 2000 gold + Glitch Fur + Glitch Cap**\n1. Follow Gorilla Hunt: https://vm.tiktok.com/ZN8H5PTMK/\n2. Post a screenshot that shows you follow, with your game code, in ${t}.\n3. When an admin approves it, press **CHECK** on the SOCIALS board (TIKTOK tab).\n\n📣 **I'll also DM you every new update and announcement**, so you never miss new stuff.\n\nHave fun, and watch out for the monster 👀`,
+      `**📱 Follow us on TikTok: 2000 gold + Glitch Fur + Glitch Cap**\n1. Follow Gorilla Hunt: https://vm.tiktok.com/ZN8H5PTMK/\n2. Post a screenshot that shows you follow, with your game code, in ${t}.\n3. When an admin approves it, press **CHECK** on the SOCIALS board (TIKTOK tab).\n\n**👥 Invite friends: 1000 gold for each one**\nGet your personal invite link with the button in ${levelsChanId ? `<#${levelsChanId}>` : '#📈-levels'}.\n\n📣 **I'll also DM you every new update and announcement**, so you never miss new stuff.\n\nHave fun, and watch out for the monster 👀`,
     image: { url: SITE + 'banners/' + (XMAS ? 'christmas-out.jpg' : 'welcome.jpg') }, footer: { text: 'Gorilla Hunt · see you in the halls' } }],
     allowed_mentions: { users: [uid] } };
 }
@@ -670,6 +673,111 @@ async function welcomeTick() {
     await sleep(2500);
   }
   if (changed) { list.wd = list.wd.slice(-20000); save(); }
+}
+
+// ---- invite rewards: every friend you invite = 1000 gold in the game ----
+// Works out who invited a new member by comparing invite use counts before and after they join
+// (needs the Manage Server permission to read invites). Personal links made with the button are
+// remembered encrypted (only this bot can read who owns them); normal Discord invites carry their maker.
+// Anti-cheat: the new account must be 7+ days old, never on the server before, and still here 1 hour later.
+// At most 10 rewarded invites per person per day.
+const INV_GOLD = 1000, INV_DAY_MAX = 10, INV_WAIT = +process.env.INV_WAIT_MS || 60 * 60e3, INV_MIN_AGE = 7 * 86400e3;
+list.inv = list.inv && typeof list.inv === 'object' ? list.inv : {};   // hashed inviter -> { n: invites counted, g: gold not sent yet, s: gold sent, nm: name, d: day, dn: counted that day }
+list.ic = list.ic && typeof list.ic === 'object' ? list.ic : {};       // personal invite code -> encrypted owner id
+list.ip = Array.isArray(list.ip) ? list.ip : [];                       // waiting: { i: encrypted inviter, j: encrypted new member, t: join time }
+list.ij = Array.isArray(list.ij) ? list.ij : [];                       // hashed ids of members whose join was already handled
+const ijSet = new Set(list.ij);
+const { createCipheriv, createDecipheriv, randomBytes } = await import('node:crypto');
+const encKey = createHash('sha256').update('gh-invites|' + token).digest();
+const enc = s => { const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', encKey, iv), b = Buffer.concat([c.update(String(s), 'utf8'), c.final()]); return Buffer.concat([iv, c.getAuthTag(), b]).toString('base64url'); };
+const dec = s => { try { const b = Buffer.from(s, 'base64url'), d = createDecipheriv('aes-256-gcm', encKey, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28)); return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8'); } catch { return null; } };
+const accountAge = id => Date.now() - Number((BigInt(id) >> 22n) + 1420070400000n);
+let invCache = null, invOff = 0, invChain = Promise.resolve();
+async function readInvites() {
+  const all = await raw('GET', `/guilds/${gid}/invites`);
+  return new Map(all.map(i => [i.code, { uses: i.uses || 0, by: i.inviter?.id || null }]));
+}
+async function invitesTick() {
+  if (Date.now() < invOff) return;
+  if (!invCache) { try { invCache = await readInvites(); console.log('invites tracked:', invCache.size); } catch (e) { invOff = Date.now() + 15 * 60e3; console.log('::warning::Can\'t read the server invites (' + e.message.slice(0, 60) + '). Give the bot the MANAGE SERVER permission so invite rewards work.'); return; } }
+  // members waiting for their 1 hour: still here? then the inviter gets the gold
+  const now = Date.now(); let changed = false;
+  for (const p of list.ip.filter(p => now - p.t >= INV_WAIT)) {
+    list.ip = list.ip.filter(x => x !== p); changed = true;
+    const inviter = dec(p.i), joined = dec(p.j); if (!inviter || !joined) continue;
+    const still = await raw('GET', `/guilds/${gid}/members/${joined}`).then(() => true).catch(e => /404/.test(e.message) ? false : null);
+    if (still === null) { list.ip.push(p); continue; }   // Discord hiccup: try again next time
+    if (!still) { console.log('invite not counted (left within an hour)'); continue; }
+    await creditInvite(inviter, joined);
+  }
+  // gold for people who linked their game after earning it
+  for (const [h, e] of Object.entries(list.inv)) if (e.g > 0 && deliverInvite(h)) changed = true;
+  if (changed) save();
+}
+function deliverInvite(h) {
+  const e = list.inv[h], mine = list.v.filter(v => v.u === h).sort((a, b) => b.t - a.t)[0];
+  if (!e || !e.g || !mine) return false;
+  list.lx[mine.h] = (list.lx[mine.h] || 0) + e.g; e.s = (e.s || 0) + e.g; e.g = 0; console.log('invite gold sent to a game'); return true;
+}
+async function creditInvite(inviter, joined) {
+  const h = uhash(inviter), day = new Date().toISOString().slice(0, 10);
+  const e = list.inv[h] || (list.inv[h] = { n: 0, g: 0, s: 0 });
+  if (e.d !== day) { e.d = day; e.dn = 0; }
+  if (e.dn >= INV_DAY_MAX) { console.log('invite over the daily limit'); return; }
+  e.n++; e.dn++; e.g += INV_GOLD;
+  const m = await raw('GET', `/guilds/${gid}/members/${inviter}`).catch(() => null);
+  if (m) e.nm = (m.nick || m.user?.global_name || m.user?.username || '').slice(0, 24);
+  const sent = deliverInvite(h); save();
+  const msg = `🎉 **Someone you invited joined the Gorilla Hunt server!** (<@${joined}>)\n` + (sent
+    ? `💰 **+${INV_GOLD} gold** is on its way to your game. Open Gorilla Hunt and press **CHECK** on the DISCORD board.`
+    : `💰 You earned **${INV_GOLD} gold**! Link your game first: post your code from the DISCORD board in the lobby in ${chan ? `<#${chan.id}>` : '#✅-verify'}. The gold goes to your game right after.`) +
+    `\n👥 Friends invited so far: **${e.n}**. Keep going, every friend = ${INV_GOLD} gold!`;
+  await dm(inviter, { content: msg, allowed_mentions: { parse: [] } }).catch(() => {});
+  console.log('invite counted');
+}
+function onMemberAdd(d) {
+  if (d.guild_id !== gid || !d.user) return;
+  invChain = invChain.then(() => handleJoin(d.user)).catch(e => console.log('invite join:', e.message));
+}
+async function handleJoin(u) {
+  if (!invCache || Date.now() < invOff) return;
+  const before = invCache; let after;
+  try { after = await readInvites(); } catch (e) { console.log('invites:', e.message); return; }
+  invCache = after;
+  const h = uhash(u.id), rejoin = ijSet.has(h) || wdSet.has(h);
+  if (!ijSet.has(h)) { ijSet.add(h); list.ij.push(h); list.ij = list.ij.slice(-50000); }
+  const used = [...after].filter(([c, i]) => i.uses > (before.get(c)?.uses ?? 0));
+  if (used.length !== 1) { save(); console.log('join: inviter unknown (' + used.length + ' invites changed)'); return; }
+  const [code, info] = used[0];
+  const inviter = list.ic[code] ? dec(list.ic[code]) : info.by;
+  let why = null;
+  if (!inviter || inviter === bot.id) why = 'no inviter';
+  else if (u.bot) why = 'bot';
+  else if (inviter === u.id) why = 'self';
+  else if (rejoin) why = 'was here before';
+  else if (accountAge(u.id) < INV_MIN_AGE) why = 'account younger than 7 days';
+  if (why) { save(); console.log('invite not counted:', why);
+    if (inviter && inviter !== bot.id && why !== 'self' && why !== 'bot') dm(inviter, { content: `👋 Someone joined with your invite, but it doesn't count for gold (${why === 'was here before' ? 'they were on the server before' : 'their Discord account is newer than 7 days'}). Only new friends with real accounts count.`, allowed_mentions: { parse: [] } }).catch(() => {});
+    return; }
+  list.ip.push({ i: enc(inviter), j: enc(u.id), t: Date.now() }); save();
+  console.log('invite waiting 1 hour');
+  dm(inviter, { content: `👀 **<@${u.id}> joined with your invite!** If they stay on the server for 1 hour you get **${INV_GOLD} gold** in Gorilla Hunt.`, allowed_mentions: { parse: [] } }).catch(() => {});
+}
+async function inviteButton(id, uid) {
+  const h = uhash(uid), e = list.inv[h] || { n: 0, g: 0, s: 0 };
+  if (id === 'inv_link') {
+    let code = Object.keys(list.ic).find(c => dec(list.ic[c]) === uid);
+    if (code && invCache && !invCache.has(code)) { delete list.ic[code]; code = null; }   // the link was deleted
+    if (!code) {
+      const where = gate.chan?.id || chan?.id; if (!where) return '❌ No channel to make the link in. Ask staff.';
+      const inv = await raw('POST', `/channels/${where}/invites`, { max_age: 0, max_uses: 0, unique: true }, reasonHdr('personal invite link'));
+      code = inv.code; list.ic[code] = enc(uid); if (invCache) invCache.set(code, { uses: 0, by: bot.id }); save();
+    }
+    return `🔗 **Your personal invite link:** https://discord.gg/${code}\n\nSend it to your friends. Every new friend who joins with it and stays 1 hour = **${INV_GOLD} gold** in Gorilla Hunt 💰\n_Their Discord account must be at least 7 days old and new to this server. Up to ${INV_DAY_MAX} rewards a day._` +
+      (list.v.some(v => v.u === h) ? '' : `\n\n⚠️ Link your game first so the gold can reach it: post your code from the DISCORD board in ${chan ? `<#${chan.id}>` : '#✅-verify'}.`);
+  }
+  if (id === 'inv_me') return `👥 **Friends invited:** ${e.n}\n💰 **Gold earned:** ${(e.s || 0) + (e.g || 0)}${e.g ? ` (${e.g} waiting: link your game in ${chan ? `<#${chan.id}>` : '#✅-verify'})` : ''}\n⏳ Waiting for their 1 hour: ${list.ip.filter(p => dec(p.i) === uid).length}`;
+  if (id === 'inv_top') { const top = Object.values(list.inv).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 10); return '🏆 **Top inviters**\n' + (top.map((t, i) => `${i + 1}. ${t.nm || '?'} · ${t.n} friend${t.n === 1 ? '' : 's'}`).join('\n') || 'Nobody yet. Be the first!'); }
 }
 
 // ---- announcement DMs: every new post in #📣-announcements is sent to every member by DM ----
@@ -752,6 +860,7 @@ while (Date.now() - start < RUN_MS) {
   try { await accountsTick(); } catch (e) { console.log('accounts:', e.message); accNext = Date.now() + 10 * 60e3; }
   try { await approvalsTick(); } catch (e) { console.log('approvals:', e.message); }
   lvlSaveTick();
+  try { await invitesTick(); } catch (e) { console.log('invites:', e.message); }
   try { await announceTick(); } catch (e) { console.log('announce:', e.message); anNext = Date.now() + 60e3; }
   try { await tiktokTick(); } catch (e) { console.log('tiktok:', e.message); try { ({ chan, role } = await find()); } catch {} }
   await sleep(gate.chan ? 8e3 : 20e3);
