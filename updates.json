@@ -340,6 +340,19 @@
     "🎄 Until January 7 the cards are in Christmas style, with the Nutcracker and the holiday hats.",
     "✉️ New members also get a welcome DM with the game link, how to verify and the TikTok rewards."
    ]
+  },
+  {
+   "id": "scary-invites",
+   "date": "2026-12-01",
+   "title": "Scarier monsters + invite friends for gold",
+   "items": [
+    "👹 All 7 monsters got new, scarier faces: angry brows, slanted glowing slit eyes with a white-hot center, hollow cheeks, torn cheeks showing the teeth and a gaping jaw full of jagged, uneven fangs.",
+    "🩸 Strings of bloody drool now stretch between their teeth when they open their mouths, and torn flesh hangs from their chests. Ribs poke out of their sides.",
+    "📏 Monsters are taller and leaner now, so they tower over you in the halls.",
+    "👥 Invite friends to the Discord: every friend who joins with your invite and stays 1 hour = 1000 gold in the game. Get your own invite link with the 🔗 GET MY INVITE LINK button in #📈-levels.",
+    "🛡 Only new friends count: their Discord account must be at least 7 days old and new to the server. Up to 10 rewards a day. Alt accounts get banned.",
+    "💰 Link your game in #✅-verify and press CHECK on the DISCORD board to get the gold. The bot DMs you every time a friend joins."
+   ]
   }
  ],
  "event": {
@@ -352,15 +365,15 @@
   "lobbybots"
  ],
  "announce": {
-  "id": "christmas-2026",
-  "ping": "🎄 **MERRY CHRISTMAS!** The Christmas update for Gorilla Hunt is **OUT NOW!** 🎁",
-  "title": "🎄 THE CHRISTMAS UPDATE IS HERE!",
-  "text": "Snow is falling in the halls and something under the tree is still breathing...\n\n🥜 **The Nutcracker**: a new monster with a wooden jaw that cracks skulls like walnuts\n❄️ **Snowed-In Halls**: a new map where the lights flicker red and green\n🎅 **Santa's Butcher** and 🍪 **Gingerbread** skins for every monster\n🎩 **Santa Hat, Reindeer Antlers, Elf Hat** and the **Ugly Sweater**\n⛄ **Snowballs**: throw them (G) and freeze the monster for a second\n🎁 **Presents in the Mines** with gold inside\n📅 **Advent calendar** by the tree: a free gift every day until December 25, and door 25 gives **THE NUTCRACKER**\n💃 **Snow Angel** and **Jingle** emotes\n\n🎁 **Open your FREE launch gift at the tree in the lobby right now!**\n▶ Play free: https://prezesanarchiagg-sketch.github.io/24-7-bot/play.html\n\nMerry Christmas from the Gorilla Hunt team! 🦍🎄",
-  "image": "christmas-out.jpg",
+  "id": "scary-invites",
+  "ping": "👹 **The monsters got SCARIER**, and every friend you invite to the Discord now gives you **1000 gold**! 💰",
+  "title": "👹 SCARIER MONSTERS + 1000 GOLD PER INVITE",
+  "text": "The monsters in the halls got an upgrade, and you won't like it...\n\n👹 **New faces** on all 7 monsters: angry brows, glowing slit eyes, jagged fangs and bloody drool\n📏 They're **taller** now and tower over you\n🩸 Torn flesh, ribs poking out, and torn cheeks showing their teeth\n\n👥 **INVITE FRIENDS = 1000 GOLD EACH!**\n1. Press **🔗 GET MY INVITE LINK** in #📈-levels\n2. Send the link to your friends\n3. Every friend who joins and stays 1 hour = **1000 gold** in the game\n_(Their Discord account must be 7+ days old and new to the server. Up to 10 a day.)_\n\n▶ Play free: https://prezesanarchiagg-sketch.github.io/24-7-bot/play.html",
+  "image": "scary-invites.jpg",
   "react": [
-   "🎄",
-   "🎁",
-   "❤️"
+   "👹",
+   "💰",
+   "🔥"
   ]
  }
 }
