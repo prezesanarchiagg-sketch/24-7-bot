@@ -33,7 +33,7 @@ async function api(method, p, body) {
 const bot = await api('GET', '/users/@me');
 const gid = process.env.GUILD_ID || (await api('GET', '/users/@me/guilds'))[0]?.id;
 if (!gid) { console.log('The bot is not in a server.'); process.exit(0); }
-let tt = {}, gate = {}, roleList = [], gateMsgId = null, aiChanId = null, modLogId = null, staffChanId = null, levelsChanId = null;
+let tt = {}, gate = {}, roleList = [], gateMsgId = null, aiChanId = null, modLogId = null, staffChanId = null, levelsChanId = null, rankChanId = null;
 const ai = await import('./ai.mjs').catch(e => { console.log('AI off:', e.message); return null; });
 if (ai && !ai.aiOn()) console.log('::notice::AI answers are off: add the ANTHROPIC_API_KEY secret on GitHub to turn them on.');
 const guildInfo = await api('GET', `/guilds/${gid}`);
@@ -47,6 +47,7 @@ const find = async () => {
   modLogId = chans.find(c => c.name === '🛡-mod-log')?.id || null;
   staffChanId = chans.find(c => c.name === '🛡-staff-chat')?.id || null;
   levelsChanId = chans.find(c => c.name === '📈-levels')?.id || null;
+  rankChanId = chans.find(c => c.name === '🏆-ranked')?.id || null;
   return { chan: chans.find(c => c.name === '✅-verify'), role: roles.find(r => r.name === '✅ Verified Gamer' || r.name === '✅ Verified') };
 };
 let { chan, role } = await find();
@@ -509,6 +510,7 @@ let warnedContent = false;
 async function onMessage(m) {
   if (!m.author || m.author.bot || m.author.id === bot.id) return;
   levelMsg(m).catch(e => console.log('levels:', e.message));
+  if (m.guild_id === gid && rankChanId && m.channel_id === rankChanId) return rankedMsg(m).catch(e => console.log('ranked:', e.message));
   if (!m.guild_id && await appealFromDm(m).catch(e => { console.log('appeal:', e.message); return false; })) return;
   if (m.guild_id && staffChanId && m.channel_id === staffChanId && ai && (m.mentions || []).some(u => u.id === bot.id)) { if (await isAdmin(m.author.id)) return adminAi(m); }
   if (!ai || !ai.aiOn()) return;
@@ -780,6 +782,46 @@ async function inviteButton(id, uid) {
   if (id === 'inv_top') { const top = Object.values(list.inv).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 10); return '🏆 **Top inviters**\n' + (top.map((t, i) => `${i + 1}. ${t.nm || '?'} · ${t.n} friend${t.n === 1 ? '' : 's'}`).join('\n') || 'Nobody yet. Be the first!'); }
 }
 
+// ---- ranked: players post the rank code from the game's RANKED tab in #🏆-ranked; the bot keeps a season leaderboard ----
+// The code is tied to the game they linked in #✅-verify, so nobody can post a code for someone else's game.
+const R_TIERS = [[0, 'Bronze', '🥉'], [300, 'Silver', '🥈'], [700, 'Gold', '🥇'], [1200, 'Platinum', '💠'], [1800, 'Diamond', '💎'], [2600, 'Gorilla King', '🦍']];
+const R_SEASONS = [['S1', 'Season 1', Date.UTC(2027, 2, 1)], ['S2', 'Season 2', Date.UTC(2027, 5, 1)], ['S3', 'Season 3', Date.UTC(2027, 8, 1)]];
+const rSeason = () => R_SEASONS.find(x => Date.now() < x[2]) || R_SEASONS[R_SEASONS.length - 1];
+const rTier = rp => R_TIERS.reduce((t, x, i) => rp >= x[0] ? i : t, 0);
+list.rk = list.rk && typeof list.rk === 'object' ? list.rk : {};   // hashed discord id -> { s: season, rp, nm: name, t }
+let rankBoardId = null;
+function rankChk(base) { let h = 7; for (const c of base + '|ghrank') h = (h * 33 + c.charCodeAt(0)) >>> 0; return (h % 46656).toString(36).toUpperCase().padStart(3, '0'); }
+async function rankBoard() {
+  if (!rankChanId) return;
+  const [sid, sname, end] = rSeason();
+  const top = Object.values(list.rk).filter(e => e.s === sid).sort((a, b) => b.rp - a.rp).slice(0, 20);
+  const medal = i => ['🥇', '🥈', '🥉'][i] || `**${i + 1}.**`;
+  const embed = { color: 0xffd54a, title: `🏆 ${sname} leaderboard`, footer: { text: 'Gorilla Hunt · leaderboard' }, timestamp: new Date().toISOString(),
+    description: (top.length ? top.map((e, i) => `${medal(i)} ${R_TIERS[rTier(e.rp)][2]} **${e.nm || '?'}** · ${e.rp} RP · ${R_TIERS[rTier(e.rp)][1]}`).join('\n') : '_Nobody yet. Be the first!_') +
+      `\n\nSeason ends <t:${Math.floor(end / 1000)}:R>. Post your rank code from the game (🏆 RANKED button) in this channel to join.` };
+  if (!rankBoardId) { const msgs = await api('GET', `/channels/${rankChanId}/messages?limit=50`).catch(() => []); rankBoardId = msgs.find(x => x.author.id === bot.id && x.embeds?.[0]?.footer?.text === 'Gorilla Hunt · leaderboard')?.id || null; }
+  if (rankBoardId) { const ok = await api('PATCH', `/channels/${rankChanId}/messages/${rankBoardId}`, { embeds: [embed] }).then(() => true).catch(() => false); if (ok) return; }
+  const sent = await api('POST', `/channels/${rankChanId}/messages`, { embeds: [embed] }); rankBoardId = sent.id; api('PUT', `/channels/${rankChanId}/pins/${sent.id}`).catch(() => {});
+}
+async function rankedMsg(m) {
+  const reply = async text => { const r = await api('POST', `/channels/${m.channel_id}/messages`, { content: text, message_reference: { message_id: m.id, fail_if_not_exists: false }, allowed_mentions: { parse: [] } }).catch(() => null);
+    setTimeout(() => { if (r) api('DELETE', `/channels/${m.channel_id}/messages/${r.id}`).catch(() => {}); api('DELETE', `/channels/${m.channel_id}/messages/${m.id}`).catch(() => {}); }, 20e3); };
+  const mm = (m.content || '').toUpperCase().match(/RANK-(S\d+)-(\d{1,6})-([A-Z2-9]{6})-([0-9A-Z]{3})/);
+  if (!mm) return reply('🏆 Post the rank code from the game here (press **🏆 RANKED** in the game, then **COPY RANK CODE**).');
+  const [, sid, rpS, six, chk] = mm, rp = +rpS;
+  if (rankChk(`${sid}-${rp}-${six}`) !== chk) return reply('❌ That rank code is not valid. Copy it again from the game.');
+  if (sid !== rSeason()[0]) return reply(`❌ That code is from ${sid}. Play a round in the new season and copy a new code.`);
+  const h = uhash(m.author.id);
+  if (!list.v.some(e => e.u === h && e.h === hash('GH-' + six))) return reply(`🔗 Link this game to your Discord first: post your code from the DISCORD board in ${chan ? `<#${chan.id}>` : '#✅-verify'}, then post the rank code again.`);
+  const nm = (m.member?.nick || m.author.global_name || m.author.username || '').slice(0, 24);
+  const before = list.rk[h]; list.rk[h] = { s: sid, rp, nm, t: Date.now() }; save();
+  await rankBoard().catch(e => console.log('rank board:', e.message));
+  const place = Object.values(list.rk).filter(e => e.s === sid).sort((a, b) => b.rp - a.rp).findIndex(e => e === list.rk[h]) + 1;
+  await api('PUT', `/channels/${m.channel_id}/messages/${m.id}/reactions/${encodeURIComponent('✅')}/@me`).catch(() => {});
+  reply(`${R_TIERS[rTier(rp)][2]} **${nm}** is on the leaderboard with **${rp} RP** (${R_TIERS[rTier(rp)][1]}) · place **#${place}**${before && before.s === sid ? ` (was ${before.rp} RP)` : ''}!`);
+  console.log('ranked', rp);
+}
+
 // ---- announcement DMs: every new post in #📣-announcements is sent to every member by DM ----
 // State: list.an = last announcement id handled, list.aq = { m: message id, done: [hashed user ids] } while sending.
 let anChan = null, anNext = 0, anMsg = null, anQueue = [];
@@ -861,6 +903,7 @@ while (Date.now() - start < RUN_MS) {
   try { await approvalsTick(); } catch (e) { console.log('approvals:', e.message); }
   lvlSaveTick();
   try { await invitesTick(); } catch (e) { console.log('invites:', e.message); }
+  if (rankChanId && !rankBoardId) await rankBoard().catch(e => console.log('rank board:', e.message));
   try { await announceTick(); } catch (e) { console.log('announce:', e.message); anNext = Date.now() + 60e3; }
   try { await tiktokTick(); } catch (e) { console.log('tiktok:', e.message); try { ({ chan, role } = await find()); } catch {} }
   await sleep(gate.chan ? 8e3 : 20e3);

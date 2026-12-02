@@ -72,6 +72,7 @@ const LAYOUT = [
   { category: '🦍 GORILLA HUNT', channels: [
     { name: '💬-general', topic: 'Talk about anything (follow the rules).' },
     { name: '📈-levels', topic: 'Chat to earn XP and coins. Press the buttons to see your level, the top 10, or send your coins to the game as gold.', lock: true, key: 'levels' },
+    { name: '🏆-ranked', topic: 'Season leaderboard. In the game press 🏆 RANKED → COPY RANK CODE and post it here. Your game must be linked in #✅-verify.', key: 'ranked', slow: 30 },
     { name: '🤖-ask-ai', topic: 'Ask the Gorilla Hunt AI anything about the game, in any language. You can also @mention the bot anywhere or DM it.', slow: 10 },
     { name: '🎮-find-players', topic: 'Looking for people to hunt with? Post your private server code here.' },
     { name: '🎬-clips', topic: 'Your best kills, escapes and scares.', key: 'clips' },
@@ -307,6 +308,12 @@ if (!gateMsg.reactions.cache.get('✅')?.me) await gateMsg.react('✅').catch(()
     new ButtonBuilder().setCustomId('lv_ex').setStyle(ButtonStyle.Success).setLabel('💰 Send coins to game'));
   if (!lv.components?.length) await lv.edit({ components: [row] });
 }
+// ---- ranked intro (the verify bot keeps the leaderboard message under it) ----
+await upsert(ch.ranked, 'ranked', new EmbedBuilder().setColor(0xff7a1a).setTitle('🏆 Ranked · Season 1')
+  .setDescription(['Every hunt gives or takes **rank points (RP)**: survive +30, monster win +20 (+6 per kill), monster loses −15, die −12.', '',
+    '🥉 Bronze → 🥈 Silver (300) → 🥇 Gold (700) → 💠 Platinum (1200) → 💎 Diamond (1800) → 🦍 **Gorilla King** (2600)', '',
+    '**Get on the leaderboard:**', '1. Link your game in ' + ch.verify + '.', '2. In the game press **🏆 RANKED** → **COPY RANK CODE**.', '3. Paste the code here. Post it again whenever you rank up.', '',
+    '_Season 1 ends on March 1. Everyone gets gold for their best tier._'].join('\n')));
 // ---- invite rewards panel (the verify bot answers the buttons) ----
 {
   const iv = await upsert(ch.levels, 'invites', new EmbedBuilder().setColor(0x57f287).setTitle('👥 Invite friends · 1000 gold each')
@@ -360,10 +367,55 @@ if (data.announce?.id) {
   const msgs = await ch.news.messages.fetch({ limit: 50 });
   if (!msgs.find(m => m.author.id === client.user.id && m.embeds[0]?.footer?.text === tag)) {
     const m = await ch.news.send({ content: '@everyone ' + A.ping, allowedMentions: { parse: ['everyone'] },
-      embeds: [new EmbedBuilder().setColor(0xe2263a).setTitle(A.title).setDescription(A.text).setImage(SITE + 'banners/' + A.image).setFooter({ text: tag }).setTimestamp(new Date())],
+      embeds: [new EmbedBuilder().setColor(0xe2263a).setTitle(A.title).setDescription(A.text).setImage(SITE + 'banners/' + A.image).setFooter({ text: tag }).setTimestamp(new Date()),
+        ...(A.more || []).slice(0, 9).map(x => new EmbedBuilder().setColor(0xe2263a).setTitle(x.title).setDescription(x.text).setImage(SITE + 'banners/' + x.image))],
       components: buttons() });
     for (const e of A.react || []) await m.react(e).catch(() => {});
     console.log('announced', A.id);
+  }
+}
+// ---- server emojis, animated emojis, stickers and soundboard sounds (made from the game's own models and sounds) ----
+{
+  const A = path.join(here, 'assets');
+  const canExpr = me.permissions.has(P.ManageGuildExpressions) || (P.CreateGuildExpressions && me.permissions.has(P.CreateGuildExpressions));
+  if (!canExpr) console.log('::warning::The bot needs the "Manage Expressions" (or "Create Expressions") permission to add the Gorilla Hunt emojis, stickers and sounds. Give its role that permission in Server Settings > Roles, then run the sync again.');
+  else {
+    const EMOJIS = ['gh_feral', 'gh_ripsaw', 'gh_jaw', 'gh_meathook', 'gh_butcher', 'gh_bonebreaker', 'gh_nutcracker', 'gh_surgeon', 'gh_gorilla', 'gh_patient', 'gh_nurse', 'gh_surgeonspin', 'gh_jumpscare', 'gh_run'];
+    const have = await guild.emojis.fetch().catch(() => null);
+    if (have) for (const n of EMOJIS) {
+      if (have.find(e => e.name === n)) continue;
+      const file = ['gh_surgeonspin', 'gh_jumpscare', 'gh_run'].includes(n) ? n + '.gif' : n + '.png';
+      try { await guild.emojis.create({ attachment: `data:image/${file.endsWith('.gif') ? 'gif' : 'png'};base64,` + readFileSync(path.join(A, 'emojis', file)).toString('base64'), name: n, reason: 'Gorilla Hunt emojis' }); console.log('emoji added :' + n + ':'); }
+      catch (e) { console.log('::warning::emoji ' + n + ': ' + e.message); }
+    }
+    const STICKERS = [
+      { file: 'trust_me_doc', name: 'Trust Me Im A Doctor', tags: 'syringe', description: 'The Surgeon says relax.' },
+      { file: 'youre_next', name: 'Youre Next', tags: 'smiling_imp', description: 'The Feral picked you.' },
+      { file: 'gg_ez', name: 'GG EZ', tags: 'gorilla', description: 'Survived the hunt.' },
+      { file: 'run', name: 'RUN', tags: 'runner', description: 'The Jaw is coming.' },
+      { file: 'shot_time', name: 'Shot Time', tags: 'syringe', description: 'The Nurse has your shot.' },
+    ];
+    const st = await guild.stickers.fetch().catch(() => null);
+    if (st) for (const s of STICKERS) {
+      if (st.find(x => x.name === s.name)) continue;
+      try { await guild.stickers.create({ file: { attachment: readFileSync(path.join(A, 'stickers', s.file + '.png')), name: s.file + '.png' }, name: s.name, tags: s.tags, description: s.description, reason: 'Gorilla Hunt stickers' }); console.log('sticker added', s.name); }
+      catch (e) { console.log('::warning::sticker ' + s.name + ': ' + e.message); }
+    }
+    const SOUNDS = [
+      { file: 'roar', name: 'Monster Roar', emoji: '👹' }, { file: 'jumpscare', name: 'Jumpscare', emoji: '😱' },
+      { file: 'kill', name: 'Caught!', emoji: '🩸' }, { file: 'heartbeat', name: 'Heartbeat', emoji: '💓' },
+      { file: 'chop', name: 'Cleaver Chop', emoji: '🔪' }, { file: 'flatline', name: 'Flatline', emoji: '🏥' },
+      { file: 'levelup', name: 'Level Up', emoji: '⭐' }, { file: 'cheese', name: 'Cheese Pull', emoji: '🧀' },
+    ];
+    const sb = await client.rest.get(`/guilds/${guild.id}/soundboard-sounds`).catch(e => { console.log('::warning::soundboard: ' + e.message); return null; });
+    if (sb) for (const s of SOUNDS) {
+      if ((sb.items || []).find(x => x.name === s.name)) continue;
+      try {
+        const b64 = readFileSync(path.join(A, 'sounds', s.file + '.mp3')).toString('base64');
+        await client.rest.post(`/guilds/${guild.id}/soundboard-sounds`, { body: { name: s.name, sound: 'data:audio/mpeg;base64,' + b64, volume: 1, emoji_name: s.emoji }, reason: 'Gorilla Hunt sounds' });
+        console.log('sound added', s.name);
+      } catch (e) { console.log('::warning::sound ' + s.name + ': ' + e.message); }
+    }
   }
 }
 // ---- the upcoming event ----
@@ -377,10 +429,11 @@ if (ev && new Date(ev.end) > new Date()) {
     privacyLevel: GuildScheduledEventPrivacyLevel.GuildOnly,
     entityType: GuildScheduledEventEntityType.External, entityMetadata: { location: SITE },
   };
-  if (!se) { se = await guild.scheduledEvents.create({ ...fields, image: THUMB, reason: 'Gorilla Hunt event' }); console.log('created event'); }
+  const evImg = ev.image ? SITE + 'banners/' + ev.image : THUMB;
+  if (!se) { se = await guild.scheduledEvents.create({ ...fields, image: evImg, reason: 'Gorilla Hunt event' }); console.log('created event'); }
   else await se.edit(fields);
   await upsert(ch.events, 'event:' + ev.name, new EmbedBuilder().setColor(GREEN)
-    .setTitle(ev.name).setImage(SITE + 'banners/christmas.jpg')
+    .setTitle(ev.name).setImage(SITE + 'banners/' + (ev.image || 'christmas.jpg'))
     .setDescription(`${ev.description}\n\n🕛 <t:${Math.floor(new Date(ev.start) / 1000)}:F> (<t:${Math.floor(new Date(ev.start) / 1000)}:R>)\n🔔 Press **Interested** on the event so Discord reminds you.\n${se.url}`));
 }
 

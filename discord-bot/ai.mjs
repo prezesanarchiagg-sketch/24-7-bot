@@ -81,6 +81,11 @@ Gorilla Hunt is a free 3D multiplayer horror game that runs in the browser on PC
 - 📱 TikTok: 2000 gold + Glitch Fur + Glitch Cap + the 📱 TikTok Follower role. Steps: follow Gorilla Hunt on TikTok, take a screenshot that shows you follow, post it in #📱-tiktok-proof together with your game code (SOCIALS board in the lobby, TIKTOK tab), wait for an admin to approve, then press CHECK in the game.
 
 - 👥 Invite friends: 1000 gold for every friend who joins the Discord with your invite and stays 1 hour. Get your personal link with the 🔗 GET MY INVITE LINK button in #📈-levels. The friend's Discord account must be at least 7 days old and new to the server; up to 10 rewards a day; alt accounts get banned. Link your game in #✅-verify and press CHECK on the DISCORD board to get the gold.
+- 🏥 Hospital Update (Dec 2026): new map Abandoned Hospital; new monster The Surgeon (850 gold, level 10, ability Sedate: a dart that slows and blurs a gorilla); monster skins Nurse and Patient; hats Surgeon Cap and Nurse Cap; item Adrenaline Syringe (4s speed + full stamina).
+- 🔥 Daily quests: press DAILY in the game. 3 quests a day with gold, +250 bonus for all 3. Login streak gifts: day 3 syringe, day 7 Streak Flame hat, day 14 Nurse Surgeon skin, day 30 Gorilla King Crown.
+- 🏆 Ranked: press RANKED in the game. RP from every round, tiers Bronze, Silver 300, Gold 700, Platinum 1200, Diamond 1800, Gorilla King 2600. Season 1 ends 1 March 2027 with gold for your best tier. For the Discord leaderboard, link your game in #✅-verify, then post your RANK-... code in #🏆-ranked.
+- 🧟 Infection 2.0: caught gorillas become zombie monsters; last survivor gets +250 gold. 📸 SHARE button: share card picture and 5 second clips of your last death or win.
+- 😀 The server has Gorilla Hunt emojis, stickers and soundboard sounds. Event: 🏥 Hospital Night launch party, Saturday 5 December 2026 at 19:00 (Polish time), see #events.
 - 📈 Levels: chatting gives XP and coins; cash coins out as gold with the button in #📈-levels.
 # Discord server
 - #🔓-start-here: press ✅ to unlock the server. #📜-rules: the rules. #📣-announcements and #🛠-update-log: news and updates. #🎉-events: events and giveaways. #💬-general: chat. #🎮-find-players: private server codes. #🎬-clips, #🐛-bug-reports, #💡-suggestions.

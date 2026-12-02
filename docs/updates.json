@@ -353,27 +353,71 @@
     "🛡 Only new friends count: their Discord account must be at least 7 days old and new to the server. Up to 10 rewards a day. Alt accounts get banned.",
     "💰 Link your game in #✅-verify and press CHECK on the DISCORD board to get the gold. The bot DMs you every time a friend joins."
    ]
+  },
+  {
+   "id": "hospital-update",
+   "date": "2026-12-02",
+   "title": "The Hospital Update",
+   "items": [
+    "🏥 New map: the Abandoned Hospital. Flickering lights, green tiles, bloody gurneys, wheelchairs, IV stands and curtains.",
+    "🩺 New monster: The Surgeon (850 gold, level 10). His Sedate dart slows you and blurs your eyes, then the bone saw comes out.",
+    "🧑‍⚕️ New monster skins: Nurse and Patient. New hats: Surgeon Cap and Nurse Cap. New item: the Adrenaline Syringe (speed boost + full stamina).",
+    "🔥 Daily quests: 3 new quests every day with gold rewards, +250 bonus for finishing all 3. Login streak with gifts on day 3, 7, 14 and 30.",
+    "🏆 Ranked Season 1: earn RP every round and climb from Bronze to Gorilla King. Post your rank code in #🏆-ranked for the Discord leaderboard. Gold rewards at the end of the season.",
+    "🧟 Infection 2.0: caught gorillas turn into zombie monsters, a LAST SURVIVOR alert, and +250 gold if you survive.",
+    "📸 Clips & share cards: the game saves the last 5 seconds when you die or win, and makes a share picture of your round.",
+    "😀 New Discord emojis, stickers and soundboard sounds made from the game's monsters and sounds."
+   ]
   }
  ],
  "event": {
-  "name": "🎄 Christmas Update",
-  "start": "2026-12-01T00:00:00+01:00",
-  "end": "2026-12-01T03:00:00+01:00",
-  "description": "The Christmas update is OUT NOW! Join us in the lobby at midnight for the first advent calendar door, and try the Nutcracker in the new Snowed-In Halls map. 🎄"
+  "name": "🏥 Hospital Night",
+  "start": "2026-12-05T19:00:00+01:00",
+  "end": "2026-12-05T21:00:00+01:00",
+  "image": "event-hospital.jpg",
+  "description": "Launch party for the Hospital Update! Play the new Abandoned Hospital map together, try The Surgeon and Infection 2.0, and climb Ranked Season 1. Join the lobby and voice chat. 🩺🧟"
  },
  "retracted": [
   "lobbybots"
  ],
  "announce": {
-  "id": "scary-invites",
-  "ping": "👹 **The monsters got SCARIER**, and every friend you invite to the Discord now gives you **1000 gold**! 💰",
-  "title": "👹 SCARIER MONSTERS + 1000 GOLD PER INVITE",
-  "text": "The monsters in the halls got an upgrade, and you won't like it...\n\n👹 **New faces** on all 7 monsters: angry brows, glowing slit eyes, jagged fangs and bloody drool\n📏 They're **taller** now and tower over you\n🩸 Torn flesh, ribs poking out, and torn cheeks showing their teeth\n\n👥 **INVITE FRIENDS = 1000 GOLD EACH!**\n1. Press **🔗 GET MY INVITE LINK** in #📈-levels\n2. Send the link to your friends\n3. Every friend who joins and stays 1 hour = **1000 gold** in the game\n_(Their Discord account must be 7+ days old and new to the server. Up to 10 a day.)_\n\n▶ Play free: https://prezesanarchiagg-sketch.github.io/24-7-bot/play.html",
-  "image": "scary-invites.jpg",
+  "id": "hospital-update",
+  "ping": "🏥 **THE HOSPITAL UPDATE IS OUT!** New map, new monster, daily quests, ranked seasons, Infection 2.0 and clips! 🩺",
+  "title": "🏥 THE HOSPITAL UPDATE",
+  "text": "The biggest Gorilla Hunt update ever is here. 🩸\n\n🏥 **Abandoned Hospital**: a brand new map with flickering lights and bloody gurneys\n🩺 **The Surgeon**: a new monster with a **Sedate** dart that slows you down\n🧑‍⚕️ **Nurse & Patient** skins, Surgeon & Nurse caps, **Adrenaline Syringe**\n🔥 **Daily quests + login streak** with gifts on day 3, 7, 14 and 30\n🏆 **Ranked Season 1**: Bronze → Gorilla King, leaderboard in #🏆-ranked\n🧟 **Infection 2.0**: get caught and you turn into a zombie\n📸 **Clips & share cards** of your best moments\n😀 New **server emojis, stickers and soundboard sounds**!\n\n📅 **HOSPITAL NIGHT** launch party: Saturday, check the event in #events and press **Interested**!\n\n▶ Play free: https://prezesanarchiagg-sketch.github.io/24-7-bot/play.html",
+  "image": "hospital-update.jpg",
+  "more": [
+   {
+    "title": "🩺 THE SURGEON",
+    "text": "His Sedate dart slows you and blurs your eyes... then the bone saw comes out. 850 gold at level 10.",
+    "image": "surgeon.jpg"
+   },
+   {
+    "title": "🔥 DAILY QUESTS + STREAKS",
+    "text": "3 new quests every day, +250 bonus for all 3, and streak gifts: 💉 Syringe, 🔥 Streak Flame hat, 🧑‍⚕️ Nurse skin, 👑 Gorilla King Crown.",
+    "image": "daily.jpg"
+   },
+   {
+    "title": "🏆 RANKED SEASON 1",
+    "text": "Earn RP every round. Copy your rank code in the game (🏆 RANKED button) and post it in #🏆-ranked for the leaderboard.",
+    "image": "ranked.jpg"
+   },
+   {
+    "title": "🧟 INFECTION 2.0",
+    "text": "Caught gorillas turn into zombie monsters. Be the LAST SURVIVOR for +250 gold.",
+    "image": "infection.jpg"
+   },
+   {
+    "title": "📸 CLIPS & SHARE CARDS",
+    "text": "The game saves the last 5 seconds when you die or win. Share it to TikTok in one tap.",
+    "image": "clips.jpg"
+   }
+  ],
   "react": [
-   "👹",
-   "💰",
-   "🔥"
+   "🏥",
+   "🩺",
+   "🔥",
+   "🏆"
   ]
  }
 }
