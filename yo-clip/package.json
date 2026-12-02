@@ -1,0 +1,64 @@
+{
+  "name": "yo-clip",
+  "productName": "YO Clip",
+  "version": "1.0.0",
+  "description": "YO Clip - instant replay game clipping for Windows. Press a hotkey, save the last moments.",
+  "main": "src/main.js",
+  "author": "YO Clip",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "fetch-ffmpeg": "node scripts/fetch-ffmpeg.js",
+    "dist": "node scripts/fetch-ffmpeg.js && electron-builder --win nsis portable --x64",
+    "dist:portable": "node scripts/fetch-ffmpeg.js && electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "com.yoclip.app",
+    "productName": "YO Clip",
+    "copyright": "YO Clip",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "src/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/ffmpeg/win",
+        "to": "ffmpeg",
+        "filter": [
+          "*.exe"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "YO Clip",
+      "artifactName": "YOClip-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "YOClip-Portable-${version}.${ext}"
+    },
+    "afterPack": "scripts/after-pack.js"
+  }
+}

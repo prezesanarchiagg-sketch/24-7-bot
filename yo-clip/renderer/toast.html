@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>YO Clip</title>
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; user-select: none; }
+  .toast { position: absolute; inset: 8px; display: flex; align-items: center; gap: 14px; padding: 0 18px;
+    background: rgba(14, 15, 22, 0.94); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; color: #fff;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45); transform: translateX(110%); transition: transform .28s cubic-bezier(.2,.9,.3,1.2); }
+  .toast.show { transform: translateX(0); }
+  .badge { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none;
+    background: linear-gradient(135deg, #ff3d6e, #ffb020); font-weight: 900; font-size: 15px; letter-spacing: -0.5px; }
+  .badge.error { background: #e5484d; } .badge.off { background: #3a3d4a; } .badge.shot { background: linear-gradient(135deg, #3d8bff, #7c5cff); }
+  .badge.saving { background: #2a2d3a; }
+  .spin { width: 20px; height: 20px; border: 3px solid rgba(255,255,255,.25); border-top-color: #ffb020; border-radius: 50%; animation: s .8s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .t { font-weight: 700; font-size: 15px; } .s { font-size: 12px; opacity: .7; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
+</style></head>
+<body>
+<div class="toast" id="toast"><div class="badge" id="badge">YO</div><div><div class="t" id="title"></div><div class="s" id="sub"></div></div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+window.yo.on('toast:show', ({ kind, title, sub }) => {
+  const b = $('badge');
+  b.className = 'badge ' + kind;
+  b.innerHTML = kind === 'saving' ? '<div class="spin"></div>' : kind === 'error' ? '!' : kind === 'shot' ? '📷' : 'YO';
+  $('title').textContent = title; $('sub').textContent = sub || '';
+  const t = $('toast'); t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(window._h); window._h = setTimeout(() => t.classList.remove('show'), kind === 'saving' ? 7600 : 2400);
+});
+let ctx;
+window.yo.on('toast:sound', (kind) => {
+  ctx = ctx || new AudioContext();
+  const notes = kind === 'error' ? [[330, 0], [220, 0.12]] : kind === 'shot' ? [[1200, 0]] : [[660, 0], [990, 0.09]];
+  for (const [f, at] of notes) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime + at);
+    g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + at + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + 0.16);
+    o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + at); o.stop(ctx.currentTime + at + 0.2);
+  }
+});
+</script>
+</body></html>

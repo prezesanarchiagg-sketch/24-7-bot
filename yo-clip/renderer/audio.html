@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>YO Clip audio</title></head>
+<body>
+<script>
+// Captures system audio (WASAPI loopback) and streams interleaved stereo float32 PCM @48kHz to the main process.
+const WORKLET = `
+class Tap extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = new Float32Array(4800 * 2); this.n = 0; }
+  process(inputs) {
+    const inp = inputs[0];
+    const L = inp[0], R = inp[1] || inp[0];
+    const frames = L ? L.length : 128;
+    for (let i = 0; i < frames; i++) {
+      this.buf[this.n * 2] = L ? L[i] : 0;
+      this.buf[this.n * 2 + 1] = R ? R[i] : 0;
+      if (++this.n === 4800) { this.port.postMessage(this.buf.buffer, [this.buf.buffer]); this.buf = new Float32Array(4800 * 2); this.n = 0; }
+    }
+    return true;
+  }
+}
+registerProcessor('yo-tap', Tap);`;
+
+(async () => {
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    stream.getVideoTracks().forEach((t) => t.stop());
+    if (!stream.getAudioTracks().length) throw new Error('no loopback audio track');
+    const ctx = new AudioContext({ sampleRate: 48000 });
+    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })));
+    const src = ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks()));
+    const node = new AudioWorkletNode(ctx, 'yo-tap', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 2, channelCountMode: 'explicit' });
+    node.port.onmessage = (e) => window.yo.send('audio:pcm', new Uint8Array(e.data));
+    const mute = ctx.createGain(); mute.gain.value = 0; // keep graph pulling without playing back
+    src.connect(node); node.connect(mute); mute.connect(ctx.destination);
+    window.yo.send('audio:ready', true);
+  } catch (e) {
+    console.error('System audio capture unavailable:', e);
+    window.yo.send('audio:ready', false);
+  }
+})();
+</script>
+</body></html>
