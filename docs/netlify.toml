@@ -1,0 +1,4 @@
+# Netlify: serve this folder as it is (no build step)
+[build]
+  publish = "."
+  command = ""
