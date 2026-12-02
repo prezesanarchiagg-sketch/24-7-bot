@@ -139,7 +139,7 @@
    "title": "TikTok rewards",
    "items": [
     "The Discord board is now the SOCIALS board, with a DISCORD tab and a new TIKTOK tab.",
-    "Follow Gorilla Hunt on TikTok, then post a screenshot with your game code in #📱-tiktok-proof on the Discord. An admin approves it.",
+    "Follow Scary Baboon on TikTok, then post a screenshot with your game code in #📱-tiktok-proof on the Discord. An admin approves it.",
     "Rewards: the TikTok Glitch fur (it flickers black, cyan and pink like a hacker glitch), the TikTok Glitch Cap, the 📱 TikTok Fan badge and role, and 2000 gold."
    ]
   },
@@ -170,7 +170,7 @@
   {
    "id": "apps",
    "date": "2026-11-28",
-   "title": "Gorilla Hunt is now an app",
+   "title": "Scary Baboon is now an app",
    "items": [
     "📱 Android (Samsung and every other phone): download the APK from the website and install it. Full screen, voice chat works.",
     "🪟 Windows, 💻 MacBook / Mac (Apple Silicon and Intel) and 🐧 Linux (.deb and AppImage): real desktop apps in their own window. F11 = full screen.",
@@ -286,7 +286,7 @@
    "date": "2026-11-29",
    "title": "Move your account: phone ↔ PC",
    "items": [
-    "📱↔💻 Play on another device without starting over. Open Gorilla Hunt on both devices and go to the LOCKER in the lobby → MOVE ACCOUNT.",
+    "📱↔💻 Play on another device without starting over. Open Scary Baboon on both devices and go to the LOCKER in the lobby → MOVE ACCOUNT.",
     "On the device with your account press MAKE A CODE. On the new device type the code and press GET MY ACCOUNT. Your gold, items, badges, farm and everything else come over.",
     "Works between phone, PC, Mac, Linux and the apps. No internet on one of them? Use the backup text instead.",
     "Never share your code or backup text: whoever has it gets your account."
@@ -368,6 +368,16 @@
     "📸 Clips & share cards: the game saves the last 5 seconds when you die or win, and makes a share picture of your round.",
     "😀 New Discord emojis, stickers and soundboard sounds made from the game's monsters and sounds."
    ]
+  },
+  {
+   "id": "rename",
+   "date": "2026-12-02",
+   "title": "New name: Scary Baboon",
+   "items": [
+    "🐒 Gorilla Hunt is now called **Scary Baboon**! Same game, same monsters, new name.",
+    "💾 Your gold, skins, levels and Discord links are all still there. Nothing was reset.",
+    "🔗 Old links keep working."
+   ]
   }
  ],
  "event": {
@@ -384,7 +394,7 @@
   "id": "hospital-update",
   "ping": "🏥 **THE HOSPITAL UPDATE IS OUT!** New map, new monster, daily quests, ranked seasons, Infection 2.0 and clips! 🩺",
   "title": "🏥 THE HOSPITAL UPDATE",
-  "text": "The biggest Gorilla Hunt update ever is here. 🩸\n\n🏥 **Abandoned Hospital**: a brand new map with flickering lights and bloody gurneys\n🩺 **The Surgeon**: a new monster with a **Sedate** dart that slows you down\n🧑‍⚕️ **Nurse & Patient** skins, Surgeon & Nurse caps, **Adrenaline Syringe**\n🔥 **Daily quests + login streak** with gifts on day 3, 7, 14 and 30\n🏆 **Ranked Season 1**: Bronze → Gorilla King, leaderboard in #🏆-ranked\n🧟 **Infection 2.0**: get caught and you turn into a zombie\n📸 **Clips & share cards** of your best moments\n😀 New **server emojis, stickers and soundboard sounds**!\n\n📅 **HOSPITAL NIGHT** launch party: Saturday, check the event in #events and press **Interested**!\n\n▶ Play free: https://prezesanarchiagg-sketch.github.io/24-7-bot/play.html",
+  "text": "The biggest Scary Baboon update ever is here. 🩸\n\n🏥 **Abandoned Hospital**: a brand new map with flickering lights and bloody gurneys\n🩺 **The Surgeon**: a new monster with a **Sedate** dart that slows you down\n🧑‍⚕️ **Nurse & Patient** skins, Surgeon & Nurse caps, **Adrenaline Syringe**\n🔥 **Daily quests + login streak** with gifts on day 3, 7, 14 and 30\n🏆 **Ranked Season 1**: Bronze → Gorilla King, leaderboard in #🏆-ranked\n🧟 **Infection 2.0**: get caught and you turn into a zombie\n📸 **Clips & share cards** of your best moments\n😀 New **server emojis, stickers and soundboard sounds**!\n\n📅 **HOSPITAL NIGHT** launch party: Saturday, check the event in #events and press **Interested**!\n\n▶ Play free: https://prezesanarchiagg-sketch.github.io/24-7-bot/play.html",
   "image": "hospital-update.jpg",
   "more": [
    {
