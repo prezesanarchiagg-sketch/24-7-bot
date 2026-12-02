@@ -1,6 +1,6 @@
 name: Build apps
 # Builds the Android app (APK) and the PC apps (Windows, Mac, Linux) and puts them on the
-# "Gorilla Hunt apps" release, so the website's download links always give the newest ones.
+# "Scary Baboon apps" release, so the website's download links always give the newest ones.
 on:
   push:
     paths: ['apps/**', '.github/workflows/apps.yml']
@@ -69,5 +69,5 @@ jobs:
           ls -la out
           gh release delete apps --repo "$REPO" --yes --cleanup-tag || true
           gh release create apps out/* --repo "$REPO" --target "${{ github.sha }}" --latest \
-            --title "Gorilla Hunt apps" \
-            --notes "Gorilla Hunt for Android (Samsung and others), Windows, Mac and Linux. The apps open the live online game, so they are always up to date. iPhone: open the website in Safari, tap Share, then Add to Home Screen."
+            --title "Scary Baboon apps" \
+            --notes "Scary Baboon for Android (Samsung and others), Windows, Mac and Linux. The apps open the live online game, so they are always up to date. iPhone: open the website in Safari, tap Share, then Add to Home Screen."

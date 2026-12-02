@@ -1,13 +1,13 @@
-# Gorilla Hunt YouTube channel: everything to paste
+# Scary Baboon YouTube channel: everything to paste
 
 ## Channel
-- **Name:** Gorilla Hunt
+- **Name:** Scary Baboon
 - **Handle:** @GorillaHuntGame (or the closest free one)
 - **Profile picture:** profile-picture.png (800×800, made for the circle crop)
 - **Banner:** channel-banner.jpg (2560×1440, the text sits in YouTube's safe area)
 - **Description:**
 
-> Gorilla Hunt is a free 3D horror game for PC and phone. You're a gorilla with no legs, knuckle-running through endless yellow halls while monster gorillas hunt you down, and they rip your arms off.
+> Scary Baboon is a free 3D horror game for PC and phone. You're a gorilla with no legs, knuckle-running through endless yellow halls while monster gorillas hunt you down, and they rip your arms off.
 >
 > 🎮 Play free in your browser: https://prezesanarchiagg-sketch.github.io/24-7-bot/
 > 💬 Discord (free in-game rewards when you verify): https://discord.gg/cDUvWbwFdx
@@ -23,12 +23,12 @@
 **File:** gorilla-hunt-gameplay.mp4 (40 s, 720p)
 **Thumbnail:** video-thumbnail.jpg (upload it as the custom thumbnail)
 
-**Title:** The Monster Looks Like My Friend… 😳 Gorilla Hunt Shapeshifter Gameplay
+**Title:** The Monster Looks Like My Friend… 😳 Scary Baboon Shapeshifter Gameplay
 
 **Description:**
 > One of these gorillas isn't a gorilla. In the new Shapeshifter mode the monster copies a real player, with their name, fur and hat. The only way to tell is the glowing red eyes… 👀
 >
-> 🎮 Play Gorilla Hunt free (PC & phone): https://prezesanarchiagg-sketch.github.io/24-7-bot/
+> 🎮 Play Scary Baboon free (PC & phone): https://prezesanarchiagg-sketch.github.io/24-7-bot/
 > 💬 Join the Discord for free rewards (Discord fur, Discord cap, ✔ Verified): https://discord.gg/cDUvWbwFdx
 > 📱 TikTok: https://vm.tiktok.com/ZN8H5PTMK/
 >

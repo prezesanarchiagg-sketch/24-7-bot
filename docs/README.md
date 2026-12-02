@@ -1,4 +1,4 @@
-# Gorilla Hunt website
+# Scary Baboon website
 
 This folder is the public website, served by GitHub Pages.
 

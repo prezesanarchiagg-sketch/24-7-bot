@@ -1,9 +1,9 @@
-# Gorilla Hunt Discord bot
+# Scary Baboon Discord bot
 
 One run of `sync.mjs` sets up the server and then exits. It runs on GitHub (the "Discord sync" workflow) every time `docs/updates.json` changes, so you don't need to keep a computer on.
 
 What it does:
-- Creates the INFO, GORILLA HUNT, MEDIA and VOICE categories with their channels. It only creates what is missing, and it never deletes anything.
+- Creates the INFO, SCARY BABOON, MEDIA and VOICE categories with their channels. It only creates what is missing, and it never deletes anything.
 - Creates the 🎥 Media, 🪙 Token Holder and 🦍 Player roles.
 - Posts and pins the welcome and rules messages, and edits them later instead of posting copies.
 - Posts every entry of `docs/updates.json` to #update-log once, and the newest one to #announcements.
@@ -13,7 +13,7 @@ What it does:
 - (verify.mjs) Sends every new post in #📣-announcements (new updates included) to every member by DM.
 
 ## Setup (5 minutes, once)
-1. Go to https://discord.com/developers/applications and click **New Application**. Name it "Gorilla Hunt".
+1. Go to https://discord.com/developers/applications and click **New Application**. Name it "Scary Baboon".
 2. Open **Bot** on the left, click **Reset Token**, then copy the token. Keep it secret.
 3. On GitHub, open the repository's **Settings → Secrets and variables → Actions → New repository secret**. Name it `DISCORD_TOKEN` and paste the token.
 4. Back on Discord, open **General Information** and copy the **Application ID**. Open this link with your ID in it, pick your server and click **Authorize**:

@@ -18,7 +18,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-/** Gorilla Hunt for Android: the live online game, full screen, with voice chat. */
+/** Scary Baboon for Android: the live online game, full screen, with voice chat. */
 public class MainActivity extends Activity {
     static final String SITE = "https://prezesanarchiagg-sketch.github.io/24-7-bot/";
     static final String GAME = SITE + "play.html?app=android";
@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
                 return true; // Discord, TikTok and other links open in their own apps
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (r.isForMainFrame()) v.loadData("<html><body style='background:#0f0d08;color:#f3ebb4;font-family:sans-serif;display:grid;place-items:center;height:90vh;text-align:center'><div><h2 style='color:#d6c55c'>GORILLA HUNT</h2><p>No internet connection.</p><p><a style='color:#ffd54a' href='" + GAME + "'>TAP TO TRY AGAIN</a></p></div></body></html>", "text/html", "utf-8");
+                if (r.isForMainFrame()) v.loadData("<html><body style='background:#0f0d08;color:#f3ebb4;font-family:sans-serif;display:grid;place-items:center;height:90vh;text-align:center'><div><h2 style='color:#d6c55c'>SCARY BABOON</h2><p>No internet connection.</p><p><a style='color:#ffd54a' href='" + GAME + "'>TAP TO TRY AGAIN</a></p></div></body></html>", "text/html", "utf-8");
             }
         });
         web.setWebChromeClient(new WebChromeClient() {

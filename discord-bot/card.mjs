@@ -30,7 +30,7 @@ export async function welcomeCard(user, number, xmas) {
   const x = 370, max = W - x - 40, name = (user.global_name || user.username || 'gorilla').replace(/[^\p{L}\p{N} _.\-!?']/gu, '').trim() || 'gorilla';
   g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
   const stroke = (t, y, fill) => { g.strokeStyle = '#000'; g.lineWidth = 10; g.strokeText(t, x, y); g.fillStyle = fill; g.fillText(t, x, y); };
-  g.font = '900 42px sans-serif'; stroke(xmas ? 'MERRY CHRISTMAS & WELCOME' : 'WELCOME TO GORILLA HUNT', 120, '#ffd54a');
+  g.font = '900 42px sans-serif'; stroke(xmas ? 'MERRY CHRISTMAS & WELCOME' : 'WELCOME TO SCARY BABOON', 120, '#ffd54a');
   fit(g, name.toUpperCase(), max, 96, 900); stroke(name.toUpperCase(), 225, '#ffffff');
   g.font = '800 34px sans-serif'; stroke(`MEMBER #${number}`, 285, xmas ? '#ff6a6a' : '#7dff8a');
   g.font = '700 28px sans-serif'; stroke('Press the check in #start-here to join in!', 340, '#e7e0b8');

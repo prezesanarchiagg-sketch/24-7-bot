@@ -1,4 +1,4 @@
-// Gorilla Hunt app: always tries the internet first (so you get updates right away),
+// Scary Baboon app: always tries the internet first (so you get updates right away),
 // and falls back to the last copy if you're offline.
 const CACHE = 'gorilla-hunt-v1';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['play.html', 'icon.png', 'app-icon-192.png', 'trystero.js']).catch(() => {}))); self.skipWaiting(); });

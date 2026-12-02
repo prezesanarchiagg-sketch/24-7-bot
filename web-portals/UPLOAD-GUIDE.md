@@ -1,4 +1,4 @@
-# Put Gorilla Hunt on free game websites
+# Put Scary Baboon on free game websites
 
 **The file to upload everywhere:** `gorilla-hunt-web.zip`
 (also downloadable at https://prezesanarchiagg-sketch.github.io/24-7-bot/downloads/gorilla-hunt-web.zip)
@@ -22,7 +22,7 @@ Images are in `images/`:
 ## 1. itch.io (easiest, instant)
 1. Make a free account at https://itch.io and go to **Dashboard → Create new project**.
 2. Set these fields:
-   - **Title:** Gorilla Hunt
+   - **Title:** Scary Baboon
    - **Kind of project:** **HTML**
    - **Classification:** Games
    - **Pricing:** No payments
@@ -39,7 +39,7 @@ Images are in `images/`:
 
 ## 2. Game Jolt
 1. Make a free account at https://gamejolt.com and go to **Dashboard → Add a game**.
-2. Enter the title "Gorilla Hunt", then the description text below. For **Maturity**, pick **Teen** (cartoon blood).
+2. Enter the title "Scary Baboon", then the description text below. For **Maturity**, pick **Teen** (cartoon blood).
 3. Go to **Packages → Add package → New release (version 1.0) → Upload browser build**. Choose `gorilla-hunt-web.zip` and set the size to **1280 × 720**.
 4. Add the thumbnail, header and screenshots, then **Publish**.
 
@@ -57,7 +57,7 @@ Images are in `images/`:
 
 ## Description to paste
 
-> **Gorilla Hunt** is a free 3D multiplayer horror game. You're a legless gorilla knuckle-running through endless yellow halls while monster gorillas hunt you down.
+> **Scary Baboon** is a free 3D multiplayer horror game. You're a legless gorilla knuckle-running through endless yellow halls while monster gorillas hunt you down.
 >
 > 🦍 Hide, run and fix the valves, or play as the monster.
 > 🌐 Real online lobby: play with people on PC, phone, the website and the apps.

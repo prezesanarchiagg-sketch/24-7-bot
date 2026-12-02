@@ -1,6 +1,6 @@
 {
-  "name": "Gorilla Hunt",
-  "short_name": "Gorilla Hunt",
+  "name": "Scary Baboon",
+  "short_name": "Scary Baboon",
   "description": "Free 3D horror game. Monster gorillas hunt you. Play online with friends.",
   "start_url": "play.html?app=web",
   "scope": "./",

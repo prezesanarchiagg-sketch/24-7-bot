@@ -1,5 +1,5 @@
 name: Discord sync
-# Sets up and tidies the Gorilla Hunt Discord server and posts new update-log entries.
+# Sets up and tidies the Scary Baboon Discord server and posts new update-log entries.
 # Runs when the update log or the bot changes, or by hand from the Actions tab.
 on:
   push:

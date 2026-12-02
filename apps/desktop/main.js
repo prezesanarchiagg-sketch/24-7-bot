@@ -1,4 +1,4 @@
-// Gorilla Hunt for PC: opens the live online game (always the newest version) in its own window.
+// Scary Baboon for PC: opens the live online game (always the newest version) in its own window.
 const { app, BrowserWindow, shell, session, Menu } = require('electron');
 const path = require('path');
 const SITE = 'https://prezesanarchiagg-sketch.github.io/24-7-bot/';
@@ -7,7 +7,7 @@ const GAME = SITE + 'play.html?app=pc';
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280, height: 760, minWidth: 800, minHeight: 480, backgroundColor: '#0f0d08',
-    title: 'Gorilla Hunt', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
+    title: 'Scary Baboon', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false },
   });
   Menu.setApplicationMenu(null);

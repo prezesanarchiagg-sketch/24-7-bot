@@ -1,4 +1,4 @@
-# Gorilla Hunt
+# Scary Baboon
 
 An original first-person 3D browser game for PC and phone. Open `index.html` to play (needs internet for Three.js and fonts).
 `game.html` is the same game without the page wrapper, used for publishing.

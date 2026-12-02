@@ -1,11 +1,11 @@
 {
   "name": "gorilla-hunt",
-  "productName": "Gorilla Hunt",
+  "productName": "Scary Baboon",
   "version": "1.0.0",
-  "description": "Gorilla Hunt for PC: the live online game in its own window.",
+  "description": "Scary Baboon for PC: the live online game in its own window.",
   "main": "main.js",
   "author": {
-    "name": "Gorilla Hunt",
+    "name": "Scary Baboon",
     "email": "noreply@users.noreply.github.com"
   },
   "license": "UNLICENSED",
@@ -19,7 +19,7 @@
   },
   "build": {
     "appId": "com.gorillahunt.app",
-    "productName": "Gorilla Hunt",
+    "productName": "Scary Baboon",
     "directories": {
       "output": "dist"
     },
@@ -41,7 +41,7 @@
       "icon": "build/icon.png",
       "category": "Game",
       "artifactName": "GorillaHunt-Linux.${ext}",
-      "maintainer": "Gorilla Hunt",
+      "maintainer": "Scary Baboon",
       "synopsis": "Free 3D horror game"
     },
     "mac": {
@@ -65,7 +65,7 @@
       "identity": null
     },
     "dmg": {
-      "title": "Gorilla Hunt",
+      "title": "Scary Baboon",
       "artifactName": "GorillaHunt-Mac.${ext}"
     }
   },

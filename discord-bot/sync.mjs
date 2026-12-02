@@ -1,4 +1,4 @@
-// Gorilla Hunt Discord bot: one run sets up and tidies the server, then exits.
+// Scary Baboon Discord bot: one run sets up and tidies the server, then exits.
 // Safe to run again and again: it only creates what is missing, edits its own messages,
 // and posts each update-log entry once. It never deletes channels, roles or messages.
 //
@@ -20,6 +20,8 @@ const ICON = path.join(here, '..', 'mustard-halls', 'gorilla-hunt-icon.png');
 const MUSTARD = 0xd6c55c, BLOOD = 0xc8261a, PINK = 0xff4f7a, GREEN = 0x1f6b35;
 
 const token = process.env.DISCORD_TOKEN;
+// the game used to be called Gorilla Hunt: messages posted under the old name still count as ours
+const sameTag = (t, want) => !!t && (t === want || t === want.replace(/^Scary Baboon · /, 'Gorilla Hunt · '));
 if (!token) { console.log('No DISCORD_TOKEN secret yet, nothing to do.'); process.exit(0); }
 
 const RULES = [
@@ -39,7 +41,7 @@ const DISCORD_RULES = [
   'Be kind. No hate speech, slurs, bullying, threats or drama.',
   'No NSFW, gore outside the game, or shock content.',
   'No spam, walls of text, emoji spam or mass pinging.',
-  'No advertising other servers, games or channels, here or in DMs. Media share their own Gorilla Hunt content in #live-now.',
+  'No advertising other servers, games or channels, here or in DMs. Media share their own Scary Baboon content in #live-now.',
   'Use the right channel: clips in #clips, bugs in #bug-reports, ideas in #suggestions, private codes in #find-players.',
   'Keep it in English or Polish so everyone can understand.',
   'No begging for Media, gold, items or roles.',
@@ -51,7 +53,7 @@ const DISCORD_RULES = [
 
 // 🎄 Christmas: some channel and category names get a festive look until January 7 (the bot finds them by either name)
 const XMAS = Date.now() < Date.UTC(2027, 0, 7);
-const XMAS_NAMES = { '📢 INFO': '🎅 INFO', '🦍 GORILLA HUNT': '🎄 GORILLA HUNT', '🎥 MEDIA': '⛄ MEDIA', '🔊 VOICE': '🔔 VOICE',
+const XMAS_NAMES = { '📢 INFO': '🎅 INFO', '🦍 SCARY BABOON': '🎄 SCARY BABOON', '🎥 MEDIA': '⛄ MEDIA', '🔊 VOICE': '🔔 VOICE',
   '👋-welcome': '🎅-welcome', '💬-general': '🎄-general', '🎮-find-players': '🎁-find-players', '🎬-clips': '⛄-clips', 'Lobby': '🎄 Lobby', 'Hunt Squad': '❄️ Hunt Squad' };
 const season = n => (XMAS && XMAS_NAMES[n]) || n;
 const otherName = n => XMAS ? n : (Object.entries(XMAS_NAMES).find(([, v]) => v === n) || [])[0];
@@ -63,17 +65,17 @@ const LAYOUT = [
   { category: '📢 INFO', channels: [
     { name: '👋-welcome', topic: 'Start here.', lock: true, key: 'welcome' },
     { name: '📜-rules', topic: 'Read these before you play.', lock: true, key: 'rules' },
-    { name: '📣-announcements', topic: 'Big news about Gorilla Hunt.', lock: true, key: 'news' },
+    { name: '📣-announcements', topic: 'Big news about Scary Baboon.', lock: true, key: 'news' },
     { name: '🛠-update-log', topic: 'Every game update, posted by the bot.', lock: true, key: 'log' },
     { name: '🎉-events', topic: 'Upcoming events and updates.', lock: true, key: 'events' },
-    { name: '📱-tiktok-proof', topic: 'Follow Gorilla Hunt on TikTok, then post a screenshot + your game code (GH-XXXXXX) here. An admin approves it.', key: 'tiktok', slow: 60 },
+    { name: '📱-tiktok-proof', topic: 'Follow Scary Baboon on TikTok, then post a screenshot + your game code (GH-XXXXXX) here. An admin approves it.', key: 'tiktok', slow: 60 },
     { name: '✅-verify', topic: 'Post your code from the DISCORD board in the game lobby (looks like GH-AB12CD) to get Verified and free rewards.', key: 'verify', slow: 15 },
   ]},
-  { category: '🦍 GORILLA HUNT', channels: [
+  { category: '🦍 SCARY BABOON', channels: [
     { name: '💬-general', topic: 'Talk about anything (follow the rules).' },
     { name: '📈-levels', topic: 'Chat to earn XP and coins. Press the buttons to see your level, the top 10, or send your coins to the game as gold.', lock: true, key: 'levels' },
     { name: '🏆-ranked', topic: 'Season leaderboard. In the game press 🏆 RANKED → COPY RANK CODE and post it here. Your game must be linked in #✅-verify.', key: 'ranked', slow: 30 },
-    { name: '🤖-ask-ai', topic: 'Ask the Gorilla Hunt AI anything about the game, in any language. You can also @mention the bot anywhere or DM it.', slow: 10 },
+    { name: '🤖-ask-ai', topic: 'Ask the Scary Baboon AI anything about the game, in any language. You can also @mention the bot anywhere or DM it.', slow: 10 },
     { name: '🎮-find-players', topic: 'Looking for people to hunt with? Post your private server code here.' },
     { name: '🎬-clips', topic: 'Your best kills, escapes and scares.', key: 'clips' },
     { name: '🐛-bug-reports', topic: 'Something broken? Make a post: what happened and on which device.', key: 'bugs', forum: true },
@@ -132,8 +134,8 @@ for (const r of ROLES) {
   let role = guild.roles.cache.find(x => x.name === r.name) || guild.roles.cache.find(x => (r.old || []).includes(x.name));
   if (role && role.name !== r.name) { await role.setName(r.name).catch(e => console.log('rename', r.name, e.message)); console.log('renamed to', r.name); }
   if (!role) {
-    try { role = await guild.roles.create({ name: r.name, color: r.color, hoist: r.hoist, permissions: r.perms || [], reason: 'Gorilla Hunt ranks' }); }
-    catch (e) { console.log(`::warning::${r.name}: made without its permissions (${e.message}). Give it permissions in Server Settings > Roles.`); role = await guild.roles.create({ name: r.name, color: r.color, hoist: r.hoist, permissions: [], reason: 'Gorilla Hunt ranks' }); }
+    try { role = await guild.roles.create({ name: r.name, color: r.color, hoist: r.hoist, permissions: r.perms || [], reason: 'Scary Baboon ranks' }); }
+    catch (e) { console.log(`::warning::${r.name}: made without its permissions (${e.message}). Give it permissions in Server Settings > Roles.`); role = await guild.roles.create({ name: r.name, color: r.color, hoist: r.hoist, permissions: [], reason: 'Scary Baboon ranks' }); }
     console.log('created role', r.name);
   }
   roles[r.key] = role;
@@ -161,8 +163,9 @@ const ch = {};
 let pos = 0;
 for (const group of LAYOUT) {
   const catName = season(group.category);
-  let cat = byName(catName, ChannelType.GuildCategory) || byName(group.category, ChannelType.GuildCategory) || byName(XMAS_NAMES[group.category], ChannelType.GuildCategory);
-  if (!cat) cat = await guild.channels.create({ name: catName, type: ChannelType.GuildCategory, reason: 'Gorilla Hunt setup' });
+  let cat = byName(catName, ChannelType.GuildCategory) || byName(group.category, ChannelType.GuildCategory) || byName(XMAS_NAMES[group.category], ChannelType.GuildCategory)
+    || [group.category, XMAS_NAMES[group.category]].filter(Boolean).map(n => byName(n.replace('SCARY BABOON', 'GORILLA HUNT'), ChannelType.GuildCategory)).find(Boolean);
+  if (!cat) cat = await guild.channels.create({ name: catName, type: ChannelType.GuildCategory, reason: 'Scary Baboon setup' });
   else if (cat.name !== catName) { await cat.setName(catName).catch(e => console.log('rename', catName, e.message)); console.log('renamed category to', catName); }
   try { await cat.setPosition(pos++); } catch {}
   for (const c of group.channels) {
@@ -186,8 +189,8 @@ for (const group of LAYOUT) {
     if (!c.voice) put(everyone.id, [], [PermissionFlagsBits.MentionEveryone]);
     const overwrites = [...ow.values()];
     if (!chan) {
-      try { chan = await guild.channels.create({ name: want, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' }); }
-      catch (e) { for (const o of overwrites) o.deny = o.deny.filter(x => x !== PermissionFlagsBits.MentionEveryone); chan = await guild.channels.create({ name: want, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Gorilla Hunt setup' }); }
+      try { chan = await guild.channels.create({ name: want, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Scary Baboon setup' }); }
+      catch (e) { for (const o of overwrites) o.deny = o.deny.filter(x => x !== PermissionFlagsBits.MentionEveryone); chan = await guild.channels.create({ name: want, type, parent: cat.id, topic: c.topic, permissionOverwrites: overwrites, rateLimitPerUser: c.slow || 0, reason: 'Scary Baboon setup' }); }
       console.log('created', want);
     } else {
       if (chan.parentId !== cat.id) await chan.setParent(cat.id, { lockPermissions: false });
@@ -205,10 +208,10 @@ try { if (!client.user.avatar) { await client.user.setAvatar(readFileSync(ICON))
 // (the bot's bio is set by verify.mjs)
 // ---- server look ----
 try { await guild.setSystemChannel(ch.welcome.id); } catch {}
-try { if (!guild.icon) await guild.setIcon(readFileSync(ICON), 'Gorilla Hunt icon'); } catch (e) { console.log('icon skipped:', e.message); }
+try { if (!guild.icon) await guild.setIcon(readFileSync(ICON), 'Scary Baboon icon'); } catch (e) { console.log('icon skipped:', e.message); }
 // 🎄 Christmas look for the server: name and icon (back to normal after January 7)
 try {
-  const base = guild.name.replace(/^🎄\s*/, '').replace(/\s*·\s*Merry Christmas.*$/i, '').trim() || 'Gorilla Hunt';
+  const base = guild.name.replace(/^🎄\s*/, '').replace(/\s*·\s*Merry Christmas.*$/i, '').replace(/gorilla\s*hunt/i, 'Scary Baboon').trim() || 'Scary Baboon';
   const want = XMAS ? `🎄 ${base} · Merry Christmas` : base;
   if (guild.name !== want) { await guild.setName(want, 'Season'); console.log('server name:', want); }
   const XICON = path.join(here, 'xmas-icon.png');
@@ -218,16 +221,16 @@ try {
 
 // ---- the bot's own pinned messages (edited in place, never duplicated) ----
 async function upsert(channel, tag, embed) {
-  embed.setFooter({ text: 'Gorilla Hunt · ' + tag });
+  embed.setFooter({ text: 'Scary Baboon · ' + tag });
   const msgs = await channel.messages.fetch({ limit: 50 });
-  const mine = msgs.find(m => m.author.id === client.user.id && m.embeds[0]?.footer?.text === 'Gorilla Hunt · ' + tag);
+  const mine = msgs.find(m => m.author.id === client.user.id && sameTag(m.embeds[0]?.footer?.text, 'Scary Baboon · ' + tag));
   if (mine) { await mine.edit({ embeds: [embed] }); return mine; }
   const sent = await channel.send({ embeds: [embed] });
   try { await sent.pin(); } catch {}
   return sent;
 }
 await upsert(ch.welcome, 'welcome', new EmbedBuilder().setColor(MUSTARD)
-  .setTitle('🦍 Welcome to GORILLA HUNT')
+  .setTitle('🦍 Welcome to SCARY BABOON')
   .setDescription(`A free 3D horror game for PC and phone. Monster gorillas hunt you through endless yellow halls, and they rip your arms off.\n\n**▶ Play:** ${PLAY}\n**📲 Apps (Android, PC, Mac, Linux, iPhone):** ${SITE}#apps\n**🌐 Website:** ${SITE}\n\nRead ${ch.rules} first, then say hi in the general chat.\n\n**🎁 Free rewards:** verify in ${ch.verify} to get the ${roles.verified} role, a Discord fur, a Discord cap, 2 badges and 500 gold in the game.`)
   .setImage(THUMB));
 await upsert(ch.rules, 'rules', new EmbedBuilder().setColor(BLOOD)
@@ -243,16 +246,16 @@ await upsert(ch.rules, 'roles', new EmbedBuilder().setColor(PINK)
   .setTitle('🏷️ Ranks')
   .setDescription([
     '**Staff**',
-    `${roles.owner} the owner of Gorilla Hunt.`,
+    `${roles.owner} the owner of Scary Baboon.`,
     `${roles.admin} runs the server with the owner.`,
     `${roles.mod} keeps chat safe: warnings, timeouts, kicks. Can approve TikTok screenshots.`,
     '',
     '**Earned**',
-    `${roles.media} creators: 100+ TikTok followers and 100+ YouTube subscribers, posting Gorilla Hunt. Only the owner gives it.`,
+    `${roles.media} creators: 100+ TikTok followers and 100+ YouTube subscribers, posting Scary Baboon. Only the owner gives it.`,
     `${roles.token} found one of the 3 Gorilla Tokens.`,
     `${roles.winner} won a server event.`,
     `${roles.verified} linked the game to Discord in ${ch.verify}. Free rewards in the game.`,
-    `${roles.tiktok} follows Gorilla Hunt on TikTok (proof in ${ch.tiktok}). Free rewards in the game.`,
+    `${roles.tiktok} follows Scary Baboon on TikTok (proof in ${ch.tiktok}). Free rewards in the game.`,
     `${roles.bug} reported a real bug in ${ch.bugs || '#bug-reports'}.`,
     `${roles.clipper} posts great clips in ${ch.clips || '#clips'}.`,
     `${roles.beta} tests new updates early.`,
@@ -264,7 +267,7 @@ await upsert(ch.rules, 'roles', new EmbedBuilder().setColor(PINK)
 await upsert(ch.verify, 'verify', new EmbedBuilder().setColor(0x5865f2)
   .setTitle('✅ Get Verified, get free rewards')
   .setDescription([
-    '**1.** Open Gorilla Hunt and go to the **DISCORD** board in the lobby (front wall, right side).',
+    '**1.** Open Scary Baboon and go to the **DISCORD** board in the lobby (front wall, right side).',
     '**2.** Post the code it shows here, and start the message with ' + `${client.user}` + ', like: ' + `${client.user}` + ' `GH-AB12CD`',
     '**3.** The bot gives you the ' + roles.verified + ' role and deletes your message so nobody copies your code.',
     '**4.** Back in the game, press **CHECK** on the board.',
@@ -278,7 +281,7 @@ await upsert(ch.verify, 'verify', new EmbedBuilder().setColor(0x5865f2)
 await upsert(ch.tiktok, 'tiktok', new EmbedBuilder().setColor(0xfe2c55)
   .setTitle('📱 Follow us on TikTok, get rewards')
   .setDescription([
-    '**1.** Follow Gorilla Hunt on TikTok: https://vm.tiktok.com/ZN8H5PTMK/',
+    '**1.** Follow Scary Baboon on TikTok: https://vm.tiktok.com/ZN8H5PTMK/',
     '**2.** Take a screenshot that shows you follow.',
     '**3.** Post the screenshot here. In the same message write ' + `${client.user}` + ' and **your game code** (it\'s on the SOCIALS board in the lobby, TIKTOK tab), like: ' + `${client.user}` + ' `GH-AB12CD`',
     '**4.** An admin checks it. When it\'s approved, press **CHECK** on the board in the game.',
@@ -289,10 +292,10 @@ await upsert(ch.tiktok, 'tiktok', new EmbedBuilder().setColor(0xfe2c55)
   ].join('\n')));
 await upsert(ch.approvals, 'approvals', new EmbedBuilder().setColor(0x2b2618)
   .setTitle('🛡 Admin approvals')
-  .setDescription('The bot posts every TikTok screenshot from ' + ch.tiktok + ' here.\nCheck it shows the account **follows Gorilla Hunt**, then react **✅** to approve (2000 gold, fur, cap, badge, role) or **❌** to deny. Only the Owner, Admins and Moderators count.'));
+  .setDescription('The bot posts every TikTok screenshot from ' + ch.tiktok + ' here.\nCheck it shows the account **follows Scary Baboon**, then react **✅** to approve (2000 gold, fur, cap, badge, role) or **❌** to deny. Only the Owner, Admins and Moderators count.'));
 
 const gateMsg = await upsert(ch.gate, 'gate', new EmbedBuilder().setColor(MUSTARD)
-  .setTitle('🦍 Welcome to the Gorilla Hunt Discord!')
+  .setTitle('🦍 Welcome to the Scary Baboon Discord!')
   .setDescription('To see the rest of the server, press the **✅** reaction under this message.\n\nBy pressing it you agree to follow the rules (you can read them once you\'re in).\nThe bot unlocks every channel for you within about 20 seconds.')
   .setImage(THUMB));
 if (!gateMsg.reactions.cache.get('✅')?.me) await gateMsg.react('✅').catch(() => {});
@@ -301,7 +304,7 @@ if (!gateMsg.reactions.cache.get('✅')?.me) await gateMsg.react('✅').catch(()
 {
   const lv = await upsert(ch.levels, 'levels', new EmbedBuilder().setColor(0xffd54a).setTitle('📈 Levels · chat, level up, get gold')
     .setDescription(['Every minute you chat on the server you get **XP** and **🪙 3 coins** (up to 300 coins a day).', 'Every new level gives a **coin bonus** (50 × the level).', '',
-      '**💰 Cash out:** link your game first in ' + ch.verify + ', then press **SEND COINS TO GAME**. Every coin = **1 gold** in Gorilla Hunt.', 'In the game press **CHECK** on the DISCORD board to get it.', '', '_Spamming doesn\'t help: XP only counts once a minute._'].join('\n')));
+      '**💰 Cash out:** link your game first in ' + ch.verify + ', then press **SEND COINS TO GAME**. Every coin = **1 gold** in Scary Baboon.', 'In the game press **CHECK** on the DISCORD board to get it.', '', '_Spamming doesn\'t help: XP only counts once a minute._'].join('\n')));
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('lv_me').setStyle(ButtonStyle.Primary).setLabel('📊 My level'),
     new ButtonBuilder().setCustomId('lv_top').setStyle(ButtonStyle.Secondary).setLabel('🏆 Top 10'),
@@ -317,7 +320,7 @@ await upsert(ch.ranked, 'ranked', new EmbedBuilder().setColor(0xff7a1a).setTitle
 // ---- invite rewards panel (the verify bot answers the buttons) ----
 {
   const iv = await upsert(ch.levels, 'invites', new EmbedBuilder().setColor(0x57f287).setTitle('👥 Invite friends · 1000 gold each')
-    .setDescription(['Every friend you invite to this server = **💰 1000 gold** in Gorilla Hunt!', '',
+    .setDescription(['Every friend you invite to this server = **💰 1000 gold** in Scary Baboon!', '',
       '1. Press **GET MY INVITE LINK** and send the link to your friends.', '2. When a friend joins with it and stays **1 hour**, you get 1000 gold.', '3. Link your game in ' + ch.verify + ' and press **CHECK** on the DISCORD board in the game.', '',
       '_Only new friends count: their Discord account must be at least 7 days old and they can\'t have been on the server before. Up to 10 rewards a day. Alt accounts = ban._'].join('\n')));
   const row = new ActionRowBuilder().addComponents(
@@ -329,10 +332,10 @@ await upsert(ch.ranked, 'ranked', new EmbedBuilder().setColor(0xff7a1a).setTitle
 }
 // ---- take back posts the owner asked to remove ----
 for (const id of data.retracted || []) {
-  const tag = 'Gorilla Hunt · update:' + id;
+  const tag = 'Scary Baboon · update:' + id;
   for (const c of [ch.log, ch.news]) {
     const msgs = await c.messages.fetch({ limit: 100 });
-    for (const m of msgs.values()) if (m.author.id === client.user.id && m.embeds[0]?.footer?.text === tag) { await m.delete().catch(() => {}); console.log('removed', id, 'from', c.name); }
+    for (const m of msgs.values()) if (m.author.id === client.user.id && sameTag(m.embeds[0]?.footer?.text, tag)) { await m.delete().catch(() => {}); console.log('removed', id, 'from', c.name); }
   }
 }
 // ---- update log: every entry gets a banner, buttons and W / L voting ----
@@ -342,13 +345,13 @@ const buttons = () => [new ActionRowBuilder().addComponents(
   new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('📜 Update log').setURL(SITE + '#updates'),
   new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('📲 Get the app').setURL(SITE + '#apps'))];
 const logMsgs = await ch.log.messages.fetch({ limit: 100 });
-const mineByTag = new Map(logMsgs.filter(m => m.author.id === client.user.id).map(m => [m.embeds[0]?.footer?.text, m]));
+const mineByTag = new Map(logMsgs.filter(m => m.author.id === client.user.id).map(m => [(m.embeds[0]?.footer?.text || '').replace(/^Gorilla Hunt · /, 'Scary Baboon · '), m]));
 const updEmbed = (u, tag) => new EmbedBuilder().setColor(MUSTARD).setTitle('🛠 ' + u.title)
   .setDescription(u.items.map(i => '• ' + i).join('\n') + '\n\n**Is this update a W or an L?** Vote below 👇')
   .setImage(SITE + 'banners/' + u.id + '.jpg').setFooter({ text: tag }).setTimestamp(new Date(u.date + 'T12:00:00Z'));
 async function wl(m) { for (const e of ['🇼', '🇱']) if (!m.reactions.cache.get(e)?.me) await m.react(e).catch(() => {}); }
 for (const u of data.updates) {
-  const tag = 'Gorilla Hunt · update:' + u.id;
+  const tag = 'Scary Baboon · update:' + u.id;
   const old = mineByTag.get(tag);
   if (old) {
     if (!old.embeds[0]?.image || !old.components?.length) { await old.edit({ embeds: [updEmbed(u, tag)], components: buttons() }); console.log('upgraded', u.id); }
@@ -363,9 +366,9 @@ for (const u of data.updates) {
 // ---- big announcements (updates.json "announce"): posted once in #announcements with @everyone.
 // The verify bot then DMs every member a copy. ----
 if (data.announce?.id) {
-  const A = data.announce, tag = 'Gorilla Hunt · announce:' + A.id;
+  const A = data.announce, tag = 'Scary Baboon · announce:' + A.id;
   const msgs = await ch.news.messages.fetch({ limit: 50 });
-  if (!msgs.find(m => m.author.id === client.user.id && m.embeds[0]?.footer?.text === tag)) {
+  if (!msgs.find(m => m.author.id === client.user.id && sameTag(m.embeds[0]?.footer?.text, tag))) {
     const m = await ch.news.send({ content: '@everyone ' + A.ping, allowedMentions: { parse: ['everyone'] },
       embeds: [new EmbedBuilder().setColor(0xe2263a).setTitle(A.title).setDescription(A.text).setImage(SITE + 'banners/' + A.image).setFooter({ text: tag }).setTimestamp(new Date()),
         ...(A.more || []).slice(0, 9).map(x => new EmbedBuilder().setColor(0xe2263a).setTitle(x.title).setDescription(x.text).setImage(SITE + 'banners/' + x.image))],
@@ -378,14 +381,14 @@ if (data.announce?.id) {
 {
   const A = path.join(here, 'assets');
   const canExpr = me.permissions.has(P.ManageGuildExpressions) || (P.CreateGuildExpressions && me.permissions.has(P.CreateGuildExpressions));
-  if (!canExpr) console.log('::warning::The bot needs the "Manage Expressions" (or "Create Expressions") permission to add the Gorilla Hunt emojis, stickers and sounds. Give its role that permission in Server Settings > Roles, then run the sync again.');
+  if (!canExpr) console.log('::warning::The bot needs the "Manage Expressions" (or "Create Expressions") permission to add the Scary Baboon emojis, stickers and sounds. Give its role that permission in Server Settings > Roles, then run the sync again.');
   else {
     const EMOJIS = ['gh_feral', 'gh_ripsaw', 'gh_jaw', 'gh_meathook', 'gh_butcher', 'gh_bonebreaker', 'gh_nutcracker', 'gh_surgeon', 'gh_gorilla', 'gh_patient', 'gh_nurse', 'gh_surgeonspin', 'gh_jumpscare', 'gh_run'];
     const have = await guild.emojis.fetch().catch(() => null);
     if (have) for (const n of EMOJIS) {
       if (have.find(e => e.name === n)) continue;
       const file = ['gh_surgeonspin', 'gh_jumpscare', 'gh_run'].includes(n) ? n + '.gif' : n + '.png';
-      try { await guild.emojis.create({ attachment: `data:image/${file.endsWith('.gif') ? 'gif' : 'png'};base64,` + readFileSync(path.join(A, 'emojis', file)).toString('base64'), name: n, reason: 'Gorilla Hunt emojis' }); console.log('emoji added :' + n + ':'); }
+      try { await guild.emojis.create({ attachment: `data:image/${file.endsWith('.gif') ? 'gif' : 'png'};base64,` + readFileSync(path.join(A, 'emojis', file)).toString('base64'), name: n, reason: 'Scary Baboon emojis' }); console.log('emoji added :' + n + ':'); }
       catch (e) { console.log('::warning::emoji ' + n + ': ' + e.message); }
     }
     const STICKERS = [
@@ -398,7 +401,7 @@ if (data.announce?.id) {
     const st = await guild.stickers.fetch().catch(() => null);
     if (st) for (const s of STICKERS) {
       if (st.find(x => x.name === s.name)) continue;
-      try { await guild.stickers.create({ file: { attachment: readFileSync(path.join(A, 'stickers', s.file + '.png')), name: s.file + '.png' }, name: s.name, tags: s.tags, description: s.description, reason: 'Gorilla Hunt stickers' }); console.log('sticker added', s.name); }
+      try { await guild.stickers.create({ file: { attachment: readFileSync(path.join(A, 'stickers', s.file + '.png')), name: s.file + '.png' }, name: s.name, tags: s.tags, description: s.description, reason: 'Scary Baboon stickers' }); console.log('sticker added', s.name); }
       catch (e) { console.log('::warning::sticker ' + s.name + ': ' + e.message); }
     }
     const SOUNDS = [
@@ -412,7 +415,7 @@ if (data.announce?.id) {
       if ((sb.items || []).find(x => x.name === s.name)) continue;
       try {
         const b64 = readFileSync(path.join(A, 'sounds', s.file + '.mp3')).toString('base64');
-        await client.rest.post(`/guilds/${guild.id}/soundboard-sounds`, { body: { name: s.name, sound: 'data:audio/mpeg;base64,' + b64, volume: 1, emoji_name: s.emoji }, reason: 'Gorilla Hunt sounds' });
+        await client.rest.post(`/guilds/${guild.id}/soundboard-sounds`, { body: { name: s.name, sound: 'data:audio/mpeg;base64,' + b64, volume: 1, emoji_name: s.emoji }, reason: 'Scary Baboon sounds' });
         console.log('sound added', s.name);
       } catch (e) { console.log('::warning::sound ' + s.name + ': ' + e.message); }
     }
@@ -430,7 +433,7 @@ if (ev && new Date(ev.end) > new Date()) {
     entityType: GuildScheduledEventEntityType.External, entityMetadata: { location: SITE },
   };
   const evImg = ev.image ? SITE + 'banners/' + ev.image : THUMB;
-  if (!se) { se = await guild.scheduledEvents.create({ ...fields, image: evImg, reason: 'Gorilla Hunt event' }); console.log('created event'); }
+  if (!se) { se = await guild.scheduledEvents.create({ ...fields, image: evImg, reason: 'Scary Baboon event' }); console.log('created event'); }
   else await se.edit(fields);
   await upsert(ch.events, 'event:' + ev.name, new EmbedBuilder().setColor(GREEN)
     .setTitle(ev.name).setImage(SITE + 'banners/' + (ev.image || 'christmas.jpg'))
@@ -450,7 +453,7 @@ if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
   old.sort((a, b) => (a.type === ChannelType.GuildCategory) - (b.type === ChannelType.GuildCategory));
   for (const c of old) {
     if (cleanup.mode === 'list') { console.log('OLD:', c.type === ChannelType.GuildCategory ? '[category]' : '#', c.name, c.id); continue; }
-    try { await c.delete('Gorilla Hunt cleanup (asked by the owner)'); console.log('deleted', c.name); } catch (e) { console.log('could not delete', c.name, '-', e.message); }
+    try { await c.delete('Scary Baboon cleanup (asked by the owner)'); console.log('deleted', c.name); } catch (e) { console.log('could not delete', c.name, '-', e.message); }
   }
   if (!old.length) console.log('No old channels.');
 }
@@ -491,9 +494,9 @@ if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
     const BAD_PL = ['kurw*', '*kurwa*', 'chuj*', '*chuj', 'jeba*', 'jebi*', 'jebany*', 'wyjeb*', 'zajeb*', 'pierdol*', '*pierdol*', 'pizd*', 'skurwysyn*', 'skurwiel*', 'cwel*', 'ciota*', 'dziwk*', 'szmat*', 'spierdalaj*', 'wypierdalaj*', 'debil*', 'kutas*', 'fiut*'];
     const RULES_AM = [
       { name: '🦍 Bad words (English)', triggerType: 4, triggerMetadata: { presets: [1, 2, 3] },
-        actions: [block('Watch your language 🦍 Be kind in the Gorilla Hunt server.'), ...alert] },
+        actions: [block('Watch your language 🦍 Be kind in the Scary Baboon server.'), ...alert] },
       { name: '🦍 Bad words (Polish)', triggerType: 1, triggerMetadata: { keywordFilter: BAD_PL },
-        actions: [block('Bez przekleństw 🦍 Watch your language in the Gorilla Hunt server.'), ...alert] },
+        actions: [block('Bez przekleństw 🦍 Watch your language in the Scary Baboon server.'), ...alert] },
       { name: '🦍 Links to other servers and scams', triggerType: 1,
         triggerMetadata: { keywordFilter: ['*free nitro*', '*nitro free*', '*darmowe nitro*', '*steam gift*', '*@everyone nitro*'],
           regexPatterns: ['(discord\\.gg|discord(app)?\\.com/invite|dsc\\.gg)/[a-z0-9-]+', 'st[e3]+am[ck]omm?un[il1]t[yi]\\.(ru|co|net|org)', 'grabify|iplogger'],
@@ -507,7 +510,7 @@ if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
     ];
     for (const r of RULES_AM) {
       const old = [...am.values()].find(x => x.name === r.name) || [...am.values()].find(x => x.triggerType === r.triggerType && (r.triggerType === 3 || r.triggerType === 4));
-      const body = { name: r.name, eventType: 1, triggerType: r.triggerType, triggerMetadata: r.triggerMetadata, actions: r.actions, enabled: true, exemptRoles: [...exempt, ...(r.exemptExtra || [])], reason: 'Gorilla Hunt AutoMod' };
+      const body = { name: r.name, eventType: 1, triggerType: r.triggerType, triggerMetadata: r.triggerMetadata, actions: r.actions, enabled: true, exemptRoles: [...exempt, ...(r.exemptExtra || [])], reason: 'Scary Baboon AutoMod' };
       try {
         if (old) { const { triggerType, ...edit } = body; await old.edit(edit); console.log('automod updated:', r.name); }
         else { await guild.autoModerationRules.create(body); console.log('automod created:', r.name); }
@@ -515,7 +518,7 @@ if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
     }
     // mention spam: Discord allows only one such rule, so update the one that exists
     const ms = [...am.values()].find(x => x.triggerType === 5);
-    const msBody = { name: '🦍 Mention spam', eventType: 1, triggerMetadata: { mentionTotalLimit: 5, mentionRaidProtectionEnabled: true }, actions: [block('Too many pings 🦍'), ...alert], enabled: true, exemptRoles: exempt, reason: 'Gorilla Hunt AutoMod' };
+    const msBody = { name: '🦍 Mention spam', eventType: 1, triggerMetadata: { mentionTotalLimit: 5, mentionRaidProtectionEnabled: true }, actions: [block('Too many pings 🦍'), ...alert], enabled: true, exemptRoles: exempt, reason: 'Scary Baboon AutoMod' };
     try { if (ms) { if (ms.enabled) console.log('automod mention spam: kept', ms.name); else await ms.setEnabled(true); } else await guild.autoModerationRules.create({ ...msBody, triggerType: 5 }); console.log('automod mention spam ok'); } catch (e) { console.log('::warning::AutoMod mention spam:', e.message); }
   }
 }

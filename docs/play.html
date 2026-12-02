@@ -8,13 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Gorilla Hunt">
+<meta name="apple-mobile-web-app-title" content="Scary Baboon">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 </head>
 <body>
-<title>Gorilla Hunt</title>
+<title>Scary Baboon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&display=swap">
 <style>
@@ -211,7 +211,7 @@ body.bview .tbtn,body.bview #armPad,body.bview #stickBase{opacity:.3}
 <div id="hqBox" hidden><div class="obc" id="hqc"></div></div><div id="acBox" hidden><div class="obc" id="acc"></div></div><div id="obBox" hidden><div class="obc" id="obc"></div></div><div id="tutBox" hidden></div>
 <div id="hud">
   <div class="tl chip"><div class="nm" id="hName">You</div><div class="lv"><span id="hOnline" class="online" hidden></span>LV <b id="hLvl">1</b> · <span id="hXpTxt">0 / 100 XP</span></div><div class="xpbar"><i id="hXp"></i></div></div>
-  <div class="placard" id="placard"><b id="hTop">LOBBY</b><small id="hSub">GORILLA HUNT</small></div>
+  <div class="placard" id="placard"><b id="hTop">LOBBY</b><small id="hSub">SCARY BABOON</small></div>
   <div class="tr">
     <div class="stat gold chip"><span>GOLD</span><b id="hGold">0</b></div>
     <div class="stat chip"><span>BAG</span><b id="hBag">0/20</b></div>
@@ -239,7 +239,7 @@ body.bview .tbtn,body.bview #armPad,body.bview #stickBase{opacity:.3}
 <div id="badgeBox" hidden><div class="p"><h3>🏅 BADGES <span id="badgeCount"></span><button id="badgeX" type="button">CLOSE</button></h3><div id="badgeList"></div></div></div>
   <div id="arcade" hidden><div class="ac"><div class="ah"><b id="acT"></b><button id="acX" type="button">EXIT</button></div><canvas id="acC" width="400" height="300"></canvas><div id="acH"></div></div></div>
   <div id="whisper"></div>
-  <div id="micAsk" hidden><div class="p"><h3>🎤 TURN ON VOICE CHAT?</h3><p>Gorilla Hunt can use your microphone so players near you can hear you, and so you can hear them. Your browser will ask you next. You can turn it off any time with the 🎤 VOICE button.</p><p style="color:#ffd54a">Never share personal info in voice chat.</p><div class="r"><button id="micYes" class="on">ALLOW MICROPHONE</button><button id="micNo">NOT NOW</button></div></div></div>
+  <div id="micAsk" hidden><div class="p"><h3>🎤 TURN ON VOICE CHAT?</h3><p>Scary Baboon can use your microphone so players near you can hear you, and so you can hear them. Your browser will ask you next. You can turn it off any time with the 🎤 VOICE button.</p><p style="color:#ffd54a">Never share personal info in voice chat.</p><div class="r"><button id="micYes" class="on">ALLOW MICROPHONE</button><button id="micNo">NOT NOW</button></div></div></div>
   <div id="chat"><div id="chatLog"></div><form id="chatForm" hidden><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Say something nice… (Enter)"></form><div id="chatBar"><button id="cBtn" type="button">💬 CHAT</button><button id="vBtn" type="button">🎤 VOICE OFF</button><button id="vsBtn" type="button" title="Microphone settings">⚙</button><button id="aBtn" type="button">💤 AFK</button><button id="qBtn" type="button">📅 DAILY</button><button id="rBtn" type="button">🥉 RANKED</button><button id="shBtn2" type="button">📤 SHARE</button><button id="wpBtn" type="button" hidden>📍 SPAWN</button><button id="ltBtn" type="button" hidden>🎁 LOOT</button><button id="zBtn" type="button" hidden>👑 ADMIN</button></div></div>
   <div id="hint">Click to play · hold click and move the mouse to swing your arm</div>
 </div>
@@ -359,7 +359,7 @@ const EMOTES=[['wave','Wave',0],['beat','Chest Beat',150],['dance','Dance',200],
 EMOTES.push({id:'em_sub',name:'Subscribe!',cost:0,media:true},{id:'em_hype',name:'Hype',cost:0,media:true});
 const byId=(list,id)=>list.find(i=>i.id===id)||list[0];
 const SHIRTS=[['none','No Shirt',0,0],['white','White Tee',30,0xf2f2f2],['red','Red Tee',40,0xd8322a],['black','Black Tee',50,0x1c1c1f],['blue','Ocean Tee',50,0x2f6fe0],['stripe','Striped Tee',90,0xffffff,'stripe'],
-  ['heart','Love Tee',110,0xff7ab0,'❤️'],['banana','Banana Tee',120,0xffe14a,'🍌'],['skull','Skull Tee',150,0x2b2b30,'💀'],['jersey','Jersey #1',180,0x1f4fd8,'1'],['gh','Gorilla Hunt Tee',200,0xffd54a,'🦍'],
+  ['heart','Love Tee',110,0xff7ab0,'❤️'],['banana','Banana Tee',120,0xffe14a,'🍌'],['skull','Skull Tee',150,0x2b2b30,'💀'],['jersey','Jersey #1',180,0x1f4fd8,'1'],['gh','Scary Baboon Tee',200,0xffd54a,'🦍'],
   ['hoodie','Purple Hoodie',250,0x6a3aa8,'hood'],['flame','Flame Tee',300,0x1c1c1f,'🔥'],['tux','Tuxedo',350,0x141418,'tux'],['gold','Golden Tee',600,0xd8a520,'metal'],['sweater','Ugly Sweater',160,0xc8262a,'sweater']].map(([id,name,cost,color,x])=>({id:'sh_'+id,name,cost,color,x}));
 const DEFAULT_BOTS=['Pickle','Bonk','Mabel','Zed','Toast','Fern','Gus','Noodle'];
 
@@ -368,7 +368,7 @@ const LANGS=[['en','English','🇬🇧'],['pl','Polski','🇵🇱'],['de','Deuts
   ['ru','Русский','🇷🇺'],['uk','Українська','🇺🇦'],['cs','Čeština','🇨🇿'],['sk','Slovenčina','🇸🇰'],['hu','Magyar','🇭🇺'],['ro','Română','🇷🇴'],['bg','Български','🇧🇬'],['hr','Hrvatski','🇭🇷'],
   ['lt','Lietuvių','🇱🇹'],['el','Ελληνικά','🇬🇷'],['tr','Türkçe','🇹🇷'],['sv','Svenska','🇸🇪'],['no','Norsk','🇳🇴'],['da','Dansk','🇩🇰'],['fi','Suomi','🇫🇮'],['ar','العربية','🇸🇦'],
   ['hi','हिन्दी','🇮🇳'],['id','Bahasa Indonesia','🇮🇩'],['fil','Filipino','🇵🇭'],['vi','Tiếng Việt','🇻🇳'],['th','ไทย','🇹🇭'],['zh','中文','🇨🇳'],['ja','日本語','🇯🇵'],['ko','한국어','🇰🇷']];
-const LANG_K=`WELCOME TO GORILLA HUNT
+const LANG_K=`WELCOME TO SCARY BABOON
 What should we call you?
 NEXT
 CHOOSE YOUR LANGUAGE
@@ -449,7 +449,7 @@ PHONE HELP
 Press NEXT when you are ready.
 STEP`.split('\n');
 const LANG_T={
-pl:`WITAJ W GORILLA HUNT
+pl:`WITAJ W SCARY BABOON
 Jak mamy cię nazywać?
 DALEJ
 WYBIERZ JĘZYK
@@ -529,7 +529,7 @@ STABILNA KAMERA
 POMOC NA TELEFONIE
 Naciśnij DALEJ, gdy będziesz gotowy.
 KROK`,
-de:`WILLKOMMEN BEI GORILLA HUNT
+de:`WILLKOMMEN BEI SCARY BABOON
 Wie sollen wir dich nennen?
 WEITER
 WÄHLE DEINE SPRACHE
@@ -609,7 +609,7 @@ RUHIGE KAMERA
 HANDY-HILFE
 Drücke WEITER, wenn du bereit bist.
 SCHRITT`,
-fr:`BIENVENUE DANS GORILLA HUNT
+fr:`BIENVENUE DANS SCARY BABOON
 Comment veux-tu t'appeler ?
 SUIVANT
 CHOISIS TA LANGUE
@@ -689,7 +689,7 @@ CAMÉRA STABLE
 AIDE TÉLÉPHONE
 Appuie sur SUIVANT quand tu es prêt.
 ÉTAPE`,
-es:`BIENVENIDO A GORILLA HUNT
+es:`BIENVENIDO A SCARY BABOON
 ¿Cómo quieres llamarte?
 SIGUIENTE
 ELIGE TU IDIOMA
@@ -769,7 +769,7 @@ CÁMARA FIJA
 AYUDA MÓVIL
 Pulsa SIGUIENTE cuando estés listo.
 PASO`,
-pt:`BEM-VINDO AO GORILLA HUNT
+pt:`BEM-VINDO AO SCARY BABOON
 Como devemos te chamar?
 PRÓXIMO
 ESCOLHA SEU IDIOMA
@@ -849,7 +849,7 @@ CÂMERA ESTÁVEL
 AJUDA NO CELULAR
 Aperte PRÓXIMO quando estiver pronto.
 PASSO`,
-it:`BENVENUTO IN GORILLA HUNT
+it:`BENVENUTO IN SCARY BABOON
 Come vuoi chiamarti?
 AVANTI
 SCEGLI LA TUA LINGUA
@@ -929,7 +929,7 @@ CAMERA STABILE
 AIUTO TELEFONO
 Premi AVANTI quando sei pronto.
 PASSO`,
-nl:`WELKOM BIJ GORILLA HUNT
+nl:`WELKOM BIJ SCARY BABOON
 Hoe moeten we je noemen?
 VOLGENDE
 KIES JE TAAL
@@ -1009,7 +1009,7 @@ STABIELE CAMERA
 TELEFOONHULP
 Druk op VOLGENDE als je klaar bent.
 STAP`,
-ru:`ДОБРО ПОЖАЛОВАТЬ В GORILLA HUNT
+ru:`ДОБРО ПОЖАЛОВАТЬ В SCARY BABOON
 Как тебя называть?
 ДАЛЕЕ
 ВЫБЕРИ ЯЗЫК
@@ -1089,7 +1089,7 @@ ru:`ДОБРО ПОЖАЛОВАТЬ В GORILLA HUNT
 ПОМОЩЬ НА ТЕЛЕФОНЕ
 Нажми ДАЛЕЕ, когда будешь готов.
 ШАГ`,
-uk:`ЛАСКАВО ПРОСИМО ДО GORILLA HUNT
+uk:`ЛАСКАВО ПРОСИМО ДО SCARY BABOON
 Як тебе називати?
 ДАЛІ
 ОБЕРИ МОВУ
@@ -1169,7 +1169,7 @@ uk:`ЛАСКАВО ПРОСИМО ДО GORILLA HUNT
 ДОПОМОГА НА ТЕЛЕФОНІ
 Натисни ДАЛІ, коли будеш готовий.
 КРОК`,
-cs:`VÍTEJ V GORILLA HUNT
+cs:`VÍTEJ V SCARY BABOON
 Jak ti máme říkat?
 DALŠÍ
 VYBER SI JAZYK
@@ -1249,7 +1249,7 @@ STABILNÍ KAMERA
 POMOC NA MOBILU
 Až budeš připraven, zmáčkni DALŠÍ.
 KROK`,
-sk:`VITAJ V GORILLA HUNT
+sk:`VITAJ V SCARY BABOON
 Ako ťa máme volať?
 ĎALEJ
 VYBER SI JAZYK
@@ -1329,7 +1329,7 @@ STABILNÁ KAMERA
 POMOC NA MOBILE
 Keď budeš pripravený, stlač ĎALEJ.
 KROK`,
-hu:`ÜDV A GORILLA HUNTBAN
+hu:`ÜDV A SCARY BABOONBAN
 Hogy szólítsunk?
 TOVÁBB
 VÁLASSZ NYELVET
@@ -1409,7 +1409,7 @@ STABIL KAMERA
 TELEFONOS SÚGÓ
 Nyomd meg a TOVÁBB gombot, ha kész vagy.
 LÉPÉS`,
-ro:`BINE AI VENIT ÎN GORILLA HUNT
+ro:`BINE AI VENIT ÎN SCARY BABOON
 Cum să-ți spunem?
 ÎNAINTE
 ALEGE LIMBA
@@ -1489,7 +1489,7 @@ CAMERĂ STABILĂ
 AJUTOR TELEFON
 Apasă ÎNAINTE când ești gata.
 PASUL`,
-bg:`ДОБРЕ ДОШЪЛ В GORILLA HUNT
+bg:`ДОБРЕ ДОШЪЛ В SCARY BABOON
 Как да те наричаме?
 НАПРЕД
 ИЗБЕРИ ЕЗИК
@@ -1569,7 +1569,7 @@ bg:`ДОБРЕ ДОШЪЛ В GORILLA HUNT
 ПОМОЩ ЗА ТЕЛЕФОН
 Натисни НАПРЕД, когато си готов.
 СТЪПКА`,
-hr:`DOBRO DOŠAO U GORILLA HUNT
+hr:`DOBRO DOŠAO U SCARY BABOON
 Kako da te zovemo?
 DALJE
 ODABERI JEZIK
@@ -1649,7 +1649,7 @@ MIRNA KAMERA
 POMOĆ ZA MOBITEL
 Pritisni DALJE kad budeš spreman.
 KORAK`,
-lt:`SVEIKI ATVYKĘ Į GORILLA HUNT
+lt:`SVEIKI ATVYKĘ Į SCARY BABOON
 Kaip tave vadinti?
 TOLIAU
 PASIRINK KALBĄ
@@ -1729,7 +1729,7 @@ STABILI KAMERA
 PAGALBA TELEFONE
 Paspausk TOLIAU, kai būsi pasiruošęs.
 ŽINGSNIS`,
-el:`ΚΑΛΩΣ ΗΡΘΕΣ ΣΤΟ GORILLA HUNT
+el:`ΚΑΛΩΣ ΗΡΘΕΣ ΣΤΟ SCARY BABOON
 Πώς να σε λέμε;
 ΕΠΟΜΕΝΟ
 ΔΙΑΛΕΞΕ ΓΛΩΣΣΑ
@@ -1809,7 +1809,7 @@ Chat και φωνή
 ΒΟΗΘΕΙΑ ΚΙΝΗΤΟΥ
 Πάτα ΕΠΟΜΕΝΟ όταν είσαι έτοιμος.
 ΒΗΜΑ`,
-tr:`GORILLA HUNT'A HOŞ GELDİN
+tr:`SCARY BABOON'A HOŞ GELDİN
 Sana nasıl seslenelim?
 İLERİ
 DİLİNİ SEÇ
@@ -1889,7 +1889,7 @@ SABİT KAMERA
 TELEFON YARDIMI
 Hazır olunca İLERİ'ye bas.
 ADIM`,
-sv:`VÄLKOMMEN TILL GORILLA HUNT
+sv:`VÄLKOMMEN TILL SCARY BABOON
 Vad ska vi kalla dig?
 NÄSTA
 VÄLJ SPRÅK
@@ -1969,7 +1969,7 @@ STADIG KAMERA
 MOBILHJÄLP
 Tryck NÄSTA när du är redo.
 STEG`,
-no:`VELKOMMEN TIL GORILLA HUNT
+no:`VELKOMMEN TIL SCARY BABOON
 Hva skal vi kalle deg?
 NESTE
 VELG SPRÅK
@@ -2049,7 +2049,7 @@ STØDIG KAMERA
 MOBILHJELP
 Trykk NESTE når du er klar.
 STEG`,
-da:`VELKOMMEN TIL GORILLA HUNT
+da:`VELKOMMEN TIL SCARY BABOON
 Hvad skal vi kalde dig?
 NÆSTE
 VÆLG SPROG
@@ -2129,7 +2129,7 @@ STABIL KAMERA
 MOBILHJÆLP
 Tryk NÆSTE, når du er klar.
 TRIN`,
-fi:`TERVETULOA GORILLA HUNTIIN
+fi:`TERVETULOA SCARY BABOONIIN
 Miksi sinua kutsutaan?
 SEURAAVA
 VALITSE KIELI
@@ -2209,7 +2209,7 @@ VAKAA KAMERA
 PUHELINAPU
 Paina SEURAAVA, kun olet valmis.
 VAIHE`,
-ar:`مرحبًا بك في GORILLA HUNT
+ar:`مرحبًا بك في SCARY BABOON
 ماذا نسمّيك؟
 التالي
 اختر لغتك
@@ -2289,7 +2289,7 @@ ar:`مرحبًا بك في GORILLA HUNT
 مساعدة الهاتف
 اضغط التالي عندما تكون جاهزًا.
 الخطوة`,
-hi:`GORILLA HUNT में आपका स्वागत है
+hi:`SCARY BABOON में आपका स्वागत है
 हम आपको क्या बुलाएँ?
 आगे
 अपनी भाषा चुनें
@@ -2369,7 +2369,7 @@ hi:`GORILLA HUNT में आपका स्वागत है
 फ़ोन सहायता
 तैयार होने पर आगे दबाएँ।
 चरण`,
-id:`SELAMAT DATANG DI GORILLA HUNT
+id:`SELAMAT DATANG DI SCARY BABOON
 Kami harus memanggilmu apa?
 LANJUT
 PILIH BAHASAMU
@@ -2449,7 +2449,7 @@ KAMERA STABIL
 BANTUAN HP
 Tekan LANJUT jika sudah siap.
 LANGKAH`,
-fil:`MALIGAYANG PAGDATING SA GORILLA HUNT
+fil:`MALIGAYANG PAGDATING SA SCARY BABOON
 Ano ang itatawag namin sa iyo?
 SUSUNOD
 PUMILI NG WIKA
@@ -2529,7 +2529,7 @@ STEADY CAM
 TULONG SA PHONE
 Pindutin ang SUSUNOD kapag handa ka na.
 HAKBANG`,
-vi:`CHÀO MỪNG ĐẾN GORILLA HUNT
+vi:`CHÀO MỪNG ĐẾN SCARY BABOON
 Chúng tôi nên gọi bạn là gì?
 TIẾP
 CHỌN NGÔN NGỮ
@@ -2609,7 +2609,7 @@ CAMERA ỔN ĐỊNH
 TRỢ GIÚP ĐIỆN THOẠI
 Nhấn TIẾP khi bạn sẵn sàng.
 BƯỚC`,
-th:`ยินดีต้อนรับสู่ GORILLA HUNT
+th:`ยินดีต้อนรับสู่ SCARY BABOON
 เราจะเรียกคุณว่าอะไรดี?
 ถัดไป
 เลือกภาษาของคุณ
@@ -2689,7 +2689,7 @@ th:`ยินดีต้อนรับสู่ GORILLA HUNT
 ตัวช่วยมือถือ
 กดถัดไปเมื่อพร้อม
 ขั้นที่`,
-zh:`欢迎来到 GORILLA HUNT
+zh:`欢迎来到 SCARY BABOON
 我们该怎么称呼你？
 下一步
 选择你的语言
@@ -2769,7 +2769,7 @@ zh:`欢迎来到 GORILLA HUNT
 手机辅助
 准备好后按“下一步”。
 步骤`,
-ja:`GORILLA HUNT へようこそ
+ja:`SCARY BABOON へようこそ
 なんて呼べばいい？
 次へ
 言語を選んでね
@@ -2849,7 +2849,7 @@ TかENTERでチャット。Nで声で話せます。ほかのプレイヤーに�
 スマホ補助
 準備ができたら「次へ」を押してね。
 ステップ`,
-ko:`GORILLA HUNT에 오신 걸 환영해요
+ko:`SCARY BABOON에 오신 걸 환영해요
 뭐라고 부를까요?
 다음
 언어를 선택하세요
@@ -3432,13 +3432,13 @@ const mvNorm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/
 function mvSaveText(){return JSON.stringify(save)}
 async function mvPack(){const raw=enc(mvSaveText());let data=raw;try{const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'));data=new Uint8Array(await new Response(cs).arrayBuffer());return'GHZ1.'+b64(data)}catch(e){return'GHJ1.'+b64(raw)}}
 async function mvUnpack(t){t=String(t).trim();const [tag,body]=[t.slice(0,5),t.slice(5)];const bytes=unb64(body);if(tag==='GHZ1.'){const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return new TextDecoder().decode(await new Response(ds).arrayBuffer())}if(tag==='GHJ1.')return new TextDecoder().decode(bytes);throw new Error('bad')}
-function mvApply(json){let o;try{o=JSON.parse(json)}catch(e){return'That account data is broken.'}if(!o||typeof o!=='object'||typeof o.name!=='string')return'That is not a Gorilla Hunt account.';
+function mvApply(json){let o;try{o=JSON.parse(json)}catch(e){return'That account data is broken.'}if(!o||typeof o!=='object'||typeof o.name!=='string')return'That is not a Scary Baboon account.';
   if(!confirm(`Put this account on THIS device?\n\n${o.name} · level ${o.level||1} · ${(o.gold||0).toLocaleString()} gold\n\nThe account that is on this device now (${save.name}, level ${save.level}) will be replaced.`))return'Cancelled.';
   wiping=true;try{localStorage.setItem('gorillahalls_v3',JSON.stringify(o))}catch(e){wiping=false;return'Could not save on this device.'}setTimeout(()=>location.reload(),500);return'✅ Account moved! Restarting…'}
 function moveBox(show){const P=$('mvBox');if(show===undefined)show=P.hidden;P.hidden=!show;if(!show){mv.code=mv.h=mv.key=null;mv.want=null;if(!isTouch&&active)lockPointer();return}if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;moveRender()}
 function moveRender(){const P=$('mvBox');if(P.hidden)return;const on=!!net.room;
   P.innerHTML=`<h3>📱↔💻 MOVE ACCOUNT <button id="mvX">CLOSE</button></h3>
-  <div class="l">Move your whole account (gold, items, badges, farm, everything) to another phone, PC or the app. Open Gorilla Hunt on <b>both</b> devices.</div>
+  <div class="l">Move your whole account (gold, items, badges, farm, everything) to another phone, PC or the app. Open Scary Baboon on <b>both</b> devices.</div>
   <div class="sec"><b>1 · ON THE DEVICE THAT HAS YOUR ACCOUNT</b>${mv.code?`<div class="code">${mv.code.slice(0,4)}-${mv.code.slice(4)}</div><div class="l">Keep this open. On the other device: Locker → MOVE ACCOUNT → type this code. It works for 10 minutes.</div>`:`<button id="mvMake" ${on?'':'disabled'}>MAKE A CODE</button>`}</div>
   <div class="sec"><b>2 · ON THE NEW DEVICE</b><div class="row"><input id="mvIn" maxlength="9" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters"><button id="mvGet" ${on?'':'disabled'}>GET MY ACCOUNT</button></div></div>
   <div class="m">${esc(mv.st||(on?'':'You are offline. Use the backup text below instead.'))}</div>
@@ -4025,7 +4025,7 @@ function buildView(){
 
 /* ================= places ================= */
 const PLACE_DEFS={
-  lobby:{label:'LOBBY',sub:Date.now()<new Date(2027,0,7).getTime()?'🎄 MERRY CHRISTMAS':'GORILLA HUNT',M:5,C:8,H:5.2,theme:'lobby',open:true,seed:7,decorate:decorateLobby},
+  lobby:{label:'LOBBY',sub:Date.now()<new Date(2027,0,7).getTime()?'🎄 MERRY CHRISTMAS':'SCARY BABOON',M:5,C:8,H:5.2,theme:'lobby',open:true,seed:7,decorate:decorateLobby},
   den:{label:'MONSTER DEN',sub:'MONSTERS · SKINS',M:5,C:8,H:6,theme:'den',open:true,seed:9,decorate:decorateDen},
   mall:{label:'GORILLA MALL',sub:'TRY BEFORE YOU BUY',M:5,C:8,H:6,theme:'mall',open:true,seed:5,decorate:decorateMall},
   mines:{label:'THE MINES',sub:'DEEPER = RICHER',M:13,C:6,H:4.8,theme:'mine',get seed(){return Math.floor(Date.now()/3600e3)%100000},decorate:decorateMines,edges:minesEdges},
@@ -4165,7 +4165,7 @@ function lobbyDecor(){const w=W,c=w/2,gold=new THREE.MeshToonMaterial({color:0xa
   const st=makeGorilla({fur:0xd9a520,hat:'hat_crown',item:'it_none'});st.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()!==0)o.material=gold});st.g.position.set(c,.96,c);st.g.scale.setScalar(1.25);st.g.rotation.y=0;st.anim(.4,0,{emote:{id:'em_beat',t:.35}});world.add(st.g);
   const pl=textPlane(1.6,.32,[{t:'THE FIRST GORILLA',s:40,f:FD,w:400,c:'#17150c'}],{bg:'#d6c55c'});pl.position.set(c,.55,c+1.02);world.add(pl);
   // neon title over the locker
-  const neon=textPlane(7,1,[{t:'GORILLA HUNT',s:96,f:FD,w:400,c:'#ff3a2a'}],{bg:'#0d0b06',border:'#ff3a2a'});neon.position.set(c,4.62,w-WT/2-.04);neon.rotation.y=Math.PI;world.add(neon);
+  const neon=textPlane(7,1,[{t:'SCARY BABOON',s:96,f:FD,w:400,c:'#ff3a2a'}],{bg:'#0d0b06',border:'#ff3a2a'});neon.position.set(c,4.62,w-WT/2-.04);neon.rotation.y=Math.PI;world.add(neon);
   // pillars with gold rings
   for(const[x,z]of[[c-7.5,c-7.5],[c+7.5,c-7.5],[c-7.5,c+6],[c+7.5,c+6]]){world.add(mesh(G.cyl,lam(0xe8dcae),.38,H,.38,x,H/2,z),mesh(G.cyl,trim,.46,.18,.46,x,.09,z),mesh(G.cyl,trim,.46,.14,.46,x,H-.07,z),mesh(G.cyl,trim,.42,.06,.42,x,2.4,z));addSolid(x-.42,x+.42,z-.42,z+.42,0,H,false)}
   // red carpets to the doors
@@ -5519,7 +5519,7 @@ const unb64=s=>{try{return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}catch(e){
 const enc=s=>new TextEncoder().encode(s);
 if(!save.did){save.did=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);persist()}
 // ---- Discord: join + verify for rewards. The bot reads your code in #verify and publishes a hash of it. ----
-const BUILD='1796224264';
+const BUILD='1796239602';
 function checkUpdate(){if(!/^https?:/.test(location.protocol)||BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||String(j.v)===BUILD)return;let u=$('updBtn');if(!u){u=document.createElement('button');u.id='updBtn';u.type='button';u.textContent='🔄 NEW UPDATE · TAP TO RELOAD';u.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:30;font:700 14px IBM Plex Mono,monospace;background:#7dff8a;color:#0b0906;border:3px solid #000;padding:10px 16px;border-radius:6px;box-shadow:4px 4px 0 #000;cursor:pointer';u.onclick=()=>{location.href='play.html?v='+j.v};document.body.appendChild(u)}}).catch(()=>{})}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,120000);
 const DISCORD_URL='https://discord.gg/cDUvWbwFdx';
@@ -5562,7 +5562,7 @@ function drawDiscord(b,g){const tt=socTab==='tt';HEAD(b,'SOCIALS',tt?'follow · 
       T(b,30,430+oy,0,'📱 TikTok Fan badge · +2000 gold',20,'#bfb27a');BTN(b,30,b.ch-110,b.cw-60,80,'OPEN TIKTOK',()=>openLink(TIKTOK_URL),{size:30,color:'#fe2c55',on:true});return}
     T(b,30,118+oy,0,'FOLLOW ON TIKTOK = REWARDS',34,'#ffffff','left','d');
     [['#25f4ee','TikTok Glitch fur (hacker effect)'],['#fe2c55','TikTok Glitch Cap'],['#ffffff','TikTok Fan badge'],['#ffd54a','+2000 gold']].forEach(([c,t2],i)=>{const x=30+(i%2)*490,y=150+oy+((i/2)|0)*44;g.fillStyle=c;g.fillRect(x,y+6,26,26);T(b,x+40,y+20,0,t2,22,'#f3ebb4')});
-    T(b,30,265+oy,0,'1',40,'#fe2c55','left','d');BTN(b,80,236+oy,b.cw-110,64,'FOLLOW GORILLA HUNT ON TIKTOK',()=>openLink(TIKTOK_URL),{size:26,color:'#fe2c55',on:true});
+    T(b,30,265+oy,0,'1',40,'#fe2c55','left','d');BTN(b,80,236+oy,b.cw-110,64,'FOLLOW SCARY BABOON ON TIKTOK',()=>openLink(TIKTOK_URL),{size:26,color:'#fe2c55',on:true});
     T(b,30,350+oy,0,'2',40,'#fe2c55','left','d');T(b,80,330+oy,0,'Screenshot it. In #tiktok-proof post it with',20,'#bfb27a');T(b,80,356+oy,0,'@ + the bot\'s name and this code:',20,'#bfb27a');
     g.fillStyle='#0d0c14';g.fillRect(80,372+oy,b.cw-110,74);T(b,b.cw/2+25,410+oy,0,save.vcode,52,'#25f4ee','center','d');
     T(b,30,500+oy,0,'3',40,'#fe2c55','left','d');BTN(b,80,470+oy,b.cw-110,64,vBusy?'CHECKING…':'CHECK',()=>loadVerified(true),{size:28,color:'#7dff8a'});
@@ -5728,7 +5728,7 @@ function drawMedia(b,g){HEAD(b,'MEDIA','creators','#ff4f7a');
     BTN(b,600,y0+104,394,50,'HOST CUSTOM GAME',hostCustom,{size:20,color:'#3fc1d4'});
     T(b,30,y0+196,0,'Media perks: badge, Media Cap & Streamer Headset, Subscribe & Hype emotes,',17,'#bfb27a');T(b,30,y0+222,0,'LIVE alerts, custom games. No admin powers.',17,'#bfb27a');return}
   T(b,30,y0+20,0,'BECOME MEDIA',30,'#ff7a9a','left','d');
-  ['Requirements:','· at least 100 followers on TikTok and 100 subscribers on YouTube','· you make Gorilla Hunt videos or streams','· you follow the rules on the board next to this one','Show the owner your channels. Only the owner can make you Media.'].forEach((l,i)=>T(b,30,y0+62+i*34,0,l,i===0||i===4?20:18,i===4?'#ffd54a':'#f3ebb4'))}
+  ['Requirements:','· at least 100 followers on TikTok and 100 subscribers on YouTube','· you make Scary Baboon videos or streams','· you follow the rules on the board next to this one','Show the owner your channels. Only the owner can make you Media.'].forEach((l,i)=>T(b,30,y0+62+i*34,0,l,i===0||i===4?20:18,i===4?'#ffd54a':'#f3ebb4'))}
 const RULES=['No duping gold, items or Gorilla Tokens.','No cheating, hacks, exploits or editing your save.','No promoting other games.','Be respectful: no bullying, hate or harassment.','Never share personal info (yours or anyone\'s).','No spamming the chat or the voice chat.','Don\'t pretend to be the owner or Media.','Breaking the rules = you lose Media, items or access.'];
 function rulesPoster(x,y,z,a){const c=document.createElement('canvas');c.width=600;c.height=760;const g=c.getContext('2d');
   g.fillStyle='#e9dcae';g.fillRect(0,0,600,760);g.fillStyle='rgba(120,90,40,.12)';for(let i=0;i<60;i++)g.fillRect(Math.random()*600,Math.random()*760,Math.random()*40,2);
@@ -6110,7 +6110,7 @@ const BADGES=[
   ['arms','💪','Arm Collector','Rip off 25 arms.'],['miner','⛏️','Miner','Mine 100 ores.'],['grind','⚙️','Grinder','Use the Ore Grinder.'],['rich','💰','Rich Gorilla','Have 10,000 gold at once.'],
   ['fashion','🎨','Fashion Icon','Buy a fur colour.'],['emote','🕺','Show Off','Use 10 emotes.'],['chill','🛋️','Chill Guy','Sit on a couch or bean bag.'],['baller','⚽','Baller','Kick the ball 25 times.'],
   ['arcade','🕹️','Arcade Pro','Score 30 in an arcade game.'],['social','💬','Social','Send a chat message.'],['night','🌙','Night Owl','Turn the lobby lights off.'],['level10','⭐','Level 10','Reach level 10.'],
-  ['discord','💬','Discord Member','Join the Discord.'],['verified','✅','Verified','Verify your account in the Discord.'],['tiktok','📱','TikTok Fan','Follow Gorilla Hunt on TikTok.'],['plush','🧸','CritP Plush','Find a CritP Plush in the Mines.'],
+  ['discord','💬','Discord Member','Join the Discord.'],['verified','✅','Verified','Verify your account in the Discord.'],['tiktok','📱','TikTok Fan','Follow Scary Baboon on TikTok.'],['plush','🧸','CritP Plush','Find a CritP Plush in the Mines.'],
   ['seal','🦭','Seal Mode','Become a seal in the Wardrobe.'],['rounds10','🎮','Regular','Play 10 rounds.'],['rounds50','🏅','Veteran','Play 50 rounds.'],['survive5','🛡️','Untouchable','Survive 5 rounds.'],
   ['kills10','🔪','Slaughter','Kill 10 gorillas as the monster.'],['valves10','🔧','Plumber','Close 10 valves.'],['ores500','💎','Deep Miner','Mine 500 ores.'],['bags','🎒','Pack Rat','Own the Void Pouch.'],
   ['swing','🪀','Sky High','Jump off a swing at full speed.'],['zip','🚡','Zipliner','Ride the zipline.'],['tramp','🤸','Bouncy','Bounce 50 times on trampolines.'],['outfit','👗','Stylist','Save an outfit in the Wardrobe.'],
@@ -6572,7 +6572,7 @@ const ob={step:null,first:false};
 function obOpen(step,first){ob.step=step;ob.first=!!first;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;obRender()}
 function obClose(){$('obBox').hidden=true;ob.step=null}
 function obRender(){const B=$('obBox'),C=$('obc');B.hidden=false;C.dir=langDir();
-  if(ob.step==='name'){C.innerHTML=`<div class="ico">🦍</div><h2>${esc(L('WELCOME TO GORILLA HUNT'))}</h2><p>${esc(L('What should we call you?'))}</p><input id="obName" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(L('Your name'))}"><button class="go" id="obNext">${esc(L('NEXT'))} ▶</button><button class="alt" id="obHave">📱↔💻 ${esc(L('I ALREADY HAVE AN ACCOUNT'))}</button>`;
+  if(ob.step==='name'){C.innerHTML=`<div class="ico">🦍</div><h2>${esc(L('WELCOME TO SCARY BABOON'))}</h2><p>${esc(L('What should we call you?'))}</p><input id="obName" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(L('Your name'))}"><button class="go" id="obNext">${esc(L('NEXT'))} ▶</button><button class="alt" id="obHave">📱↔💻 ${esc(L('I ALREADY HAVE AN ACCOUNT'))}</button>`;
     const inp=$('obName');inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('obNext').click()};setTimeout(()=>{try{inp.focus()}catch(e){}},80);
     $('obNext').onclick=()=>{const n=inp.value.replace(/[^\w \-.]/g,'').trim().slice(0,14);if(n&&n!==save.name){save.name=n;persist();refreshMe();net.last='';hc.nm=''}ob.step='lang';obRender()};
     $('obHave').onclick=()=>{save.onboarded=1;persist();obClose();moveBox(true)};return}
@@ -6682,7 +6682,7 @@ function grabShot(){try{renderer.render(scene,camera);lastShot=renderer.domEleme
 function makeCard(){const L2=save.last||{};const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
   g.fillStyle='#0d0b06';g.fillRect(0,0,1080,1350);
   const fin=()=>{const grd=g.createLinearGradient(0,500,0,900);grd.addColorStop(0,'rgba(13,11,6,0)');grd.addColorStop(1,'rgba(13,11,6,1)');g.fillStyle=grd;g.fillRect(0,500,1080,400);
-    g.fillStyle='#ffd54a';g.fillRect(0,0,1080,14);g.font=`900 54px ${FD}`;g.fillStyle='#17150c';g.fillRect(0,14,520,90);g.fillStyle='#ffd54a';g.fillText('GORILLA HUNT',30,80);
+    g.fillStyle='#ffd54a';g.fillRect(0,0,1080,14);g.font=`900 54px ${FD}`;g.fillStyle='#17150c';g.fillRect(0,14,520,90);g.fillStyle='#ffd54a';g.fillText('SCARY BABOON',30,80);
     const R=save.rk||{rp:0,last:0},t=tierOf(R.rp);const me=(L2.rows||[])[0]||[save.name,'?'];const won=!!L2.win;
     g.textAlign='center';g.font=`900 110px ${FD}`;g.lineWidth=12;g.strokeStyle='#000';const big=me[1]==='survived'?'I SURVIVED!':me[1]==='monster'?(won?'I HUNTED THEM ALL':'THEY ESCAPED'):'I GOT EATEN';
     g.strokeText(big,540,880);g.fillStyle=won?'#7dff8a':'#ff4a3a';g.fillText(big,540,880);
@@ -6695,7 +6695,7 @@ function makeCard(){const L2=save.last||{};const c=document.createElement('canva
 async function shareFile(blob,name,text){const f=new File([blob],name,{type:blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text+' '+GH_URL+'play.html'});questEv('share');return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Saved! Post it on TikTok 📱','gold')}
-async function shareCard(){const c=await makeCard();c.toBlob(b=>b&&shareFile(b,'gorilla-hunt-round.png','I just played Gorilla Hunt, can you beat me? 🦍'),'image/png')}
+async function shareCard(){const c=await makeCard();c.toBlob(b=>b&&shareFile(b,'gorilla-hunt-round.png','I just played Scary Baboon, can you beat me? 🦍'),'image/png')}
 // ---- auto clips: the last ~10 seconds are kept, and saved automatically when you die or escape ----
 const clip={stream:null,recs:[],t:0,last:null,mime:null};
 function clipOn(){return save.clips==null?!isTouch:!!save.clips}
@@ -6706,7 +6706,7 @@ function clipTick(dt){if(!clipOn()||mode!=='hunt'||typeof MediaRecorder==='undef
     rec.ondataavailable=e=>{if(e.data&&e.data.size)o.chunks.push(e.data)};rec.onstop=()=>{if(o.keep&&o.chunks.length){clip.last=new Blob(o.chunks,{type:clip.mime||'video/webm'});hqDot();toast('🎬 Clip saved · open 📤 SHARE','gold')}};rec.start(1000);clip.recs.push(o);
     while(clip.recs.length>2){const old=clip.recs.shift();try{old.rec.stop()}catch(e){}}}catch(e){save.clips=false;console.log('clips off',e)}}
 function clipSave(){if(!clip.recs.length)return false;const o=clip.recs[0];o.keep=true;clip.recs.shift();setTimeout(()=>{try{o.rec.stop()}catch(e){}},1200);return true}
-function shareClip(){if(!clip.last){toast('No clip yet · it saves when you die or escape','info');return}shareFile(clip.last,'gorilla-hunt-clip.'+(clip.last.type.includes('mp4')?'mp4':'webm'),'Gorilla Hunt clip 🦍')}
+function shareClip(){if(!clip.last){toast('No clip yet · it saves when you die or escape','info');return}shareFile(clip.last,'gorilla-hunt-clip.'+(clip.last.type.includes('mp4')?'mp4':'webm'),'Scary Baboon clip 🦍')}
 // ---- after every hunt ----
 function metaRoundEnd(pRole,winner){try{const secs=Math.round(el-(hunt.startT||el)),kills=hunt.myKills||0;const d=rankRound(pRole,winner,secs,kills);grabShot();lastCard=null;
   if(clipOn())clipSave();setTimeout(()=>toast(`🏆 ${d>=0?'+':''}${d} RP · press 📤 SHARE to post your round`,'xp'),2600);hqDot(true)}catch(e){console.log('meta',e)}}

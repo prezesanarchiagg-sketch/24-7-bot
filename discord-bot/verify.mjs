@@ -1,4 +1,4 @@
-// Gorilla Hunt verification: reads codes posted in #✅-verify, gives the ✅ Verified role,
+// Scary Baboon verification: reads codes posted in #✅-verify, gives the ✅ Verified role,
 // and publishes a hash of each code to verified.json (the game checks that file).
 // Only hashes are published, and the bot deletes the posted code, so nobody can copy it.
 //
@@ -68,7 +68,7 @@ function save() {
   const dir = path.dirname(path.resolve(LIST));
   const run = c => execSync(c, { cwd: dir, stdio: 'inherit' });
   run('git add verified.json');
-  run('git -c user.name="Gorilla Hunt bot" -c user.email="bot@users.noreply.github.com" commit -q -m "verified list" || true');
+  run('git -c user.name="Scary Baboon bot" -c user.email="bot@users.noreply.github.com" commit -q -m "verified list" || true');
   for (let i = 0; i < 4; i++) { try { run('git push -q origin HEAD:verified-data'); return; } catch { execSync(`sleep ${2 ** i}`); } }
 }
 
@@ -100,7 +100,7 @@ async function tick() {
       changed = true;
       let roleOk = true;
       await api('PUT', `/guilds/${gid}/members/${m.author.id}/roles/${role.id}`).catch(e => { roleOk = false; console.log('role:', e.message); });
-      await api('POST', `/channels/${chan.id}/messages`, { content: `✅ ${who} you're **Verified**!${roleOk ? '' : ' (I couldn\'t give the role, staff will fix it.)'} Go back to Gorilla Hunt and press **CHECK** on the Discord board for your rewards. It can take a minute.`, allowed_mentions: { users: [m.author.id] } });
+      await api('POST', `/channels/${chan.id}/messages`, { content: `✅ ${who} you're **Verified**!${roleOk ? '' : ' (I couldn\'t give the role, staff will fix it.)'} Go back to Scary Baboon and press **CHECK** on the Discord board for your rewards. It can take a minute.`, allowed_mentions: { users: [m.author.id] } });
       console.log('verified', m.author.id);
     } else {
       await api('POST', `/channels/${chan.id}/messages`, { content: `${who} that's not a code. Your code is on the **DISCORD** board in the game lobby, it looks like \`GH-AB12CD\`. Post just the code.`, allowed_mentions: { users: [m.author.id] } });
@@ -150,7 +150,7 @@ async function tiktokTick() {
       continue;
     }
     if (!img || !k) {
-      await say(tt.chan.id, m.author.id, !img ? 'post a **screenshot** that shows you follow Gorilla Hunt on TikTok, with your game code in the same message.' : 'add your **game code** (like `GH-AB12CD`, on the SOCIALS board in the lobby, TIKTOK tab) in the same message as the screenshot.');
+      await say(tt.chan.id, m.author.id, !img ? 'post a **screenshot** that shows you follow Scary Baboon on TikTok, with your game code in the same message.' : 'add your **game code** (like `GH-AB12CD`, on the SOCIALS board in the lobby, TIKTOK tab) in the same message as the screenshot.');
       await api('DELETE', `/channels/${tt.chan.id}/messages/${m.id}`).catch(() => {});
       continue;
     }
@@ -158,7 +158,7 @@ async function tiktokTick() {
     if (list.tt.some(e => e.h === h)) { await say(tt.chan.id, m.author.id, 'this code already has its TikTok rewards. Press **CHECK** in the game.'); await api('DELETE', `/channels/${tt.chan.id}/messages/${m.id}`).catch(() => {}); continue; }
     const name = (m.author.global_name || m.author.username || 'someone').slice(0, 32);
     const sent = await postWithFile(tt.admin.id, { content: '', embeds: [{ title: '📱 TikTok proof: waiting', color: 0xfe2c55,
-      description: `From <@${m.author.id}> (${name})\nCheck the screenshot shows they **follow Gorilla Hunt**, then react ✅ to approve or ❌ to deny.`,
+      description: `From <@${m.author.id}> (${name})\nCheck the screenshot shows they **follow Scary Baboon**, then react ✅ to approve or ❌ to deny.`,
       footer: { text: `tiktok|${h}|${m.author.id}` }, timestamp: new Date().toISOString() }], allowed_mentions: { parse: [] } }, img.url, 'proof.' + ((img.filename || 'x.png').split('.').pop() || 'png'));
     for (const e of ['✅', '❌']) await api('PUT', `/channels/${tt.admin.id}/messages/${sent.id}/reactions/${encodeURIComponent(e)}/@me`).catch(() => {});
     await api('DELETE', `/channels/${tt.chan.id}/messages/${m.id}`).catch(() => {});
@@ -186,7 +186,7 @@ async function tiktokTick() {
       if (tt.role) await api('PUT', `/guilds/${gid}/members/${uid}/roles/${tt.role.id}`).catch(err => console.log('role:', err.message));
       await say(tt.chan.id, uid, '✅ your TikTok follow was **approved**! Go to the SOCIALS board in the game (TIKTOK tab) and press **CHECK** for 2000 gold, the Glitch fur and the Glitch Cap. 🎉');
     } else {
-      await say(tt.chan.id, uid, '❌ your screenshot was not approved. Make sure it clearly shows you **follow Gorilla Hunt** on TikTok, then post it again with your code.');
+      await say(tt.chan.id, uid, '❌ your screenshot was not approved. Make sure it clearly shows you **follow Scary Baboon** on TikTok, then post it again with your code.');
     }
     await api('PATCH', `/channels/${tt.admin.id}/messages/${m.id}`, { embeds: [{ description: e.description, footer: { text: e.footer.text }, image: e.image ? { url: e.image.url } : undefined, timestamp: e.timestamp, title: verdict === 'yes' ? `✅ Approved by ${who}` : `❌ Denied by ${who}`, color: verdict === 'yes' ? 0x2ecc71 : 0x555555 }] });
     console.log('tiktok', verdict, uid);
@@ -199,7 +199,7 @@ async function gateTick() {
   if (!gate.chan || !gate.role) return;
   if (!gateMsgId) {
     const msgs = await api('GET', `/channels/${gate.chan.id}/messages?limit=20`);
-    const m = msgs.find(x => x.author.id === bot.id && x.embeds?.[0]?.footer?.text === 'Gorilla Hunt · gate');
+    const m = msgs.find(x => x.author.id === bot.id && ['Scary Baboon · gate', 'Gorilla Hunt · gate'].includes(x.embeds?.[0]?.footer?.text));
     if (!m) return;
     gateMsgId = m.id;
   }
@@ -229,7 +229,7 @@ function gateway() {
       clearInterval(hb);
       hb = setInterval(() => { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }, d.d.heartbeat_interval);
       ws.send(JSON.stringify({ op: 2, d: { token, intents, properties: { os: 'linux', browser: 'gorilla-hunt', device: 'gorilla-hunt' },
-        presence: { status: 'online', afk: false, since: null, activities: [{ name: XMAS ? 'Gorilla Hunt 🎄' : 'Gorilla Hunt 🦍', type: 0, state: XMAS ? '🎄 Merry Christmas! Play free: prezesanarchiagg-sketch.github.io/24-7-bot' : '▶ Play free: prezesanarchiagg-sketch.github.io/24-7-bot' }] } } }));
+        presence: { status: 'online', afk: false, since: null, activities: [{ name: XMAS ? 'Scary Baboon 🎄' : 'Scary Baboon 🦍', type: 0, state: XMAS ? '🎄 Merry Christmas! Play free: prezesanarchiagg-sketch.github.io/24-7-bot' : '▶ Play free: prezesanarchiagg-sketch.github.io/24-7-bot' }] } } }));
     } else if (d.op === 1) { try { ws.send(JSON.stringify({ op: 1, d: seq })); } catch {} }
     else if (d.op === 7 || d.op === 9) { try { ws.close(); } catch {} }
     else if (d.t === 'READY') console.log('gateway: online as', d.d.user && d.d.user.username, 'intents', intents);
@@ -286,12 +286,12 @@ list.lx = list.lx && typeof list.lx === 'object' ? list.lx : {};       // game c
 let lvlDirty = false, lvlSaved = Date.now();
 const fmtMin = m => m >= 1440 ? `${Math.round(m / 1440)} day${m >= 2880 ? 's' : ''}` : m >= 60 ? `${Math.round(m / 60)} hour${m >= 120 ? 's' : ''}` : `${m} minute${m > 1 ? 's' : ''}`;
 async function dm(uid, body) { const c = await api('POST', '/users/@me/channels', { recipient_id: uid }); return api('POST', `/channels/${c.id}/messages`, typeof body === 'string' ? { content: body } : body); }
-const reasonHdr = r => ({ 'X-Audit-Log-Reason': encodeURIComponent(String(r || 'Gorilla Hunt bot').slice(0, 400)) });
+const reasonHdr = r => ({ 'X-Audit-Log-Reason': encodeURIComponent(String(r || 'Scary Baboon bot').slice(0, 400)) });
 async function raw(method, p, body, hdr) {
   const r = await fetch(API + p, { method, headers: { Authorization: 'Bot ' + token, 'Content-Type': 'application/json', ...(hdr || {}) }, body: body ? JSON.stringify(body) : undefined });
   if (!r.ok && r.status !== 204) throw new Error(r.status + ' ' + (await r.text()).slice(0, 160)); return r.status === 204 ? null : r.json().catch(() => null);
 }
-const appealText = (k, reason, label) => `${k === 'ban' ? '⛔ You were **banned** from the Gorilla Hunt Discord' : `🔇 You were **muted** in the Gorilla Hunt Discord for **${label}**`}${reason ? ` for: *${String(reason).slice(0, 200)}*` : ''}.\n\n` +
+const appealText = (k, reason, label) => `${k === 'ban' ? '⛔ You were **banned** from the Scary Baboon Discord' : `🔇 You were **muted** in the Scary Baboon Discord for **${label}**`}${reason ? ` for: *${String(reason).slice(0, 200)}*` : ''}.\n\n` +
   `**Think it was a mistake?** Reply to this message with your appeal (say what happened). The admins will read it and you'll get an answer here.\n🇵🇱 Myślisz, że to pomyłka? Odpisz tutaj, a admini sprawdzą twoje odwołanie.`;
 // mute / ban that also tells the person how to appeal
 async function doMute(uid, minutes, reason, by) {
@@ -381,7 +381,7 @@ async function checkNewBots(users) {
 }
 
 // ---- AI helper for staff: "@bot mute @kid 1 hour for spam" in #🛡-staff-chat ----
-const ADMIN_AI = `You turn a Discord staff member's request into actions for the Gorilla Hunt server bot. The request can be in any language.
+const ADMIN_AI = `You turn a Discord staff member's request into actions for the Scary Baboon server bot. The request can be in any language.
 Reply with ONLY one JSON object, no other text:
 {"actions":[...],"reply":"short answer in the same language as the request"}
 Action types (use the ids exactly as given in the lists below):
@@ -414,8 +414,8 @@ async function adminAi(m) {
       else if (a.type === 'unmute') { await undo(a.user, 'mute'); done.push(`🔊 unmuted <@${a.user}>`); }
       else if (a.type === 'ban') { await doBan(a.user, r, by); done.push(`⛔ banned <@${a.user}>`); }
       else if (a.type === 'unban') { await undo(a.user, 'ban'); await dm(a.user, `✅ You were unbanned. Join again: ${INVITE}`).catch(() => {}); done.push(`✅ unbanned <@${a.user}>`); }
-      else if (a.type === 'kick') { await dm(a.user, `👢 You were kicked from the Gorilla Hunt Discord${r ? ` for: *${r}*` : ''}. You can join again: ${INVITE}`).catch(() => {}); await raw('DELETE', `/guilds/${gid}/members/${a.user}`, null, reasonHdr(`${by}: ${r}`)); done.push(`👢 kicked <@${a.user}>`); }
-      else if (a.type === 'warn') { await dm(a.user, `⚠️ **Warning from the Gorilla Hunt staff**${r ? `: ${r}` : ''}. Please follow the rules, or you'll be muted.`); done.push(`⚠️ warned <@${a.user}>`); }
+      else if (a.type === 'kick') { await dm(a.user, `👢 You were kicked from the Scary Baboon Discord${r ? ` for: *${r}*` : ''}. You can join again: ${INVITE}`).catch(() => {}); await raw('DELETE', `/guilds/${gid}/members/${a.user}`, null, reasonHdr(`${by}: ${r}`)); done.push(`👢 kicked <@${a.user}>`); }
+      else if (a.type === 'warn') { await dm(a.user, `⚠️ **Warning from the Scary Baboon staff**${r ? `: ${r}` : ''}. Please follow the rules, or you'll be muted.`); done.push(`⚠️ warned <@${a.user}>`); }
       else if (a.type === 'purge') { const n = Math.max(1, Math.min(100, +a.count || 10)); const ms = (await api('GET', `/channels/${a.channel}/messages?limit=${Math.min(100, n + (a.channel === m.channel_id ? 1 : 0))}`)).filter(x => x.id !== m.id && Date.now() - Date.parse(x.timestamp) < 13 * 86400e3).slice(0, n).map(x => x.id);
         if (ms.length > 1) await raw('POST', `/channels/${a.channel}/messages/bulk-delete`, { messages: ms }); else if (ms.length) await raw('DELETE', `/channels/${a.channel}/messages/${ms[0]}`); done.push(`🧹 deleted ${ms.length} messages in <#${a.channel}>`); }
       else if (a.type === 'slowmode') { const s = Math.max(0, Math.min(21600, +a.seconds || 0)); await raw('PATCH', `/channels/${a.channel}`, { rate_limit_per_user: s }); done.push(`🐢 slowmode ${s}s in <#${a.channel}>`); }
@@ -455,7 +455,7 @@ async function onInteraction(d) {
     const mine = list.v.filter(v => v.u === h).sort((a, b) => b.t - a.t)[0];
     if (!mine) text = `🔗 First link your game: post your code from the DISCORD board in the lobby in <#${chan.id}>. Then press this button again.`;
     else if (!e.c) text = '🪙 You have no coins yet. Chat on the server to earn some!';
-    else { const n = e.c; list.lx[mine.h] = (list.lx[mine.h] || 0) + n; e.c = 0; list.lvl[h] = e; save(); text = `💰 **${n} gold** is on its way to your game! Open Gorilla Hunt and press **CHECK** on the DISCORD board (it can take a minute).`; console.log('extract', n); }
+    else { const n = e.c; list.lx[mine.h] = (list.lx[mine.h] || 0) + n; e.c = 0; list.lvl[h] = e; save(); text = `💰 **${n} gold** is on its way to your game! Open Scary Baboon and press **CHECK** on the DISCORD board (it can take a minute).`; console.log('extract', n); }
   }
   if (text) await api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 4, data: { content: text, flags: 64 } }).catch(err => console.log('interaction:', err.message));
 }
@@ -567,8 +567,8 @@ async function giveawayTick() {
     const m = await api('POST', `/channels/${c.id}/messages`, {
       content: `@everyone 🎉 **GIVEAWAY: ${GW.title}!** 🎉`,
       embeds: [{ title: `🧸 ${GW.title}`, color: 0xffd54a,
-        description: `**${GW.winners} winners** each get ${GW.prize} in Gorilla Hunt!\n\n**How to enter:** react with 🎉 below.\n**Ends:** <t:${unix}:R> (<t:${unix}:f>)\n\n✅ **Verify your game account in #✅-verify** so the prize lands in your game by itself.\nHug the plush in the game for gold, XP and boosts 🤗`,
-        footer: { text: 'Gorilla Hunt · good luck!' } }],
+        description: `**${GW.winners} winners** each get ${GW.prize} in Scary Baboon!\n\n**How to enter:** react with 🎉 below.\n**Ends:** <t:${unix}:R> (<t:${unix}:f>)\n\n✅ **Verify your game account in #✅-verify** so the prize lands in your game by itself.\nHug the plush in the game for gold, XP and boosts 🤗`,
+        footer: { text: 'Scary Baboon · good luck!' } }],
       allowed_mentions: { parse: ['everyone'] } });
     await api('PUT', `/channels/${c.id}/messages/${m.id}/reactions/${TADA}/@me`).catch(() => {});
     g = { id: GW.id, item: GW.item, n: GW.winners, chan: c.id, msg: m.id, ends, done: false, w: [], wh: [] };
@@ -583,7 +583,7 @@ async function giveawayTick() {
     g.w = pool.slice(0, g.n).map(u => u.id); g.done = true;
     const lines = g.w.map(id => { const v = list.v.find(e => e.u === uhash(id)); return `🏆 <@${id}>${v ? ' · ✅ prize sent to your game' : ' · ⚠️ verify in #✅-verify to get it'}`; });
     await api('POST', `/channels/${g.chan}/messages`, {
-      content: g.w.length ? `🎉 **GIVEAWAY OVER: ${GW.title}!**\n${lines.join('\n')}\n\nOpen Gorilla Hunt and the plush shows up by itself (it can take a minute). Congrats! 🧸` : `🎉 The ${GW.title} giveaway is over, but nobody entered 😢`,
+      content: g.w.length ? `🎉 **GIVEAWAY OVER: ${GW.title}!**\n${lines.join('\n')}\n\nOpen Scary Baboon and the plush shows up by itself (it can take a minute). Congrats! 🧸` : `🎉 The ${GW.title} giveaway is over, but nobody entered 😢`,
       allowed_mentions: { users: g.w }, message_reference: { message_id: g.msg, fail_if_not_exists: false } });
     console.log('giveaway winners', g.w); save();
   }
@@ -619,12 +619,12 @@ async function joinedFromSystemChannel(pages) {
 }
 function welcomeMsg(uid) {
   const v = chan ? `<#${chan.id}>` : '#✅-verify', t = tt.chan ? `<#${tt.chan.id}>` : '#📱-tiktok-proof';
-  return { content: XMAS ? `Hey <@${uid}>, welcome to the Gorilla Hunt server, and **Merry Christmas!** 🎄🦍` : `Hey <@${uid}>, welcome to the **${guildInfo.name}** server! 🦍`, embeds: [{
-    title: XMAS ? '🎄 Merry Christmas & welcome to Gorilla Hunt!' : '🦍 Welcome to Gorilla Hunt!', url: SITE, color: 0xffd54a,
-    description: `Gorilla Hunt is a free 3D multiplayer horror game. Play it right in your browser, on PC or phone:\n**▶ ${SITE}**\n\n` + (XMAS ? `🎄 **The Christmas update is out!** Open your free launch gift at the tree in the lobby, and a new advent calendar door every day until December 25.\n\n` : '') +
+  return { content: XMAS ? `Hey <@${uid}>, welcome to the Scary Baboon server, and **Merry Christmas!** 🎄🦍` : `Hey <@${uid}>, welcome to the **${guildInfo.name}** server! 🦍`, embeds: [{
+    title: XMAS ? '🎄 Merry Christmas & welcome to Scary Baboon!' : '🦍 Welcome to Scary Baboon!', url: SITE, color: 0xffd54a,
+    description: `Scary Baboon is a free 3D multiplayer horror game. Play it right in your browser, on PC or phone:\n**▶ ${SITE}**\n\n` + (XMAS ? `🎄 **The Christmas update is out!** Open your free launch gift at the tree in the lobby, and a new advent calendar door every day until December 25.\n\n` : '') +
       `**✅ Verify with Discord: 500 gold + Discord Fur + Discord Cap**\n1. Open the game and find the **DISCORD** board in the lobby.\n2. Copy your code (it looks like \`GH-AB12CD\`).\n3. Post it in ${v}, then press **CHECK** in the game.\n\n` +
-      `**📱 Follow us on TikTok: 2000 gold + Glitch Fur + Glitch Cap**\n1. Follow Gorilla Hunt: https://vm.tiktok.com/ZN8H5PTMK/\n2. Post a screenshot that shows you follow, with your game code, in ${t}.\n3. When an admin approves it, press **CHECK** on the SOCIALS board (TIKTOK tab).\n\n**👥 Invite friends: 1000 gold for each one**\nGet your personal invite link with the button in ${levelsChanId ? `<#${levelsChanId}>` : '#📈-levels'}.\n\n📣 **I'll also DM you every new update and announcement**, so you never miss new stuff.\n\nHave fun, and watch out for the monster 👀`,
-    image: { url: SITE + 'banners/' + (XMAS ? 'christmas-out.jpg' : 'welcome.jpg') }, footer: { text: 'Gorilla Hunt · see you in the halls' } }],
+      `**📱 Follow us on TikTok: 2000 gold + Glitch Fur + Glitch Cap**\n1. Follow Scary Baboon: https://vm.tiktok.com/ZN8H5PTMK/\n2. Post a screenshot that shows you follow, with your game code, in ${t}.\n3. When an admin approves it, press **CHECK** on the SOCIALS board (TIKTOK tab).\n\n**👥 Invite friends: 1000 gold for each one**\nGet your personal invite link with the button in ${levelsChanId ? `<#${levelsChanId}>` : '#📈-levels'}.\n\n📣 **I'll also DM you every new update and announcement**, so you never miss new stuff.\n\nHave fun, and watch out for the monster 👀`,
+    image: { url: SITE + 'banners/' + (XMAS ? 'christmas-out.jpg' : 'welcome.jpg') }, footer: { text: 'Scary Baboon · see you in the halls' } }],
     allowed_mentions: { users: [uid] } };
 }
 // a welcome card (banner with their avatar, name and member number) in the welcome channel
@@ -639,7 +639,7 @@ async function welcomeCardFor(u) {
   const g = await api('GET', `/guilds/${gid}?with_counts=true`).catch(() => null);
   const n = g?.approximate_member_count || 0;
   const buf = await card.welcomeCard(u, n, XMAS);
-  const lines = XMAS ? [`🎄 **Merry Christmas & welcome, <@${u.id}>!** You're member **#${n}** 🦍`] : [`🦍 **Welcome to Gorilla Hunt, <@${u.id}>!** You're member **#${n}**`];
+  const lines = XMAS ? [`🎄 **Merry Christmas & welcome, <@${u.id}>!** You're member **#${n}** 🦍`] : [`🦍 **Welcome to Scary Baboon, <@${u.id}>!** You're member **#${n}**`];
   lines.push(`Press ✅ in ${gate.chan ? `<#${gate.chan.id}>` : '#start-here'} to unlock the server, then play free: ${SITE}`);
   await postPng(ch, { content: lines.join('\n'), allowed_mentions: { users: [u.id] } }, buf, 'welcome.png');
   console.log('welcome card for', u.id);
@@ -730,8 +730,8 @@ async function creditInvite(inviter, joined) {
   const m = await raw('GET', `/guilds/${gid}/members/${inviter}`).catch(() => null);
   if (m) e.nm = (m.nick || m.user?.global_name || m.user?.username || '').slice(0, 24);
   const sent = deliverInvite(h); save();
-  const msg = `🎉 **Someone you invited joined the Gorilla Hunt server!** (<@${joined}>)\n` + (sent
-    ? `💰 **+${INV_GOLD} gold** is on its way to your game. Open Gorilla Hunt and press **CHECK** on the DISCORD board.`
+  const msg = `🎉 **Someone you invited joined the Scary Baboon server!** (<@${joined}>)\n` + (sent
+    ? `💰 **+${INV_GOLD} gold** is on its way to your game. Open Scary Baboon and press **CHECK** on the DISCORD board.`
     : `💰 You earned **${INV_GOLD} gold**! Link your game first: post your code from the DISCORD board in the lobby in ${chan ? `<#${chan.id}>` : '#✅-verify'}. The gold goes to your game right after.`) +
     `\n👥 Friends invited so far: **${e.n}**. Keep going, every friend = ${INV_GOLD} gold!`;
   await dm(inviter, { content: msg, allowed_mentions: { parse: [] } }).catch(() => {});
@@ -763,7 +763,7 @@ async function handleJoin(u) {
     return; }
   list.ip.push({ i: enc(inviter), j: enc(u.id), t: Date.now() }); save();
   console.log('invite waiting 1 hour');
-  dm(inviter, { content: `👀 **<@${u.id}> joined with your invite!** If they stay on the server for 1 hour you get **${INV_GOLD} gold** in Gorilla Hunt.`, allowed_mentions: { parse: [] } }).catch(() => {});
+  dm(inviter, { content: `👀 **<@${u.id}> joined with your invite!** If they stay on the server for 1 hour you get **${INV_GOLD} gold** in Scary Baboon.`, allowed_mentions: { parse: [] } }).catch(() => {});
 }
 async function inviteButton(id, uid) {
   const h = uhash(uid), e = list.inv[h] || { n: 0, g: 0, s: 0 };
@@ -775,7 +775,7 @@ async function inviteButton(id, uid) {
       const inv = await raw('POST', `/channels/${where}/invites`, { max_age: 0, max_uses: 0, unique: true }, reasonHdr('personal invite link'));
       code = inv.code; list.ic[code] = enc(uid); if (invCache) invCache.set(code, { uses: 0, by: bot.id }); save();
     }
-    return `🔗 **Your personal invite link:** https://discord.gg/${code}\n\nSend it to your friends. Every new friend who joins with it and stays 1 hour = **${INV_GOLD} gold** in Gorilla Hunt 💰\n_Their Discord account must be at least 7 days old and new to this server. Up to ${INV_DAY_MAX} rewards a day._` +
+    return `🔗 **Your personal invite link:** https://discord.gg/${code}\n\nSend it to your friends. Every new friend who joins with it and stays 1 hour = **${INV_GOLD} gold** in Scary Baboon 💰\n_Their Discord account must be at least 7 days old and new to this server. Up to ${INV_DAY_MAX} rewards a day._` +
       (list.v.some(v => v.u === h) ? '' : `\n\n⚠️ Link your game first so the gold can reach it: post your code from the DISCORD board in ${chan ? `<#${chan.id}>` : '#✅-verify'}.`);
   }
   if (id === 'inv_me') return `👥 **Friends invited:** ${e.n}\n💰 **Gold earned:** ${(e.s || 0) + (e.g || 0)}${e.g ? ` (${e.g} waiting: link your game in ${chan ? `<#${chan.id}>` : '#✅-verify'})` : ''}\n⏳ Waiting for their 1 hour: ${list.ip.filter(p => dec(p.i) === uid).length}`;
@@ -796,10 +796,10 @@ async function rankBoard() {
   const [sid, sname, end] = rSeason();
   const top = Object.values(list.rk).filter(e => e.s === sid).sort((a, b) => b.rp - a.rp).slice(0, 20);
   const medal = i => ['🥇', '🥈', '🥉'][i] || `**${i + 1}.**`;
-  const embed = { color: 0xffd54a, title: `🏆 ${sname} leaderboard`, footer: { text: 'Gorilla Hunt · leaderboard' }, timestamp: new Date().toISOString(),
+  const embed = { color: 0xffd54a, title: `🏆 ${sname} leaderboard`, footer: { text: 'Scary Baboon · leaderboard' }, timestamp: new Date().toISOString(),
     description: (top.length ? top.map((e, i) => `${medal(i)} ${R_TIERS[rTier(e.rp)][2]} **${e.nm || '?'}** · ${e.rp} RP · ${R_TIERS[rTier(e.rp)][1]}`).join('\n') : '_Nobody yet. Be the first!_') +
       `\n\nSeason ends <t:${Math.floor(end / 1000)}:R>. Post your rank code from the game (🏆 RANKED button) in this channel to join.` };
-  if (!rankBoardId) { const msgs = await api('GET', `/channels/${rankChanId}/messages?limit=50`).catch(() => []); rankBoardId = msgs.find(x => x.author.id === bot.id && x.embeds?.[0]?.footer?.text === 'Gorilla Hunt · leaderboard')?.id || null; }
+  if (!rankBoardId) { const msgs = await api('GET', `/channels/${rankChanId}/messages?limit=50`).catch(() => []); rankBoardId = msgs.find(x => x.author.id === bot.id && ['Scary Baboon · leaderboard', 'Gorilla Hunt · leaderboard'].includes(x.embeds?.[0]?.footer?.text))?.id || null; }
   if (rankBoardId) { const ok = await api('PATCH', `/channels/${rankChanId}/messages/${rankBoardId}`, { embeds: [embed] }).then(() => true).catch(() => false); if (ok) return; }
   const sent = await api('POST', `/channels/${rankChanId}/messages`, { embeds: [embed] }); rankBoardId = sent.id; api('PUT', `/channels/${rankChanId}/pins/${sent.id}`).catch(() => {});
 }
@@ -835,7 +835,7 @@ function anDm(m) {
   if (img && embeds.length < 10) embeds.push({ image: { url: img.url }, color: 0xffd54a });
   const rows = (m.components || []).map(r => ({ type: 1, components: (r.components || []).filter(c => c.type === 2 && c.style === 5 && c.url).map(c => ({ type: 2, style: 5, label: c.label, url: c.url, emoji: c.emoji })) })).filter(r => r.components.length);
   const text = (m.content || '').replace(/@everyone|@here/g, '').trim();
-  return { content: `📣 **New from Gorilla Hunt!**${text ? '\n' + text.slice(0, 1700) : ''}\n${link}`, embeds, components: rows.slice(0, 5), allowed_mentions: { parse: [] } };
+  return { content: `📣 **New from Scary Baboon!**${text ? '\n' + text.slice(0, 1700) : ''}\n${link}`, embeds, components: rows.slice(0, 5), allowed_mentions: { parse: [] } };
 }
 async function announceTick() {
   if (Date.now() < wdPause) return;
@@ -886,7 +886,7 @@ async function profile() {
     const av = readFileSync('profile-avatar.png'), ah = createHash('sha256').update(av).digest('hex').slice(0, 16);
     if (list.pa !== ah) { try { await api('PATCH', '/users/@me', { avatar: 'data:image/png;base64,' + av.toString('base64') }); list.pa = ah; save(); console.log('avatar set'); } catch (e) { console.log('avatar:', e.message.slice(0, 160)); } }
   }
-  const bio = (XMAS ? '🎄 Merry Christmas from Gorilla Hunt!\n' : '') + '🦍 The Gorilla Hunt bot.\nFree 3D multiplayer horror game, play in your browser:\nhttps://prezesanarchiagg-sketch.github.io/24-7-bot/\n\n✅ Verify in #✅-verify for free rewards\n📣 I DM you every new update';
+  const bio = (XMAS ? '🎄 Merry Christmas from Scary Baboon!\n' : '') + '🦍 The Scary Baboon bot.\nFree 3D multiplayer horror game, play in your browser:\nhttps://prezesanarchiagg-sketch.github.io/24-7-bot/\n\n✅ Verify in #✅-verify for free rewards\n📣 I DM you every new update';
   if (list.bio !== bio) {
     try { await api('PATCH', '/applications/@me', { description: bio }); list.bio = bio; save(); console.log('bio set'); }
     catch (e) { console.log('bio:', e.message.slice(0, 160)); }
