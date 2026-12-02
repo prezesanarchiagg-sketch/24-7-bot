@@ -1,0 +1,8 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "headers": [
+    { "source": "/(sw.js|version.json|updates.json|play.html)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}
