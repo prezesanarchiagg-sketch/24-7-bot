@@ -33,7 +33,7 @@ async function api(method, p, body) {
 const bot = await api('GET', '/users/@me');
 const gid = process.env.GUILD_ID || (await api('GET', '/users/@me/guilds'))[0]?.id;
 if (!gid) { console.log('The bot is not in a server.'); process.exit(0); }
-let tt = {}, gate = {}, roleList = [], gateMsgId = null, aiChanId = null, modLogId = null, staffChanId = null, levelsChanId = null, rankChanId = null;
+let tt = {}, gate = {}, roleList = [], gateMsgId = null, aiChanId = null, modLogId = null, staffChanId = null, levelsChanId = null, rankChanId = null, tkCatId = null, tkLogId = null;
 const ai = await import('./ai.mjs').catch(e => { console.log('AI off:', e.message); return null; });
 if (ai && !ai.aiOn()) console.log('::notice::AI answers are off: add the ANTHROPIC_API_KEY secret on GitHub to turn them on.');
 const guildInfo = await api('GET', `/guilds/${gid}`);
@@ -48,6 +48,8 @@ const find = async () => {
   staffChanId = chans.find(c => c.name === '🛡-staff-chat')?.id || null;
   levelsChanId = chans.find(c => c.name === '📈-levels')?.id || null;
   rankChanId = chans.find(c => c.name === '🏆-ranked')?.id || null;
+  tkCatId = chans.find(c => c.type === 4 && c.name === '🎫 TICKETS')?.id || null;
+  tkLogId = chans.find(c => c.name === '🎫-ticket-log')?.id || null;
   return { chan: chans.find(c => c.name === '✅-verify'), role: roles.find(r => r.name === '✅ Verified Gamer' || r.name === '✅ Verified') };
 };
 let { chan, role } = await find();
@@ -445,7 +447,9 @@ async function levelMsg(m) {
 }
 function lvlSaveTick() { if (lvlDirty && Date.now() - lvlSaved > 120e3) { lvlDirty = false; lvlSaved = Date.now(); save(); } }
 async function onInteraction(d) {
-  const id = d.data?.custom_id; if (!id || !/^(lv|inv)_/.test(id)) return;
+  const id = d.data?.custom_id; if (!id) return;
+  if (id.startsWith('tk_')) return ticketInteraction(d, id).catch(err => { console.log('ticket:', err.message); return api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 4, data: { content: '❌ Something went wrong, try again in a minute.', flags: 64 } }).catch(() => {}); });
+  if (!/^(lv|inv)_/.test(id)) return;
   const uid = d.member?.user?.id || d.user?.id, h = uhash(uid), e = list.lvl[h] || { x: 0, c: 0, l: 0 };
   let text;
   if (id.startsWith('inv_')) { try { text = await inviteButton(id, uid); } catch (err) { console.log('invite button:', err.message); text = '❌ Something went wrong, try again in a minute.'; } }
@@ -460,6 +464,133 @@ async function onInteraction(d) {
   if (text) await api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 4, data: { content: text, flags: 64 } }).catch(err => console.log('interaction:', err.message));
 }
 
+
+// ---- support tickets: #🎫-tickets panel -> form -> private channel with the staff -> transcript on close ----
+// State (public file, so no user ids): list.tk = { n: ticket counter, o: { hashed user id: channel id } }
+list.tk = list.tk && typeof list.tk === 'object' ? list.tk : { n: 0, o: {} };
+const TK = {
+  bug: { e: '🐛', n: 'Bug report', q: 'What happened? On which device (phone, PC, app)?' },
+  report: { e: '🛡', n: 'Report a player', q: 'Who (name in the game or Discord) and what did they do?' },
+  gold: { e: '💰', n: 'Gold / account help', q: 'What is the problem with your gold, items or account?' },
+  other: { e: '❓', n: 'Other question', q: 'How can the staff help you?' },
+};
+const V = { view: 1024n, send: 2048n, history: 65536n, attach: 32768n, embed: 16384n, react: 64n, manageMsg: 8192n, manageCh: 16n };
+const bits = (...a) => a.reduce((x, y) => x | y, 0n).toString();
+const tkStaff = () => roleList.filter(r => r.id !== gid && !r.managed && (((BigInt(r.permissions) & (0x8n | 0x20n | 0x2000n | (1n << 40n))) !== 0n) || /owner|admin|moder|helper|właściciel|technik/i.test(r.name))).slice(0, 15);
+async function isStaff(uid, member) {
+  if (uid === guildInfo.owner_id) return true;
+  const ids = new Set(tkStaff().map(r => r.id));
+  const mr = member?.roles || (await api('GET', `/guilds/${gid}/members/${uid}`).catch(() => ({ roles: [] }))).roles;
+  return mr.some(r => ids.has(r)) || await isAdmin(uid);
+}
+const reply = (d, content, extra) => api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 4, data: { content, flags: 64, ...(extra || {}) } });
+async function postFile(channelId, payload, name, text) {
+  const fd = new FormData();
+  payload.attachments = [{ id: 0, filename: name }];
+  fd.append('payload_json', JSON.stringify(payload));
+  fd.append('files[0]', new Blob([text], { type: 'text/plain' }), name);
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch(API + `/channels/${channelId}/messages`, { method: 'POST', headers: { Authorization: 'Bot ' + token }, body: fd });
+    if (r.status === 429) { const j = await r.json().catch(() => ({})); await sleep((j.retry_after || 1) * 1000 + 100); continue; }
+    if (!r.ok) throw new Error('file post ' + r.status + ' ' + (await r.text()).slice(0, 150));
+    return r.json();
+  }
+}
+async function ticketInteraction(d, id) {
+  const uid = d.member?.user?.id || d.user?.id, uname = d.member?.user?.global_name || d.member?.user?.username || d.user?.username || 'player', h = uhash(uid);
+  // 1) a button on the panel: check for an open ticket, then show the form
+  if (id.startsWith('tk_open_')) {
+    const kind = id.slice(8), k = TK[kind]; if (!k) return;
+    const open = list.tk.o[h];
+    if (open) { const c = await api('GET', `/channels/${open}`).catch(() => null); if (c) return reply(d, `🎫 You already have an open ticket: <#${open}>. Close it first, or write there.`); delete list.tk.o[h]; save(); }
+    return api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 9, data: { custom_id: 'tk_form_' + kind, title: `${k.e} ${k.n}`.slice(0, 45), components: [
+      { type: 1, components: [{ type: 4, custom_id: 'text', label: k.q.slice(0, 45), style: 2, min_length: 10, max_length: 1500, required: true, placeholder: k.q }] },
+      { type: 1, components: [{ type: 4, custom_id: 'who', label: 'Your name in the game (optional)', style: 1, max_length: 40, required: false }] },
+    ] } });
+  }
+  // 2) the form was sent: make the private channel
+  if (id.startsWith('tk_form_')) {
+    const kind = id.slice(8), k = TK[kind]; if (!k) return;
+    const val = cid => (d.data.components || []).flatMap(r => r.components || []).find(c => c.custom_id === cid)?.value || '';
+    if (list.tk.o[h]) return reply(d, `🎫 You already have an open ticket: <#${list.tk.o[h]}>.`);
+    await api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 5, data: { flags: 64 } });
+    const done = content => api('PATCH', `/webhooks/${bot.id}/${d.token}/messages/@original`, { content });
+    try {
+      if (!tkCatId) await find();
+      if (!tkCatId) { const c = await api('POST', `/guilds/${gid}/channels`, { name: '🎫 TICKETS', type: 4, permission_overwrites: [{ id: gid, type: 0, deny: bits(V.view) }, { id: bot.id, type: 1, allow: bits(V.view, V.send, V.manageCh) }] }); tkCatId = c.id; }
+      const num = ++list.tk.n, staff = tkStaff();
+      const user = bits(V.view, V.send, V.history, V.attach, V.embed, V.react), staffAllow = bits(V.view, V.send, V.history, V.attach, V.embed, V.react, V.manageMsg);
+      const ch = await api('POST', `/guilds/${gid}/channels`, { name: `ticket-${String(num).padStart(4, '0')}-${kind}`, type: 0, parent_id: tkCatId, topic: `${k.e} ${k.n} · opened by ${uname}`,
+        permission_overwrites: [{ id: gid, type: 0, deny: bits(V.view) }, { id: uid, type: 1, allow: user }, { id: bot.id, type: 1, allow: bits(V.view, V.send, V.history, V.attach, V.embed, V.manageMsg, V.manageCh) },
+          ...staff.map(r => ({ id: r.id, type: 0, allow: staffAllow }))] });
+      list.tk.o[h] = ch.id; tkMeta.set(ch.id, { uid, kind, num, uname, opened: Date.now(), claim: null }); save();
+      const pingRoles = staff.filter(r => /moder|helper|admin/i.test(r.name)).slice(0, 4);
+      await api('POST', `/channels/${ch.id}/messages`, { content: `<@${uid}> ${pingRoles.map(r => `<@&${r.id}>`).join(' ')}`.trim(), allowed_mentions: { users: [uid], roles: pingRoles.map(r => r.id) },
+        embeds: [{ color: 0x3fc1d4, title: `🎫 Ticket #${String(num).padStart(4, '0')} · ${k.e} ${k.n}`, description: val('text').slice(0, 3500),
+          fields: [{ name: 'Player', value: `<@${uid}>${val('who') ? ' · in game: **' + val('who').replace(/[*_`~|]/g, '') + '**' : ''}`, inline: false }],
+          footer: { text: `ticket|${uid}|${kind}|${num}` }, timestamp: new Date().toISOString() }],
+        components: [{ type: 1, components: [
+          { type: 2, style: 3, custom_id: 'tk_claim', label: '🙋 Claim (staff)' },
+          { type: 2, style: 4, custom_id: 'tk_close', label: '🔒 Close ticket' }] }] });
+      await api('POST', `/channels/${ch.id}/messages`, { content: `👋 Thanks <@${uid}>! The staff will answer here soon. You can add screenshots and more details while you wait.\nOnly you and the staff can see this channel.`, allowed_mentions: { parse: [] } });
+      await done(`✅ Your ticket is open: <#${ch.id}>`);
+      console.log('ticket opened', num, kind);
+    } catch (e) { console.log('ticket open:', e.message); await done('❌ I could not make the ticket channel. Tell a staff member (the bot may need the **Manage Channels** permission).').catch(() => {}); }
+    return;
+  }
+  const chId = d.channel_id || d.channel?.id, meta = await ticketMeta(chId);
+  if (!meta) return reply(d, 'This is not a ticket channel.');
+  // 3) staff take the ticket
+  if (id === 'tk_claim') {
+    if (!await isStaff(uid, d.member)) return reply(d, '🙋 Only the staff can claim tickets.');
+    meta.claim = uid;
+    await api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 4, data: { content: `🙋 <@${uid}> claimed this ticket and will help you, <@${meta.uid}>.`, allowed_mentions: { users: [meta.uid] } } });
+    return;
+  }
+  // 4) close: ask first, then save the transcript and delete the channel
+  if (id === 'tk_close') {
+    if (uid !== meta.uid && !await isStaff(uid, d.member)) return reply(d, 'Only the player who opened it or the staff can close this ticket.');
+    return reply(d, 'Close this ticket? The chat is saved for the staff and sent to the player.', { components: [{ type: 1, components: [{ type: 2, style: 4, custom_id: 'tk_close_yes', label: '🔒 Yes, close it' }] }] });
+  }
+  if (id === 'tk_close_yes') {
+    if (uid !== meta.uid && !await isStaff(uid, d.member)) return reply(d, 'Only the player who opened it or the staff can close this ticket.');
+    await api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 4, data: { content: `🔒 Ticket closed by <@${uid}>. This channel is deleted in 10 seconds.`, allowed_mentions: { parse: [] } } });
+    await closeTicket(chId, meta, uid);
+  }
+}
+const tkMeta = new Map();
+async function ticketMeta(chId) {
+  if (tkMeta.has(chId)) return tkMeta.get(chId);
+  const ch = await api('GET', `/channels/${chId}`).catch(() => null); if (!ch || !/^ticket-\d+/.test(ch.name)) return null;
+  const msgs = await api('GET', `/channels/${chId}/messages?limit=100`).catch(() => []);
+  const f = msgs.reverse().find(m => m.author.id === bot.id && m.embeds?.[0]?.footer?.text?.startsWith('ticket|'))?.embeds[0].footer.text.split('|');
+  if (!f) return null;
+  const meta = { uid: f[1], kind: f[2], num: +f[3], uname: '', opened: 0, claim: null }; tkMeta.set(chId, meta); return meta;
+}
+async function closeTicket(chId, meta, by) {
+  let all = [], before = '';
+  for (let i = 0; i < 10; i++) { const page = await api('GET', `/channels/${chId}/messages?limit=100${before ? '&before=' + before : ''}`).catch(() => []); if (!page.length) break; all.push(...page); before = page[page.length - 1].id; if (page.length < 100) break; }
+  all.reverse();
+  const k = TK[meta.kind] || TK.other, num = String(meta.num).padStart(4, '0');
+  const lines = [`Scary Baboon ticket #${num} · ${k.n}`, `Closed ${new Date().toISOString()}`, ''];
+  for (const m of all) {
+    const who = m.author.global_name || m.author.username, t = m.timestamp.slice(0, 16).replace('T', ' ');
+    let txt = m.content || '';
+    for (const e of m.embeds || []) txt += (txt ? '\n' : '') + [e.title, e.description].filter(Boolean).join('\n');
+    for (const a of m.attachments || []) txt += `\n[file] ${a.url}`;
+    lines.push(`[${t}] ${who}: ${txt}`);
+  }
+  const text = lines.join('\n'), people = [...new Set(all.filter(m => !m.author.bot).map(m => m.author.id))];
+  const summary = { embeds: [{ color: 0x9aa0a6, title: `🔒 Ticket #${num} · ${k.e} ${k.n}`, description: `Opened by <@${meta.uid}>\nClosed by <@${by}>${meta.claim ? `\nClaimed by <@${meta.claim}>` : ''}\n${all.length} messages · ${people.length} ${people.length === 1 ? "person" : "people"}`, timestamp: new Date().toISOString() }], allowed_mentions: { parse: [] } };
+  if (!tkLogId) await find().catch(() => {});
+  if (tkLogId) await postFile(tkLogId, summary, `ticket-${num}.txt`, text).catch(e => console.log('ticket log:', e.message));
+  try { const dm = await api('POST', '/users/@me/channels', { recipient_id: meta.uid }); await postFile(dm.id, { content: `🔒 Your Scary Baboon ticket **#${num}** (${k.n}) was closed. Here is a copy of the chat. Need more help? Open a new ticket in the server.` }, `ticket-${num}.txt`, text); } catch (e) { console.log('ticket DM:', e.message.slice(0, 80)); }
+  for (const [hh, c] of Object.entries(list.tk.o)) if (c === chId) delete list.tk.o[hh];
+  tkMeta.delete(chId); save();
+  await sleep(10e3);
+  await api('DELETE', `/channels/${chId}`).catch(e => console.log('ticket delete:', e.message));
+  console.log('ticket closed', num);
+}
 // ---- game accounts (Firebase) -> owner-only #🔒-accounts: new sign-ups and logins ----
 // Needs the GitHub secret FIREBASE_SERVICE_ACCOUNT. Emails only go to that private channel, never to the public data file
 // (which only keeps a hash of the account id and the last login time).

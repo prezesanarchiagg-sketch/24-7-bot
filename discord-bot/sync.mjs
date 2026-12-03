@@ -69,12 +69,13 @@ const LAYOUT = [
     { name: '🛠-update-log', topic: 'Every game update, posted by the bot.', lock: true, key: 'log' },
     { name: '🎉-events', topic: 'Upcoming events and updates.', lock: true, key: 'events' },
     { name: '📱-tiktok-proof', topic: 'Follow Scary Baboon on TikTok, then post a screenshot + your game code (GH-XXXXXX) here. An admin approves it.', key: 'tiktok', slow: 60 },
+    { name: '🎫-tickets', topic: 'Need help from the staff? Press a button below to open a private ticket.', lock: true, key: 'tickets' },
     { name: '✅-verify', topic: 'Post your code from the DISCORD board in the game lobby (looks like GH-AB12CD) to get Verified and free rewards.', key: 'verify', slow: 15 },
   ]},
   { category: '🦍 SCARY BABOON', channels: [
     { name: '💬-general', topic: 'Talk about anything (follow the rules).' },
     { name: '📈-levels', topic: 'Chat to earn XP and coins. Press the buttons to see your level, the top 10, or send your coins to the game as gold.', lock: true, key: 'levels' },
-    { name: '🏆-ranked', topic: 'Season leaderboard. In the game press 🏆 RANKED → COPY RANK CODE and post it here. Your game must be linked in #✅-verify.', key: 'ranked', slow: 30 },
+    { name: '🏆-ranked', topic: 'Season leaderboard. In the game go to the 🏆 RANKED board in the lobby → COPY CODE and post it here. Your game must be linked in #✅-verify.', key: 'ranked', slow: 30 },
     { name: '🤖-ask-ai', topic: 'Ask the Scary Baboon AI anything about the game, in any language. You can also @mention the bot anywhere or DM it.', slow: 10 },
     { name: '🎮-find-players', topic: 'Looking for people to hunt with? Post your private server code here.' },
     { name: '🎬-clips', topic: 'Your best kills, escapes and scares.', key: 'clips' },
@@ -89,8 +90,10 @@ const LAYOUT = [
     { name: '🛡-staff-chat', topic: 'Owner, Admins and Moderators only.', staffOnly: true },
     { name: '🛡-admin-approvals', topic: 'TikTok screenshots to approve. React ✅ to approve or ❌ to deny.', key: 'approvals', staffOnly: true },
     { name: '🔒-accounts', topic: 'Owner only: game accounts (email, sign-up, last login). Never share this.', key: 'accounts', ownerOnly: true },
+    { name: '🎫-ticket-log', topic: 'Closed tickets with the full chat (transcript).', key: 'ticketlog', staffOnly: true },
     { name: '🛡-mod-log', topic: 'AutoMod posts here every message it blocks.', key: 'modlog', staffOnly: true },
   ]},
+  { category: '🎫 TICKETS', channels: [] },   // private ticket channels are made here by the verify bot
   { category: '🔊 VOICE', channels: [
     { name: 'Lobby', voice: true },
     { name: 'Hunt Squad', voice: true },
@@ -315,7 +318,7 @@ if (!gateMsg.reactions.cache.get('✅')?.me) await gateMsg.react('✅').catch(()
 await upsert(ch.ranked, 'ranked', new EmbedBuilder().setColor(0xff7a1a).setTitle('🏆 Ranked · Season 1')
   .setDescription(['Every hunt gives or takes **rank points (RP)**: survive +30, monster win +20 (+6 per kill), monster loses −15, die −12.', '',
     '🥉 Bronze → 🥈 Silver (300) → 🥇 Gold (700) → 💠 Platinum (1200) → 💎 Diamond (1800) → 🦍 **Gorilla King** (2600)', '',
-    '**Get on the leaderboard:**', '1. Link your game in ' + ch.verify + '.', '2. In the game press **🏆 RANKED** → **COPY RANK CODE**.', '3. Paste the code here. Post it again whenever you rank up.', '',
+    '**Get on the leaderboard:**', '1. Link your game in ' + ch.verify + '.', '2. In the game go to the **🏆 RANKED** board in the lobby and press **COPY CODE**.', '3. Paste the code here. Post it again whenever you rank up.', '',
     '_Season 1 ends on March 1. Everyone gets gold for their best tier._'].join('\n')));
 // ---- invite rewards panel (the verify bot answers the buttons) ----
 {
@@ -329,6 +332,23 @@ await upsert(ch.ranked, 'ranked', new EmbedBuilder().setColor(0xff7a1a).setTitle
     new ButtonBuilder().setCustomId('inv_top').setStyle(ButtonStyle.Secondary).setLabel('🏆 Top inviters'));
   if (!iv.components?.length) await iv.edit({ components: [row] });
   if (!me.permissions.has(PermissionFlagsBits.ManageGuild)) console.log('::warning::The bot needs the MANAGE SERVER permission to see who invited new members (invite rewards). Give it in Server Settings > Roles.');
+}
+// ---- support tickets panel (the verify bot answers the buttons and makes the private channels) ----
+{
+  const tk = await upsert(ch.tickets, 'tickets', new EmbedBuilder().setColor(0x3fc1d4).setTitle('🎫 Need help? Open a ticket')
+    .setDescription(['Press a button below. You fill in a short form, and the bot opens a **private channel** that only **you and the staff** can see.', '',
+      '🐛 **Bug report**: something in the game is broken',
+      '🛡 **Report a player**: cheating, hacking, bullying, scams',
+      '💰 **Gold / account help**: missing gold, items, Discord link or login problems',
+      '❓ **Other**: anything else', '',
+      '_One open ticket at a time. When it\'s solved, press 🔒 Close and you get a copy of the chat by DM. Please don\'t open tickets for fun._'].join('\n')));
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId('tk_open_bug').setStyle(ButtonStyle.Danger).setLabel('🐛 Bug report'),
+    new ButtonBuilder().setCustomId('tk_open_report').setStyle(ButtonStyle.Primary).setLabel('🛡 Report a player'),
+    new ButtonBuilder().setCustomId('tk_open_gold').setStyle(ButtonStyle.Success).setLabel('💰 Gold / account'),
+    new ButtonBuilder().setCustomId('tk_open_other').setStyle(ButtonStyle.Secondary).setLabel('❓ Other'));
+  if (!tk.components?.length) await tk.edit({ components: [row] });
+  if (!me.permissions.has(PermissionFlagsBits.ManageChannels)) console.log('::warning::The bot needs the MANAGE CHANNELS permission to open tickets. Give it in Server Settings > Roles.');
 }
 // ---- take back posts the owner asked to remove ----
 for (const id of data.retracted || []) {
@@ -448,7 +468,7 @@ if (cleanup.mode === 'list' || cleanup.mode === 'delete') {
   const keepIds = new Set((cleanup.keep || []).map(String));
   const now = await guild.channels.fetch();
   const only = (cleanup.only || []).map(x => x.toLowerCase());
-  const old = [...now.values()].filter(c => c && !keepNames.has(c.name) && !keepIds.has(c.id) && c.id !== guild.rulesChannelId && c.id !== guild.publicUpdatesChannelId && (!only.length || only.some(o => c.name.toLowerCase().includes(o))));
+  const old = [...now.values()].filter(c => c && !/^ticket-\d+/.test(c.name) && !keepNames.has(c.name) && !keepIds.has(c.id) && c.id !== guild.rulesChannelId && c.id !== guild.publicUpdatesChannelId && (!only.length || only.some(o => c.name.toLowerCase().includes(o))));
   // delete channels before their (now empty) categories
   old.sort((a, b) => (a.type === ChannelType.GuildCategory) - (b.type === ChannelType.GuildCategory));
   for (const c of old) {
