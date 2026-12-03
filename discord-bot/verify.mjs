@@ -1007,6 +1007,10 @@ async function announceTick() {
 
 // ---- the bot's profile: banner (profile-banner.jpg) and bio, set again only when they change ----
 async function profile() {
+  if (bot.username !== 'Scary Baboon' && list.un !== 'Scary Baboon') {
+    try { await api('PATCH', '/users/@me', { username: 'Scary Baboon' }); bot.username = 'Scary Baboon'; console.log('username set'); }
+    catch (e) { console.log('username:', e.message.slice(0, 160)); if (/USERNAME_ALREADY_TAKEN|taken|invalid/i.test(e.message)) { list.un = 'Scary Baboon'; save(); } }
+  }
   if (!existsSync('profile-banner.jpg')) return;
   const img = readFileSync('profile-banner.jpg'), h = createHash('sha256').update(img).digest('hex').slice(0, 16);
   if (list.pb !== h || !bot.banner) {
