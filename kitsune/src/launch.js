@@ -30,35 +30,53 @@ function substitute(args, vars) {
   return args.map((a) => a.replace(/\$\{([^}]+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)));
 }
 
+/** "host:port" -> [host, port]; also handles [ipv6]:port. */
+function splitServer(addr) {
+  const m = String(addr).trim().match(/^\[?([^\]]+?)\]?(?::(\d+))?$/);
+  if (!m) return [String(addr), 25565];
+  if (m[1].includes(":") && !String(addr).includes("[")) return [m[1], 25565]; // bare IPv6
+  return [m[1], m[2] ? Number(m[2]) : 25565];
+}
+
 function validUsername(name) {
   return /^[A-Za-z0-9_]{3,16}$/.test(name);
 }
 
 /**
  * @param installed result of install()
- * @param opts { username, memory ("2G"), width, height, jvmArgs[], plat }
+ * @param opts { username, auth: {name, uuid, token, type}, quickPlay: {type: "singleplayer"|"multiplayer", value},
+ *                memory ("2G"), width, height, jvmArgs[], plat }
  * @returns string[] arguments to pass to java
  */
 function buildArgs(installed, opts = {}) {
   const plat = opts.plat || currentPlatform();
   const { version, paths: p, libraries, assets, loggingArg } = installed;
-  const username = opts.username || "Player";
+  const auth = opts.auth || null;
+  const username = auth?.name || opts.username || "Player";
   const sep = plat.os === "windows" ? ";" : ":";
   const classpath = [
     ...libraries.filter((l) => l.classpath).map((l) => path.join(p.librariesDir, l.path)),
     p.clientJar,
   ].join(sep);
-  const uuid = offlineUuid(username).replace(/-/g, "");
-  const features = { has_custom_resolution: Boolean(opts.width && opts.height) };
+  const uuid = auth?.uuid || offlineUuid(username).replace(/-/g, "");
+  const token = auth?.token || "0";
+  const qp = opts.quickPlay && opts.quickPlay.value ? opts.quickPlay : null;
+  const features = {
+    has_custom_resolution: Boolean(opts.width && opts.height),
+    has_quick_plays_support: false,
+    is_quick_play_singleplayer: qp?.type === "singleplayer",
+    is_quick_play_multiplayer: qp?.type === "multiplayer",
+    is_quick_play_realms: false,
+  };
 
   const vars = {
     auth_player_name: username,
     auth_uuid: uuid,
-    auth_access_token: "0",
-    auth_session: "0",
+    auth_access_token: token,
+    auth_session: auth?.type === "msa" ? `token:${token}:${uuid}` : "0",
     auth_xuid: "0",
     clientid: "0",
-    user_type: "legacy",
+    user_type: auth?.type === "msa" ? "msa" : "legacy",
     user_properties: "{}",
     version_name: version.id,
     version_type: version.type || "release",
@@ -74,6 +92,10 @@ function buildArgs(installed, opts = {}) {
     launcher_version: LAUNCHER_VERSION,
     resolution_width: opts.width || 854,
     resolution_height: opts.height || 480,
+    quickPlaySingleplayer: qp?.type === "singleplayer" ? qp.value : "",
+    quickPlayMultiplayer: qp?.type === "multiplayer" ? qp.value : "",
+    quickPlayRealms: "",
+    quickPlayPath: "",
   };
 
   let jvm;
@@ -92,6 +114,13 @@ function buildArgs(installed, opts = {}) {
   } else {
     game = (version.minecraftArguments || "").split(" ").filter(Boolean);
     if (features.has_custom_resolution) game.push("--width", "${resolution_width}", "--height", "${resolution_height}");
+  }
+
+  // Versions before 1.20 have no quick play arguments; --server/--port joins a server directly (1.6+).
+  const hasQuickPlay = JSON.stringify(version.arguments?.game || []).includes("quickPlayMultiplayer");
+  if (qp?.type === "multiplayer" && !hasQuickPlay) {
+    const [host, port] = splitServer(qp.value);
+    game.push("--server", host, "--port", String(port));
   }
 
   const memory = opts.memory || "2G";
@@ -120,4 +149,4 @@ function launch(javaPath, args, gameDir, onLog = (l) => process.stdout.write(l +
   return child;
 }
 
-module.exports = { buildArgs, launch, offlineUuid, validUsername, flattenArgs, substitute };
+module.exports = { buildArgs, launch, offlineUuid, validUsername, flattenArgs, substitute, splitServer };

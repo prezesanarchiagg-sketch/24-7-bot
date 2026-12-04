@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "kitsune-visuals",
+  "version": "${version}",
+  "name": "Kitsune Visuals",
+  "description": "Client-side visuals for the Kitsune launcher: China hat, jump circles, custom fog, death effects, hit sounds, heat effects, item animations and emotes.",
+  "authors": ["Kitsune"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.kitsune.visuals.KitsuneVisuals"] },
+  "mixins": ["kitsune-visuals.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}

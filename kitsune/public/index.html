@@ -4,240 +4,759 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kitsune</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 4l8 7h10l8-7-2 13-11 11L5 17z' fill='%23e0662d'/%3E%3Cpath d='M11 18l5 6 5-6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2379e2ff'/%3E%3Cstop offset='.5' stop-color='%233a6dff'/%3E%3Cstop offset='1' stop-color='%23a77bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 56 15 40 10 21 6 5l16 10 10-2 10 2 16-10-4 16-5 19z' fill='url(%23g)'/%3E%3Cpath d='M32 56 21 42l5-4 6 4 6-4 5 4z' fill='%23eaf3ff'/%3E%3C/svg%3E">
 <style>
+  @property --spin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
   :root {
-    --bg: #f6f3f0; --panel: #ffffff; --text: #221c18; --muted: #6e645c; --line: #e4ddd6;
-    --accent: #c9531c; --accent-text: #ffffff; --sel: #fbe9df; --log-bg: #f2eeea; --danger: #b3261e;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #171412; --panel: #211d1a; --text: #efe8e2; --muted: #a59a91; --line: #362f2a;
-      --accent: #f0844a; --accent-text: #1a0f08; --sel: #3a2a20; --log-bg: #12100e; --danger: #f2948b; }
+    --bg: #070b14;
+    --bg2: #0b1222;
+    --panel: #0f1829;
+    --panel2: #15213a;
+    --line: rgba(150, 190, 255, .16);
+    --text: #e8f0ff;
+    --muted: #8ea2c4;
+    --steel: linear-gradient(160deg, #1a2741 0%, #101a2d 45%, #0c1424 100%);
+    --chrome-text: linear-gradient(180deg, #ffffff 0%, #c9dcff 38%, #7f9fd6 52%, #dce8ff 70%, #9db6e6 100%);
+    --chroma: conic-gradient(from var(--spin), #4fd8ff, #3a6dff, #8b5cff, #4fd8ff 50%, #2fb8ff, #6a8bff, #b07bff, #4fd8ff);
+    --accent: #4aa8ff;
+    --accent2: #7d6bff;
+    --ok: #4ee6a6;
+    --warn: #ffc857;
+    --bad: #ff6b81;
+    --radius: 14px;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px; display: grid; gap: 16px;
-    grid-template-columns: minmax(0, 1fr) 340px; }
-  @media (max-width: 820px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
-  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
-  header svg { width: 32px; height: 32px; flex: none; }
-  h1 { font-size: 22px; margin: 0; letter-spacing: .2px; }
-  h2 { font-size: 16px; margin: 0; }
-  .sub { color: var(--muted); margin: 0; font-size: 13px; }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
-  .full { grid-column: 1 / -1; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  .tabs button, .btn { border: 1px solid var(--line); background: transparent; color: var(--text); padding: 5px 11px;
-    border-radius: 999px; cursor: pointer; font: inherit; }
-  .tabs button.on, .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-  .btn:disabled { opacity: .55; cursor: wait; }
-  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px;
-    background: var(--bg); color: var(--text); font: inherit; }
-  #list { list-style: none; margin: 10px 0 0; padding: 0; height: 420px; overflow: auto; border-top: 1px solid var(--line); }
-  #list li { display: flex; justify-content: space-between; gap: 8px; padding: 7px 8px; cursor: pointer;
-    border-bottom: 1px solid var(--line); }
-  #list li:hover { background: var(--sel); }
-  #list li.sel { background: var(--sel); font-weight: 600; }
-  #list li small { color: var(--muted); font-weight: 400; white-space: nowrap; }
-  label { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 4px; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  #play { width: 100%; margin-top: 14px; padding: 12px; border: 0; border-radius: 8px; background: var(--accent);
-    color: var(--accent-text); font: 600 16px system-ui, sans-serif; cursor: pointer; }
-  #play:disabled { opacity: .55; cursor: wait; }
-  .chosen { font-size: 18px; font-weight: 600; word-break: break-all; }
-  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 12px; }
-  .bar div { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
-  #stage { color: var(--muted); font-size: 12px; margin-top: 4px; min-height: 1.4em; }
-  #log { background: var(--log-bg); font: 12px/1.4 ui-monospace, monospace; height: 200px;
-    overflow: auto; white-space: pre-wrap; word-break: break-all; margin: 0; }
-  .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(74, 120, 255, .22), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(125, 90, 255, .16), transparent 60%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,.012) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg, var(--bg2), var(--bg));
+    background-attachment: fixed;
+  }
+  @keyframes spin { to { --spin: 360deg; } }
+  @keyframes sheen { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-  /* Mods & packs */
-  .content-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-  .content-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
-  @media (max-width: 820px) { .content-grid { grid-template-columns: minmax(0, 1fr); } }
-  .searchrow { display: flex; gap: 8px; }
-  .searchrow input { flex: 1; }
-  #results { list-style: none; padding: 0; margin: 10px 0 0; max-height: 480px; overflow: auto; }
-  #results li, #installed li { display: flex; gap: 10px; align-items: center; padding: 9px 4px; border-bottom: 1px solid var(--line); }
-  .icon { width: 40px; height: 40px; border-radius: 8px; background: var(--sel); flex: none; object-fit: cover; }
+  /* ---------- Top bar ---------- */
+  .top {
+    position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px);
+    background: linear-gradient(180deg, rgba(10, 16, 30, .92), rgba(10, 16, 30, .75));
+    border-bottom: 1px solid var(--line);
+  }
+  .top-in { max-width: 1240px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; flex: none; }
+  .brand svg { width: 40px; height: 40px; filter: drop-shadow(0 0 10px rgba(80, 150, 255, .45)); }
+  .brand b {
+    font: 800 20px/1 system-ui, sans-serif; letter-spacing: .22em; background: var(--chrome-text);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  nav button {
+    position: relative; border: 0; background: none; color: var(--muted); font: 600 14px system-ui, sans-serif;
+    padding: 10px 14px; border-radius: 10px; cursor: pointer; white-space: nowrap; letter-spacing: .02em;
+  }
+  nav button:hover { color: var(--text); background: rgba(120, 160, 255, .08); }
+  nav button.on { color: var(--text); }
+  nav button.on::after {
+    content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, #4fd8ff, #3a6dff, #8b5cff, #4fd8ff); background-size: 200% 100%;
+    animation: sheen 3s linear infinite;
+  }
+  .chip {
+    display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel);
+    border-radius: 999px; padding: 4px 12px 4px 4px; cursor: pointer; color: var(--text); font: inherit; flex: none;
+  }
+  .chip img, .avatar { width: 28px; height: 28px; border-radius: 7px; image-rendering: pixelated; background: var(--panel2); flex: none; }
+  .badge { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 6px; border-radius: 6px; }
+  .badge.prem { color: #04121f; background: linear-gradient(90deg, #6fe3ff, #8fa8ff); }
+  .badge.off { color: var(--muted); border: 1px solid var(--line); }
+  @media (max-width: 720px) {
+    .top-in { flex-wrap: wrap; gap: 8px; }
+    nav { order: 3; flex-basis: 100%; }
+    .chip span.name { display: none; }
+  }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 40px; }
+  .view { display: none; }
+  .view.on { display: block; }
+  .grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 360px; }
+  .grid.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 900px) { .grid, .grid.even { grid-template-columns: minmax(0, 1fr); } }
+  .panel {
+    position: relative; border-radius: var(--radius); padding: 16px; min-width: 0;
+    background: var(--steel) padding-box,
+      linear-gradient(140deg, rgba(170, 205, 255, .42), rgba(70, 100, 170, .12) 40%, rgba(150, 120, 255, .35)) border-box;
+    border: 1px solid transparent;
+    box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 18px 40px -20px rgba(0, 0, 0, .8);
+  }
+  .panel::before { /* brushed metal highlight */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.05), transparent 30%);
+  }
+  h2 { margin: 0 0 12px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #b9cdf2; }
+  h3 { margin: 0; font-size: 15px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .stack { display: grid; gap: 10px; }
+  .spacer { flex: 1; }
+
+  input, select {
+    width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); color: var(--text);
+    background: rgba(5, 10, 20, .6); font: inherit; outline: none;
+  }
+  input:focus, select:focus { border-color: rgba(100, 170, 255, .7); box-shadow: 0 0 0 3px rgba(74, 168, 255, .18); }
+  label.f { display: grid; gap: 5px; font-size: 12px; color: var(--muted); }
+  .btn {
+    border: 1px solid var(--line); background: linear-gradient(180deg, #1c2a46, #121c31); color: var(--text);
+    padding: 8px 14px; border-radius: 9px; font: 600 13px system-ui, sans-serif; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { border-color: rgba(120, 180, 255, .55); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.primary { border-color: transparent; color: #04101f; background: linear-gradient(180deg, #8fdcff, #4a8dff); }
+  .btn.danger { color: var(--bad); }
+  .btn.sm { padding: 5px 10px; font-size: 12px; }
+
+  /* Chroma play button */
+  .play {
+    position: relative; width: 100%; border: 0; border-radius: 14px; padding: 3px; cursor: pointer;
+    background: var(--chroma); animation: spin 4s linear infinite;
+    box-shadow: 0 0 30px -4px rgba(74, 140, 255, .6);
+  }
+  .play span {
+    display: block; border-radius: 11px; padding: 16px; font: 800 22px/1 system-ui, sans-serif; letter-spacing: .3em;
+    background: linear-gradient(180deg, #2a4fa8 0%, #173170 50%, #0f2257 100%); color: #fff;
+    text-shadow: 0 0 12px rgba(140, 200, 255, .9);
+  }
+  .play:hover span { background: linear-gradient(180deg, #3460c9, #1b3a86 50%, #13286a); }
+  .play:disabled { cursor: wait; filter: saturate(.4); }
+
+  /* Play view */
+  .hero { display: grid; gap: 18px; }
+  .ver-big { font: 800 34px/1.05 system-ui, sans-serif; letter-spacing: .02em; background: var(--chrome-text);
+    -webkit-background-clip: text; background-clip: text; color: transparent; word-break: break-all; }
+  .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .modes { grid-template-columns: minmax(0, 1fr); } }
+  .mode {
+    text-align: left; border-radius: 12px; padding: 12px; cursor: pointer; color: var(--text); font: inherit;
+    border: 1px solid var(--line); background: rgba(8, 14, 28, .55); display: grid; gap: 4px;
+  }
+  .mode b { font-size: 14px; }
+  .mode small { color: var(--muted); }
+  .mode svg { width: 22px; height: 22px; color: #8fc4ff; }
+  .mode.on { border-color: transparent;
+    background: linear-gradient(180deg, rgba(40, 70, 140, .55), rgba(15, 28, 60, .7)) padding-box, var(--chroma) border-box;
+    animation: spin 6s linear infinite; }
+  .target { display: none; }
+  .target.on { display: block; }
+  .bar { height: 6px; border-radius: 4px; background: rgba(120, 160, 255, .12); overflow: hidden; }
+  .bar div { height: 100%; width: 0; background: linear-gradient(90deg, #4fd8ff, #3a6dff, #8b5cff); transition: width .2s; }
+  .ping { font-size: 12px; color: var(--muted); min-height: 18px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--muted); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.up { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs button {
+    border: 1px solid var(--line); background: rgba(8, 14, 28, .5); color: var(--muted); padding: 5px 11px;
+    border-radius: 999px; cursor: pointer; font: 600 12px system-ui, sans-serif;
+  }
+  .tabs button.on { color: #04101f; border-color: transparent; background: linear-gradient(180deg, #a5e6ff, #5b9bff); }
+  ul.list { list-style: none; margin: 0; padding: 0; overflow: auto; }
+  ul.list li { display: flex; gap: 10px; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  #versions { height: 420px; margin-top: 10px; }
+  #versions li { cursor: pointer; border-radius: 8px; border-bottom-color: transparent; }
+  #versions li:hover { background: rgba(100, 150, 255, .08); }
+  #versions li.sel { background: linear-gradient(90deg, rgba(74, 168, 255, .22), rgba(125, 107, 255, .12)); }
+  #versions li small { margin-left: auto; color: var(--muted); }
   .meta { flex: 1; min-width: 0; }
-  .meta b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .meta span { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #installed { list-style: none; padding: 0; margin: 8px 0 0; max-height: 380px; overflow: auto; }
-  #installed li.off .meta b { text-decoration: line-through; color: var(--muted); }
-  .small { font-size: 12px; padding: 3px 9px; }
-  .danger { color: var(--danger); }
-  .upload { display: inline-flex; align-items: center; }
-  .upload input { display: none; }
-  .empty { color: var(--muted); padding: 10px 4px; }
-  #dir { color: var(--muted); font-size: 11px; word-break: break-all; margin-top: 8px; }
+  .meta > b, .meta > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta > span { color: var(--muted); font-size: 12px; }
+  .icon { width: 42px; height: 42px; border-radius: 10px; background: var(--panel2); object-fit: cover; flex: none; }
+  .empty { color: var(--muted); padding: 12px 6px; }
+  #log {
+    margin: 0; height: 180px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+    font: 12px/1.45 ui-monospace, "Cascadia Code", monospace; color: #b8c9e8;
+  }
+  details > summary { cursor: pointer; color: var(--muted); list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+
+  /* Visuals */
+  .vgrid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .feat h3 { display: flex; align-items: center; gap: 8px; }
+  .feat .sub { color: var(--muted); font-size: 12px; margin: 2px 0 10px; }
+  .switch { position: relative; width: 40px; height: 22px; flex: none; margin-left: auto; }
+  .switch input { opacity: 0; width: 100%; height: 100%; position: absolute; margin: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: #26324c; border: 1px solid var(--line); transition: .2s; }
+  .switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+    background: linear-gradient(180deg, #f5f8ff, #9fb2d6); transition: .2s; }
+  .switch input:checked + span { background: linear-gradient(90deg, #36b6ff, #6d5cff); }
+  .switch input:checked + span::after { transform: translateX(18px); }
+  .ctl { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .ctl input[type=range] { padding: 0; accent-color: #5b9bff; }
+  .ctl output { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  .ctl select { padding: 5px 8px; grid-column: 2 / 4; }
+  .ctl .colors { grid-column: 2 / 4; display: flex; gap: 6px; align-items: center; }
+  .ctl .colors input[type=color] { width: 36px; height: 28px; padding: 2px; }
+  .preview { height: 150px; border-radius: 12px; background: radial-gradient(circle at 50% 120%, #1d3260, #0a1020 70%); border: 1px solid var(--line); }
+  .banner { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .keys kbd { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); background: #141f36; font: 600 12px ui-monospace, monospace; }
+
+  /* Login code */
+  .code { font: 800 30px/1 ui-monospace, monospace; letter-spacing: .18em; background: var(--chrome-text);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 20; max-width: calc(100% - 32px);
+    background: #14213b; border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toast.on { opacity: 1; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 4l8 7h10l8-7-2 13-11 11L5 17z" fill="var(--accent)"/><path d="M11 18l5 6 5-6z" fill="var(--panel)"/></svg>
-    <div><h1>Kitsune</h1><p class="sub" id="count">Loading versions…</p></div>
-  </header>
-
-  <section class="panel">
-    <div class="tabs" id="tabs">
-      <button data-t="release" class="on">Releases</button>
-      <button data-t="snapshot">Snapshots</button>
-      <button data-t="old_beta">Beta</button>
-      <button data-t="old_alpha">Alpha</button>
-      <button data-t="custom">Modded</button>
-      <button data-t="all">All</button>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-label="Kitsune logo">
+        <defs>
+          <linearGradient id="kmetal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d8e8ff"/><stop offset=".35" stop-color="#6f9bea"/>
+            <stop offset=".55" stop-color="#2d4f9e"/><stop offset="1" stop-color="#16285a"/>
+          </linearGradient>
+          <linearGradient id="kchroma" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#4fd8ff"><animate attributeName="stop-color" values="#4fd8ff;#8b5cff;#3a6dff;#4fd8ff" dur="6s" repeatCount="indefinite"/></stop>
+            <stop offset=".5" stop-color="#3a6dff"><animate attributeName="stop-color" values="#3a6dff;#4fd8ff;#8b5cff;#3a6dff" dur="6s" repeatCount="indefinite"/></stop>
+            <stop offset="1" stop-color="#8b5cff"><animate attributeName="stop-color" values="#8b5cff;#3a6dff;#4fd8ff;#8b5cff" dur="6s" repeatCount="indefinite"/></stop>
+          </linearGradient>
+        </defs>
+        <!-- head + ears -->
+        <path d="M32 57 15 41 10 22 6 5l16 10 10-2 10 2 16-10-4 17-5 19z" fill="url(#kmetal)" stroke="url(#kchroma)" stroke-width="2.2" stroke-linejoin="round"/>
+        <!-- inner ears -->
+        <path d="M10.5 11 20 17l-6.5 7z M53.5 11 44 17l6.5 7z" fill="#0d1a3a" stroke="url(#kchroma)" stroke-width="1"/>
+        <!-- white cheeks / muzzle -->
+        <path d="M32 57 19 43l6-5 7 4 7-4 6 5z" fill="#eef5ff"/>
+        <!-- forehead flame mark -->
+        <path d="M32 18c-2.5 3-3 6-.8 9.5.4-2 1.4-3 2.4-3.6.4 1.6-.2 3.1-1.6 4.1 2.8-.8 4-4.4 0-10z" fill="url(#kchroma)"/>
+        <!-- eyes -->
+        <path d="M17.5 30.5 27 32.5l-5.5 3z M46.5 30.5 37 32.5l5.5 3z" fill="#0a1430"/>
+        <path d="M21.6 32.6l1.6.4-.9.6z M42.4 32.6l-1.6.4.9.6z" fill="#7fe0ff"/>
+        <!-- nose -->
+        <path d="M29 49h6l-3 3.5z" fill="#0a1430"/>
+      </svg>
+      <b>KITSUNE</b>
     </div>
-    <input id="search" placeholder="Search versions (e.g. 1.8.9, b1.7.3, 24w14a)" aria-label="Search versions">
-    <ul id="list"></ul>
-  </section>
+    <nav id="nav">
+      <button data-v="play" class="on">Play</button>
+      <button data-v="mods">Mods</button>
+      <button data-v="visuals">Visuals</button>
+      <button data-v="friends">Friends</button>
+      <button data-v="accounts">Accounts</button>
+    </nav>
+    <button class="chip" id="accChip" title="Accounts"><img id="chipHead" alt=""><span class="name" id="chipName">No account</span><span class="badge off" id="chipBadge">—</span></button>
+  </div>
+</header>
 
-  <section class="panel">
-    <div class="chosen" id="chosen">—</div>
-    <label for="user">Username (offline)</label>
-    <input id="user" maxlength="16" value="Player">
-    <div class="row">
-      <div><label for="mem">Memory</label>
-        <select id="mem"><option>1G</option><option selected>2G</option><option>4G</option><option>6G</option><option>8G</option></select></div>
-      <div><label for="res">Window</label>
-        <select id="res"><option value="">Default</option><option value="1280x720">1280×720</option><option value="1920x1080">1920×1080</option></select></div>
-    </div>
-    <button id="play">Play</button>
-    <div class="bar"><div id="fill"></div></div>
-    <div id="stage"></div>
-    <p class="note">Offline mode: works in singleplayer and on servers with online-mode off. Java is downloaded automatically for each version.</p>
-  </section>
-
-  <section class="panel full">
-    <div class="content-head">
-      <h2>Mods &amp; packs <span class="sub" id="forVersion"></span></h2>
-      <div class="tabs" id="ctabs" style="margin:0">
-        <button data-c="mod" class="on">Mods</button>
-        <button data-c="resourcepack">Resource packs</button>
-        <button data-c="shader">Shaders</button>
-      </div>
-    </div>
-    <div class="content-grid">
-      <div>
-        <form class="searchrow" id="mform">
-          <input id="mq" placeholder="Search Modrinth…" aria-label="Search Modrinth">
-          <button class="btn primary" type="submit">Search</button>
-        </form>
-        <ul id="results"></ul>
-      </div>
-      <div>
-        <div class="content-head" style="margin:0">
-          <h2>Installed</h2>
-          <label class="btn small upload">Add file…<input type="file" id="upload" accept=".jar,.zip" multiple></label>
+<main>
+  <!-- ================= PLAY ================= -->
+  <section class="view on" id="v-play">
+    <div class="grid">
+      <div class="stack">
+        <div class="panel hero">
+          <div>
+            <div class="muted small" id="count">Loading versions…</div>
+            <div class="ver-big" id="chosen">—</div>
+          </div>
+          <div>
+            <h2 style="margin-bottom:8px">Play mode</h2>
+            <div class="modes" id="modes">
+              <button class="mode on" data-m="menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
+                <b>Title screen</b><small>Start normally</small></button>
+              <button class="mode" data-m="singleplayer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+                <b>Singleplayer</b><small>Jump into a world</small></button>
+              <button class="mode" data-m="multiplayer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="3.2"/><circle cx="16.5" cy="9" r="3.2"/><path d="M2 20c1-3.5 3.3-5 6-5s5 1.5 6 5M13 15.4c1-.3 2.2-.4 3.5-.4 2.7 0 5 1.5 6 5"/></svg>
+                <b>Multiplayer</b><small>Join a server</small></button>
+            </div>
+          </div>
+          <div class="target" id="t-singleplayer">
+            <label class="f">World name (1.20+ opens it directly)<input id="world" placeholder="New World" maxlength="100"></label>
+          </div>
+          <div class="target" id="t-multiplayer">
+            <label class="f">Server address<input id="server" placeholder="play.example.net" maxlength="255"></label>
+            <div class="ping" id="serverPing"></div>
+          </div>
+          <button class="play" id="play"><span id="playText">PLAY</span></button>
+          <div>
+            <div class="bar"><div id="fill"></div></div>
+            <div class="row small muted" style="margin-top:6px"><span id="stage">Ready</span><span class="spacer"></span><span id="running"></span></div>
+          </div>
         </div>
-        <ul id="installed"></ul>
-        <div id="dir"></div>
+
+        <div class="panel">
+          <details id="logBox">
+            <summary><h2 style="display:inline">Game log</h2> <span class="small" id="logHint">(click to show)</span></summary>
+            <pre id="log" style="margin-top:10px"></pre>
+          </details>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <h2>Versions</h2>
+          <div class="tabs" id="vtabs">
+            <button data-t="release" class="on">Releases</button><button data-t="snapshot">Snapshots</button>
+            <button data-t="old_beta">Beta</button><button data-t="old_alpha">Alpha</button>
+            <button data-t="custom">Modded</button><button data-t="all">All</button>
+          </div>
+          <input id="vsearch" placeholder="Search (1.8.9, b1.7.3, 24w14a…)" aria-label="Search versions" style="margin-top:10px">
+          <ul class="list" id="versions"></ul>
+        </div>
+        <div class="panel">
+          <h2>Game settings</h2>
+          <div class="row">
+            <label class="f" style="flex:1">Memory
+              <select id="mem"><option>1G</option><option>2G</option><option>3G</option><option>4G</option><option>6G</option><option>8G</option></select></label>
+            <label class="f" style="flex:1">Window
+              <select id="res"><option value="0x0">Default</option><option value="1280x720">1280×720</option><option value="1600x900">1600×900</option><option value="1920x1080">1920×1080</option></select></label>
+          </div>
+        </div>
       </div>
     </div>
-    <p class="note" id="cnote"></p>
   </section>
 
-  <pre class="panel full" id="log"></pre>
-</div>
+  <!-- ================= MODS ================= -->
+  <section class="view" id="v-mods">
+    <div class="grid">
+      <div class="panel">
+        <div class="row" style="margin-bottom:12px">
+          <h2 style="margin:0">Modrinth <span class="muted" id="forVersion" style="text-transform:none;letter-spacing:0"></span></h2>
+          <span class="spacer"></span>
+          <div class="tabs" id="ctabs"><button data-c="mod" class="on">Mods</button><button data-c="resourcepack">Resource packs</button><button data-c="shader">Shaders</button></div>
+        </div>
+        <form class="row" id="mform"><input id="mq" placeholder="Search Modrinth…" style="flex:1"><button class="btn primary">Search</button></form>
+        <ul class="list" id="results" style="max-height:560px;margin-top:8px"></ul>
+        <p class="small muted" id="cnote"></p>
+      </div>
+      <div class="panel">
+        <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Installed</h2><span class="spacer"></span>
+          <label class="btn sm">Add file…<input type="file" id="upload" accept=".jar,.zip" multiple hidden></label></div>
+        <ul class="list" id="installed" style="max-height:520px"></ul>
+        <div class="small muted" id="dir" style="margin-top:8px;word-break:break-all"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VISUALS ================= -->
+  <section class="view" id="v-visuals">
+    <div class="stack">
+      <div class="panel banner">
+        <div style="flex:1;min-width:240px">
+          <h2 style="margin-bottom:4px">Kitsune Visuals</h2>
+          <div class="muted small" id="visState">Client-side effects for Minecraft 1.21.1 (Fabric). Changes apply live while you play.</div>
+          <div class="keys small muted" style="margin-top:6px">In game: <kbd>B</kbd> emote wheel · <kbd>K</kbd> turn all visuals on/off</div>
+        </div>
+        <button class="btn" id="visInstall">Install for 1.21.1</button>
+        <button class="btn primary" id="visPlay">Play with Visuals</button>
+      </div>
+      <div class="row"><span class="small muted">Chroma</span>
+        <div class="tabs" id="palette"><button data-p="blue" class="on">Blue chrome</button><button data-p="rainbow">Rainbow</button></div>
+        <span class="spacer"></span><span class="small muted" id="saved"></span></div>
+      <div class="vgrid" id="vgrid"></div>
+      <div class="panel">
+        <h2>More visuals from Modrinth (1.21.1)</h2>
+        <ul class="list" id="recommended"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FRIENDS ================= -->
+  <section class="view" id="v-friends">
+    <div class="grid">
+      <div class="panel">
+        <div class="row" style="margin-bottom:10px"><h2 style="margin:0">Friends</h2><span class="spacer"></span>
+          <button class="btn sm" id="frRefresh">Refresh status</button></div>
+        <ul class="list" id="friends"></ul>
+      </div>
+      <div class="stack">
+        <form class="panel stack" id="frForm">
+          <h2 style="margin:0">Add a friend</h2>
+          <label class="f">Minecraft username<input id="frName" required maxlength="16" placeholder="Their username"></label>
+          <label class="f">Server you play on (optional)<input id="frServer" maxlength="255" placeholder="play.example.net"></label>
+          <label class="f">Note (optional)<input id="frNote" maxlength="200" placeholder="Builds the castle"></label>
+          <button class="btn primary">Add friend</button>
+        </form>
+        <div class="panel small muted">Kitsune checks each friend's server (like the in-game server list) to show if it's up and if your friend is on it. Some servers hide their player list. Then you'll see the server as up, but not who's playing.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ACCOUNTS ================= -->
+  <section class="view" id="v-accounts">
+    <div class="grid even">
+      <div class="panel">
+        <h2>Your accounts</h2>
+        <ul class="list" id="accounts"></ul>
+      </div>
+      <div class="stack">
+        <div class="panel stack">
+          <h2 style="margin:0">Premium login (Microsoft)</h2>
+          <div id="msIdle" class="stack">
+            <div class="small muted">Uses Microsoft's official sign-in. Kitsune never sees your password. It needs an Azure app client ID that Mojang has approved for Minecraft.</div>
+            <label class="f">Azure app client ID<input id="msClient" placeholder="00000000-0000-0000-0000-000000000000" maxlength="36"></label>
+            <button class="btn primary" id="msStart">Sign in with Microsoft</button>
+          </div>
+          <div id="msWait" class="stack" hidden>
+            <div class="small muted">Open <a id="msLink" href="https://microsoft.com/link" target="_blank" rel="noopener" style="color:#8fd0ff">microsoft.com/link</a> and enter this code:</div>
+            <div class="row"><span class="code" id="msCode">—</span><button class="btn sm" id="msCopy" type="button">Copy</button></div>
+            <div class="small muted">Waiting for you to approve…</div>
+            <button class="btn sm" id="msCancel" type="button">Cancel</button>
+          </div>
+        </div>
+        <form class="panel stack" id="offForm">
+          <h2 style="margin:0">Non-premium login (offline)</h2>
+          <div class="small muted">Any username. Works in singleplayer, on LAN and on servers with <code>online-mode=false</code>.</div>
+          <label class="f">Username<input id="offName" required maxlength="16" placeholder="Steve"></label>
+          <button class="btn">Add offline account</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
 <script>
 const $ = (id) => document.getElementById(id);
-let all = [], tab = "release", chosen = null, latest = {}, ctype = "mod", installedIds = new Set();
-const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-                set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-$("user").value = store.get("user") || "Player";
-const NOTES = {
-  mod: "Mods run on Fabric. Kitsune installs Fabric and each mod's required libraries (like Fabric API) for you, then picks the Fabric version so you can press Play.",
-  resourcepack: "Resource packs go in this version's resourcepacks folder. Turn them on in-game: Options → Resource Packs.",
-  shader: "Shaders need Iris, so Kitsune installs Fabric and Iris for you. Pick a shader in-game: Options → Video Settings → Shader Packs.",
-};
-
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null && k !== "")); return e; };
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n);
 async function api(url, opts) {
   const r = await fetch(url, opts);
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || r.statusText);
   return d;
 }
-function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
-const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n);
-const base = (id) => { let v = all.find((x) => x.id === id); return v && v.inheritsFrom ? v.inheritsFrom : id; };
+const post = (url, body) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+let toastTimer;
+function toast(msg) { $("toast").textContent = msg; $("toast").classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("on"), 3500); }
+const FALLBACK_HEAD = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="#2d4f9e"/><rect y="0" width="8" height="2" fill="#1b3170"/><rect x="1" y="3" width="2" height="1" fill="#e8f0ff"/><rect x="5" y="3" width="2" height="1" fill="#e8f0ff"/><rect x="2" y="3" width="1" height="1" fill="#0a1430"/><rect x="5" y="3" width="1" height="1" fill="#0a1430"/><rect x="3" y="5" width="2" height="1" fill="#0a1430"/></svg>');
+function headUrl(key) { return `https://mc-heads.net/avatar/${encodeURIComponent(key || "MHF_Steve")}/28`; }
+function setHead(img, key) { img.onerror = () => { img.onerror = null; img.src = FALLBACK_HEAD; }; img.src = headUrl(key); }
+function head(name, uuid) {
+  const img = el("img", { className: "avatar", alt: "", loading: "lazy" });
+  setHead(img, uuid || name);
+  return img;
+}
 
-function render() {
-  const q = $("search").value.trim().toLowerCase();
-  const rows = all.filter((v) => (tab === "all" || (tab === "custom" ? v.inheritsFrom : v.type === tab && !v.inheritsFrom)) && v.id.toLowerCase().includes(q));
-  $("list").replaceChildren(...rows.slice(0, 800).map((v) => {
+// ---------- Navigation ----------
+function show(v) {
+  for (const b of $("nav").children) b.classList.toggle("on", b.dataset.v === v);
+  for (const s of document.querySelectorAll(".view")) s.classList.toggle("on", s.id === "v-" + v);
+  store.set("view", v);
+  if (v === "friends") loadFriends(true);
+  if (v === "visuals") loadVisuals();
+  if (v === "mods") { loadInstalled(); doSearch(); }
+}
+$("nav").onclick = (e) => { const b = e.target.closest("button"); if (b) show(b.dataset.v); };
+$("accChip").onclick = () => show("accounts");
+
+// ---------- Versions ----------
+let all = [], vtab = "release", chosen = null, latest = {};
+const base = (id) => { const v = all.find((x) => x.id === id); return v && v.inheritsFrom ? v.inheritsFrom : id; };
+function renderVersions() {
+  const q = $("vsearch").value.trim().toLowerCase();
+  const rows = all.filter((v) => (vtab === "all" || (vtab === "custom" ? v.inheritsFrom : v.type === vtab && !v.inheritsFrom)) && v.id.toLowerCase().includes(q));
+  $("versions").replaceChildren(...rows.slice(0, 800).map((v) => {
     const li = el("li", { className: v.id === chosen ? "sel" : "" }, el("span", { textContent: v.id }),
       el("small", { textContent: v.inheritsFrom ? "Fabric · " + v.inheritsFrom : (v.releaseTime || "").slice(0, 10) }));
-    li.onclick = () => { choose(v.id); render(); };
+    li.onclick = () => { choose(v.id); renderVersions(); };
     return li;
   }));
-  if (!rows.length) $("list").append(el("li", { textContent: tab === "custom" ? "No modded versions yet. Install a mod below." : "No versions match." }));
+  if (!rows.length) $("versions").append(el("li", { className: "empty", textContent: vtab === "custom" ? "No modded versions yet. Install a mod or Kitsune Visuals." : "No versions match." }));
 }
-async function choose(id) {
-  chosen = id; $("chosen").textContent = "Minecraft " + id; store.set("version", id);
+function choose(id) {
+  chosen = id; $("chosen").textContent = id; store.set("version", id);
   $("forVersion").textContent = "for " + base(id);
-  await loadInstalled(); doSearch();
+}
+$("vtabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; vtab = b.dataset.t;
+  for (const x of $("vtabs").children) x.classList.toggle("on", x === b); renderVersions(); };
+$("vsearch").oninput = renderVersions;
+async function loadVersions() {
+  const d = await api("/api/versions");
+  all = d.versions; latest = d.latest;
+  const c = all.reduce((m, v) => (m[v.type] = (m[v.type] || 0) + 1, m), {});
+  $("count").textContent = `${all.length} versions · ${c.release || 0} releases · ${c.snapshot || 0} snapshots · ${(c.old_beta || 0) + (c.old_alpha || 0)} classic`;
 }
 
-$("tabs").onclick = (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  tab = b.dataset.t;
-  for (const x of $("tabs").children) x.classList.toggle("on", x === b);
-  render();
-};
-$("search").oninput = render;
+// ---------- Play modes ----------
+let mode = store.get("mode") || "menu";
+function setMode(m) {
+  mode = m; store.set("mode", m);
+  for (const b of $("modes").children) b.classList.toggle("on", b.dataset.m === m);
+  $("t-singleplayer").classList.toggle("on", m === "singleplayer");
+  $("t-multiplayer").classList.toggle("on", m === "multiplayer");
+  if (m === "multiplayer") pingServer();
+}
+$("modes").onclick = (e) => { const b = e.target.closest(".mode"); if (b) setMode(b.dataset.m); };
+let pingTimer, pingSeq = 0;
+async function pingServer() {
+  const s = $("server").value.trim();
+  if (!s) { $("serverPing").textContent = ""; return; }
+  const seq = ++pingSeq;
+  $("serverPing").innerHTML = '<span class="dot"></span>Checking…';
+  const r = await api("/api/ping?server=" + encodeURIComponent(s)).catch((e) => ({ online: false, error: e.message }));
+  if (seq !== pingSeq) return;
+  $("serverPing").replaceChildren(el("span", { className: "dot " + (r.online ? "ok" : "bad") }),
+    r.online ? `${r.players.online}/${r.players.max} online · ${r.version} · ${r.latency} ms${r.motd ? " · " + r.motd.slice(0, 60) : ""}` : (r.error || "Offline"));
+}
+$("server").oninput = () => { clearTimeout(pingTimer); pingTimer = setTimeout(pingServer, 600); };
 
-// ---- Content (Modrinth) ----
-$("ctabs").onclick = (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  ctype = b.dataset.c;
-  for (const x of $("ctabs").children) x.classList.toggle("on", x === b);
-  $("cnote").textContent = NOTES[ctype];
-  doSearch();
+async function saveGameSettings() {
+  const [width, height] = $("res").value.split("x").map(Number);
+  await post("/api/settings", { memory: $("mem").value, width, height }).catch((e) => toast(e.message));
+}
+$("mem").onchange = saveGameSettings; $("res").onchange = saveGameSettings;
+
+$("play").onclick = async () => {
+  if (!accounts.selected) { toast("Add an account first"); return show("accounts"); }
+  const target = mode === "multiplayer" ? $("server").value.trim() : mode === "singleplayer" ? $("world").value.trim() : "";
+  if (mode !== "menu" && !target) return toast(mode === "multiplayer" ? "Enter a server address" : "Enter a world name");
+  $("logBox").open = true;
+  try { await post("/api/play", { version: chosen, accountId: accounts.selected, mode: mode === "menu" ? null : mode, target }); }
+  catch (e) { toast(e.message); logLine(e.message); }
+};
+
+function logLine(t) {
+  const lg = $("log"); const atEnd = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 5;
+  lg.append(t + "\n");
+  if (lg.childNodes.length > 3000) lg.removeChild(lg.firstChild);
+  if (atEnd) lg.scrollTop = lg.scrollHeight;
+  $("logHint").textContent = "";
+}
+
+// ---------- Accounts ----------
+let accounts = { selected: null, accounts: [] };
+function renderAccounts() {
+  const sel = accounts.accounts.find((a) => a.id === accounts.selected);
+  $("chipName").textContent = sel ? sel.name : "No account";
+  $("chipBadge").textContent = sel ? (sel.type === "microsoft" ? "Premium" : "Offline") : "Add";
+  $("chipBadge").className = "badge " + (sel?.type === "microsoft" ? "prem" : "off");
+  setHead($("chipHead"), sel ? (sel.type === "microsoft" ? sel.uuid : sel.name) : "MHF_Steve");
+  if (!accounts.accounts.length) return $("accounts").replaceChildren(el("li", { className: "empty", textContent: "No accounts yet. Add a premium or offline one." }));
+  $("accounts").replaceChildren(...accounts.accounts.map((a) => {
+    const use = el("button", { className: "btn sm" + (a.id === accounts.selected ? " primary" : ""), textContent: a.id === accounts.selected ? "Active" : "Use" });
+    use.onclick = async () => { accounts = await post("/api/accounts/select", { id: a.id }); renderAccounts(); };
+    const rm = el("button", { className: "btn sm danger", textContent: "Remove" });
+    rm.onclick = async () => { if (confirm(`Remove ${a.name}?`)) { accounts = await post("/api/accounts/remove", { id: a.id }); renderAccounts(); } };
+    return el("li", {}, head(a.name, a.type === "microsoft" ? a.uuid : null),
+      el("div", { className: "meta" }, el("b", { textContent: a.name }), el("span", { textContent: a.type === "microsoft" ? "Premium · Microsoft" : "Non-premium · offline" })), use, rm);
+  }));
+}
+async function loadAccounts() {
+  const d = await api("/api/accounts");
+  accounts = d; renderAccounts();
+  if (d.login) showLogin(d.login);
+}
+function showLogin(l) {
+  $("msIdle").hidden = true; $("msWait").hidden = false;
+  $("msCode").textContent = l.user_code; $("msLink").href = l.verification_uri; $("msLink").textContent = l.verification_uri.replace(/^https?:\/\//, "");
+}
+function hideLogin() { $("msIdle").hidden = false; $("msWait").hidden = true; }
+$("msStart").onclick = async () => {
+  try {
+    const id = $("msClient").value.trim();
+    await post("/api/settings", { msClientId: id });
+    showLogin(await post("/api/accounts/microsoft/start"));
+  } catch (e) { toast(e.message); }
+};
+$("msCancel").onclick = async () => { await post("/api/accounts/microsoft/cancel"); hideLogin(); };
+$("msCopy").onclick = () => navigator.clipboard?.writeText($("msCode").textContent).then(() => toast("Code copied"));
+$("offForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try { accounts = await post("/api/accounts/offline", { name: $("offName").value.trim() }); $("offName").value = ""; renderAccounts(); toast("Offline account added"); }
+  catch (err) { toast(err.message); }
+};
+
+// ---------- Friends ----------
+let friendsList = [], presenceAt = 0;
+function renderFriends(list) {
+  if (!list.length) return $("friends").replaceChildren(el("li", { className: "empty", textContent: "No friends yet. Add someone on the right." }));
+  const label = { online: "Playing now", "server-up": "Server online", offline: "Server offline", unknown: "No server set", checking: "Checking…" };
+  const cls = { online: "ok", "server-up": "up", offline: "bad" };
+  $("friends").replaceChildren(...list.map((f) => {
+    const st = f.status || "checking";
+    const info = f.serverInfo ? ` · ${f.serverInfo.players.online}/${f.serverInfo.players.max}` : "";
+    const join = el("button", { className: "btn sm primary", textContent: "Join", disabled: !f.server, title: f.server ? "Join " + f.server : "No server set" });
+    join.onclick = () => { $("server").value = f.server; setMode("multiplayer"); show("play"); };
+    const edit = el("button", { className: "btn sm", textContent: "Server" });
+    edit.onclick = async () => { const s = prompt(`Server for ${f.name}`, f.server || ""); if (s === null) return;
+      try { await post("/api/friends/update", { name: f.name, server: s }); loadFriends(true); } catch (e) { toast(e.message); } };
+    const rm = el("button", { className: "btn sm danger", textContent: "Remove" });
+    rm.onclick = async () => { if (confirm(`Remove ${f.name}?`)) { await post("/api/friends/remove", { name: f.name }); loadFriends(true); } };
+    return el("li", {}, head(f.name),
+      el("div", { className: "meta" }, el("b", { textContent: f.name }),
+        el("span", {}, el("span", { className: "dot " + (cls[st] || "") }), label[st] + (f.server ? ` · ${f.server}${info}` : "") + (f.note ? ` · ${f.note}` : ""))),
+      join, edit, rm);
+  }));
+}
+async function loadFriends(withPresence) {
+  friendsList = await api("/api/friends").catch(() => []);
+  renderFriends(friendsList.map((f) => ({ ...f, status: f.server ? "checking" : "unknown" })));
+  if (withPresence || Date.now() - presenceAt > 60000) {
+    presenceAt = Date.now();
+    renderFriends(await api("/api/friends/presence").catch(() => friendsList));
+  }
+}
+$("frRefresh").onclick = () => loadFriends(true);
+$("frForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await post("/api/friends/add", { name: $("frName").value.trim(), server: $("frServer").value.trim(), note: $("frNote").value.trim() });
+    $("frName").value = $("frServer").value = $("frNote").value = ""; loadFriends(true); toast("Friend added");
+  } catch (err) { toast(err.message); }
+};
+setInterval(() => { if ($("v-friends").classList.contains("on")) loadFriends(true); }, 60000);
+
+// ---------- Visuals ----------
+const FEATURES = [
+  { key: "chinaHat", title: "China hat", sub: "A glowing cone above your head (third person).", ctl: [
+    ["color", "Color"], ["opacity", "Opacity", 0.05, 1, 0.05], ["radius", "Size", 0.2, 1.5, 0.05], ["height", "Height", 0.05, 1, 0.05], ["showOthers", "On other players", "bool"]] },
+  { key: "jumpCircles", title: "Jump circles", sub: "A ring ripples out under you when you jump.", ctl: [
+    ["color", "Color"], ["radius", "Size", 0.3, 3, 0.1], ["durationTicks", "Duration", 4, 60, 1], ["showOthers", "For other players", "bool"]] },
+  { key: "fog", title: "Custom fog", sub: "Your own fog color and distance.", ctl: [
+    ["color", "Color"], ["start", "Starts at", 0, 1, 0.05], ["end", "Fully foggy at", 0.02, 1.5, 0.05]] },
+  { key: "deathEffects", title: "Death animations", sub: "An effect when mobs or players die near you.", ctl: [
+    ["style", "Style", ["souls", "explosion", "hearts", "totem", "lightning"]], ["playersOnly", "Players only", "bool"]] },
+  { key: "hitSounds", title: "Hit & kill sounds", sub: "A sound when you hit something, another when you finish it.", ctl: [
+    ["hit", "Hit sound", ["none", "pling", "bell", "chime", "orb", "arrow", "levelup"]], ["kill", "Kill sound", ["none", "pling", "bell", "chime", "orb", "arrow", "levelup"]],
+    ["volume", "Volume", 0, 1, 0.05]] },
+  { key: "heat", title: "Heat effects", sub: "Hot glowing edges and heat haze when you burn.", ctl: [
+    ["intensity", "Intensity", 0, 1, 0.05], ["onFire", "When on fire / in lava", "bool"], ["inNether", "Light glow in the Nether", "bool"]] },
+  { key: "animations", title: "Animations", sub: "Swing speed and where your held item sits.", ctl: [
+    ["swingSpeed", "Swing length", 0.25, 4, 0.05], ["itemScale", "Item size", 0.1, 3, 0.05], ["itemX", "Item left/right", -1, 1, 0.02],
+    ["itemY", "Item up/down", -1, 1, 0.02], ["itemZ", "Item near/far", -1, 1, 0.02]] },
+  { key: "emotes", title: "Emotes", sub: "Press B in game: wave, dab, dance, clap, salute, cheer… Only you see them.", ctl: [
+    ["thirdPerson", "Switch to front camera", "bool"]] },
+];
+let vis = null, visSaveTimer;
+function saveVisualsSoon() {
+  clearTimeout(visSaveTimer);
+  $("saved").textContent = "Saving…";
+  visSaveTimer = setTimeout(async () => {
+    try { vis.settings = await post("/api/visuals", vis.settings); $("saved").textContent = vis.installed ? "Saved · applies live in game" : "Saved"; }
+    catch (e) { $("saved").textContent = ""; toast(e.message); }
+  }, 300);
+}
+function control(sec, [k, label, a, b, step]) {
+  const row = el("div", { className: "ctl" }, el("span", { textContent: label }));
+  if (a === "bool") {
+    const sw = el("label", { className: "switch", style: "grid-column:3;margin:0" }, el("input", { type: "checkbox", checked: !!sec[k], ariaLabel: label }), el("span"));
+    sw.firstChild.onchange = () => { sec[k] = sw.firstChild.checked; saveVisualsSoon(); };
+    row.append(el("span"), sw);
+  } else if (Array.isArray(a)) {
+    const s = el("select", {}, ...a.map((o) => el("option", { value: o, textContent: o[0].toUpperCase() + o.slice(1), selected: sec[k] === o })));
+    s.onchange = () => { sec[k] = s.value; saveVisualsSoon(); };
+    row.append(s);
+  } else if (k === "color") {
+    const chroma = el("button", { className: "btn sm" + (sec.color === "chroma" ? " primary" : ""), type: "button", textContent: "Chroma" });
+    const pick = el("input", { type: "color", value: sec.color === "chroma" ? "#3fa9ff" : sec.color, ariaLabel: label + " color" });
+    chroma.onclick = () => { sec.color = "chroma"; chroma.classList.add("primary"); saveVisualsSoon(); };
+    pick.oninput = () => { sec.color = pick.value; chroma.classList.remove("primary"); saveVisualsSoon(); };
+    row.append(el("div", { className: "colors" }, chroma, pick));
+  } else {
+    const out = el("output", { textContent: Number(sec[k]).toFixed(step < 1 ? 2 : 0) });
+    const r = el("input", { type: "range", min: a, max: b, step, value: sec[k], ariaLabel: label });
+    r.oninput = () => { sec[k] = Number(r.value); out.textContent = Number(r.value).toFixed(step < 1 ? 2 : 0); saveVisualsSoon(); };
+    row.append(r, out);
+  }
+  return row;
+}
+function renderVisuals() {
+  const s = vis.settings;
+  for (const b of $("palette").children) b.classList.toggle("on", b.dataset.p === s.chroma.palette);
+  $("visInstall").textContent = vis.installed ? "Reinstall" : "Install for " + vis.gameVersion;
+  $("visState").textContent = vis.installed
+    ? `Installed for Minecraft ${vis.gameVersion}. Changes apply live while you play.`
+    : `Client-side effects for Minecraft ${vis.gameVersion} (Fabric). Install once, then press Play with Visuals.`;
+  $("vgrid").replaceChildren(...FEATURES.map((f) => {
+    const sec = s[f.key];
+    const sw = el("label", { className: "switch" }, el("input", { type: "checkbox", checked: sec.enabled, ariaLabel: "Enable " + f.title }), el("span"));
+    sw.firstChild.onchange = () => { sec.enabled = sw.firstChild.checked; saveVisualsSoon(); };
+    return el("div", { className: "panel feat" }, el("h3", {}, f.title, sw), el("div", { className: "sub", textContent: f.sub }), ...f.ctl.map((c) => control(sec, c)));
+  }));
+  $("recommended").replaceChildren(...vis.recommended.map((r) => {
+    const b = el("button", { className: "btn sm", textContent: "Install" });
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = "Installing…";
+      try { await post("/api/content/install", { version: vis.gameVersion, projectId: r.id, type: r.type }); b.textContent = "Installed"; await loadVersions(); renderVersions(); }
+      catch (e) { b.disabled = false; b.textContent = "Install"; toast(e.message); }
+    };
+    return el("li", {}, el("div", { className: "meta" }, el("b", { textContent: r.title }), el("span", { textContent: r.why })), b);
+  }));
+}
+$("palette").onclick = (e) => { const b = e.target.closest("button"); if (!b || !vis) return; vis.settings.chroma.palette = b.dataset.p; renderVisuals(); saveVisualsSoon(); };
+async function loadVisuals() {
+  try { vis = await api("/api/visuals"); renderVisuals(); } catch (e) { $("visState").textContent = e.message; }
+}
+async function installVisuals() {
+  $("visInstall").disabled = $("visPlay").disabled = true; $("visInstall").textContent = "Installing…";
+  try { const r = await post("/api/visuals/install"); await loadVersions(); choose(r.profileId); renderVersions(); await loadVisuals(); toast("Kitsune Visuals installed"); return r.profileId; }
+  catch (e) { toast(e.message); throw e; }
+  finally { $("visInstall").disabled = $("visPlay").disabled = false; if (vis) renderVisuals(); }
+}
+$("visInstall").onclick = () => installVisuals().catch(() => {});
+$("visPlay").onclick = async () => {
+  let id = all.find((v) => v.inheritsFrom === vis.gameVersion && v.id.startsWith("fabric-loader-"))?.id;
+  if (!vis.installed || !id) id = await installVisuals().catch(() => null);
+  if (!id) return;
+  choose(id); renderVersions(); show("play"); $("play").click();
+};
+
+// ---------- Mods (Modrinth) ----------
+let ctype = "mod", installedIds = new Set();
+const NOTES = {
+  mod: "Mods run on Fabric. Kitsune installs Fabric and the mod's required libraries (like Fabric API), then picks the Fabric version.",
+  resourcepack: "Resource packs go into this version's resourcepacks folder. Turn them on in game: Options → Resource Packs.",
+  shader: "Shaders need Iris, so Kitsune installs Fabric + Iris too. Pick one in game: Video Settings → Shader Packs.",
 };
 $("cnote").textContent = NOTES.mod;
+$("ctabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; ctype = b.dataset.c;
+  for (const x of $("ctabs").children) x.classList.toggle("on", x === b); $("cnote").textContent = NOTES[ctype]; doSearch(); };
 $("mform").onsubmit = (e) => { e.preventDefault(); doSearch(); };
-
 let searchSeq = 0;
 async function doSearch() {
   if (!chosen) return;
   const seq = ++searchSeq;
   $("results").replaceChildren(el("li", { className: "empty", textContent: "Searching…" }));
   try {
-    const p = new URLSearchParams({ q: $("mq").value.trim(), type: ctype, gameVersion: base(chosen) });
-    const d = await api("/api/modrinth/search?" + p);
+    const d = await api("/api/modrinth/search?" + new URLSearchParams({ q: $("mq").value.trim(), type: ctype, gameVersion: base(chosen) }));
     if (seq !== searchSeq) return;
-    if (!d.hits.length) return $("results").replaceChildren(el("li", { className: "empty",
-      textContent: `Nothing found for Minecraft ${base(chosen)}. ` + (ctype !== "resourcepack" ? "Mods and shaders need 1.14 or newer." : "") }));
+    if (!d.hits.length) return $("results").replaceChildren(el("li", { className: "empty", textContent: `Nothing found for Minecraft ${base(chosen)}.` + (ctype !== "resourcepack" ? " Mods and shaders need 1.14+." : "") }));
     $("results").replaceChildren(...d.hits.map((h) => {
       const have = installedIds.has(h.id);
-      const btn = el("button", { className: "btn small" + (have ? "" : " primary"), textContent: have ? "Reinstall" : "Install",
-        title: have ? "Already installed. Click to update it to the newest version." : "" });
+      const btn = el("button", { className: "btn sm" + (have ? "" : " primary"), textContent: have ? "Reinstall" : "Install" });
       btn.onclick = () => installItem(h, btn);
-      const icon = h.icon ? el("img", { className: "icon", src: h.icon, alt: "", loading: "lazy" }) : el("div", { className: "icon" });
-      return el("li", {}, icon,
-        el("div", { className: "meta" }, el("b", { textContent: h.title }),
-          el("span", { textContent: `by ${h.author} · ${fmt(h.downloads)} downloads` }),
-          el("span", { textContent: h.description })), btn);
+      return el("li", {}, h.icon ? el("img", { className: "icon", src: h.icon, alt: "", loading: "lazy" }) : el("div", { className: "icon" }),
+        el("div", { className: "meta" }, el("b", { textContent: h.title }), el("span", { textContent: `by ${h.author} · ${fmt(h.downloads)} downloads` }), el("span", { textContent: h.description })), btn);
     }));
-  } catch (e) {
-    if (seq === searchSeq) $("results").replaceChildren(el("li", { className: "empty", textContent: "Search failed: " + e.message }));
-  }
+  } catch (e) { if (seq === searchSeq) $("results").replaceChildren(el("li", { className: "empty", textContent: "Search failed: " + e.message })); }
 }
-
 async function installItem(h, btn) {
   btn.disabled = true; btn.textContent = "Installing…";
   try {
-    const r = await api("/api/content/install", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ version: chosen, projectId: h.id, type: ctype }) });
+    const r = await post("/api/content/install", { version: chosen, projectId: h.id, type: ctype });
     btn.textContent = "Installed";
-    if (r.profileId !== chosen) { await loadVersions(); choose(r.profileId); render();
-      logLine(`[kitsune] Switched to ${r.profileId} so your mods load. Press Play.`); }
-    else loadInstalled();
-  } catch (e) { btn.disabled = false; btn.textContent = "Install"; logLine("Install failed: " + e.message); }
+    if (r.profileId !== chosen) { await loadVersions(); choose(r.profileId); renderVersions(); toast(`Switched to ${r.profileId} so your mods load`); }
+    loadInstalled();
+  } catch (e) { btn.disabled = false; btn.textContent = "Install"; toast(e.message); }
 }
-
 async function loadInstalled() {
   if (!chosen) return;
   try {
@@ -246,77 +765,68 @@ async function loadInstalled() {
     $("dir").textContent = "Folder: " + d.dir;
     const names = { mod: "Mod", resourcepack: "Resource pack", shader: "Shader" };
     if (!d.items.length) return $("installed").replaceChildren(el("li", { className: "empty", textContent: "Nothing installed yet." }));
+    const act = (url, it) => post(url, { version: chosen, type: it.type, file: it.file }).catch((e) => toast(e.message));
     $("installed").replaceChildren(...d.items.map((it) => {
-      const tog = el("button", { className: "btn small", textContent: it.disabled ? "Enable" : "Disable" });
-      tog.onclick = async () => { await post("/api/content/toggle", it); loadInstalled(); };
-      const del = el("button", { className: "btn small danger", textContent: "Remove", title: "Delete " + it.file });
-      del.onclick = async () => { if (confirm(`Delete ${it.title}?`)) { await post("/api/content/remove", it); loadInstalled(); } };
-      return el("li", { className: it.disabled ? "off" : "" },
+      const tog = el("button", { className: "btn sm", textContent: it.disabled ? "Enable" : "Disable" });
+      tog.onclick = async () => { await act("/api/content/toggle", it); loadInstalled(); };
+      const del = el("button", { className: "btn sm danger", textContent: "Remove" });
+      del.onclick = async () => { if (confirm(`Delete ${it.title}?`)) { await act("/api/content/remove", it); loadInstalled(); } };
+      return el("li", { style: it.disabled ? "opacity:.55" : "" },
         el("div", { className: "meta" }, el("b", { textContent: it.title }),
           el("span", { textContent: `${names[it.type]}${it.version ? " · " + it.version : ""} · ${it.source === "local" ? "your file" : "Modrinth"}` })),
-        it.type === "mod" ? tog : "", del);
+        it.type === "mod" ? tog : null, del);
     }));
   } catch (e) { $("installed").replaceChildren(el("li", { className: "empty", textContent: e.message })); }
 }
-const post = (url, it) => api(url, { method: "POST", headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ version: chosen, type: it.type, file: it.file }) }).catch((e) => logLine(e.message));
-
 $("upload").onchange = async (e) => {
   for (const f of e.target.files) {
     const type = /\.jar$/i.test(f.name) ? "mod" : ctype === "shader" ? "shader" : "resourcepack";
-    try {
-      await api(`/api/content/upload?${new URLSearchParams({ version: chosen, type, name: f.name })}`, { method: "POST", body: f });
-    } catch (err) { logLine(`Could not add ${f.name}: ${err.message}`); }
+    try { await api(`/api/content/upload?${new URLSearchParams({ version: chosen, type, name: f.name })}`, { method: "POST", body: f }); }
+    catch (err) { toast(`Could not add ${f.name}: ${err.message}`); }
   }
-  e.target.value = "";
-  loadInstalled();
+  e.target.value = ""; loadInstalled();
 };
 
-// ---- Play + log ----
-function logLine(t) {
-  const lg = $("log"); const atEnd = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 5;
-  lg.append(t + "\n");
-  if (lg.childNodes.length > 2000) lg.removeChild(lg.firstChild);
-  if (atEnd) lg.scrollTop = lg.scrollHeight;
-}
-
-$("play").onclick = async () => {
-  const username = $("user").value.trim();
-  if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return logLine("Username must be 3-16 letters, numbers or _");
-  store.set("user", username);
-  const [width, height] = ($("res").value || "x").split("x");
-  try {
-    await api("/api/play", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ version: chosen, username, memory: $("mem").value, width, height }) });
-  } catch (e) { logLine(e.message); }
-};
-
+// ---------- Live events ----------
 const ev = new EventSource("/api/events");
 ev.addEventListener("log", (e) => logLine(JSON.parse(e.data)));
-ev.addEventListener("error", (e) => e.data && logLine("Error: " + JSON.parse(e.data)));
+ev.addEventListener("error", (e) => { if (e.data) { const m = JSON.parse(e.data); logLine("Error: " + m); toast(m); } });
 ev.addEventListener("progress", (e) => {
   const p = JSON.parse(e.data);
-  $("fill").style.width = (p.total ? (100 * p.done / p.total) : 0) + "%";
+  $("fill").style.width = (p.total ? 100 * p.done / p.total : 0) + "%";
   $("stage").textContent = `${p.stage} ${p.done}/${p.total}`;
 });
 ev.addEventListener("status", (e) => {
   const s = JSON.parse(e.data);
   $("play").disabled = s.busy;
-  $("play").textContent = s.busy ? "Installing…" : s.games.length ? `Play (${s.games.length} running)` : "Play";
+  $("playText").textContent = s.busy ? "INSTALLING" : "PLAY";
+  $("running").textContent = s.games.length ? `${s.games.length} running: ${s.games.map((g) => g.id).join(", ")}` : "";
+  if (!s.busy && $("stage").textContent.startsWith("Ready ")) $("stage").textContent = "Ready";
+});
+ev.addEventListener("accounts", (e) => { accounts = JSON.parse(e.data); renderAccounts(); });
+ev.addEventListener("login", (e) => {
+  const d = JSON.parse(e.data); hideLogin();
+  toast(d.error ? d.error : `Signed in as ${d.name}`);
 });
 
-async function loadVersions() {
-  const d = await api("/api/versions");
-  all = d.versions; latest = d.latest;
-  const counts = all.reduce((m, v) => (m[v.type] = (m[v.type] || 0) + 1, m), {});
-  $("count").textContent = `${all.length} versions · ${counts.release || 0} releases, ${counts.snapshot || 0} snapshots, ` +
-    `${counts.old_beta || 0} beta, ${counts.old_alpha || 0} alpha · latest ${latest.release}`;
-}
-loadVersions().then(() => {
-  const saved = store.get("version");
-  choose(all.some((v) => v.id === saved) ? saved : latest.release);
-  render();
-}).catch((e) => { $("count").textContent = "Could not load versions: " + e.message; });
+// ---------- Start ----------
+(async () => {
+  try {
+    const s = await api("/api/settings");
+    $("mem").value = s.memory; $("res").value = `${s.width}x${s.height}`; if (!$("res").value) $("res").value = "0x0";
+    $("msClient").value = s.msClientId || ""; $("server").value = s.lastServer || ""; $("world").value = s.lastWorld || "";
+  } catch {}
+  setMode(mode);
+  loadAccounts().catch(() => {});
+  try {
+    await loadVersions();
+    const saved = store.get("version");
+    choose(all.some((v) => v.id === saved) ? saved : latest.release);
+    renderVersions();
+  } catch (e) { $("count").textContent = "Could not load versions: " + e.message; }
+  const v = store.get("view");
+  if (v && $("v-" + v)) show(v);
+})();
 </script>
 </body>
 </html>

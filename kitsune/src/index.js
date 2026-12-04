@@ -5,6 +5,7 @@ const path = require("path");
 const { getManifest, listLocalVersions, resolveAlias, baseVersion, safeId } = require("./versions");
 const { ensureFabric } = require("./fabric");
 const modrinth = require("./modrinth");
+const visuals = require("./visuals");
 const { install } = require("./install");
 const { ensureJava } = require("./java");
 const { buildArgs, launch, validUsername } = require("./launch");
@@ -28,8 +29,8 @@ async function play(versionId, opts = {}) {
   const root = opts.root || DEFAULT_ROOT;
   const onProgress = opts.onProgress || (() => {});
   const onLog = opts.onLog || ((l) => console.log(l));
-  const username = opts.username || "Player";
-  if (!validUsername(username)) throw new Error("Username must be 3-16 characters: letters, numbers or _");
+  const username = opts.auth?.name || opts.username || "Player";
+  if (!opts.auth && !validUsername(username)) throw new Error("Username must be 3-16 characters: letters, numbers or _");
 
   const manifest = await getManifest(root).catch(() => null);
   const id = manifest ? resolveAlias(manifest, versionId) : versionId;
@@ -39,18 +40,24 @@ async function play(versionId, opts = {}) {
   if (!java) {
     const component = installed.version.javaVersion?.component || "jre-legacy";
     java = await ensureJava(root, component, { onProgress }).catch((e) => {
-      onLog(`[launcher] Could not install Mojang Java runtime (${e.message})`);
+      onLog(`[kitsune] Could not install Mojang Java runtime (${e.message})`);
       return null;
     });
     if (!java) {
       const need = installed.version.javaVersion?.majorVersion || 8;
-      onLog(`[launcher] No Mojang Java build for this platform; using "java" from PATH (needs Java ${need}).`);
+      onLog(`[kitsune] No Mojang Java build for this platform; using "java" from PATH (needs Java ${need}).`);
       java = "java";
     }
   }
 
+  // Keep Kitsune Visuals' settings in sync if the mod is in this instance.
+  if (visuals.installedIn(installed.paths.gameDir)) {
+    await visuals.writeToInstance(installed.paths.gameDir, await visuals.load(root));
+  }
+
   const args = buildArgs(installed, { ...opts, username });
-  onLog(`[launcher] Starting Minecraft ${id} as ${username}`);
+  const where = opts.quickPlay?.value ? ` → ${opts.quickPlay.type === "multiplayer" ? "server" : "world"} ${opts.quickPlay.value}` : "";
+  onLog(`[kitsune] Starting Minecraft ${id} as ${username}${opts.auth?.type === "msa" ? " (premium)" : " (offline)"}${where}`);
   const child = launch(java, args, installed.paths.gameDir, onLog);
   return { id, child, installed, java, args };
 }
@@ -79,4 +86,4 @@ async function installContent(root, versionId, projectId, type) {
   return { installed, profileId, gameVersion };
 }
 
-module.exports = { DEFAULT_ROOT, listVersions, play, install, instanceDir, installContent, modrinth, baseVersion };
+module.exports = { DEFAULT_ROOT, listVersions, play, install, instanceDir, installContent, modrinth, visuals, baseVersion };

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.kitsune.visuals.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BackgroundRendererMixin",
+    "HeldItemRendererMixin",
+    "LivingEntityMixin",
+    "PlayerEntityModelMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
