@@ -41,3 +41,14 @@ To post a new update, add an entry to `docs/updates.json` and push it.
 - A join counts if the new account is at least 7 days old, was never on the server before, and is still on the server 1 hour later. Each person gets at most 10 rewards a day.
 - The gold goes into the same `lx` total as the level coins, so the game pays it out when the player presses CHECK on the DISCORD board. Anyone who hasn't linked a game yet gets it right after they verify.
 - Who owns a personal invite link is stored encrypted in `verified.json` (`ic`), so only the bot can read it.
+
+## Send messages as the bot (/say and /promo)
+
+Only the server owner and admins can use these.
+
+- **/promo** posts the Scary Baboon promotion: the promo banner, the play link, and the Discord invite, with buttons. Options: `note` (extra text) and `ping_everyone` (works only in the Scary Baboon server).
+- **/say** opens a box where you write any message (new lines work, up to 2000 characters). You can attach a picture with the `image` option.
+
+In the Scary Baboon server the bot posts a normal message in the channel. To use the commands anywhere else (DMs, group chats, other servers), add the bot to your own apps with this link:
+https://discord.com/oauth2/authorize?client_id=APP_ID&integration_type=1&scope=applications.commands
+(APP_ID is the Application ID in the Developer Portal; the bot also prints the full link in its log.) Outside the server, Discord shows the message as "<you> used /promo", and a server that blocks outside apps shows it only to you.

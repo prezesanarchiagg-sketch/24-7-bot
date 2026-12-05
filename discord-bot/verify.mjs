@@ -446,7 +446,65 @@ async function levelMsg(m) {
     if (levelsChanId) await api('POST', `/channels/${levelsChanId}/messages`, { content: `🎉 <@${m.author.id}> reached **level ${L}**! **+${bonus} coins** 🪙 (cash them out as gold in the game with the buttons in this channel)`, allowed_mentions: { users: [m.author.id] } }).catch(() => {}); }
 }
 function lvlSaveTick() { if (lvlDirty && Date.now() - lvlSaved > 120e3) { lvlDirty = false; lvlSaved = Date.now(); save(); } }
+// ---- message sender: /say and /promo, usable in this server and (as a user-installed app) in DMs and other servers ----
+const PSITE = 'https://prezesanarchiagg-sketch.github.io/24-7-bot/', INV = 'https://discord.gg/cDUvWbwFdx', sayImg = new Map();   // picked images wait in memory only (not in the public file)
+const CMDS = [
+  { name: 'say', description: 'Send a message as the Scary Baboon bot (owner and admins only)', type: 1, integration_types: [0, 1], contexts: [0, 1, 2],
+    options: [{ type: 11, name: 'image', description: 'A picture to send with the message (optional)', required: false }] },
+  { name: 'promo', description: 'Send the Scary Baboon promotion: play link + Discord invite (owner and admins only)', type: 1, integration_types: [0, 1], contexts: [0, 1, 2],
+    options: [{ type: 3, name: 'note', description: 'Extra text on top (optional)', required: false, max_length: 300 },
+      { type: 5, name: 'ping_everyone', description: 'Ping @everyone (only in the Scary Baboon server)', required: false }] },
+];
+async function setupCommands() {
+  const h = createHash('sha256').update(JSON.stringify(CMDS)).digest('hex').slice(0, 12);
+  if (list.cmdh !== h) { try { await api('PUT', `/applications/${bot.id}/commands`, CMDS); list.cmdh = h; save(); console.log('slash commands set: /say /promo'); } catch (e) { console.log('commands:', e.message.slice(0, 200)); } }
+  if (!list.ui) {   // turn on "User Install" so the owner can add the bot to their own apps
+    try { const app = await api('GET', '/applications/@me'); const cfg = app.integration_types_config || {};
+      if (!cfg['1']) await api('PATCH', '/applications/@me', { integration_types_config: { '0': cfg['0'] || {}, '1': { oauth2_install_params: { scopes: ['applications.commands'], permissions: '0' } } } });
+      list.ui = 1; save(); console.log('user install on: https://discord.com/oauth2/authorize?client_id=' + bot.id + '&integration_type=1&scope=applications.commands');
+    } catch (e) { console.log('::warning::Could not turn on User Install (' + e.message.slice(0, 120) + '). Turn it on in the Developer Portal: Installation > Installation Contexts > User Install.'); }
+  }
+}
+const promoMsg = (note, ping) => ({
+  content: [ping ? '@everyone' : '', note || ''].filter(Boolean).join(' ') || undefined,
+  allowed_mentions: ping ? { parse: ['everyone'] } : { parse: [] },
+  embeds: [{ color: 0xc62828, title: '🦍 SCARY BABOON · free 3D horror game', url: PSITE,
+    description: ['Run, hide and survive the Scary Baboon with your friends, or play as the monster! 👹', '',
+      '🎮 **Free** in your browser · phone, PC and tablet · no download', '🗺 Hunt, Infection, the Mines, the Mall, the Hospital and more', '🏆 Ranked, daily quests, skins, hats and gold', '🎄 Christmas event live now!', '',
+      `▶ **Play:** ${PSITE}`, `💬 **Discord:** ${INV} (1000 gold for every friend you invite!)`].join('\n'),
+    image: { url: PSITE + 'banners/promo.jpg?v=1' }, footer: { text: 'Scary Baboon · play free' } }],
+  components: [{ type: 1, components: [{ type: 2, style: 5, label: '▶ Play free', url: PSITE }, { type: 2, style: 5, label: '💬 Join the Discord', url: INV }] }],
+});
+async function sendAs(d, msg) {   // in our own server: a normal bot message; anywhere else: the app's public reply
+  const home = d.guild_id === gid && d.channel_id;
+  if (home) {
+    try { await api('POST', `/channels/${d.channel_id}/messages`, msg); return reply(d, '✅ Sent!'); }
+    catch (e) { console.log('say post:', e.message.slice(0, 120)); }
+  }
+  const { allowed_mentions, ...rest } = msg;
+  return api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 4, data: { ...rest, allowed_mentions: { parse: [] } } });
+}
+async function senderInteraction(d) {
+  const uid = d.member?.user?.id || d.user?.id;
+  if (!(await isAdmin(uid))) return reply(d, '🔒 Only the Scary Baboon owner and admins can send messages with the bot.');
+  if (d.type === 2 && d.data.name === 'promo') {
+    const o = Object.fromEntries((d.data.options || []).map(x => [x.name, x.value]));
+    return sendAs(d, promoMsg(o.note, o.ping_everyone && d.guild_id === gid));
+  }
+  if (d.type === 2 && d.data.name === 'say') {
+    const att = d.data.options?.find(x => x.name === 'image')?.value, url = att && d.data.resolved?.attachments?.[att]?.url;
+    if (url) sayImg.set(uid, url); else sayImg.delete(uid);
+    return api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 9, data: { custom_id: 'say_modal', title: 'Send as Scary Baboon', components: [
+      { type: 1, components: [{ type: 4, custom_id: 'text', label: 'Message (new lines work)', style: 2, max_length: 2000, required: true, placeholder: 'Hey everyone! Come play Scary Baboon...' }] }] } });
+  }
+  if (d.type === 5 && d.data.custom_id === 'say_modal') {
+    const text = (d.data.components || []).flatMap(r => r.components || []).find(c => c.custom_id === 'text')?.value || '';
+    const img = sayImg.get(uid); sayImg.delete(uid);
+    return sendAs(d, { content: text, allowed_mentions: { parse: d.guild_id === gid ? ['everyone', 'roles', 'users'] : [] }, ...(img ? { embeds: [{ color: 0xc62828, image: { url: img } }] } : {}) });
+  }
+}
 async function onInteraction(d) {
+  if ((d.type === 2 && /^(say|promo)$/.test(d.data?.name)) || d.data?.custom_id === 'say_modal') return senderInteraction(d).catch(err => { console.log('sender:', err.message.slice(0, 160)); return reply(d, '❌ Could not send it: ' + err.message.slice(0, 150)).catch(() => {}); });
   const id = d.data?.custom_id; if (!id) return;
   if (id.startsWith('tk_')) return ticketInteraction(d, id).catch(err => { console.log('ticket:', err.message); return api('POST', `/interactions/${d.id}/${d.token}/callback`, { type: 4, data: { content: '❌ Something went wrong, try again in a minute.', flags: 64 } }).catch(() => {}); });
   if (!/^(lv|inv)_/.test(id)) return;
@@ -1028,6 +1086,7 @@ async function profile() {
   }
 }
 await profile().catch(e => console.log('profile:', e.message));
+await setupCommands().catch(e => console.log('commands:', e.message));
 
 while (Date.now() - start < RUN_MS) {
   try { await tick(); } catch (e) { console.log('tick:', e.message); try { ({ chan, role } = await find()); } catch {} }
