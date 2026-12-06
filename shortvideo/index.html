@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Loopr — short video feed</title>
+<style>
+  :root{
+    --bg:#000; --fg:#fff; --muted:rgba(255,255,255,.65);
+    --accent:#ff3b6b; --accent2:#2ee6d6; --sheet:#fff; --sheet-fg:#161823;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--fg);overflow:hidden}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  svg{display:block}
+
+  /* phone frame on desktop, full screen on mobile */
+  #app{position:relative;width:100%;height:100%;max-width:430px;margin:0 auto;background:var(--bg);overflow:hidden}
+  @media (min-width:600px){
+    body{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#2a1030,#0b0b10 60%)}
+    #app{height:min(900px,96vh);border-radius:36px;box-shadow:0 0 0 10px #1b1b1f,0 30px 80px rgba(0,0,0,.6)}
+  }
+
+  /* ---------- feed ---------- */
+  .feed{position:absolute;inset:0 0 56px 0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+  .feed::-webkit-scrollbar{display:none}
+  .post{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+  .post canvas{position:absolute;inset:0;width:100%;height:100%}
+  .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,transparent 18%,transparent 60%,rgba(0,0,0,.55) 100%)}
+  .playicon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1.4);opacity:0;transition:.2s;pointer-events:none}
+  .post.paused .playicon{opacity:.7;transform:translate(-50%,-50%) scale(1)}
+
+  /* right rail */
+  .rail{position:absolute;right:8px;bottom:90px;display:flex;flex-direction:column;align-items:center;gap:16px;z-index:3}
+  .rail .btn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  .rail .btn svg{width:34px;height:34px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));transition:transform .15s}
+  .rail .btn:active svg{transform:scale(.85)}
+  .avatar{position:relative;width:48px;height:48px;border-radius:50%;border:2px solid #fff;margin-bottom:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+  .avatar .plus{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;transition:.25s}
+  .avatar .plus.done{background:#fff;color:var(--accent)}
+  .avatar .plus.gone{transform:translateX(-50%) scale(0)}
+  .liked svg path{fill:var(--accent)}
+  .liked svg{animation:pop .35s}
+  .saved svg path{fill:#ffc83d}
+  @keyframes pop{40%{transform:scale(1.3)}}
+  .disc{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#555 0 18%,#111 19% 100%);border:8px solid #2a2a2a;animation:spin 4s linear infinite;margin-top:4px}
+  .post.paused .disc,.post:not(.active) .disc{animation-play-state:paused}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* caption */
+  .meta{position:absolute;left:12px;right:80px;bottom:18px;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  .meta .user{font-weight:700;font-size:16px;margin-bottom:6px}
+  .meta .cap{font-size:14px;line-height:1.35;margin-bottom:8px}
+  .meta .cap b{font-weight:700}
+  .meta .cap.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .music{display:flex;align-items:center;gap:6px;font-size:13px;overflow:hidden;white-space:nowrap;width:70%}
+  .music .scroll{display:inline-block;padding-left:100%;animation:marquee 9s linear infinite}
+  @keyframes marquee{to{transform:translateX(-100%)}}
+
+  /* progress */
+  .prog{position:absolute;left:0;right:0;bottom:0;height:14px;z-index:4;display:flex;align-items:flex-end;cursor:pointer}
+  .prog .track{width:100%;height:2px;background:rgba(255,255,255,.2);transition:height .15s}
+  .prog:hover .track{height:4px}
+  .prog .fill{height:100%;width:0;background:rgba(255,255,255,.85)}
+
+  /* hearts on double tap */
+  .burst{position:absolute;width:90px;height:90px;pointer-events:none;z-index:5;animation:burst .8s ease-out forwards}
+  .burst path{fill:var(--accent)}
+  @keyframes burst{0%{transform:translate(-50%,-50%) scale(.3) rotate(var(--r));opacity:0}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(var(--r))}30%{transform:translate(-50%,-50%) scale(1) rotate(var(--r))}100%{transform:translate(-50%,-160%) scale(1.4) rotate(var(--r));opacity:0}}
+
+  /* top bar */
+  .top{position:absolute;top:0;left:0;right:0;height:60px;display:flex;align-items:center;justify-content:center;gap:22px;z-index:10;font-size:17px;font-weight:600;pointer-events:none}
+  .top>*{pointer-events:auto}
+  .top .tab{color:var(--muted);position:relative;padding:6px 0}
+  .top .tab.on{color:#fff}
+  .top .tab.on::after{content:"";position:absolute;left:50%;bottom:-2px;width:28px;height:3px;border-radius:2px;background:#fff;transform:translateX(-50%)}
+  .top .live{position:absolute;left:14px;font-size:12px;font-weight:800;border:1.5px solid #fff;border-radius:4px;padding:1px 4px}
+  .top .search{position:absolute;right:14px}
+  .mute{position:absolute;top:64px;left:12px;z-index:10;background:rgba(0,0,0,.4);border-radius:20px;padding:6px 12px;font-size:13px;display:flex;gap:6px;align-items:center;backdrop-filter:blur(6px)}
+
+  /* bottom nav */
+  .nav{position:absolute;left:0;right:0;bottom:0;height:56px;background:#000;border-top:1px solid #222;display:flex;align-items:center;justify-content:space-around;z-index:20}
+  .nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--muted);width:60px}
+  .nav button.on{color:#fff}
+  .nav svg{width:24px;height:24px}
+  .create{width:46px!important;height:30px;position:relative}
+  .create::before,.create::after{content:"";position:absolute;inset:0;border-radius:9px}
+  .create::before{background:var(--accent2);transform:translateX(-4px)}
+  .create::after{background:var(--accent);transform:translateX(4px)}
+  .create span{position:absolute;inset:0 4px;background:#fff;border-radius:8px;z-index:1;color:#000;font-size:24px;font-weight:400;display:flex;align-items:center;justify-content:center;line-height:1}
+  .dot{position:absolute;top:-4px;right:12px;background:var(--accent);color:#fff;font-size:10px;border-radius:9px;padding:0 5px;font-weight:700}
+
+  /* sheets */
+  .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:30;opacity:0;pointer-events:none;transition:.25s}
+  .backdrop.open{opacity:1;pointer-events:auto}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);color:var(--sheet-fg);border-radius:12px 12px 0 0;z-index:31;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+  .sheet.open{transform:none}
+  .sheet header{text-align:center;font-weight:700;font-size:14px;padding:14px;position:relative}
+  .sheet header .x{position:absolute;right:14px;top:10px;font-size:22px;color:#555}
+  #comments{height:70%}
+  .clist{flex:1;overflow-y:auto;padding:0 16px}
+  .c{display:flex;gap:10px;padding:10px 0}
+  .c .av{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+  .c .body{flex:1;font-size:14px}
+  .c .name{font-size:13px;color:#8a8b91;margin-bottom:2px}
+  .c .sub{font-size:12px;color:#8a8b91;margin-top:4px;display:flex;gap:16px}
+  .c .lk{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#8a8b91;width:30px}
+  .c .lk svg{width:18px;height:18px}
+  .c .lk.on path{fill:var(--accent);stroke:var(--accent)}
+  .cinput{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #eee;align-items:center}
+  .cinput input{flex:1;background:#f1f1f2;border:0;border-radius:20px;padding:10px 14px;font-size:14px;outline:none}
+  .cinput button{color:var(--accent);font-weight:700}
+  .cinput button:disabled{color:#bbb}
+  #share .row{display:flex;gap:16px;overflow-x:auto;padding:8px 16px 18px}
+  #share .opt{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;width:60px;flex:none;color:#555}
+  #share .opt i{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;color:#fff}
+  #share .cancel{border-top:1px solid #eee;padding:14px;font-size:15px}
+
+  /* pages */
+  .page{position:absolute;inset:0 0 56px 0;background:#fff;color:#161823;z-index:15;overflow-y:auto;display:none}
+  .page.show{display:block}
+  .page h2{text-align:center;font-size:16px;padding:16px;border-bottom:1px solid #eee}
+  .prof{text-align:center;padding:20px 16px}
+  .prof .big{width:96px;height:96px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,var(--accent),#8a3bff);display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;font-weight:800}
+  .stats{display:flex;justify-content:center;gap:28px;margin:14px 0}
+  .stats b{display:block;font-size:17px}
+  .stats span{font-size:13px;color:#8a8b91}
+  .edit{border:1px solid #ddd;border-radius:4px;padding:8px 30px;font-weight:600}
+  .ptabs{display:flex;border-bottom:1px solid #eee;margin-top:16px}
+  .ptabs button{flex:1;padding:10px;color:#8a8b91;font-weight:600}
+  .ptabs button.on{color:#161823;border-bottom:2px solid #161823}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}
+  .grid .cell{aspect-ratio:3/4;position:relative;color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+  .grid .cell span{position:absolute;left:6px;bottom:4px;text-shadow:0 1px 2px #000}
+  .empty{text-align:center;color:#8a8b91;padding:40px 20px;font-size:14px}
+  .inbox .item{display:flex;gap:12px;align-items:center;padding:12px 16px}
+  .inbox .item .av{width:48px;height:48px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+  .inbox .item small{color:#8a8b91;display:block}
+
+  /* create overlay */
+  #createPage{background:#000;color:#fff}
+  #createPage textarea{width:calc(100% - 32px);margin:16px;height:110px;background:#161616;color:#fff;border:1px solid #333;border-radius:8px;padding:12px;font-size:15px;resize:none}
+  #createPage .palette{display:flex;gap:10px;padding:0 16px;flex-wrap:wrap}
+  #createPage .palette button{width:44px;height:44px;border-radius:50%;border:3px solid transparent}
+  #createPage .palette button.on{border-color:#fff}
+  #createPage .post-btn{display:block;margin:24px auto;background:var(--accent);padding:12px 60px;border-radius:4px;font-weight:700}
+  #createPage label{display:block;padding:16px 16px 0;color:#aaa;font-size:13px}
+
+  .toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 18px;border-radius:6px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top" id="top">
+    <span class="live">LIVE</span>
+    <button class="tab" data-tab="following">Following</button>
+    <button class="tab on" data-tab="foryou">For You</button>
+    <button class="search" id="searchBtn" aria-label="Search">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    </button>
+  </div>
+  <button class="mute" id="muteBtn">🔇 Tap to unmute</button>
+
+  <div class="feed" id="feed"></div>
+
+  <!-- pages -->
+  <section class="page" id="friendsPage"><h2>Friends</h2><div id="friendsList" class="inbox"></div></section>
+  <section class="page inbox" id="inboxPage"><h2>All activity</h2><div id="inboxList"></div></section>
+  <section class="page" id="profilePage">
+    <h2>you</h2>
+    <div class="prof">
+      <div class="big">Y</div>
+      <div style="font-weight:700">@you</div>
+      <div class="stats">
+        <div><b id="stFollowing">0</b><span>Following</span></div>
+        <div><b>128</b><span>Followers</span></div>
+        <div><b id="stLikes">0</b><span>Likes</span></div>
+      </div>
+      <button class="edit">Edit profile</button>
+    </div>
+    <div class="ptabs"><button class="on" data-g="mine">Videos</button><button data-g="saved">Favorites</button><button data-g="liked">Liked</button></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section class="page" id="createPage">
+    <h2 style="border-color:#222">New post</h2>
+    <label>Caption (use #hashtags)</label>
+    <textarea id="newCap" placeholder="Say something…"></textarea>
+    <label>Look</label>
+    <div class="palette" id="palette"></div>
+    <button class="post-btn" id="postBtn">Post</button>
+  </section>
+
+  <nav class="nav" id="nav">
+    <button class="on" data-page="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Home</button>
+    <button data-page="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/></svg>Friends</button>
+    <button data-page="create" aria-label="Create"><div class="create"><span>+</span></div></button>
+    <button data-page="inbox" style="position:relative"><span class="dot" id="inboxDot">5</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Inbox</button>
+    <button data-page="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profile</button>
+  </nav>
+
+  <div class="backdrop" id="backdrop"></div>
+  <div class="sheet" id="comments">
+    <header><span id="cCount">0 comments</span><button class="x" data-close>×</button></header>
+    <div class="clist" id="clist"></div>
+    <form class="cinput" id="cform"><input id="cin" placeholder="Add comment..." autocomplete="off"><button id="csend" disabled>Post</button></form>
+  </div>
+  <div class="sheet" id="share">
+    <header>Share to<button class="x" data-close>×</button></header>
+    <div class="row">
+      <button class="opt" data-share="copy"><i style="background:#2b5cff">🔗</i>Copy link</button>
+      <button class="opt" data-share="msg"><i style="background:#25c26e">💬</i>Message</button>
+      <button class="opt" data-share="mail"><i style="background:#ff8a00">✉️</i>Email</button>
+      <button class="opt" data-share="save"><i style="background:#8a3bff">⬇️</i>Save</button>
+      <button class="opt" data-share="dup"><i style="background:#ff3b6b">🎭</i>Duet</button>
+      <button class="opt" data-share="ni"><i style="background:#555">🚫</i>Not interested</button>
+    </div>
+    <button class="cancel" data-close>Cancel</button>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const rnd = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const fmt = n => n>=1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,'')+'M' : n>=1e4 ? (n/1e3).toFixed(1).replace(/\.0$/,'')+'K' : String(n);
+
+const HEART = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.4 1 4.4 2.4h2C14 6 15.4 5 17.4 5 20.8 5 23 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>';
+const CHAT = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3C6.5 3 2 6.8 2 11.5c0 2.4 1.2 4.6 3.1 6.1L4.5 21l4-1.8c1.1.3 2.3.5 3.5.5 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>';
+const BOOK = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M6 3h12a1 1 0 011 1v17l-7-4.5L5 21V4a1 1 0 011-1z"/></svg>';
+const SHARE = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M14 4l8 7.5-8 7.5v-4.5c-5.5 0-9 1.6-12 5.5 1-5.5 4-10.5 12-11.5z"/></svg>';
+const PLAY = '<svg width="70" height="70" viewBox="0 0 24 24"><path fill="#fff" d="M7 4.5v15c0 .8.9 1.3 1.6.8l11-7.5c.6-.4.6-1.2 0-1.6l-11-7.5C7.9 3.2 7 3.7 7 4.5z"/></svg>';
+const NOTE = '<svg width="14" height="14" viewBox="0 0 24 24"><path fill="#fff" d="M9 18V5l12-2v13a3 3 0 11-2-2.8V7.3L11 8.7V18a3 3 0 11-2-2.8z"/></svg>';
+
+/* ---------- data ---------- */
+const USERS = ['mila.moves','chef_ozzy','pixelpanda','dr.sleepy','skate.kai','nova_beats','grandma_gets_it','catsofcorner','lena.travels','tinyhomebuilds','quiz.quinn','zen.zoe'];
+const CAPS = [
+  'POV: the beat drops right when your coffee kicks in ☕️ #fyp #morning #vibes',
+  'Tried the 3-ingredient pasta everyone is talking about 🍝 #cooking #easyrecipe',
+  'This transition took me 40 tries 😭 #transition #edit #creator',
+  'Rate my sunset from 1-10 🌅 #nature #golden #travel',
+  'Nobody: … Me at 3am rearranging my room #relatable #nightowl',
+  'Learn this shape trick in 10 seconds ✨ #learnontheapp #art #satisfying',
+  'Wait for the end 👀 #wait #funny #fyp',
+  'Day 47 of building a tiny cabin 🪵 #diy #tinyhouse',
+  'Which color is your vibe today? comment below 👇 #colors #mood',
+  'Hypnotic loop you can watch forever 🌀 #satisfying #loop #asmr',
+];
+const SONGS = ['original sound','Neon Afternoon – Lofi Lane','Bounce Theory – DJ Nimbus','Slow Tide – Harbor Kids','Sugar Rush (sped up)','Midnight Drive – Polar'];
+const CMTS = ['this is so satisfying 😍','who else is here at 2am','the end got me 😂','tutorial please!!','I could watch this all day','algorithm brought me here and I\'m not mad','no way this is real','saving this for later 🔖','10/10 no notes','the music choice 👌','first 🥇','okay but HOW'];
+const PALETTES = [
+  ['#ff3b6b','#8a3bff','#2ee6d6'],['#ffb347','#ff5e62','#2b1055'],['#00c6ff','#0072ff','#c6ffdd'],
+  ['#f7ff00','#db36a4','#1a0033'],['#43e97b','#38f9d7','#0f2027'],['#fa709a','#fee140','#30cfd0'],
+  ['#5ee7df','#b490ca','#1e1e2f'],['#ff9a9e','#fad0c4','#3a1c71']
+];
+const SCENES = ['orbs','waves','tunnel','bars','stars','blobs','grid','spiral'];
+
+const state = {liked:new Set(), saved:new Set(), following:new Set(), mine:[], muted:true, tab:'foryou'};
+const posts = [];
+let pid = 0;
+
+function makePost(over={}){
+  const p = Object.assign({
+    id: ++pid,
+    user: pick(USERS),
+    cap: pick(CAPS),
+    song: pick(SONGS),
+    pal: pick(PALETTES),
+    scene: pick(SCENES),
+    likes: Math.floor(rnd(800, 2.4e6)),
+    saves: Math.floor(rnd(50, 90000)),
+    shares: Math.floor(rnd(20, 50000)),
+    dur: rnd(9, 20),
+    seed: Math.random()*1000,
+    comments: Array.from({length:Math.floor(rnd(3,9))},()=>({u:pick(USERS),t:pick(CMTS),l:Math.floor(rnd(0,4000)),on:false,ago:Math.floor(rnd(1,23))+'h'})),
+  }, over);
+  p.ccount = p.comments.length + (p.user==='you' ? 0 : Math.floor(rnd(10, 9000)));
+  return p;
+}
+
+/* ---------- rendering scenes on canvas ---------- */
+function drawScene(ctx, w, h, p, t){
+  const [a,b,c] = p.pal, s = p.seed;
+  const g = ctx.createLinearGradient(0,0,w*Math.cos(t*.2),h);
+  g.addColorStop(0,c); g.addColorStop(1,'#000');
+  ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+  ctx.save();
+  switch(p.scene){
+    case 'orbs':
+      ctx.globalCompositeOperation='lighter';
+      for(let i=0;i<7;i++){
+        const x=w/2+Math.sin(t*.7+i*1.3+s)*w*.35, y=h/2+Math.cos(t*.5+i*.9+s)*h*.3, r=w*(.18+.08*Math.sin(t+i));
+        const rg=ctx.createRadialGradient(x,y,0,x,y,r); rg.addColorStop(0,i%2?a:b); rg.addColorStop(1,'transparent');
+        ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+      } break;
+    case 'waves':
+      for(let k=0;k<6;k++){
+        ctx.beginPath(); ctx.moveTo(0,h);
+        for(let x=0;x<=w;x+=8){ctx.lineTo(x,h*(.35+k*.1)+Math.sin(x*.015+t*(1+k*.3)+k)*30*(1+k*.2));}
+        ctx.lineTo(w,h); ctx.closePath(); ctx.globalAlpha=.35; ctx.fillStyle=k%2?a:b; ctx.fill();
+      } break;
+    case 'tunnel':
+      ctx.translate(w/2,h/2);
+      for(let i=0;i<24;i++){
+        const z=((i/24)+t*.15)%1, r=z*z*Math.max(w,h);
+        ctx.rotate(.05*Math.sin(t*.5)); ctx.strokeStyle=i%2?a:b; ctx.lineWidth=2+z*10; ctx.globalAlpha=z;
+        ctx.strokeRect(-r/2,-r/2,r,r);
+      } break;
+    case 'bars':
+      const n=24,bw=w/n;
+      for(let i=0;i<n;i++){
+        const v=(Math.sin(t*3+i*.5+s)+Math.sin(t*5.3+i*.23)+2)/4, bh=v*h*.6;
+        const bg=ctx.createLinearGradient(0,h-bh,0,h); bg.addColorStop(0,a); bg.addColorStop(1,b);
+        ctx.fillStyle=bg; ctx.fillRect(i*bw+2,h/2+h*.25-bh,bw-4,bh);
+      } break;
+    case 'stars':
+      ctx.translate(w/2,h/2);
+      for(let i=0;i<220;i++){
+        const ang=i*2.399+s, z=((i*.0047+t*.12)%1), d=z*z*Math.max(w,h)*.9;
+        ctx.fillStyle=i%3?'#fff':a; ctx.globalAlpha=z;
+        ctx.beginPath(); ctx.arc(Math.cos(ang)*d,Math.sin(ang)*d,z*3.5,0,7); ctx.fill();
+      } break;
+    case 'blobs':
+      ctx.filter='blur(30px)';
+      for(let i=0;i<5;i++){
+        ctx.fillStyle=[a,b,c][i%3]; ctx.beginPath();
+        ctx.ellipse(w/2+Math.sin(t*.6+i*2+s)*w*.3,h/2+Math.cos(t*.4+i*1.7)*h*.3,w*.3,w*.22,t*.3+i,0,7); ctx.fill();
+      } break;
+    case 'grid':
+      ctx.strokeStyle=a; ctx.lineWidth=2; ctx.globalAlpha=.8;
+      const hy=h*.45;
+      for(let i=-12;i<=12;i++){ctx.beginPath();ctx.moveTo(w/2+i*20,hy);ctx.lineTo(w/2+i*160,h);ctx.stroke();}
+      for(let i=0;i<14;i++){const z=((i/14)+t*.25)%1, y=hy+(h-hy)*z*z; ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+      const sg=ctx.createLinearGradient(0,hy-w*.4,0,hy); sg.addColorStop(0,'#ffe259'); sg.addColorStop(1,b);
+      ctx.fillStyle=sg; ctx.globalAlpha=1; ctx.beginPath(); ctx.arc(w/2,hy,w*.3,Math.PI,0); ctx.fill();
+      break;
+    case 'spiral':
+      ctx.translate(w/2,h/2);
+      for(let i=0;i<300;i++){
+        const ang=i*.15+t*1.2, r=i*1.4;
+        ctx.fillStyle=i%2?a:b; ctx.globalAlpha=1-i/300;
+        ctx.beginPath(); ctx.arc(Math.cos(ang)*r,Math.sin(ang)*r,4+i*.03,0,7); ctx.fill();
+      } break;
+    case 'text':
+      ctx.fillStyle=a; ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font=`800 ${w*.08}px system-ui,sans-serif`;
+      const words=p.cap.replace(/#\S+/g,'').trim().split(' '); let line='',y=h*.4; const lines=[];
+      for(const wd of words){ if(ctx.measureText(line+wd).width>w*.8){lines.push(line);line='';} line+=wd+' '; } lines.push(line);
+      lines.forEach((l,i)=>{ctx.globalAlpha=Math.min(1,Math.max(0,t*2-i*.4)); ctx.fillText(l.trim(),w/2,y+i*w*.1);});
+      break;
+  }
+  ctx.restore();
+}
+
+/* ---------- DOM ---------- */
+const feed = $('#feed');
+const hashCap = c => c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(#\S+)/g,'<b>$1</b>');
+const avColor = u => `hsl(${[...u].reduce((s,ch)=>s+ch.charCodeAt(0),0)*37%360},70%,50%)`;
+
+function renderPost(p){
+  const el = document.createElement('div');
+  el.className='post'; el.dataset.id=p.id;
+  el.innerHTML = `
+    <canvas></canvas><div class="shade"></div><div class="playicon">${PLAY}</div>
+    <div class="rail">
+      <div class="avatar" style="background:${avColor(p.user)}">${p.user[0].toUpperCase()}<button class="plus ${state.following.has(p.user)||p.user==='you'?'gone':''}" data-act="follow">+</button></div>
+      <button class="btn ${state.liked.has(p.id)?'liked':''}" data-act="like">${HEART}<span class="n-like">${fmt(p.likes)}</span></button>
+      <button class="btn" data-act="comment">${CHAT}<span class="n-cmt">${fmt(p.ccount)}</span></button>
+      <button class="btn ${state.saved.has(p.id)?'saved':''}" data-act="save">${BOOK}<span class="n-save">${fmt(p.saves)}</span></button>
+      <button class="btn" data-act="share">${SHARE}<span>${fmt(p.shares)}</span></button>
+      <div class="disc" style="background:radial-gradient(circle,${p.pal[0]} 0 30%,#111 31% 100%)"></div>
+    </div>
+    <div class="meta">
+      <div class="user">${p.user}</div>
+      <div class="cap clamp">${hashCap(p.cap)}</div>
+      <div class="music">${NOTE}<div><span class="scroll">${p.song} · ${p.user} &nbsp;&nbsp; ${p.song}</span></div></div>
+    </div>
+    <div class="prog"><div class="track"><div class="fill"></div></div></div>`;
+  p.el = el; p.t = 0; p.paused = false;
+  p.canvas = el.querySelector('canvas'); p.ctx = p.canvas.getContext('2d');
+  feed.appendChild(el);
+  io.observe(el);
+  return el;
+}
+
+/* active-post tracking */
+let active = null;
+const io = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if(e.isIntersecting && e.intersectionRatio > .6){
+      const p = posts.find(x => x.id == e.target.dataset.id);
+      setActive(p);
+    }
+  });
+},{root:feed,threshold:[.6]});
+
+function setActive(p){
+  if(active === p) return;
+  if(active){ active.el.classList.remove('active'); }
+  active = p; p.el.classList.add('active');
+  p.t = 0; p.paused = false; p.el.classList.remove('paused');
+  sizeCanvas(p); audio.setSong(p);
+  if(posts.indexOf(p) > posts.length - 3) for(let i=0;i<5;i++) addPost();
+}
+
+function sizeCanvas(p){
+  const r = p.el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio||1, 2);
+  p.canvas.width = r.width*dpr; p.canvas.height = r.height*dpr;
+  p.ctx.setTransform(dpr,0,0,dpr,0,0); p.w = r.width; p.h = r.height;
+}
+
+function addPost(over){ const p = makePost(over); posts.push(p); renderPost(p); return p; }
+
+/* main loop */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.05,(now-last)/1000); last = now;
+  if(active && !overlayOpen()){
+    if(!active.paused){ active.t += dt; if(active.t > active.dur) active.t = 0; }
+    drawScene(active.ctx, active.w, active.h, active, active.t + active.seed*0);
+    active.el.querySelector('.fill').style.width = (active.t/active.dur*100)+'%';
+  }
+  requestAnimationFrame(loop);
+}
+const overlayOpen = () => document.querySelector('.page.show');
+
+/* paint a static frame for neighbours so swipes never show black */
+function paintStill(p){ if(!p.w) sizeCanvas(p); drawScene(p.ctx,p.w,p.h,p,1.5); }
+
+/* ---------- interactions ---------- */
+let tapTimer=null, lastTap=0;
+feed.addEventListener('click', e => {
+  const post = e.target.closest('.post'); if(!post) return;
+  const p = posts.find(x => x.id == post.dataset.id);
+  const act = e.target.closest('[data-act]');
+  if(act){ handleAct(act.dataset.act, p, act); return; }
+  if(e.target.closest('.prog')){
+    const r = post.getBoundingClientRect(); p.t = (e.clientX - r.left)/r.width * p.dur; return;
+  }
+  if(e.target.closest('.meta .cap')){ e.target.closest('.cap').classList.toggle('clamp'); return; }
+  const now = Date.now();
+  if(now - lastTap < 280){
+    clearTimeout(tapTimer); lastTap = 0;
+    burst(post, e); if(!state.liked.has(p.id)) handleAct('like', p, post.querySelector('[data-act=like]'));
+  } else {
+    lastTap = now;
+    tapTimer = setTimeout(() => { p.paused = !p.paused; post.classList.toggle('paused', p.paused); audio.pause(p.paused); }, 280);
+  }
+});
+
+function burst(post, e){
+  const r = post.getBoundingClientRect();
+  const h = document.createElement('div'); h.className='burst';
+  h.style.left = (e.clientX - r.left)+'px'; h.style.top = (e.clientY - r.top)+'px';
+  h.style.setProperty('--r', rnd(-25,25)+'deg');
+  h.innerHTML = HEART; post.appendChild(h); setTimeout(()=>h.remove(), 800);
+}
+
+function handleAct(act, p, btn){
+  switch(act){
+    case 'like': {
+      const on = !state.liked.has(p.id);
+      on ? state.liked.add(p.id) : state.liked.delete(p.id);
+      p.likes += on ? 1 : -1;
+      btn.classList.toggle('liked', on); btn.querySelector('.n-like').textContent = fmt(p.likes);
+      if(on) notify(`You liked ${p.user}'s video`);
+      break; }
+    case 'save': {
+      const on = !state.saved.has(p.id);
+      on ? state.saved.add(p.id) : state.saved.delete(p.id);
+      p.saves += on ? 1 : -1;
+      btn.classList.toggle('saved', on); btn.querySelector('.n-save').textContent = fmt(p.saves);
+      toast(on ? 'Added to Favorites' : 'Removed from Favorites'); break; }
+    case 'follow':
+      state.following.add(p.user);
+      document.querySelectorAll('.post').forEach(el => {
+        const q = posts.find(x => x.id == el.dataset.id);
+        if(q.user === p.user){ const b = el.querySelector('.plus'); b.textContent='✓'; b.classList.add('done'); setTimeout(()=>b.classList.add('gone'),600); }
+      });
+      notify(`You followed ${p.user}`); break;
+    case 'comment': openComments(p); break;
+    case 'share': shareTarget = p; openSheet('#share'); break;
+  }
+}
+
+/* sheets */
+let openSheetEl = null, cPost = null, shareTarget = null;
+function openSheet(sel){ openSheetEl = $(sel); openSheetEl.classList.add('open'); $('#backdrop').classList.add('open'); }
+function closeSheet(){ if(openSheetEl) openSheetEl.classList.remove('open'); $('#backdrop').classList.remove('open'); openSheetEl = null; }
+$('#backdrop').onclick = closeSheet;
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheet);
+
+function openComments(p){ cPost = p; drawComments(); openSheet('#comments'); }
+function drawComments(){
+  const p = cPost;
+  $('#cCount').textContent = fmt(p.ccount)+' comments';
+  $('#clist').innerHTML = p.comments.map((c,i) => `
+    <div class="c"><div class="av" style="background:${avColor(c.u)}">${c.u[0].toUpperCase()}</div>
+      <div class="body"><div class="name">${c.u}</div>${c.t.replace(/</g,'&lt;')}<div class="sub"><span>${c.ago}</span><span>Reply</span></div></div>
+      <button class="lk ${c.on?'on':''}" data-i="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="#8a8b91" stroke-width="2"><path d="M12 20s-7-4.3-8.8-8.6C2 8.3 4 5.5 7 5.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3 0 5 2.8 3.8 5.9C19 15.7 12 20 12 20z"/></svg>${fmt(c.l)}</button>
+    </div>`).join('');
+}
+$('#clist').onclick = e => {
+  const b = e.target.closest('.lk'); if(!b) return;
+  const c = cPost.comments[b.dataset.i]; c.on = !c.on; c.l += c.on ? 1 : -1; drawComments();
+};
+$('#cin').oninput = e => $('#csend').disabled = !e.target.value.trim();
+$('#cform').onsubmit = e => {
+  e.preventDefault(); const v = $('#cin').value.trim(); if(!v) return;
+  cPost.comments.unshift({u:'you',t:v,l:0,on:false,ago:'now'}); cPost.ccount++;
+  cPost.el.querySelector('.n-cmt').textContent = fmt(cPost.ccount);
+  $('#cin').value=''; $('#csend').disabled = true; drawComments(); $('#clist').scrollTop = 0;
+};
+$('#share').addEventListener('click', e => {
+  const o = e.target.closest('[data-share]'); if(!o) return;
+  const p = shareTarget;
+  const msgs = {msg:'Sent!',mail:'Opening email…',save:'Saved to device',dup:'Duet coming soon',ni:"We'll show fewer videos like this"};
+  if(o.dataset.share === 'copy'){
+    const link = location.href.split('#')[0]+'#v'+p.id;
+    (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(()=>toast('Link copied'),()=>toast('Link copied'));
+  } else toast(msgs[o.dataset.share]);
+  p.shares++; closeSheet();
+});
+
+/* toast + notifications */
+let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1400); }
+const inbox = USERS.slice(0,5).map(u => ({u, t: pick(['liked your video','started following you','commented: "so good 🔥"','mentioned you in a comment','shared your video']), ago: Math.floor(rnd(1,12))+'h'}));
+let unread = 5;
+function notify(t){ inbox.unshift({u:'you',t,ago:'now'}); }
+
+/* tabs */
+document.querySelectorAll('.top .tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.top .tab').forEach(x => x.classList.toggle('on', x===b));
+  state.tab = b.dataset.tab; rebuildFeed();
+});
+$('#searchBtn').onclick = () => {
+  const q = prompt('Search hashtags or users'); if(!q) return;
+  const s = q.toLowerCase().replace(/^[#@]/,'');
+  const hits = posts.filter(p => p.user.includes(s) || p.cap.toLowerCase().includes(s));
+  if(!hits.length){ toast('No results for "'+q+'"'); return; }
+  hits[0].el.scrollIntoView({behavior:'smooth'}); toast(hits.length+' result(s)');
+};
+
+function rebuildFeed(){
+  feed.innerHTML=''; posts.length=0; active=null;
+  if(state.tab === 'following'){
+    if(!state.following.size){
+      feed.innerHTML = `<div class="post" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:40px;flex-direction:column;gap:12px"><div style="font-size:48px">👥</div><b>Follow accounts to see their videos here</b><span style="color:#aaa;font-size:14px">Tap the + on a creator's avatar in For You.</span></div>`;
+      return;
+    }
+    const us=[...state.following]; for(let i=0;i<8;i++) addPost({user:us[i%us.length]});
+  } else {
+    state.mine.forEach(m => addPost(m));
+    for(let i=0;i<6;i++) addPost();
+  }
+  feed.scrollTop=0; posts.slice(0,3).forEach(paintStill);
+}
+
+/* nav pages */
+const pages = {friends:'#friendsPage',inbox:'#inboxPage',profile:'#profilePage',create:'#createPage'};
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  const pg = b.dataset.page;
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x===b));
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('show'));
+  const dark = pg==='home' || pg==='create';
+  $('#nav').style.background = dark ? '#000' : '#fff';
+  document.querySelectorAll('#nav button').forEach(x => x.style.color = dark ? '' : (x===b ? '#161823' : '#8a8b91'));
+  $('#top').style.display = $('#muteBtn').style.display = pg==='home' ? '' : 'none';
+  if(!state.muted) audio.pause(pg!=='home');
+  if(pg==='home') return;
+  $(pages[pg]).classList.add('show');
+  if(pg==='inbox'){ unread=0; $('#inboxDot').style.display='none'; drawInbox(); }
+  if(pg==='friends') drawFriends();
+  if(pg==='profile') drawProfile('mine');
+});
+function drawInbox(){
+  $('#inboxList').innerHTML = inbox.map(n => `<div class="item"><div class="av" style="background:${avColor(n.u)}">${n.u[0].toUpperCase()}</div><div><b>${n.u}</b> ${n.t}<small>${n.ago}</small></div></div>`).join('');
+}
+function drawFriends(){
+  const list = USERS.map(u => `<div class="item"><div class="av" style="background:${avColor(u)}">${u[0].toUpperCase()}</div><div style="flex:1"><b>${u}</b><small>${state.following.has(u)?'Following':'Suggested for you'}</small></div><button data-u="${u}" style="background:${state.following.has(u)?'#eee':'var(--accent)'};color:${state.following.has(u)?'#161823':'#fff'};padding:6px 18px;border-radius:4px;font-weight:600">${state.following.has(u)?'Following':'Follow'}</button></div>`).join('');
+  $('#friendsList').innerHTML = list;
+}
+$('#friendsList').onclick = e => {
+  const b = e.target.closest('[data-u]'); if(!b) return;
+  const u = b.dataset.u; state.following.has(u) ? state.following.delete(u) : state.following.add(u); drawFriends();
+};
+document.querySelectorAll('.ptabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.ptabs button').forEach(x => x.classList.toggle('on', x===b)); drawProfile(b.dataset.g);
+});
+const allSeen = () => posts.concat(state.mine);
+function drawProfile(g){
+  $('#stFollowing').textContent = state.following.size;
+  $('#stLikes').textContent = fmt(state.mine.reduce((s,p)=>s+p.likes,0));
+  let list = g==='mine' ? state.mine : g==='saved' ? posts.filter(p=>state.saved.has(p.id)) : posts.filter(p=>state.liked.has(p.id));
+  if(!list.length){ $('#grid').innerHTML = `<div class="empty" style="grid-column:1/-1">${g==='mine'?'Tap + to post your first video':'Nothing here yet'}</div>`; return; }
+  $('#grid').innerHTML = list.map(p => `<div class="cell" style="background:linear-gradient(160deg,${p.pal[0]},${p.pal[1]})"><span>▷ ${fmt(p.likes)}</span></div>`).join('');
+}
+
+/* create */
+let chosen = 0;
+$('#palette').innerHTML = PALETTES.map((p,i)=>`<button data-i="${i}" class="${i?'':'on'}" style="background:linear-gradient(135deg,${p[0]},${p[1]})"></button>`).join('');
+$('#palette').onclick = e => { const b=e.target.closest('button'); if(!b) return; chosen=+b.dataset.i; $('#palette').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); };
+$('#postBtn').onclick = () => {
+  const cap = $('#newCap').value.trim(); if(!cap){ toast('Write a caption first'); return; }
+  const mine = {user:'you', cap, pal:PALETTES[chosen], scene:'text', likes:0, saves:0, shares:0, song:'original sound', dur:8, comments:[]};
+  state.mine.unshift(mine); $('#newCap').value='';
+  document.querySelector('#nav [data-page=home]').click();
+  document.querySelector('.top [data-tab=foryou]').click();
+  toast('Posted!');
+};
+
+/* keyboard */
+addEventListener('keydown', e => {
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||!active) return;
+  const i = posts.indexOf(active);
+  if(e.key==='ArrowDown' && posts[i+1]){ posts[i+1].el.scrollIntoView({behavior:'smooth'}); e.preventDefault(); }
+  if(e.key==='ArrowUp' && posts[i-1]){ posts[i-1].el.scrollIntoView({behavior:'smooth'}); e.preventDefault(); }
+  if(e.key===' '){ active.paused=!active.paused; active.el.classList.toggle('paused',active.paused); audio.pause(active.paused); e.preventDefault(); }
+  if(e.key==='l'||e.key==='L') handleAct('like', active, active.el.querySelector('[data-act=like]'));
+  if(e.key==='Escape') closeSheet();
+});
+addEventListener('resize', () => posts.forEach(p => p.w && sizeCanvas(p)));
+
+/* ---------- tiny generative soundtrack (Web Audio) ---------- */
+const audio = (() => {
+  let ac, gain, timer, step=0, notes=[];
+  const scales = [[0,3,5,7,10],[0,2,4,7,9],[0,2,3,7,8],[0,4,5,7,11]];
+  function blip(f, when, len, type='triangle', vol=.12){
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type=type; o.frequency.value=f; g.gain.setValueAtTime(vol,when); g.gain.exponentialRampToValueAtTime(.001,when+len);
+    o.connect(g).connect(gain); o.start(when); o.stop(when+len);
+  }
+  function tick(){
+    if(!ac || state.muted || !active || active.paused) return;
+    const t=ac.currentTime+.02;
+    blip(notes[step%notes.length], t, .25);
+    if(step%4===0) blip(notes[0]/2, t, .4, 'sine', .25);
+    if(step%2===1) blip(3000, t, .03, 'square', .02);
+    step++;
+  }
+  return {
+    setSong(p){
+      const sc = scales[Math.floor(p.seed)%scales.length], root = 196*Math.pow(2,(Math.floor(p.seed*7)%7)/12);
+      notes = Array.from({length:8},(_,i)=>root*Math.pow(2,sc[(i*3+Math.floor(p.seed))%sc.length]/12 + (i%3===2?1:0)));
+      step=0;
+    },
+    toggle(){
+      state.muted = !state.muted;
+      if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); gain=ac.createGain(); gain.gain.value=.6; gain.connect(ac.destination); timer=setInterval(tick,180); }
+      ac.resume();
+      return !state.muted;
+    },
+    pause(x){ if(ac) x ? ac.suspend() : (!state.muted && ac.resume()); }
+  };
+})();
+$('#muteBtn').onclick = () => { const on = audio.toggle(); $('#muteBtn').textContent = on ? '🔊 Sound on' : '🔇 Tap to unmute'; };
+
+/* go */
+rebuildFeed();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
