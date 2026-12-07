@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Move Classifier – find the Brilliant, Great, Miss… in any position</title>
+<script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.js"></script>
+<style>
+  :root{
+    --bg:#1e1f23; --panel:#2a2c31; --panel2:#33363c; --text:#e8e8e8; --muted:#9aa0a6;
+    --light:#ebecd0; --dark:#779556; --sel:#f6f669; --accent:#81b64c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+  header{padding:14px 20px;border-bottom:1px solid #333}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;color:var(--muted)}
+  .wrap{display:flex;gap:20px;padding:20px;flex-wrap:wrap;align-items:flex-start}
+  .left{flex:0 0 auto}
+  .right{flex:1 1 420px;min-width:320px}
+  .boardWrap{position:relative;width:min(560px,92vw);aspect-ratio:1}
+  #board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;border-radius:4px;overflow:hidden;user-select:none}
+  .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .sq.l{background:var(--light)} .sq.d{background:var(--dark)}
+  .sq.sel{box-shadow:inset 0 0 0 100px rgba(246,246,105,.55)}
+  .sq.hl{box-shadow:inset 0 0 0 100px rgba(255,170,0,.45)}
+  .sq .dot{position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(0,0,0,.2)}
+  .sq .coord{position:absolute;font-size:11px;font-weight:700;opacity:.8}
+  .sq .coord.r{top:2px;left:3px} .sq .coord.f{bottom:1px;right:4px}
+  .sq.l .coord{color:var(--dark)} .sq.d .coord{color:var(--light)}
+  .pc{font-size:min(56px,9.5vw);line-height:1;pointer-events:none}
+  .pc.w{color:#fff;text-shadow:0 0 2px #000,0 0 1px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+  .pc.b{color:#111;text-shadow:0 0 1px #fff4}
+  .badge{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;z-index:3;box-shadow:0 1px 3px #0008}
+  svg#arrows{position:absolute;inset:0;pointer-events:none;z-index:2}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  button,select,input[type=text]{background:var(--panel2);color:var(--text);border:1px solid #444;border-radius:6px;padding:7px 11px;font:inherit}
+  button{cursor:pointer} button:hover{border-color:#777}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  button.on{background:#4a6fa5;border-color:#4a6fa5}
+  input[type=text]{width:100%;font-family:ui-monospace,monospace;font-size:12px}
+  .palette{display:none;gap:4px;margin-top:8px;flex-wrap:wrap}
+  .palette.show{display:flex}
+  .palette button{font-size:26px;padding:0;width:42px;height:42px;line-height:1}
+  .palette button.on{outline:2px solid var(--sel)}
+  .panel{background:var(--panel);border-radius:8px;padding:14px;margin-bottom:14px}
+  .panel h2{margin:0 0 10px;font-size:16px}
+  .muted{color:var(--muted)}
+  .classGrid{display:grid;grid-template-columns:1fr;gap:8px}
+  .crow{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border-radius:6px;padding:8px}
+  .crow .ico{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px}
+  .crow .name{font-weight:700}
+  .crow .desc{font-size:12px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .chip{background:#1e1f23;border:1px solid #555;border-radius:12px;padding:2px 9px;cursor:pointer;font-family:ui-monospace,monospace;font-size:13px}
+  .chip:hover,.chip.active{border-color:#fff;background:#3b3e45}
+  .none{font-size:12px;color:#777;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #3a3d43}
+  tr.mv{cursor:pointer} tr.mv:hover,tr.mv.active{background:#3b3e45}
+  .tag{display:inline-flex;align-items:center;gap:6px}
+  .tag i{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800;color:#fff}
+  #status{margin-top:8px;min-height:20px}
+  .progress{height:6px;background:#444;border-radius:3px;overflow:hidden;margin-top:6px}
+  .progress div{height:100%;width:0;background:var(--accent);transition:width .2s}
+  .evalbar{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .pv{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
+  label{user-select:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>♞ Chess Move Classifier</h1>
+  <p>Set up any position, hit <b>Analyze</b>, and see which move gets you a <b>Brilliant</b>, <b>Great</b>, <b>Best</b>… <b>Miss</b>, <b>Blunder</b> — every legal move, classified.</p>
+</header>
+
+<div class="wrap">
+  <div class="left">
+    <div class="boardWrap">
+      <div id="board"></div>
+      <svg id="arrows" viewBox="0 0 800 800"></svg>
+    </div>
+
+    <div class="bar">
+      <button id="btnEdit">✏️ Edit position</button>
+      <button id="btnStart">Start pos</button>
+      <button id="btnClear">Clear</button>
+      <button id="btnFlip">⇅ Flip</button>
+      <button id="btnUndo">↶ Undo</button>
+      <label>To move:
+        <select id="turn"><option value="w">White</option><option value="b">Black</option></select>
+      </label>
+    </div>
+    <div class="palette" id="palette"></div>
+    <div class="muted" id="editHint" style="display:none;margin-top:6px;font-size:12px">
+      Edit mode: pick a piece below and click squares to place it. Right‑click (or pick ✖) to remove. Click again on the same piece to remove.
+    </div>
+
+    <div class="bar" style="margin-top:12px">
+      <input type="text" id="fen" spellcheck="false">
+    </div>
+    <div class="bar">
+      <button id="btnLoad">Load FEN</button>
+      <button id="btnCopy">Copy FEN</button>
+      <label>Depth <select id="depth">
+        <option>10</option><option selected>12</option><option>14</option><option>16</option><option>18</option>
+      </select></label>
+      <button class="primary" id="btnAnalyze">🔍 Analyze all moves</button>
+    </div>
+    <div id="status" class="muted">Loading engine…</div>
+    <div class="progress"><div id="prog"></div></div>
+    <div class="pv" id="pv"></div>
+  </div>
+
+  <div class="right">
+    <div class="panel">
+      <h2>How to get each classification</h2>
+      <div class="muted" style="font-size:12px;margin-bottom:8px">Click a move to see the arrow and the engine line. Double‑click to play it.</div>
+      <div class="classGrid" id="classGrid"></div>
+    </div>
+    <div class="panel">
+      <h2>All legal moves</h2>
+      <table>
+        <thead><tr><th>Move</th><th>Eval</th><th>Win% lost</th><th>Classification</th></tr></thead>
+        <tbody id="moveTable"><tr><td colspan="4" class="muted">Press “Analyze all moves”.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel muted" style="font-size:12px">
+      <b>How classification works here</b> (an approximation of the popular site's system):
+      every legal move is scored by Stockfish, the score is turned into a win chance, and the move is graded by how much win chance it gives away compared with the best move.
+      <b>Brilliant</b> = a best/near‑best move that sacrifices material (leaves a piece where it can be won) while the position wasn't already completely winning.
+      <b>Great</b> = the only good move (every other move is much worse).
+      <b>Miss</b> = there was a winning move but you played something that lets the advantage slip (without outright losing).
+      <b>Book</b> = known opening moves (only for a few early positions).
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------------- Classification definitions ----------------
+const CLASSES = [
+  {id:'brilliant', name:'Brilliant',  sym:'!!', color:'#1baca6', desc:'Best (or near-best) move that sacrifices material.'},
+  {id:'great',     name:'Great',      sym:'!',  color:'#5c8bb0', desc:'The only good move – everything else is much worse.'},
+  {id:'best',      name:'Best',       sym:'★',  color:'#81b64c', desc:'The engine\'s top move.'},
+  {id:'excellent', name:'Excellent',  sym:'👍', color:'#81b64c', desc:'Almost as good as the best move (< 2% win chance lost).'},
+  {id:'good',      name:'Good',       sym:'✓',  color:'#77915f', desc:'Decent move (2–5% lost).'},
+  {id:'book',      name:'Book',       sym:'📖', color:'#a88865', desc:'Known opening theory.'},
+  {id:'inaccuracy',name:'Inaccuracy', sym:'?!', color:'#f7c631', desc:'Gives away 5–10% win chance.'},
+  {id:'mistake',   name:'Mistake',    sym:'?',  color:'#ffa459', desc:'Gives away 10–20% win chance.'},
+  {id:'miss',      name:'Miss',       sym:'✗',  color:'#ff7769', desc:'A winning move was available and you let it slip.'},
+  {id:'blunder',   name:'Blunder',    sym:'??', color:'#fa412d', desc:'Throws away 20%+ win chance.'},
+];
+const CLS = Object.fromEntries(CLASSES.map(c=>[c.id,c]));
+
+// small opening book (positions keyed by first 4 FEN fields)
+const BOOK = {
+  'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq': ['e4','d4','Nf3','c4','g3','b3','f4','Nc3'],
+  'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq': ['e5','c5','e6','c6','d5','d6','Nf6','g6','Nc6'],
+  'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq': ['d5','Nf6','e6','f5','g6','d6','c5'],
+  'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq': ['Nf3','Nc3','f4','Bc4','d4'],
+  'rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq': ['e5','Nf6','c5','e6','g6','c6'],
+  'rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq': ['d5','Nf6','c5','g6','e6'],
+};
+
+// ---------------- State ----------------
+const PIECE_CHAR = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const VAL = {p:1,n:3,b:3,r:5,q:9,k:0};
+let game = new Chess();
+let flipped = false, editMode = false, editPiece = 'wP', selected = null;
+let history = [];
+let results = null;       // analysis results
+let shownMove = null;     // uci of move being displayed
+let analyzing = false;
+
+const $ = id => document.getElementById(id);
+
+// ---------------- Board rendering ----------------
+function squareName(r,c){ // r,c in display coords
+  const file = flipped ? 7-c : c, rank = flipped ? r : 7-r;
+  return 'abcdefgh'[file] + (rank+1);
+}
+function sqCenter(sq){
+  const file = sq.charCodeAt(0)-97, rank = +sq[1]-1;
+  const c = flipped ? 7-file : file, r = flipped ? rank : 7-rank;
+  return [c*100+50, r*100+50];
+}
+function render(){
+  const b = $('board'); b.innerHTML='';
+  const legalTargets = selected && !editMode ? game.moves({square:selected,verbose:true}).map(m=>m.to) : [];
+  const shown = shownMove && results ? results.moves.find(m=>m.uci===shownMove) : null;
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const name = squareName(r,c);
+    const d = document.createElement('div');
+    d.className = 'sq ' + ((r+c)%2 ? 'd':'l');
+    if(name===selected) d.classList.add('sel');
+    if(shown && (name===shown.from || name===shown.to)) d.classList.add('hl');
+    const p = game.get(name);
+    if(p){ const s=document.createElement('span'); s.className='pc '+p.color; s.textContent=PIECE_CHAR[p.type]; d.appendChild(s); }
+    if(legalTargets.includes(name)){ const dot=document.createElement('div'); dot.className='dot'; d.appendChild(dot); }
+    if(c===0){ const k=document.createElement('span'); k.className='coord r'; k.textContent=name[1]; d.appendChild(k); }
+    if(r===7){ const k=document.createElement('span'); k.className='coord f'; k.textContent=name[0]; d.appendChild(k); }
+    if(shown && name===shown.to){
+      const cl = CLS[shown.cls]; const bd=document.createElement('div');
+      bd.className='badge'; bd.style.background=cl.color; bd.textContent=cl.sym; d.appendChild(bd);
+    }
+    d.onclick = () => onSquare(name);
+    d.oncontextmenu = e => { e.preventDefault(); if(editMode){ game.remove(name); afterEdit(); } };
+    b.appendChild(d);
+  }
+  drawArrows();
+  $('fen').value = game.fen();
+  $('turn').value = game.turn();
+}
+function drawArrows(){
+  const svg = $('arrows'); svg.innerHTML='';
+  if(!shownMove || !results) return;
+  const m = results.moves.find(x=>x.uci===shownMove); if(!m) return;
+  const color = CLS[m.cls].color;
+  arrow(svg, m.from, m.to, color, .9);
+  // show opponent's reply from PV faintly
+  if(m.pv && m.pv[1]) arrow(svg, m.pv[1].slice(0,2), m.pv[1].slice(2,4), '#888', .55);
+}
+function arrow(svg, from, to, color, op){
+  if(!/^[a-h][1-8]$/.test(from) || !/^[a-h][1-8]$/.test(to)) return;
+  const [x1,y1]=sqCenter(from),[x2,y2]=sqCenter(to);
+  const ang=Math.atan2(y2-y1,x2-x1), len=Math.hypot(x2-x1,y2-y1)-28;
+  const ex=x1+Math.cos(ang)*len, ey=y1+Math.sin(ang)*len;
+  const ns='http://www.w3.org/2000/svg';
+  const l=document.createElementNS(ns,'line');
+  Object.entries({x1,y1,x2:ex,y2:ey,stroke:color,'stroke-width':18,'stroke-linecap':'round',opacity:op}).forEach(([k,v])=>l.setAttribute(k,v));
+  const h=document.createElementNS(ns,'polygon');
+  const hx=x1+Math.cos(ang)*(len+28), hy=y1+Math.sin(ang)*(len+28);
+  const p=(a,d)=>[ex+Math.cos(a)*d, ey+Math.sin(a)*d].join(',');
+  h.setAttribute('points',[hx+','+hy, p(ang+Math.PI/2,22), p(ang-Math.PI/2,22)].join(' '));
+  h.setAttribute('fill',color); h.setAttribute('opacity',op);
+  svg.append(l,h);
+}
+
+// ---------------- Interaction ----------------
+function onSquare(name){
+  if(editMode){
+    const [col,type] = [editPiece[0], editPiece[1].toLowerCase()];
+    if(editPiece==='x'){ game.remove(name); }
+    else {
+      const cur = game.get(name);
+      if(cur && cur.color===col && cur.type===type) game.remove(name);
+      else {
+        if(type==='k'){ // only one king per colour
+          for(const s of allSquares()){ const p=game.get(s); if(p&&p.type==='k'&&p.color===col) game.remove(s); }
+        }
+        game.remove(name); game.put({type,color:col}, name);
+      }
+    }
+    afterEdit(); return;
+  }
+  const p = game.get(name);
+  if(selected){
+    const mv = game.moves({square:selected,verbose:true}).find(m=>m.to===name);
+    if(mv){ playMove({from:selected,to:name,promotion:'q'}); selected=null; return; }
+  }
+  selected = (p && p.color===game.turn()) ? name : null;
+  render();
+}
+function allSquares(){ const a=[]; for(const f of 'abcdefgh') for(let r=1;r<=8;r++) a.push(f+r); return a; }
+function playMove(m){
+  history.push(game.fen());
+  game.move(m);
+  clearResults(); render();
+}
+function afterEdit(){
+  // rebuild FEN with sensible castling rights, keep side to move
+  setFen(buildFen(game.turn()), true);
+}
+function buildFen(turn){
+  const board = game.fen().split(' ')[0];
+  const at = s => { const p=game.get(s); return p ? p.color+p.type : ''; };
+  let cr='';
+  if(at('e1')==='wk'){ if(at('h1')==='wr') cr+='K'; if(at('a1')==='wr') cr+='Q'; }
+  if(at('e8')==='bk'){ if(at('h8')==='br') cr+='k'; if(at('a8')==='br') cr+='q'; }
+  return `${board} ${turn} ${cr||'-'} - 0 1`;
+}
+function setFen(fen, quiet){
+  const g = new Chess();
+  const ok = g.load(fen);
+  if(!ok){
+    // chess.js refuses some editor positions (e.g. missing king). Keep board but warn.
+    if(!quiet) status('Invalid FEN: '+(g.validate_fen(fen).error||''), true);
+    const v = g.validate_fen(fen);
+    if(!v.valid){ status('Position not valid yet: '+v.error, true); return false; }
+  }
+  game = g; clearResults(); render(); return true;
+}
+function clearResults(){ results=null; shownMove=null; $('classGrid').innerHTML=''; $('moveTable').innerHTML='<tr><td colspan="4" class="muted">Press “Analyze all moves”.</td></tr>'; $('pv').textContent=''; $('prog').style.width='0'; renderClassGrid(); }
+function status(t, warn){ $('status').textContent=t; $('status').style.color = warn ? '#ff9c7a' : ''; }
+
+$('btnEdit').onclick = () => {
+  editMode=!editMode; selected=null;
+  $('btnEdit').classList.toggle('on',editMode);
+  $('palette').classList.toggle('show',editMode);
+  $('editHint').style.display = editMode?'block':'none';
+  $('btnEdit').textContent = editMode ? '✔ Done editing' : '✏️ Edit position';
+  render();
+};
+$('btnStart').onclick = () => { history.push(game.fen()); setFen(new Chess().fen()); };
+$('btnClear').onclick = () => {
+  history.push(game.fen());
+  // chess.js needs kings to load, so clear via clear() directly
+  game.clear(); clearResults(); render();
+  if(!editMode) $('btnEdit').click();
+};
+$('btnFlip').onclick = () => { flipped=!flipped; render(); };
+$('btnUndo').onclick = () => { if(history.length){ setFen(history.pop()); } };
+$('turn').onchange = () => { setFen(buildFenWithTurn($('turn').value)); };
+function buildFenWithTurn(t){ const f=game.fen().split(' '); f[1]=t; f[3]='-'; return f.join(' '); }
+$('btnLoad').onclick = () => { history.push(game.fen()); if(setFen($('fen').value.trim())) status('Position loaded.'); };
+$('fen').onkeydown = e => { if(e.key==='Enter') $('btnLoad').click(); };
+$('btnCopy').onclick = () => { navigator.clipboard?.writeText(game.fen()); status('FEN copied.'); };
+
+(function buildPalette(){
+  const p=$('palette');
+  const list=['wK','wQ','wR','wB','wN','wP','bK','bQ','bR','bB','bN','bP','x'];
+  for(const k of list){
+    const b=document.createElement('button');
+    if(k==='x'){ b.textContent='✖'; b.style.fontSize='18px'; }
+    else { b.innerHTML=`<span class="pc ${k[0]}" style="font-size:30px">${PIECE_CHAR[k[1].toLowerCase()]}</span>`; }
+    b.onclick=()=>{ editPiece=k; [...p.children].forEach(c=>c.classList.remove('on')); b.classList.add('on'); };
+    if(k===editPiece) b.classList.add('on');
+    p.appendChild(b);
+  }
+})();
+
+// ---------------- Engine ----------------
+const SF_URL = 'https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/stockfish.asm.js';
+let engine = null, engineReady = false, lineHandler = null;
+function initEngine(){
+  try{
+    const blob = new Blob([`importScripts('${SF_URL}');`], {type:'application/javascript'});
+    engine = new Worker(URL.createObjectURL(blob));
+    engine.onmessage = e => {
+      const line = typeof e.data==='string' ? e.data : String(e.data);
+      if(line==='uciok'){ engineReady=true; status('Engine ready. Set a position and press Analyze.'); }
+      if(lineHandler) lineHandler(line);
+    };
+    engine.onerror = () => status('Could not load Stockfish (needs internet access to cdn.jsdelivr.net).', true);
+    engine.postMessage('uci');
+  }catch(err){ status('Engine failed: '+err.message, true); }
+}
+const send = s => engine.postMessage(s);
+
+function runMultiPV(fen, n, depth, onProgress){
+  return new Promise(resolve=>{
+    const lines = {};
+    lineHandler = line => {
+      if(line.startsWith('info') && line.includes(' pv ') && line.includes(' multipv ')){
+        const t=line.split(' ');
+        const g=k=>t[t.indexOf(k)+1];
+        const mpv=+g('multipv'), d=+g('depth');
+        const si=t.indexOf('score');
+        const score = t[si+1]==='mate' ? {mate:+t[si+2]} : {cp:+t[si+2]};
+        if(t[si+3]==='lowerbound'||t[si+3]==='upperbound') return;
+        const pv = t.slice(t.indexOf('pv')+1);
+        lines[pv[0]] = {depth:d, score, pv};
+        onProgress && onProgress(d);
+      }
+      if(line.startsWith('bestmove')){ lineHandler=null; resolve(lines); }
+    };
+    send('stop'); send('ucinewgame'); send('isready');
+    send('setoption name MultiPV value '+n);
+    send('position fen '+fen);
+    send('go depth '+depth);
+  });
+}
+
+// ---------------- Analysis & classification ----------------
+function winPct(score){ // from side-to-move perspective
+  if(score.mate!==undefined){
+    if(score.mate>0) return 100 - Math.min(score.mate,20)*0.01;
+    return 0 + Math.min(-score.mate,20)*0.01;
+  }
+  return 50 + 50*(2/(1+Math.exp(-0.00368208*score.cp))-1);
+}
+function fmtScore(score, moverIsWhite){
+  // convert to White's perspective for display
+  const sgn = moverIsWhite?1:-1;
+  if(score.mate!==undefined){ const m=score.mate*sgn; return (m>0?'#':'#-')+Math.abs(m); }
+  const v=(score.cp*sgn)/100; return (v>0?'+':'')+v.toFixed(2);
+}
+function isSacrifice(fen, mv){
+  const g=new Chess(fen); g.move({from:mv.from,to:mv.to,promotion:mv.promotion});
+  if(g.in_checkmate()) return false;
+  const gained = mv.captured ? VAL[mv.captured] : 0;
+  let worst=0;
+  for(const c of g.moves({verbose:true})){
+    if(!c.captured) continue;
+    const v=VAL[c.captured];
+    if(v<3) continue;                       // pawns don't count as a sacrifice
+    g.move(c);
+    const recapture = g.moves({verbose:true}).some(r=>r.to===c.to);
+    g.undo();
+    const loss = v - (recapture ? VAL[c.piece] : 0);
+    worst=Math.max(worst,loss);
+  }
+  return worst - gained >= 2;
+}
+
+async function analyze(){
+  if(analyzing) return;
+  if(!engineReady){ status('Engine is still loading…', true); return; }
+  if(editMode) $('btnEdit').click();
+  const fen = game.fen();
+  const chk = new Chess(); if(!chk.load(fen)){ status('Position is not legal – check kings / side to move.', true); return; }
+  const legal = chk.moves({verbose:true});
+  if(!legal.length){ status(chk.in_checkmate()?'Checkmate – no moves.':'Stalemate – no moves.', true); return; }
+  analyzing=true; $('btnAnalyze').disabled=true;
+  const depth = +$('depth').value;
+  status(`Analyzing ${legal.length} moves at depth ${depth}…`);
+  const lines = await runMultiPV(fen, legal.length, depth, d => { $('prog').style.width = Math.min(100,d/depth*100)+'%'; });
+  analyzing=false; $('btnAnalyze').disabled=false;
+
+  const moverWhite = chk.turn()==='w';
+  const bookKey = fen.split(' ').slice(0,3).join(' ');
+  const book = BOOK[bookKey] || [];
+  let moves = legal.map(m=>{
+    const uci = m.from+m.to+(m.promotion||'');
+    const L = lines[uci] || lines[m.from+m.to] ;
+    return {...m, uci, score: L?L.score:{cp:-99999}, pv: L?L.pv:[uci], wp: L?winPct(L.score):0, found:!!L};
+  });
+  moves.sort((a,b)=>b.wp-a.wp || (b.score.cp??0)-(a.score.cp??0));
+  const best = moves[0];
+  const secondWp = moves[1] ? moves[1].wp : -100;
+  const bestNonSac = moves.find(m => !isSacrifice(fen,m));
+  for(const m of moves){
+    m.loss = Math.max(0, best.wp - m.wp);
+    m.sac = isSacrifice(fen, m);
+    let cls;
+    if(m.loss < 2) cls = 'excellent';
+    else if(m.loss < 5) cls = 'good';
+    else if(m.loss < 10) cls = 'inaccuracy';
+    else if(m.loss < 20) cls = 'mistake';
+    else cls = 'blunder';
+    if(m===best || m.loss < 0.3) cls = 'best';
+    // Miss: a winning move existed, you didn't lose but let the win slip
+    if(m.loss >= 10 && best.wp >= 75 && m.wp >= 40 && m.wp < 75) cls = 'miss';
+    // Great: only good move
+    if(m===best && moves.length>1 && best.wp - secondWp >= 10 && best.wp >= 30) cls='great';
+    // Brilliant: good sacrifice when not already crushing without it
+    if(m.sac && m.loss < 2 && m.wp >= 45 && (!bestNonSac || bestNonSac.wp < 95 || m.score.mate>0 && !(bestNonSac.score.mate>0))) cls='brilliant';
+    if(book.includes(m.san) && m.loss < 5) cls='book';
+    m.cls = cls;
+  }
+  results = {fen, moves, moverWhite};
+  status(`Done – ${moves.length} moves classified (depth ${depth}). Best: ${best.san} (${fmtScore(best.score,moverWhite)})`);
+  renderClassGrid(); renderTable();
+  showMove(best.uci);
+}
+
+function renderClassGrid(){
+  const g=$('classGrid'); g.innerHTML='';
+  for(const c of CLASSES){
+    const row=document.createElement('div'); row.className='crow';
+    const ms = results ? results.moves.filter(m=>m.cls===c.id) : [];
+    row.innerHTML = `<div class="ico" style="background:${c.color}">${c.sym}</div>
+      <div style="flex:1"><div class="name" style="color:${c.color}">${c.name}${results?` <span class="muted" style="font-weight:400">(${ms.length})</span>`:''}</div>
+      <div class="desc">${c.desc}</div><div class="chips"></div></div>`;
+    const chips=row.querySelector('.chips');
+    if(results && !ms.length) chips.innerHTML = `<span class="none">${hintFor(c.id)}</span>`;
+    for(const m of ms){
+      const ch=document.createElement('span'); ch.className='chip'; ch.dataset.uci=m.uci;
+      ch.textContent=m.san; ch.title=fmtScore(m.score,results.moverWhite);
+      ch.onclick=()=>showMove(m.uci); ch.ondblclick=()=>playMove({from:m.from,to:m.to,promotion:m.promotion||'q'});
+      chips.appendChild(ch);
+    }
+    g.appendChild(row);
+  }
+}
+function hintFor(id){
+  return {
+    brilliant:'No move here sacrifices material while staying best. Look for positions with a winning piece sacrifice.',
+    great:'There is more than one good move, so no move is “the only move”.',
+    best:'The top move was upgraded to Brilliant or Great (see above).', book:'Not a known opening position.',
+    miss:'No winning chance to miss here (best move is not clearly winning).',
+  }[id] || 'No move falls in this category in this position.';
+}
+function renderTable(){
+  const tb=$('moveTable'); tb.innerHTML='';
+  for(const m of results.moves){
+    const c=CLS[m.cls]; const tr=document.createElement('tr'); tr.className='mv'; tr.dataset.uci=m.uci;
+    tr.innerHTML=`<td><b>${m.san}</b>${m.sac?' <span class="muted" title="leaves material en prise">(sac)</span>':''}</td>
+      <td>${fmtScore(m.score,results.moverWhite)}</td><td>${m.loss.toFixed(1)}%</td>
+      <td><span class="tag"><i style="background:${c.color}">${c.sym}</i>${c.name}</span></td>`;
+    tr.onclick=()=>showMove(m.uci); tr.ondblclick=()=>playMove({from:m.from,to:m.to,promotion:m.promotion||'q'});
+    tb.appendChild(tr);
+  }
+}
+function showMove(uci){
+  shownMove=uci; render();
+  document.querySelectorAll('.chip,tr.mv').forEach(e=>e.classList.toggle('active',e.dataset.uci===uci));
+  const m=results.moves.find(x=>x.uci===uci);
+  // convert PV to SAN
+  const g=new Chess(results.fen); const san=[];
+  for(const u of m.pv.slice(0,10)){ const r=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}); if(!r) break; san.push(r.san); }
+  $('pv').textContent = `${CLS[m.cls].name}: ${m.san}  (${fmtScore(m.score,results.moverWhite)})   line: ${san.join(' ')}`;
+}
+$('btnAnalyze').onclick = analyze;
+
+// ---------------- Start ----------------
+render(); renderClassGrid(); initEngine();
+</script>
+</body>
+</html>
