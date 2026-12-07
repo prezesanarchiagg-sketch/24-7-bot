@@ -257,10 +257,78 @@
 
   .toast{position:absolute;left:50%;top:calc(var(--st) + 64px);transform:translateX(-50%);background:rgba(60,60,60,.92);color:#fff;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:600;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
   .toast.show{opacity:1}
+  /* wrappers: on the phone they are transparent full-size layers */
+  .vbox{position:absolute;inset:0}
+  .rail{position:absolute;inset:0;pointer-events:none;z-index:3}
+  .rail>*{pointer-events:auto}
+  .vtop,.side,#arrows,#deskAv{display:none}
+  #toDesk{display:none}
+  @media (min-width:600px){body:not(.desk) #toDesk{display:flex;position:fixed;top:16px;right:16px;z-index:200;gap:8px;align-items:center;background:#2a2a2a;border-radius:8px;padding:10px 14px;font-weight:600;font-size:14px}}
+
+  /* ---------- computer layout ---------- */
+  body.desk{display:block}
+  body.desk #app{width:100%;height:100%;border-radius:0;box-shadow:none;zoom:1;--st:0px;--nb:0px;background:#121212}
+  body.desk .status,body.desk .home-ind,body.desk #top,body.desk #nav,body.desk .sstrip,body.desk .sbox{display:none!important}
+  body.desk .side{display:flex;flex-direction:column;position:absolute;left:0;top:0;bottom:0;width:240px;padding:20px 8px 12px 12px;z-index:30;overflow-y:auto;scrollbar-width:thin;background:#121212}
+  .logo{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:800;letter-spacing:-.5px;padding:0 8px 18px}
+  .sside{display:flex;align-items:center;gap:8px;background:#2a2a2a;border-radius:22px;padding:0 14px;margin:0 4px 14px;height:40px}
+  .sside input{flex:1;background:none;border:0;color:#fff;font-size:15px;outline:none}
+  .sitem{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:6px;font-size:17px;font-weight:700;text-align:left;width:100%}
+  .sitem:hover{background:#252525}
+  .sitem svg{width:26px;height:26px;flex:none}
+  .sitem.on{color:var(--accent)}
+  .sitem .live-dot{font-size:9px;font-weight:800;border:1.5px solid currentColor;border-radius:4px;padding:2px 3px;width:26px;text-align:center;flex:none}
+  .sep{border-top:1px solid #2a2a2a;margin:12px 8px}
+  .sh{color:#aaa;font-size:14px;font-weight:600;padding:2px 10px 8px}
+  .sfol{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:6px;font-size:15px;font-weight:600;width:100%;text-align:left}
+  .sfol:hover{background:#252525}
+  .sfol .av{width:32px;height:32px;font-size:14px}
+  .sfoot{margin-top:auto;padding:12px 8px 0;display:flex;flex-direction:column;gap:8px}
+  .sfoot small{color:#666;font-size:12px;padding:4px 2px}
+  .sbtn{background:#2a2a2a;border-radius:6px;padding:9px 12px;font-weight:600;font-size:14px;text-align:left}
+  body.desk #deskAv{display:flex;position:absolute;top:16px;right:24px;z-index:31;gap:10px;align-items:center}
+  #deskAv .up{display:flex;align-items:center;gap:6px;background:#2a2a2a;border-radius:6px;padding:8px 14px;font-weight:600;font-size:15px}
+  #deskAv .av{width:36px;height:36px;font-size:15px}
+  body.desk .feed{left:240px;bottom:0}
+  body.desk .post{display:flex;align-items:center;justify-content:center;gap:16px;background:#121212;padding:16px 0}
+  body.desk .vbox{position:relative;inset:auto;height:100%;aspect-ratio:9/16;max-width:calc(100vw - 480px);border-radius:16px;overflow:hidden;background:#000;flex:none}
+  body.desk .rail{position:static;inset:auto;display:flex;flex-direction:column;align-items:center;gap:10px;align-self:flex-end;pointer-events:auto}
+  body.desk .rail>*{position:static;inset:auto}
+  body.desk .avatar{position:relative;width:48px;height:48px;margin-bottom:14px;border:0}
+  body.desk .ri{width:auto;text-shadow:none;font-size:12px;color:#ddd;gap:6px}
+  body.desk .ri svg{width:48px;height:48px;padding:12px;background:#2f2f2f;border-radius:50%;filter:none}
+  body.desk .ri:hover svg{background:#3a3a3a}
+  body.desk .disc{width:48px;height:48px;border-width:10px;margin-top:4px}
+  body.desk .meta{left:16px;right:16px;bottom:18px}
+  body.desk .prog{bottom:0}
+  body.desk .vtop{display:flex;position:absolute;top:14px;left:14px;right:14px;justify-content:space-between;z-index:4}
+  .vtop button{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
+  body.desk #arrows{display:flex;position:absolute;right:24px;top:50%;transform:translateY(-50%);flex-direction:column;gap:16px;z-index:7}
+  #arrows button{width:48px;height:48px;border-radius:50%;background:#2f2f2f;display:flex;align-items:center;justify-content:center}
+  #arrows button:hover{background:#3a3a3a}
+  body.desk .page{left:240px;bottom:0;padding:24px 32px;background:#121212}
+  body.desk .page.under-top{padding-top:72px}
+  body.desk .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+  body.desk .cell{border-radius:8px}
+  body.desk .shopgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  body.desk #friendsList,body.desk #inboxList,body.desk #createPage>div{max-width:720px;margin-inline:auto}
+  body.desk .ph{background:#121212}
+  body.desk .live{left:240px;background:#181818}
+  body.desk .lroom{right:380px}
+  body.desk .chat{left:calc(100% + 16px);right:auto;width:348px;top:16px;bottom:76px;max-height:none;-webkit-mask-image:none;mask-image:none}
+  body.desk .lbar{left:auto;right:16px;width:348px;bottom:16px}
+  body.desk .lbar form{background:#2a2a2a}
+  body.desk .lb{background:#2a2a2a}
+  body.desk .sheet{left:50%;right:auto;bottom:auto;top:50%;width:480px;max-height:80%;border-radius:12px;transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:.2s}
+  body.desk .sheet.open{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+  body.desk #comments{top:0;bottom:0;left:auto;right:0;width:420px;height:auto;max-height:none;border-radius:0;transform:translateX(100%);opacity:1}
+  body.desk #comments.open{transform:none}
+  body.desk .toast{top:24px}
   @media (prefers-reduced-motion:reduce){.disc{animation:none}}
 </style>
 </head>
 <body>
+<button id="toDesk">🖥 Computer view</button>
 <div id="app">
   <div class="status"><span id="clock">9:41</span><div class="island"></div><div class="r"><span>▂▄▆</span><span>5G</span><span class="bat">87</span></div></div>
   <div class="home-ind"></div>
@@ -282,6 +350,26 @@
   <form class="sbox" id="sbox"><input id="sin" placeholder="Search" autocomplete="off" enterkeyhint="search"><button type="button" id="scancel">Cancel</button></form>
 
   <div class="feed" id="feed"></div>
+  <div id="arrows"><button id="upBtn" aria-label="Previous video"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M5 15l7-7 7 7"/></svg></button><button id="downBtn" aria-label="Next video"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
+  <div id="deskAv"><button class="up" id="deskUp">+ Upload</button><button id="deskAcc" aria-label="Switch account"></button></div>
+
+  <aside class="side" id="side">
+    <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25f4ee"/><stop offset="1" stop-color="#fe2c55"/></linearGradient></defs><rect width="34" height="34" rx="9" fill="url(#lg)"/><path d="M11 12.5a6.5 6.5 0 1 1 0 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M14 17l7-4.5v9z" fill="#fff"/></svg>Loopr</div>
+    <form class="sside" id="sideSearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.5-4.5"/></svg><input id="sideIn" placeholder="Search" autocomplete="off"></form>
+    <button class="sitem on" data-s="foryou"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l9.5 8.4c.4.4.1 1-.4 1H19.5V20a1 1 0 01-1 1H15v-6h-6v6H5.5a1 1 0 01-1-1v-7.8H2.9c-.5 0-.8-.6-.4-1z"/></svg>For You</button>
+    <button class="sitem" data-s="explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>Explore</button>
+    <button class="sitem" data-s="following"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5M17 11l2 2 4-4"/></svg>Following</button>
+    <button class="sitem" data-s="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/></svg>Friends</button>
+    <button class="sitem" data-s="live"><span class="live-dot">LIVE</span>LIVE</button>
+    <button class="sitem" data-s="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg>Shop</button>
+    <button class="sitem" data-s="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4.5h16a1 1 0 011 1v10a1 1 0 01-1 1h-8l-5 4v-4H4a1 1 0 01-1-1v-10a1 1 0 011-1z"/></svg>Messages</button>
+    <button class="sitem" data-s="create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>Upload</button>
+    <button class="sitem" data-s="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Profile</button>
+    <div class="sep"></div>
+    <div class="sh">Following accounts</div>
+    <div id="sideFollow"></div>
+    <div class="sfoot"><button class="sbtn" id="sideAcc">Switch account</button><button class="sbtn" id="toPhone">📱 Phone view</button><small>Loopr · demo app</small></div>
+  </aside>
 
   <!-- pages -->
   <section class="page under-top" id="explorePage"><div class="grid" id="exploreGrid"></div></section>
@@ -429,6 +517,8 @@ const CHAT = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3C6.5 3 2 6.8 2 
 const BOOK = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M6 3h12a1 1 0 011 1v17l-7-4.5L5 21V4a1 1 0 011-1z"/></svg>';
 const SHARE = '<svg viewBox="0 0 24 24"><path fill="#fff" d="M14 4l8 7.5-8 7.5v-4.5c-5.5 0-9 1.6-12 5.5 1-5.5 4-10.5 12-11.5z"/></svg>';
 const PLAY = '<svg width="70" height="70" viewBox="0 0 24 24"><path fill="#fff" d="M7 4.5v15c0 .8.9 1.3 1.6.8l11-7.5c.6-.4.6-1.2 0-1.6l-11-7.5C7.9 3.2 7 3.7 7 4.5z"/></svg>';
+const SOUND = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const MUTED = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
 const SRCH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.5-4.5"/></svg>';
 const LKSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#8a8b91" stroke-width="2"><path d="M12 20s-7-4.3-8.8-8.6C2 8.3 4 5.5 7 5.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3 0 5 2.8 3.8 5.9C19 15.7 12 20 12 20z"/></svg>';
 const DISSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#8a8b91" stroke-width="2"><path d="M12 20s-7-4.3-8.8-8.6C2 8.3 4 5.5 7 5.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3 0 5 2.8 3.8 5.9C19 15.7 12 20 12 20zM12 8.5l-1.5 4 3 1-1.5 4"/></svg>';
@@ -468,7 +558,7 @@ if(!store.accounts[store.cur]) store.cur = 0;
 const save = () => { try { localStorage.setItem('loopr', JSON.stringify(store)); } catch(e) {} };
 const me = () => store.accounts[store.cur];
 const has = (k,v) => me()[k].includes(v);
-const togg = (k,v) => { const a = me()[k], i = a.indexOf(v); i<0 ? a.push(v) : a.splice(i,1); save(); return i<0; };
+const togg = (k,v) => { const a = me()[k], i = a.indexOf(v); i<0 ? a.push(v) : a.splice(i,1); save(); if(k==='following') drawSide(); return i<0; };
 
 const state = {tab:'foryou'};
 const posts = [];
@@ -570,19 +660,22 @@ function renderPost(p){
   el.className='post'; el.dataset.id=p.id;
   const own = p.user === me().name;
   el.innerHTML = `
-    <canvas></canvas><div class="shade"></div><div class="playicon">${PLAY}</div>
+    <div class="vbox"><canvas></canvas><div class="shade"></div><div class="playicon">${PLAY}</div>
+    <div class="vtop"><button data-act="mute" class="vmute" aria-label="Sound">${audio.muted()?MUTED:SOUND}</button><button data-act="share" aria-label="More"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+    <div class="meta">
+      <button class="repost" data-act="repost">⟳ Repost to followers</button>
+      <div class="user">${esc(p.user)}</div>
+      <div class="cap clamp">${hashCap(p.cap)}</div>
+    </div>
+    <div class="prog"><div class="track"><div class="fill"></div></div></div></div>
+    <div class="rail">
     <div class="avatar" style="background:${avColor(p.user)}">${esc(p.user[0].toUpperCase())}<button class="plus ${has('following',p.user)||own?'gone':''}" data-act="follow" aria-label="Follow">+</button></div>
     <button class="ri like ${has('liked',p.id)?'liked':''}" data-act="like">${HEART}<span class="n-like">${fmt(p.likes)}</span></button>
     <button class="ri cmt" data-act="comment">${CHAT}<span class="n-cmt">${fmt(p.ccount)}</span></button>
     <button class="ri save ${has('saved',p.id)?'saved':''}" data-act="save">${BOOK}<span class="n-save">${fmt(p.saves)}</span></button>
     <button class="ri shr" data-act="share">${SHARE}<span class="n-shr">${fmt(p.shares)}</span></button>
     <div class="disc" style="background:radial-gradient(circle,${p.pal[0]} 0 45%,#111 46% 100%)" title="${esc(p.song)}"></div>
-    <div class="meta">
-      <button class="repost" data-act="repost">⟳ Repost to followers</button>
-      <div class="user">${esc(p.user)}</div>
-      <div class="cap clamp">${hashCap(p.cap)}</div>
     </div>
-    <div class="prog"><div class="track"><div class="fill"></div></div></div>
     <button class="sstrip" data-act="strip">${SRCH}<span class="q">Search · ${esc(p.q)}</span><span>›</span></button>`;
   p.el = el; p.t = 0; p.paused = false; p.seen = false;
   p.canvas = el.querySelector('canvas'); p.ctx = p.canvas.getContext('2d');
@@ -604,7 +697,7 @@ function setActive(p){
   if(posts.indexOf(p) > posts.length - 3) for(let i=0;i<5;i++) addPost(state.tab==='following' ? {user:pick(me().following)} : {});
 }
 function sizeCanvas(p){
-  const dpr = Math.min(devicePixelRatio||1, 2), w = p.el.offsetWidth, h = p.el.offsetHeight;
+  const dpr = Math.min(devicePixelRatio||1, 2), w = p.canvas.offsetWidth, h = p.canvas.offsetHeight;
   p.canvas.width = w*dpr; p.canvas.height = h*dpr; p.ctx.setTransform(dpr,0,0,dpr,0,0); p.w = w; p.h = h;
 }
 function addPost(over){ const p = makePost(over); posts.push(p); renderPost(p); return p; }
@@ -633,12 +726,13 @@ feed.addEventListener('click', e => {
   const p = posts.find(x => x.id === post.dataset.id);
   const act = e.target.closest('[data-act]');
   if(act){ handleAct(act.dataset.act, p, act); return; }
-  if(e.target.closest('.prog')){ const r = post.getBoundingClientRect(); p.t = (e.clientX - r.left)/r.width * p.dur; return; }
+  const vb = e.target.closest('.vbox'); if(!vb) return;
+  if(e.target.closest('.prog')){ const r = vb.getBoundingClientRect(); p.t = (e.clientX - r.left)/r.width * p.dur; return; }
   if(e.target.closest('.meta .cap')){ e.target.closest('.cap').classList.toggle('clamp'); return; }
   const now = Date.now();
   if(now - lastTap < 280){
     clearTimeout(tapTimer); lastTap = 0;
-    burst(post, e); if(!has('liked',p.id)) handleAct('like', p, post.querySelector('[data-act=like]'));
+    burst(vb, e); if(!has('liked',p.id)) handleAct('like', p, post.querySelector('[data-act=like]'));
   } else {
     lastTap = now;
     tapTimer = setTimeout(() => togglePause(p), 280);
@@ -671,6 +765,7 @@ function handleAct(act, p, btn){
     case 'share': shareTarget = p; openSheet('#share'); break;
     case 'repost': btn.classList.remove('show'); p.shares++; p.el.querySelector('.n-shr').textContent = fmt(p.shares); toast('Reposted'); break;
     case 'strip': runSearch(p.q); break;
+    case 'mute': { const m = audio.toggleMute(); $$('.vmute').forEach(b => b.innerHTML = m ? MUTED : SOUND); toast(m ? 'Sound off' : 'Sound on'); break; }
   }
 }
 
@@ -777,6 +872,7 @@ function goPage(pg){
   $('#top').style.display = pg==='home' ? '' : 'none';
   $('#sbox').classList.remove('open');
   audio.pause(pg!=='home' || !!(active && active.paused));
+  sideOn(pg==='home' ? state.tab : pg);
   if(pg==='home'){ $$('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab===state.tab)); return; }
   $(pages[pg]).classList.add('show');
   if(pg==='inbox'){ $('#inboxDot').style.display='none'; drawInbox(); }
@@ -822,7 +918,7 @@ $('#accList').onclick = e => { const b = e.target.closest('.acc'); if(b) switchA
 function switchAcc(i){
   store.cur = i; save(); closeSheet();
   $$('#ptabs button').forEach((x,j) => x.classList.toggle('on', j===0)); drawProfile('mine');
-  rebuildFeed(); toast('Switched to @'+me().name);
+  rebuildFeed(); drawSide(); toast('Switched to @'+me().name);
 }
 $('#addAcc').onsubmit = e => {
   e.preventDefault(); const n = $('#newAcc').value.trim().replace(/\s+/g,'_').toLowerCase();
@@ -984,9 +1080,8 @@ addEventListener('keydown', e => {
   if(e.key==='Escape'){ if(openSheetEl) closeSheet(); else closeLive(); return; }
   if(liveOn){ if(!L.own && (e.key==='ArrowDown'||e.key==='ArrowUp')){ nextLive(e.key==='ArrowDown'?1:-1); e.preventDefault(); } return; }
   if(!active || $('.page.show')) return;
-  const i = posts.indexOf(active);
-  if(e.key==='ArrowDown' && posts[i+1]){ posts[i+1].el.scrollIntoView({behavior:'smooth'}); e.preventDefault(); }
-  if(e.key==='ArrowUp' && posts[i-1]){ posts[i-1].el.scrollIntoView({behavior:'smooth'}); e.preventDefault(); }
+  if(e.key==='ArrowDown'){ step(1); e.preventDefault(); }
+  if(e.key==='ArrowUp'){ step(-1); e.preventDefault(); }
   if(e.key===' '){ togglePause(active); e.preventDefault(); }
   if(e.key==='l'||e.key==='L') handleAct('like', active, active.el.querySelector('[data-act=like]'));
 });
@@ -994,7 +1089,7 @@ addEventListener('resize', () => { posts.forEach(p => p.w && sizeCanvas(p)); if(
 
 /* ---------- tiny generative soundtrack, starts on first tap ---------- */
 const audio = (() => {
-  let ac, gain, step=0, notes=[220], paused=false;
+  let ac, gain, step=0, notes=[220], paused=false, muted=false;
   const scales = [[0,3,5,7,10],[0,2,4,7,9],[0,2,3,7,8],[0,4,5,7,11]];
   function blip(f, when, len, type='triangle', vol=.1){
     const o=ac.createOscillator(), g=ac.createGain();
@@ -1017,9 +1112,11 @@ const audio = (() => {
     },
     start(){
       if(ac) return;
-      try { ac=new (window.AudioContext||window.webkitAudioContext)(); gain=ac.createGain(); gain.gain.value=.5; gain.connect(ac.destination); setInterval(tick,180); ac.resume().catch(()=>{}); } catch(e) {}
+      try { ac=new (window.AudioContext||window.webkitAudioContext)(); gain=ac.createGain(); gain.gain.value=muted?0:.5; gain.connect(ac.destination); setInterval(tick,180); ac.resume().catch(()=>{}); } catch(e) {}
     },
-    pause(x){ paused = !!x; }
+    pause(x){ paused = !!x; },
+    muted(){ return muted; },
+    toggleMute(){ muted = !muted; if(gain) gain.gain.value = muted ? 0 : .5; return muted; }
   };
 })();
 addEventListener('pointerdown', () => audio.start(), {once:true});
@@ -1027,6 +1124,41 @@ addEventListener('pointerdown', () => audio.start(), {once:true});
 /* status bar clock */
 const clk = () => { const d = new Date(); $('#clock').textContent = d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); };
 clk(); setInterval(clk, 20000);
+
+/* ---------- computer layout wiring ---------- */
+function step(d){ if(!active) return; const n = posts[posts.indexOf(active)+d]; if(n) n.el.scrollIntoView({behavior:'smooth'}); }
+$('#upBtn').onclick = () => step(-1); $('#downBtn').onclick = () => step(1);
+function sideOn(k){ $$('.sitem').forEach(x => x.classList.toggle('on', x.dataset.s===k)); }
+$('#side').addEventListener('click', e => {
+  const b = e.target.closest('.sitem'); if(!b) return;
+  const k = b.dataset.s; sideOn(k);
+  if(liveOn && k!=='live') closeLive();
+  if(['foryou','following','explore','shop'].includes(k)){ goPage('home'); $('.tab[data-tab='+k+']').click(); }
+  else if(k==='live') openLive(0);
+  else goPage(k);
+});
+function drawSide(){
+  const f = me().following;
+  $('#sideFollow').innerHTML = f.length ? f.slice(0,8).map(u => `<button class="sfol" data-u="${esc(u)}">${avHTML(u)}${esc(u)}</button>`).join('')
+    : '<div class="sh" style="font-weight:400;font-size:13px">Accounts you follow will appear here</div>';
+  $('#deskAcc').innerHTML = avHTML(me().name);
+}
+$('#sideFollow').onclick = e => { const b = e.target.closest('.sfol'); if(!b) return; const hit = posts.find(p => p.user === b.dataset.u); if(hit){ goPage('home'); hit.el.scrollIntoView({behavior:'smooth'}); } else { sideOn('following'); goPage('home'); $('.tab[data-tab=following]').click(); } };
+$('#sideSearch').onsubmit = e => { e.preventDefault(); const q = $('#sideIn').value.trim(); if(!q) return; sideOn('foryou'); goPage('home'); $('.tab[data-tab=foryou]').click(); runSearch(q); $('#sideIn').value=''; };
+$('#sideAcc').onclick = openAccounts; $('#deskAcc').onclick = openAccounts;
+$('#deskUp').onclick = () => { sideOn('create'); goPage('create'); };
+function setView(mode){
+  document.body.classList.toggle('desk', mode==='desk');
+  try { localStorage.setItem('looprView', mode); } catch(e) {}
+  requestAnimationFrame(() => { dispatchEvent(new Event('resize')); if(active) active.el.scrollIntoView(); });
+}
+$('#toPhone').onclick = () => setView('phone');
+$('#toDesk').onclick = () => setView('desk');
+let view = null; try { view = localStorage.getItem('looprView'); } catch(e) {}
+if(!view) view = innerWidth >= 1000 ? 'desk' : 'phone';
+if(innerWidth < 600) view = 'phone';
+document.body.classList.toggle('desk', view==='desk');
+drawSide();
 
 rebuildFeed();
 requestAnimationFrame(() => { $('#tabs').scrollLeft = 999; });
