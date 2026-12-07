@@ -54,6 +54,7 @@
   .crow .desc{font-size:12px;color:var(--muted)}
   .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
   .chip{background:#1e1f23;border:1px solid #555;border-radius:12px;padding:2px 9px;cursor:pointer;font-family:ui-monospace,monospace;font-size:13px}
+  .chip.goal{border-width:2px}
   .chip:hover,.chip.active{border-color:#fff;background:#3b3e45}
   .none{font-size:12px;color:#777;font-style:italic}
   table{width:100%;border-collapse:collapse;font-size:13px}
@@ -114,6 +115,20 @@
   </div>
 
   <div class="right">
+    <div class="panel">
+      <h2>🎯 Find a line to a classification</h2>
+      <div class="muted" style="font-size:12px;margin-bottom:8px">Pick the classification you want. Starting from the board position, moves are played for both sides until a position appears where you can make that move – within the number of moves you choose.</div>
+      <div class="bar" style="margin-top:0">
+        <label>Get a <select id="target"></select></label>
+        <label>within <select id="maxMoves"><option>5</option><option>10</option><option>20</option><option selected>30</option><option>40</option></select> moves</label>
+        <label>Search depth <select id="findDepth"><option>6</option><option selected>8</option><option>10</option><option>12</option></select></label>
+      </div>
+      <div class="bar">
+        <button class="primary" id="btnFind">Find line</button>
+        <button id="btnStop" disabled>■ Stop</button>
+      </div>
+      <div id="lineBox" style="margin-top:10px"></div>
+    </div>
     <div class="panel">
       <h2>How to get each classification</h2>
       <div class="muted" style="font-size:12px;margin-bottom:8px">Click a move to see the arrow and the engine line. Double‑click to play it.</div>
@@ -404,35 +419,26 @@ function isSacrifice(fen, mv){
   return worst - gained >= 2;
 }
 
-async function analyze(){
-  if(analyzing) return;
-  if(!engineReady){ status('Engine is still loading…', true); return; }
-  if(editMode) $('btnEdit').click();
-  const fen = game.fen();
-  const chk = new Chess(); if(!chk.load(fen)){ status('Position is not legal – check kings / side to move.', true); return; }
+// Analyze one position: returns {fen, moves, moverWhite} or null if no legal moves.
+async function analyzePosition(fen, depth, onProg){
+  const chk = new Chess(); if(!chk.load(fen)) return null;
   const legal = chk.moves({verbose:true});
-  if(!legal.length){ status(chk.in_checkmate()?'Checkmate – no moves.':'Stalemate – no moves.', true); return; }
-  analyzing=true; $('btnAnalyze').disabled=true;
-  const depth = +$('depth').value;
-  status(`Analyzing ${legal.length} moves at depth ${depth}…`);
-  const lines = await runMultiPV(fen, legal.length, depth, d => { $('prog').style.width = Math.min(100,d/depth*100)+'%'; });
-  analyzing=false; $('btnAnalyze').disabled=false;
-
+  if(!legal.length) return null;
+  const lines = await runMultiPV(fen, legal.length, depth, onProg);
   const moverWhite = chk.turn()==='w';
-  const bookKey = fen.split(' ').slice(0,3).join(' ');
-  const book = BOOK[bookKey] || [];
+  const book = BOOK[fen.split(' ').slice(0,3).join(' ')] || [];
   let moves = legal.map(m=>{
     const uci = m.from+m.to+(m.promotion||'');
-    const L = lines[uci] || lines[m.from+m.to] ;
-    return {...m, uci, score: L?L.score:{cp:-99999}, pv: L?L.pv:[uci], wp: L?winPct(L.score):0, found:!!L};
+    const L = lines[uci] || lines[m.from+m.to];
+    return {...m, uci, score: L?L.score:{cp:-99999}, pv: L?L.pv:[uci], wp: L?winPct(L.score):0};
   });
   moves.sort((a,b)=>b.wp-a.wp || (b.score.cp??0)-(a.score.cp??0));
   const best = moves[0];
   const secondWp = moves[1] ? moves[1].wp : -100;
-  const bestNonSac = moves.find(m => !isSacrifice(fen,m));
+  for(const m of moves) m.sac = isSacrifice(fen, m);
+  const bestNonSac = moves.find(m => !m.sac);
   for(const m of moves){
     m.loss = Math.max(0, best.wp - m.wp);
-    m.sac = isSacrifice(fen, m);
     let cls;
     if(m.loss < 2) cls = 'excellent';
     else if(m.loss < 5) cls = 'good';
@@ -449,11 +455,136 @@ async function analyze(){
     if(book.includes(m.san) && m.loss < 5) cls='book';
     m.cls = cls;
   }
-  results = {fen, moves, moverWhite};
-  status(`Done – ${moves.length} moves classified (depth ${depth}). Best: ${best.san} (${fmtScore(best.score,moverWhite)})`);
-  renderClassGrid(); renderTable();
-  showMove(best.uci);
+  return {fen, moves, moverWhite};
 }
+
+async function analyze(){
+  if(analyzing) return;
+  if(!engineReady){ status('Engine is still loading…', true); return; }
+  if(editMode) $('btnEdit').click();
+  const fen = game.fen();
+  const chk = new Chess(); if(!chk.load(fen)){ status('Position is not legal – check kings / side to move.', true); return; }
+  if(!chk.moves().length){ status(chk.in_checkmate()?'Checkmate – no moves.':'Stalemate – no moves.', true); return; }
+  setBusy(true);
+  const depth = +$('depth').value;
+  status(`Analyzing ${chk.moves().length} moves at depth ${depth}…`);
+  const r = await analyzePosition(fen, depth, d => { $('prog').style.width = Math.min(100,d/depth*100)+'%'; });
+  setBusy(false);
+  showResults(r, depth);
+}
+function setBusy(b){ analyzing=b; $('btnAnalyze').disabled=b; $('btnFind').disabled=b; $('btnStop').disabled=!b; }
+function showResults(r, depth, hitUci){
+  results = r;
+  const best = r.moves[0];
+  status(`Done – ${r.moves.length} moves classified (depth ${depth}). Best: ${best.san} (${fmtScore(best.score,r.moverWhite)})`);
+  renderClassGrid(); renderTable();
+  showMove(hitUci || best.uci);
+}
+
+// ---------------- Line finder: reach a classification within N moves ----------------
+let stopFlag = false, foundPath = null;
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+function chooseMove(r, target){
+  const ms = r.moves, best = ms[0];
+  const near = (wp) => ms.reduce((a,m)=>Math.abs(m.wp-wp)<Math.abs(a.wp-wp)?m:a);
+  const tactical = arr => { const t = arr.filter(m=>m.captured||m.san.includes('+')); return t.length && Math.random()<.6 ? t : arr; };
+  if(target==='miss'){
+    // give the opponent a winning chance (but not a totally lost game) so they can then "miss" it
+    const c = ms.filter(m=>m.wp>=8 && m.wp<=28);
+    if(c.length) return rnd(c);
+    return best.wp > 50 ? near(20) : best;
+  }
+  if(target==='brilliant' || target==='great'){
+    // keep the game balanced but messy: tactics appear after inaccuracies
+    if(best.wp > 70) return near(55);
+    if(best.wp < 30) return best;
+    const c = ms.filter(m=>m.loss>=3 && m.loss<=15);
+    return c.length ? rnd(tactical(c)) : rnd(tactical(ms.filter(m=>m.loss<5)));
+  }
+  // simple classes show up in almost every position: play sensible moves
+  return rnd(ms.filter(m=>m.loss<4).slice(0,3));
+}
+async function findLine(){
+  if(analyzing) return;
+  if(!engineReady){ status('Engine is still loading…', true); return; }
+  if(editMode) $('btnEdit').click();
+  const target = $('target').value, maxMoves = +$('maxMoves').value, depth = +$('findDepth').value;
+  const maxPlies = maxMoves*2;
+  const startFen = game.fen();
+  if(target==='book' && !BOOK[startFen.split(' ').slice(0,3).join(' ')]){
+    status('“Book” only exists in known opening positions – press Start pos first.', true); return;
+  }
+  history.push(startFen);
+  stopFlag=false; setBusy(true); clearResults();
+  const line=[]; let fen=startFen; let found=null;
+  $('lineBox').innerHTML='';
+  for(let ply=0; ply<=maxPlies && !stopFlag; ply++){
+    const mvNo = Math.floor(ply/2)+1;
+    status(`Searching for ${CLS[target].name}… move ${mvNo}/${maxMoves} (ply ${ply})`);
+    $('prog').style.width = (ply/maxPlies*100)+'%';
+    let r = await analyzePosition(fen, depth);
+    if(!r) break;
+    let hits = r.moves.filter(m=>m.cls===target);
+    if(hits.length && depth < +$('depth').value){
+      status(`Possible ${CLS[target].name} found – double-checking deeper…`);
+      const r2 = await analyzePosition(fen, +$('depth').value);
+      const h2 = r2.moves.filter(m=>m.cls===target);
+      if(h2.length){ r=r2; hits=h2; } else hits=[];
+    }
+    if(hits.length){ found={r,hits}; break; }
+    if(ply===maxPlies) break;
+    const mv = chooseMove(r, target);
+    line.push({san:mv.san, from:mv.from, to:mv.to, promotion:mv.promotion, cls:mv.cls, fenBefore:fen});
+    const g=new Chess(fen); g.move({from:mv.from,to:mv.to,promotion:mv.promotion}); fen=g.fen();
+    game=g; shownMove=null; render(); renderLine(line, null, startFen);
+  }
+  setBusy(false); $('prog').style.width='100%';
+  game = new Chess(fen);
+  foundPath = {startFen, line, endFen:fen};
+  if(found){
+    renderLine(line, found, startFen);
+    showResults(found.r, depth, found.hits[0].uci);
+    status(`✅ ${CLS[target].name} reached after ${line.length} half-moves (${Math.ceil(line.length/2)} moves): play ${sanList(found.hits)}`);
+  } else {
+    render(); renderLine(line, null, startFen);
+    status(stopFlag ? 'Stopped.' : `No ${CLS[target].name} found within ${maxMoves} moves. Try again (every search is different) or start from another position.`, true);
+  }
+}
+const sanList = hs => hs.slice(0,4).map(h=>h.san).join(' / ') + (hs.length>4 ? ` (+${hs.length-4} more)` : '');
+function renderLine(line, found, startFen){
+  const box=$('lineBox');
+  const startNo = +startFen.split(' ')[5] || 1, blackFirst = startFen.split(' ')[1]==='b';
+  let html='<div class="chips">';
+  html += `<span class="chip" data-i="-1">⟲ start</span>`;
+  line.forEach((m,i)=>{
+    const ply=i+(blackFirst?1:0), no=startNo+Math.floor(ply/2);
+    const num = ply%2===0 ? no+'. ' : (i===0 ? no+'… ' : '');
+    const c=CLS[m.cls];
+    html += `<span class="chip" data-i="${i}">${num}${m.san} <i style="color:${c.color};font-style:normal" title="${c.name}">${c.sym}</i></span>`;
+  });
+  if(found){
+    const ply=line.length+(blackFirst?1:0), no=startNo+Math.floor(ply/2);
+    const c=CLS[found.hits[0].cls];
+    html += `<span class="chip goal" data-i="end" style="border-color:${c.color}">${ply%2===0?no+'.':no+'…'} ${sanList(found.hits)} <b style="color:${c.color}">${c.sym} ${c.name}</b></span>`;
+  }
+  html+='</div>';
+  box.innerHTML=html;
+  box.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{
+    if(analyzing) return;
+    const i=ch.dataset.i;
+    if(i==='end'){ game=new Chess(foundPath.endFen); showResults(found.r, +$('findDepth').value, found.hits[0].uci); return; }
+    const fen = i==='-1' ? startFen : line[+i].fenBefore;
+    game=new Chess(fen); clearResults();
+    if(i!=='-1'){ // show the move played from here
+      const m=line[+i]; render();
+      arrow($('arrows'), m.from, m.to, CLS[m.cls].color, .9);
+      status(`Position before ${m.san} (${CLS[m.cls].name}). Click the next move or the goal.`);
+    } else render();
+    box.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c===ch));
+  });
+}
+$('btnFind').onclick = findLine;
+$('btnStop').onclick = () => { stopFlag=true; send('stop'); };
 
 function renderClassGrid(){
   const g=$('classGrid'); g.innerHTML='';
@@ -505,6 +636,7 @@ function showMove(uci){
 $('btnAnalyze').onclick = analyze;
 
 // ---------------- Start ----------------
+$('target').innerHTML = CLASSES.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
 render(); renderClassGrid(); initEngine();
 </script>
 </body>
