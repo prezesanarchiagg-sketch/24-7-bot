@@ -277,7 +277,7 @@ public class PhoneScreen extends VersionScreen {
         if (fakesWorld != mc.world) { fakes.clear(); fakesWorld = mc.world; }
         return fakes.computeIfAbsent(uuid, u -> {
             PlayerListEntry e = mc.getNetworkHandler().getPlayerListEntry(u);
-            return e == null ? null : new OtherClientPlayerEntity(mc.world, e.getProfile());
+            return e == null ? null : new dev.pocketphone.compat.FakePlayer(mc.world, e.getProfile());
         });
     }
 
