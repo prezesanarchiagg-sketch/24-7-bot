@@ -9,7 +9,7 @@ import java.security.SecureRandom;
 import java.util.UUID;
 
 /**
- * Real voice for phone calls through Simple Voice Chat, if it's installed.
+ * Voice for phone calls through Simple Voice Chat when it's installed (otherwise {@link BuiltinVoice} is used).
  * The caller's phone makes a private voice group with a random password and sends the group id
  * to the friend in a phone whisper; the friend's phone joins it. Both leave when the call ends.
  * Everything here is reflection, so Pocket Phone still works without Simple Voice Chat.
@@ -77,6 +77,7 @@ public final class VoiceCall {
     }
 
     public static boolean talking(UUID player) {
+        if (BuiltinVoice.talking(player)) return true;
         if (!ok) return false;
         try {
             return (boolean) isTalking.invoke(instance.invoke(null), player);
@@ -89,7 +90,7 @@ public final class VoiceCall {
     public static void host(UUID peer) {
         reset();
         callPeer = peer;
-        if (!ready()) { status = missingText(); return; }
+        if (!ready()) { ClientPhone.Call c = ClientPhone.call; if (c != null) BuiltinVoice.start(peer, c.name); return; }
         SecureRandom r = new SecureRandom();
         pendingName = "Phone call " + Integer.toHexString(0x1000 + r.nextInt(0xEFFF));
         pendingPassword = Long.toString(r.nextLong() & Long.MAX_VALUE, 36);
@@ -107,7 +108,7 @@ public final class VoiceCall {
     /** Friend side: the caller sent us the group to join. */
     public static void join(UUID peer, String id, String password) {
         callPeer = peer;
-        if (!ready()) { status = missingText(); return; }
+        if (!ready()) { ClientPhone.Call c = ClientPhone.call; if (c != null) BuiltinVoice.start(peer, c.name); return; }
         try {
             UUID group = UUID.fromString(id);
             sendToServer.invoke(null, joinGroup.newInstance(group, password));
@@ -119,8 +120,20 @@ public final class VoiceCall {
         }
     }
 
+    /** What the call screen should say about voice. */
+    public static String text() {
+        String b = BuiltinVoice.status();
+        if (!b.isEmpty()) return b;
+        if (!Settings.get().callVoice) return "Voice is off in Settings";
+        return status.isEmpty() ? "Connecting voice…" : status;
+    }
+
     public static void tick() {
+        BuiltinVoice.tick();
         ClientPhone.Call call = ClientPhone.call;
+        // No Simple Voice Chat? Use Pocket Phone's own voice instead.
+        if (call != null && "ACTIVE".equals(call.state) && Settings.get().callVoice && !ready() && !BuiltinVoice.active(call.peer))
+            BuiltinVoice.start(call.peer, call.name);
         boolean active = call != null && "ACTIVE".equals(call.state) && call.peer.equals(callPeer);
         if (!active) {
             if (callGroup != null || pendingName != null) leave();

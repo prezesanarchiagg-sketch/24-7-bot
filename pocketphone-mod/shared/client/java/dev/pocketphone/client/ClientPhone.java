@@ -403,6 +403,7 @@ public final class ClientPhone {
                 String[] p = text.trim().split("\\s+");
                 if (p.length >= 2) VoiceCall.join(from, p[0], p[1]);
             }
+            case "vc" -> BuiltinVoice.onOffer(from, name, text);
             case "tiki" -> { if (friend(from) != null) WebClips.onAnnounce(from, name, text); }
             case "tiki?" -> { if (friend(from) != null) WebClips.onAsk(name); }
             case "tikidel" -> WebClips.onDelete(from, text);

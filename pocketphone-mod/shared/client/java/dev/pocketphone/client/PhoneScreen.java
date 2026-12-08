@@ -890,14 +890,16 @@ public class PhoneScreen extends VersionScreen {
             ctx.fill(sx, top - 1, sx + sw, top + 22, 0x66000000);
             small(ctx, call.name, cx, top + 2, 0xFFFFFFFF, 0.9f, true);
             small(ctx, duration(System.currentTimeMillis() - call.startedLocal), cx, top + 12, 0xFFD0D0D0, 0.7f, true);
-            String voice = VoiceCall.status.isEmpty() ? (VoiceCall.ready() ? "Connecting voice…" : (VoiceCall.installed() ? "No voice" : "No voice: install Simple Voice Chat")) : VoiceCall.status;
-            boolean on = voice.equals("Voice on");
+            String voice = VoiceCall.text();
+            boolean on = voice.startsWith("Voice on");
             ctx.fill(sx, vBottom, sx + sw, bottom, 0xFF0B0F12);
             small(ctx, (on ? "🎤 " : "") + voice + (on && peerTalking ? " · talking" : ""), cx, vBottom + 3, on ? GREEN : 0xFFB0B0B8, 0.6f, true);
             int by2 = bottom - 13;
             roundIcon(ctx, cx - 28, by2, 9, 0x66FFFFFF, "✉", () -> openChat(call.peer));
             roundIcon(ctx, cx, by2, 9, RED, "☎", () -> ClientPhone.send("call_end", ""));
             roundIcon(ctx, cx + 28, by2, 9, 0x66FFFFFF, "⌖", () -> ClientPhone.send("locate", call.peer.toString()));
+            if (BuiltinVoice.active(call.peer))
+                roundIcon(ctx, cx - 56, by2, 9, BuiltinVoice.muted ? RED : 0x66FFFFFF, BuiltinVoice.muted ? "🔇" : "🎤", () -> BuiltinVoice.muted = !BuiltinVoice.muted);
             return;
         }
         int hs = Math.min(sw - 50, 56);
@@ -1259,8 +1261,10 @@ public class PhoneScreen extends VersionScreen {
         r.add(toggleRow("Click sounds", st.keyClicks, () -> st.keyClicks = !st.keyClicks));
         r.add(toggleRow("Do not disturb", st.doNotDisturb, () -> st.doNotDisturb = !st.doNotDisturb));
         r.add(new Row("info", "Alerts from friends still ring in do not disturb", null, null, null));
-        r.add(toggleRow("Voice in calls (Simple Voice Chat)", st.callVoice, () -> st.callVoice = !st.callVoice));
-        r.add(new Row("info", VoiceCall.installed() ? "Simple Voice Chat found ✔" : "Install Simple Voice Chat to talk in calls", null, null, null));
+        r.add(toggleRow("Voice in calls", st.callVoice, () -> st.callVoice = !st.callVoice));
+        r.add(new Row("info", VoiceCall.installed() ? "Uses Simple Voice Chat when the server has it" : "Built-in voice: talks straight to your friend", null, null, null));
+        r.add(new Row("info", "Built-in voice connects you directly, so your friend's game can see your IP", null, null, null));
+        r.add(new Row("info", "Use headphones so your friend doesn't hear an echo", null, null, null));
 
         r.add(new Row("head", "NOTIFICATIONS", null, null, null));
         for (String[] ch : Settings.CHANNELS) {
