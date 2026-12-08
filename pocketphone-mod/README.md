@@ -30,3 +30,5 @@ Needs Java 21.
 
 * Calls have no voice audio; the "video" shows your friend's live player model when they are loaded nearby.
 * Only Fabric builds exist so far.
+
+**Ready-made downloads:** see [DOWNLOAD.md](DOWNLOAD.md).
