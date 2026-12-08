@@ -120,8 +120,7 @@ public final class PhoneHud {
     private static void drawLockScreen(DrawContext ctx, TextRenderer tr, MinecraftClient mc, long now, Settings st, float s) {
         int PW = PhoneLayout.PW, PH = PhoneLayout.PH;
         float tf = Math.max(1f, 0.8f / s); // keep text readable on a small phone
-        Gfx.roundRect(ctx, -1, -1, PW + 1, PH + 1, 15, 0xFF3A3A40);
-        Gfx.roundRect(ctx, 0, 0, PW, PH, 14, 0xF00E0E10);
+        PhoneSkin.draw(ctx, Settings.get().cosPhone, PW, PH, 0, 0xF0);
         int[] wp = Settings.WALLPAPERS[st.wallpaper];
         ctx.fillGradient(5, 5, PW - 5, PH - 5, Gfx.alpha(wp[0], 0.92f), Gfx.alpha(wp[1], 0.92f));
         ctx.fill(PW / 2 - 16, 7, PW / 2 + 16, 14, 0xFF000000);

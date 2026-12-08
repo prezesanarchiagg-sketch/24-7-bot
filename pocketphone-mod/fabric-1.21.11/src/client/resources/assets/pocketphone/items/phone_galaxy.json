@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "pocketphone:item/phone"
+    "model": "pocketphone:item/phone_galaxy"
   }
 }

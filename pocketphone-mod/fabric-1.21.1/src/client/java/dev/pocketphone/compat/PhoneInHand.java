@@ -33,7 +33,10 @@ public final class PhoneInHand {
     private PhoneInHand() {}
 
     public static final int BIT = 0x80;
-    private static final Identifier MODEL = PocketPhone.id("item/phone");
+    private static Identifier model(int design) {
+        if (design < 0 || design >= dev.pocketphone.client.Cosmetics.PHONES.size()) design = 0;
+        return PocketPhone.id("item/phone_" + dev.pocketphone.client.Cosmetics.PHONES.get(design).id());
+    }
     /** A stand-in stack; seeing this exact object in a hand means "draw the phone model". */
     public static final ItemStack PHONE = new ItemStack(Items.PAPER);
 
@@ -42,9 +45,14 @@ public final class PhoneInHand {
     }
 
     public static void init() {
-        ModelLoadingPlugin.register(ctx -> ctx.addModels(MODEL));
+        ModelLoadingPlugin.register(ctx -> {
+            for (int i = 0; i < dev.pocketphone.client.Cosmetics.PHONES.size(); i++) ctx.addModels(model(i));
+        });
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
-            if (renderer instanceof PlayerEntityRenderer r) helper.register(new Belt(r));
+            if (renderer instanceof PlayerEntityRenderer r) {
+                helper.register(new Belt(r));
+                helper.register(new CosmeticLayer(r));
+            }
         });
     }
 
@@ -54,8 +62,8 @@ public final class PhoneInHand {
     }
 
     /** Draws the phone in a hand, with the same hand transforms the game uses for held items. */
-    public static void renderPhone(ModelWithArms model, Arm arm, MatrixStack m, VertexConsumerProvider v, int light) {
-        BakedModel baked = MinecraftClient.getInstance().getBakedModelManager().getModel(MODEL);
+    public static void renderPhone(LivingEntity holder, ModelWithArms model, Arm arm, MatrixStack m, VertexConsumerProvider v, int light) {
+        BakedModel baked = MinecraftClient.getInstance().getBakedModelManager().getModel(model(dev.pocketphone.client.Cosmetics.of(holder.getUuid()).phone()));
         if (baked == null) return;
         boolean left = arm == Arm.LEFT;
         m.push();
@@ -111,6 +119,54 @@ public final class PhoneInHand {
             }
             MinecraftClient.getInstance().getItemRenderer().renderItem(p, item, ModelTransformationMode.FIXED, false, m, v, p.getWorld(),
                     light, OverlayTexture.DEFAULT_UV, p.getId());
+            m.pop();
+        }
+    }
+
+    private static final Identifier WHITE = PocketPhone.id("textures/misc/white.png");
+
+    /** Hats, wings and auras: animated 3D boxes attached to the head, body or feet. */
+    private static final class CosmeticLayer extends FeatureRenderer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
+        CosmeticLayer(FeatureRendererContext<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> ctx) {
+            super(ctx);
+        }
+
+        @Override
+        public void render(MatrixStack m, VertexConsumerProvider v, int light, AbstractClientPlayerEntity p, float limbAngle,
+                           float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
+            if (p.isInvisible()) return;
+            java.util.UUID id = p.getUuid();
+            dev.pocketphone.client.Cosmetics.Look look = dev.pocketphone.client.Cosmetics.of(id);
+            if (look.hat() == 0 && look.back() == 0 && look.aura() == 0) return;
+            double t = dev.pocketphone.client.CosmeticRender.time(id);
+            PlayerEntityModel<AbstractClientPlayerEntity> model = getContextModel();
+            if (look.hat() > 0) {
+                m.push();
+                model.head.rotate(m);
+                draw(m, v, light, (a, b) -> dev.pocketphone.client.CosmeticRender.head(dev.pocketphone.client.Cosmetics.HATS.get(look.hat()).id(), t, a, b));
+                m.pop();
+            }
+            if (look.back() > 0) {
+                m.push();
+                model.body.rotate(m);
+                draw(m, v, light, (a, b) -> dev.pocketphone.client.CosmeticRender.back(dev.pocketphone.client.Cosmetics.BACKS.get(look.back()).id(), t, a, b));
+                m.pop();
+            }
+            if (look.aura() > 0) {
+                m.push();
+                draw(m, v, light, (a, b) -> dev.pocketphone.client.CosmeticRender.aura(dev.pocketphone.client.Cosmetics.AURAS.get(look.aura()).id(), t, a, b));
+                m.pop();
+            }
+        }
+
+        private static void draw(MatrixStack m, VertexConsumerProvider v, int light,
+                                 java.util.function.BiConsumer<dev.pocketphone.client.Mesh, dev.pocketphone.client.Mesh> build) {
+            dev.pocketphone.client.Mesh solid = new dev.pocketphone.client.Mesh(), glow = new dev.pocketphone.client.Mesh();
+            build.accept(solid, glow);
+            m.push();
+            m.scale(1 / 16f, 1 / 16f, 1 / 16f);
+            if (!solid.isEmpty()) solid.emit(m.peek(), v.getBuffer(net.minecraft.client.render.RenderLayer.getEntityTranslucent(WHITE)), light, OverlayTexture.DEFAULT_UV);
+            if (!glow.isEmpty()) glow.emit(m.peek(), v.getBuffer(net.minecraft.client.render.RenderLayer.getEntityTranslucentEmissive(WHITE)), 0xF000F0, OverlayTexture.DEFAULT_UV);
             m.pop();
         }
     }

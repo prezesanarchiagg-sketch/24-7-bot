@@ -27,5 +27,7 @@ public class PocketPhone implements ModInitializer {
         ClipServer.init();
         MapPayloads.register();
         MapServer.init();
+        dev.pocketphone.net.CosmeticPayloads.register();
+        dev.pocketphone.server.CosmeticServer.init();
     }
 }

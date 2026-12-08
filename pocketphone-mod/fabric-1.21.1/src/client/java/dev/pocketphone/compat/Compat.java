@@ -121,4 +121,56 @@ public final class Compat {
     public static boolean phoneOut(net.minecraft.entity.player.PlayerEntity p) {
         return PhoneInHand.holding(p);
     }
+
+    public static void particle(net.minecraft.particle.ParticleEffect e, double x, double y, double z, double vx, double vy, double vz) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world != null) mc.world.addParticle(e, x, y, z, vx, vy, vz);
+    }
+
+    public static net.minecraft.particle.ParticleEffect dust(int rgb, float size) {
+        return new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f), size);
+    }
+
+    public static void soundAt(net.minecraft.sound.SoundEvent e, double x, double y, double z, float volume, float pitch) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world != null) mc.world.playSound(x, y, z, e, net.minecraft.sound.SoundCategory.PLAYERS, volume, pitch, false);
+    }
+
+    public static void fireworks(double x, double y, double z, java.util.List<net.minecraft.component.type.FireworkExplosionComponent> fx) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world != null) mc.world.addFireworkParticle(x, y, z, 0, 0, 0, fx);
+    }
+
+    private static int fakeIds = -1_000_000;
+
+    /** A lightning bolt only this player sees (no fire, no damage). */
+    public static void lightning(double x, double y, double z) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world == null) return;
+        net.minecraft.entity.LightningEntity bolt = new net.minecraft.entity.LightningEntity(net.minecraft.entity.EntityType.LIGHTNING_BOLT, mc.world);
+        bolt.setId(fakeIds--);
+        bolt.setCosmetic(true);
+        bolt.refreshPositionAfterTeleport(x, y, z);
+        mc.world.addEntity(bolt);
+    }
+
+    public static net.minecraft.util.math.Vec3d pos(net.minecraft.entity.Entity e) { return e.getPos(); }
+
+    /** Draws an entity turned to any angle (for the cosmetics preview). */
+    public static void drawEntitySpin(DrawContext ctx, int x1, int y1, int x2, int y2, float size, float yOff, float yaw, net.minecraft.entity.LivingEntity e) {
+        float by = e.bodyYaw, py = e.prevBodyYaw, ey = e.getYaw(), pey = e.prevYaw, pitch = e.getPitch(), ppitch = e.prevPitch, hy = e.headYaw, phy = e.prevHeadYaw;
+        e.bodyYaw = e.prevBodyYaw = 180 + yaw;
+        e.setYaw(180 + yaw);
+        e.prevYaw = 180 + yaw;
+        e.setPitch(0);
+        e.prevPitch = 0;
+        e.headYaw = e.prevHeadYaw = 180 + yaw;
+        org.joml.Quaternionf cam = new org.joml.Quaternionf().rotateX((float) Math.toRadians(8));
+        org.joml.Quaternionf rot = new org.joml.Quaternionf().rotateZ((float) Math.PI).mul(cam);
+        ctx.enableScissor(x1, y1, x2, y2);
+        net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(ctx, (x1 + x2) / 2f, (y1 + y2) / 2f, size,
+                new org.joml.Vector3f(0, e.getHeight() / 2 + yOff, 0), rot, cam, e);
+        ctx.disableScissor();
+        e.bodyYaw = by; e.prevBodyYaw = py; e.setYaw(ey); e.prevYaw = pey; e.setPitch(pitch); e.prevPitch = ppitch; e.headYaw = hy; e.prevHeadYaw = phy;
+    }
 }

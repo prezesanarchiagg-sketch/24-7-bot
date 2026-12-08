@@ -1,0 +1,155 @@
+package dev.pocketphone.client;
+
+import dev.pocketphone.compat.Compat;
+import it.unimi.dsi.fastutil.ints.IntList;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.Perspective;
+import net.minecraft.component.type.FireworkExplosionComponent;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.random.Random;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+/** Particle side of cosmetics: aura particles every tick, and animated kill effects in the world. */
+public final class CosmeticFx {
+    private CosmeticFx() {}
+
+    private static final Random R = Random.create();
+
+    /** A kill effect that keeps animating for a few ticks. */
+    private interface Step { boolean tick(MinecraftClient mc, int age); }
+    private record Running(Step step, int[] age) {}
+    private static final List<Running> running = new ArrayList<>();
+
+    static void tickRunning(MinecraftClient mc) {
+        if (mc.isPaused()) return;
+        for (Iterator<Running> it = running.iterator(); it.hasNext(); ) {
+            Running r = it.next();
+            if (!r.step().tick(mc, r.age()[0]++)) it.remove();
+        }
+        if (running.size() > 40) running.remove(0);
+    }
+
+    private static void run(Step s) { running.add(new Running(s, new int[]{0})); }
+
+    private static int hue(float h) {
+        return java.awt.Color.HSBtoRGB(h, 0.85f, 1f) & 0xFFFFFF;
+    }
+
+    static void auraParticles(MinecraftClient mc, PlayerEntity p, String aura) {
+        boolean self = p == mc.player && mc.options.getPerspective() == Perspective.FIRST_PERSON;
+        float rate = self ? 0.35f : 1f; // keep your own view clear
+        double x = p.getX(), y = p.getY(), z = p.getZ();
+        double a = R.nextDouble() * Math.PI * 2;
+        double rx = Math.cos(a), rz = Math.sin(a);
+        switch (aura) {
+            case "flame" -> {
+                if (R.nextFloat() < 0.35f * rate) Compat.particle(ParticleTypes.FLAME, x + rx * 0.8, y + 0.05, z + rz * 0.8, 0, 0.03, 0);
+                if (R.nextFloat() < 0.05f * rate) Compat.particle(ParticleTypes.LAVA, x + rx * 0.8, y + 0.1, z + rz * 0.8, 0, 0, 0);
+            }
+            case "galaxy" -> {
+                if (R.nextFloat() < 0.18f * rate)
+                    Compat.particle(ParticleTypes.END_ROD, x + rx * 0.9, y + 0.3 + R.nextDouble() * 1.6, z + rz * 0.9, -rz * 0.02, 0, rx * 0.02);
+            }
+            case "hearts" -> {
+                if (R.nextFloat() < 0.06f * rate) Compat.particle(ParticleTypes.HEART, x + rx * 0.7, y + 0.6 + R.nextDouble() * 1.4, z + rz * 0.7, 0, 0.05, 0);
+            }
+            case "electric" -> {
+                if (R.nextFloat() < 0.3f * rate) Compat.particle(ParticleTypes.ELECTRIC_SPARK, x + rx * 0.85, y + R.nextDouble() * 1.9, z + rz * 0.85, rx * 0.1, 0, rz * 0.1);
+            }
+            case "rainbow" -> {
+                if (R.nextFloat() < 0.45f * rate) {
+                    float h = (float) (a / (Math.PI * 2) + (System.currentTimeMillis() % 3000) / 3000.0);
+                    Compat.particle(Compat.dust(hue(h), 0.9f), x + rx * 0.85, y + 0.08, z + rz * 0.85, 0, 0, 0);
+                }
+            }
+            case "shadow" -> {
+                if (R.nextFloat() < 0.12f * rate) Compat.particle(ParticleTypes.LARGE_SMOKE, x + rx * 0.6, y + 0.1, z + rz * 0.6, 0, 0.02, 0);
+                if (R.nextFloat() < 0.25f * rate) Compat.particle(ParticleTypes.PORTAL, x + rx * 0.7, y + R.nextDouble() * 1.8, z + rz * 0.7, -rx * 0.4, 0, -rz * 0.4);
+            }
+            case "snow" -> {
+                if (R.nextFloat() < 0.4f * rate) {
+                    double yaw = Math.toRadians(p.getBodyYaw());
+                    Compat.particle(ParticleTypes.SNOWFLAKE, x + (R.nextDouble() - 0.5) * 0.8 - Math.sin(yaw) * 0.05, y + 2.55,
+                            z + (R.nextDouble() - 0.5) * 0.8 + Math.cos(yaw) * 0.05, 0, -0.05, 0);
+                }
+            }
+            default -> {}
+        }
+    }
+
+    static void jetpackParticles(MinecraftClient mc, PlayerEntity p) {
+        if (p == mc.player && mc.options.getPerspective() == Perspective.FIRST_PERSON) return;
+        boolean flying = !p.isOnGround();
+        if (R.nextFloat() > (flying ? 0.9f : 0.25f)) return;
+        double yaw = Math.toRadians(p.getBodyYaw());
+        double bx = Math.sin(yaw) * 0.32, bz = -Math.cos(yaw) * 0.32; // behind the back
+        double sx = Math.cos(yaw) * 0.12, sz = Math.sin(yaw) * 0.12;
+        double y = p.getY() + (p.isSneaking() ? 0.55 : 0.75);
+        for (int side = -1; side <= 1; side += 2) {
+            Compat.particle(ParticleTypes.FLAME, p.getX() + bx + sx * side, y, p.getZ() + bz + sz * side, 0, flying ? -0.15 : -0.03, 0);
+            if (flying && R.nextFloat() < 0.4f) Compat.particle(ParticleTypes.SMOKE, p.getX() + bx + sx * side, y - 0.2, p.getZ() + bz + sz * side, 0, -0.05, 0);
+        }
+    }
+
+    /** Plays a kill effect where something died. */
+    static void kill(MinecraftClient mc, String kind, double x, double y, double z, float h) {
+        if (mc.world == null) return;
+        double cy = y + h * 0.5;
+        switch (kind) {
+            case "lightning" -> Compat.lightning(x, y, z);
+            case "fireworks" -> {
+                List<FireworkExplosionComponent> fx = List.of(
+                        new FireworkExplosionComponent(FireworkExplosionComponent.Type.LARGE_BALL, IntList.of(0xFF5252, 0xFFEB3B, 0x40C4FF), IntList.of(0xFFFFFF), true, true),
+                        new FireworkExplosionComponent(FireworkExplosionComponent.Type.STAR, IntList.of(0xE040FB, 0x69F0AE), IntList.of(), false, true));
+                Compat.fireworks(x, y + h + 0.6, z, fx);
+            }
+            case "souls" -> {
+                Compat.soundAt(SoundEvents.PARTICLE_SOUL_ESCAPE.value(), x, cy, z, 1.2f, 0.8f);
+                run((m, age) -> {
+                    for (int i = 0; i < 3; i++) {
+                        double ang = age * 0.5 + i * Math.PI * 2 / 3;
+                        double r = 0.7 - age * 0.02;
+                        Compat.particle(ParticleTypes.SOUL, x + Math.cos(ang) * r, y + age * 0.12, z + Math.sin(ang) * r, 0, 0.02, 0);
+                        Compat.particle(ParticleTypes.SOUL_FIRE_FLAME, x + Math.cos(ang + 0.4) * r, y + age * 0.12, z + Math.sin(ang + 0.4) * r, 0, 0, 0);
+                    }
+                    return age < 25;
+                });
+            }
+            case "hearts" -> {
+                Compat.soundAt(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, x, cy, z, 1.5f, 1.4f);
+                run((m, age) -> {
+                    if (age % 3 == 0) for (int i = 0; i < 6; i++) {
+                        double ang = R.nextDouble() * Math.PI * 2;
+                        Compat.particle(ParticleTypes.HEART, x + Math.cos(ang) * 0.5, cy + age * 0.06, z + Math.sin(ang) * 0.5, 0, 0.1, 0);
+                    }
+                    return age < 15;
+                });
+            }
+            case "totem" -> {
+                Compat.soundAt(SoundEvents.ITEM_TOTEM_USE, x, cy, z, 0.5f, 1.3f);
+                for (int i = 0; i < 70; i++) {
+                    Compat.particle(ParticleTypes.TOTEM_OF_UNDYING, x, cy, z, (R.nextDouble() - 0.5) * 0.9, R.nextDouble() * 0.8, (R.nextDouble() - 0.5) * 0.9);
+                }
+            }
+            case "ender" -> {
+                Compat.soundAt(SoundEvents.ENTITY_ENDERMAN_TELEPORT, x, cy, z, 1f, 0.6f);
+                run((m, age) -> {
+                    for (int i = 0; i < 8; i++) {
+                        double ang = R.nextDouble() * Math.PI * 2, r = 1.6 - age * 0.06;
+                        double px = x + Math.cos(ang) * r, pz = z + Math.sin(ang) * r, py = y + R.nextDouble() * h;
+                        Compat.particle(ParticleTypes.REVERSE_PORTAL, px, py, pz, (x - px) * 0.1, (cy - py) * 0.1, (z - pz) * 0.1);
+                    }
+                    if (age == 20) for (int i = 0; i < 40; i++)
+                        Compat.particle(ParticleTypes.PORTAL, x, cy, z, (R.nextDouble() - 0.5) * 2, (R.nextDouble() - 0.5) * 2, (R.nextDouble() - 0.5) * 2);
+                    return age < 21;
+                });
+            }
+            default -> {}
+        }
+    }
+}

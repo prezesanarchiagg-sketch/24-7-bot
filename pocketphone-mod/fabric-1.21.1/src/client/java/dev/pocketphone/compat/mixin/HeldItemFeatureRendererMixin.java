@@ -28,7 +28,7 @@ abstract class HeldItemFeatureRendererMixin {
     private void pocketphone$drawPhone(LivingEntity entity, ItemStack stack, ModelTransformationMode mode, Arm arm, MatrixStack matrices,
                                        VertexConsumerProvider vertices, int light, CallbackInfo ci) {
         if (stack != PhoneInHand.PHONE) return;
-        PhoneInHand.renderPhone((ModelWithArms) ((FeatureRenderer<?, ?>) (Object) this).getContextModel(), arm, matrices, vertices, light);
+        PhoneInHand.renderPhone(entity, (ModelWithArms) ((FeatureRenderer<?, ?>) (Object) this).getContextModel(), arm, matrices, vertices, light);
         ci.cancel();
     }
 }

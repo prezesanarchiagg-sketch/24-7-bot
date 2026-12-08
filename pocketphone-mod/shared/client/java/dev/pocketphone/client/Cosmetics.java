@@ -1,0 +1,270 @@
+package dev.pocketphone.client;
+
+import dev.pocketphone.compat.Compat;
+import dev.pocketphone.net.CosmeticPayloads;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.math.Vec3d;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Cosmetics: phone designs, things you wear (hats, wings), auras around you and effects when you kill something.
+ * Everyone with Pocket Phone sees yours. Your look is a short code; it reaches friends by hidden /msg, everyone
+ * on the server when the server has the mod, and anyone else once they see you take your phone out.
+ */
+public final class Cosmetics {
+    private Cosmetics() {}
+
+    public record Item(String id, String name, String desc, int color) {}
+
+    public static final List<Item> PHONES = List.of(
+            new Item("classic", "Classic", "Black glass", 0xFF2A2A30),
+            new Item("arctic", "Arctic", "Clean white", 0xFFF2F2F5),
+            new Item("gold", "Gold", "Shiny gold that gleams", 0xFFE6B84A),
+            new Item("rose", "Rose", "Pink metal", 0xFFF4B6C6),
+            new Item("ocean", "Ocean", "Deep blue waves", 0xFF1565C0),
+            new Item("neon", "Neon", "Colours that cycle", 0xFF00E5FF),
+            new Item("creeper", "Creeper", "Sssss…", 0xFF4CAF50),
+            new Item("galaxy", "Galaxy", "Twinkling stars", 0xFF3A1F6E));
+    public static final List<Item> HATS = List.of(
+            new Item("none", "None", "Nothing on your head", 0xFF8E8E93),
+            new Item("crown", "Crown", "Gold with glowing gems", 0xFFFFC83D),
+            new Item("halo", "Halo", "A glowing ring that floats", 0xFFFFF0A0),
+            new Item("horns", "Devil horns", "Red and pointy", 0xFFB02020),
+            new Item("tophat", "Top hat", "Very fancy", 0xFF26262A),
+            new Item("catears", "Cat ears", "They twitch", 0xFFFF9EC4),
+            new Item("headphones", "Headphones", "RGB lights", 0xFF7C4DFF));
+    public static final List<Item> BACKS = List.of(
+            new Item("none", "None", "Nothing on your back", 0xFF8E8E93),
+            new Item("angel", "Angel wings", "White feathers that flap", 0xFFF4F4FF),
+            new Item("demon", "Demon wings", "Dark and leathery", 0xFF7A1020),
+            new Item("butterfly", "Butterfly wings", "Glowing colours", 0xFFFF6EC7),
+            new Item("jetpack", "Jetpack", "With real flames", 0xFF8A8F99));
+    public static final List<Item> AURAS = List.of(
+            new Item("none", "None", "No aura", 0xFF8E8E93),
+            new Item("flame", "Flame ring", "Fire circles your feet", 0xFFFF7A1A),
+            new Item("galaxy", "Galaxy", "Stars orbit around you", 0xFFB388FF),
+            new Item("hearts", "Hearts", "Floating love", 0xFFFF4F8B),
+            new Item("electric", "Electric", "Crackling energy", 0xFF40C4FF),
+            new Item("rainbow", "Rainbow", "Spinning rainbow rings", 0xFFFFEB3B),
+            new Item("shadow", "Shadow", "Dark smoke rises", 0xFF4A148C),
+            new Item("snow", "Snow cloud", "Your own little snowfall", 0xFFE3F2FD));
+    public static final List<Item> KILLS = List.of(
+            new Item("none", "None", "No kill effect", 0xFF8E8E93),
+            new Item("lightning", "Lightning", "A bolt strikes them", 0xFFFFF59D),
+            new Item("fireworks", "Fireworks", "Colourful explosion", 0xFFFF5252),
+            new Item("souls", "Soul swirl", "Their soul spirals away", 0xFF4DD0E1),
+            new Item("hearts", "Hearts", "A burst of hearts", 0xFFFF4F8B),
+            new Item("totem", "Totem", "Green and gold sparkles", 0xFF9CCC65),
+            new Item("ender", "Ender rift", "Sucked into the void", 0xFF9C27B0));
+
+    /** One player's choices, as list indexes. */
+    public record Look(int phone, int hat, int back, int aura, int kill) {
+        public static final Look NONE = new Look(0, 0, 0, 0, 0);
+
+        public String encode() {
+            return "1." + phone + "." + hat + "." + back + "." + aura + "." + kill;
+        }
+
+        public static Look decode(String s) {
+            try {
+                String[] p = s.trim().split("\\.");
+                if (p.length < 6 || !p[0].equals("1")) return NONE;
+                return new Look(clamp(p[1], PHONES), clamp(p[2], HATS), clamp(p[3], BACKS), clamp(p[4], AURAS), clamp(p[5], KILLS));
+            } catch (RuntimeException e) {
+                return NONE;
+            }
+        }
+
+        private static int clamp(String v, List<Item> list) {
+            int i = Integer.parseInt(v);
+            return i < 0 || i >= list.size() ? 0 : i;
+        }
+    }
+
+    private static final Map<UUID, Look> others = new ConcurrentHashMap<>();
+    private static final Set<UUID> sentTo = new HashSet<>();
+    private static final Set<UUID> asked = new HashSet<>();
+    private static final Map<UUID, Long> replied = new HashMap<>();
+    private static boolean pending = true;
+    private static long changedAt, lastWhisper, lastAsk;
+
+    public static Look mine() {
+        Settings st = Settings.get();
+        return new Look(idx(st.cosPhone, PHONES), idx(st.cosHat, HATS), idx(st.cosBack, BACKS), idx(st.cosAura, AURAS), idx(st.cosKill, KILLS));
+    }
+
+    private static int idx(int i, List<Item> l) {
+        return i < 0 || i >= l.size() ? 0 : i;
+    }
+
+    public static boolean isMe(UUID id) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        return id != null && (id.equals(ClientPhone.me) || (mc.player != null && id.equals(mc.player.getUuid())));
+    }
+
+    /** What this player is wearing (as far as we know). */
+    public static Look of(UUID id) {
+        if (id == null) return Look.NONE;
+        if (isMe(id)) return mine();
+        if (!Settings.get().showCosmetics) return Look.NONE;
+        return others.getOrDefault(id, Look.NONE);
+    }
+
+    /** Call after changing a choice in the app. */
+    public static void changed() {
+        Settings.get().save();
+        pending = true;
+        changedAt = System.currentTimeMillis();
+    }
+
+    public static void reset() {
+        others.clear();
+        sentTo.clear();
+        asked.clear();
+        replied.clear();
+        pending = true;
+        changedAt = 0;
+    }
+
+    public static boolean serverMode() {
+        return MinecraftClient.getInstance().getNetworkHandler() != null && ClientPlayNetworking.canSend(CosmeticPayloads.Set.ID);
+    }
+
+    // ------------------------------------------------------------------ network
+
+    public static void onWhisper(UUID from, String name, String code, String text) {
+        if ("cos".equals(code)) others.put(from, Look.decode(text));
+        else if ("cos?".equals(code)) {
+            long now = System.currentTimeMillis();
+            Long last = replied.get(from);
+            if (last != null && now - last < 15_000) return;
+            replied.put(from, now);
+            ClientPhone.whisperTo(name, "[Phone*cos] " + mine().encode());
+            sentTo.add(from);
+        }
+    }
+
+    public static void onPayload(CosmeticPayloads.One p) {
+        if (!isMe(p.player())) others.put(p.player(), Look.decode(p.code()));
+    }
+
+    // ------------------------------------------------------------------ every tick
+
+    private static long lastAttackTime;
+    private static int lastAttackId = -1;
+    private static final LinkedHashSet<Integer> deadSeen = new LinkedHashSet<>();
+
+    public static void init() {
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (player instanceof ClientPlayerEntity) {
+                lastAttackId = entity.getId();
+                lastAttackTime = System.currentTimeMillis();
+            }
+            return ActionResult.PASS;
+        });
+    }
+
+    public static void tick(MinecraftClient mc) {
+        if (mc.player == null || mc.world == null || mc.getNetworkHandler() == null) return;
+        long now = System.currentTimeMillis();
+        Look me = mine();
+        // tell people what we're wearing
+        if (pending && now - changedAt > 1200) {
+            pending = false;
+            sentTo.clear();
+            if (serverMode()) ClientPlayNetworking.send(new CosmeticPayloads.Set(me.encode()));
+        }
+        boolean interesting = !me.equals(Look.NONE) || changedAt > 0;
+        if (ClientPhone.synced && interesting && now - lastWhisper > 700) {
+            for (ClientPhone.Friend f : ClientPhone.friends) {
+                if (f.online && !sentTo.contains(f.uuid)) {
+                    sentTo.add(f.uuid);
+                    lastWhisper = now;
+                    ClientPhone.whisperTo(f.name, "[Phone*cos] " + me.encode());
+                    break;
+                }
+            }
+        }
+        // ask strangers who take their phone out (we know they have the mod then)
+        if (!serverMode() && Settings.get().showCosmetics && now - lastAsk > 2000) {
+            for (PlayerEntity p : mc.world.getPlayers()) {
+                UUID id = p.getUuid();
+                if (p == mc.player || others.containsKey(id) || asked.contains(id) || !Compat.phoneOut(p)) continue;
+                asked.add(id);
+                lastAsk = now;
+                ClientPhone.whisperTo(p.getName().getString(), "[Phone*cos?] wants to see your phone style");
+                break;
+            }
+        }
+        CosmeticFx.tickRunning(mc);
+        if (mc.isPaused()) return;
+        // auras and jetpack flames
+        for (PlayerEntity p : mc.world.getPlayers()) {
+            if (p.isInvisible() || p.isSpectator() || p.squaredDistanceTo(mc.player) > 48 * 48) continue;
+            Look l = of(p.getUuid());
+            if (l.aura() > 0) CosmeticFx.auraParticles(mc, p, AURAS.get(l.aura()).id());
+            if (BACKS.get(l.back()).id().equals("jetpack")) CosmeticFx.jetpackParticles(mc, p);
+        }
+        checkKills(mc, now);
+    }
+
+    private static void checkKills(MinecraftClient mc, long now) {
+        for (Entity e : mc.world.getEntities()) {
+            if (!(e instanceof LivingEntity le) || !le.isDead() || e == mc.player) continue;
+            if (e.squaredDistanceTo(mc.player) > 64 * 64 || !deadSeen.add(e.getId())) continue;
+            if (deadSeen.size() > 600) deadSeen.remove(deadSeen.iterator().next());
+            PlayerEntity killer = killerOf(mc, le, now);
+            if (killer == null) continue;
+            Look l = of(killer.getUuid());
+            if (l.kill() > 0) CosmeticFx.kill(mc, KILLS.get(l.kill()).id(), le.getX(), le.getY(), le.getZ(), le.getHeight());
+        }
+    }
+
+    /** Who most likely killed it: us if we just hit it, otherwise the nearby player looking at it and swinging. */
+    private static PlayerEntity killerOf(MinecraftClient mc, LivingEntity victim, long now) {
+        if (victim.getId() == lastAttackId && now - lastAttackTime < 4000) return mc.player;
+        PlayerEntity best = null;
+        double bestScore = 0.55;
+        Vec3d target = Compat.pos(victim).add(0, victim.getHeight() / 2, 0);
+        for (PlayerEntity p : mc.world.getPlayers()) {
+            if (p == victim || p == mc.player) continue;
+            double d = p.getEyePos().distanceTo(target);
+            if (d > 7) continue;
+            double dot = p.getRotationVec(1f).dotProduct(target.subtract(p.getEyePos()).normalize());
+            double score = dot - d * 0.03 + (p.handSwinging ? 0.3 : 0);
+            if (score > bestScore) { bestScore = score; best = p; }
+        }
+        return best;
+    }
+
+    /** Shows your kill effect in front of you, just for you. */
+    public static void preview(String kill) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null) return;
+        Vec3d look = mc.player.getRotationVec(1f);
+        Vec3d at = Compat.pos(mc.player).add(look.x * 4, 0, look.z * 4);
+        CosmeticFx.kill(mc, kill, at.x, at.y, at.z, 1.8f);
+    }
+
+    public static List<String> known() {
+        List<String> out = new ArrayList<>();
+        others.forEach((k, v) -> out.add(k + "=" + v.encode()));
+        return out;
+    }
+}

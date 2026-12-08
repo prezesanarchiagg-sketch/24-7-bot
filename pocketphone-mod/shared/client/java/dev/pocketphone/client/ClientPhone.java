@@ -413,6 +413,7 @@ public final class ClientPhone {
                 if (p.length >= 2) VoiceCall.join(from, p[0], p[1]);
             }
             case "vc" -> BuiltinVoice.onOffer(from, name, text);
+            case "cos", "cos?" -> Cosmetics.onWhisper(from, name, code, text);
             case "cam" -> {
                 if (call == null || !call.peer.equals(from) || !"ACTIVE".equals(call.state)) return;
                 String[] p = text.trim().split("\\s+");

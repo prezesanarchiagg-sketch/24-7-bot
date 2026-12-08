@@ -29,6 +29,7 @@ public class PocketPhoneClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         dev.pocketphone.compat.PhoneInHand.init();
+        Cosmetics.init();
         openKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.open", GLFW.GLFW_KEY_P));
         pinKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.pin", GLFW.GLFW_KEY_O));
         clipKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.clip", GLFW.GLFW_KEY_F8));
@@ -38,11 +39,13 @@ public class PocketPhoneClient implements ClientModInitializer {
             ClientPhone.onJoin(client);
             ClipClient.onJoin();
             MapStore.onJoin();
+            Cosmetics.reset();
         }));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             ClientPhone.reset();
             ClipClient.reset();
             MapStore.reset();
+            Cosmetics.reset();
             ReplayBuffer.clear();
             BehindView.clear();
         }));
@@ -53,6 +56,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(ClipPayloads.Data.ID, (p, ctx) -> ctx.client().execute(() -> ClipClient.onData(p)));
         ClientPlayNetworking.registerGlobalReceiver(ClipPayloads.Notice.ID, (p, ctx) -> ctx.client().execute(() -> ClipClient.onNotice(p)));
 
+        ClientPlayNetworking.registerGlobalReceiver(dev.pocketphone.net.CosmeticPayloads.One.ID, (p, ctx) -> ctx.client().execute(() -> Cosmetics.onPayload(p)));
         ClientPlayNetworking.registerGlobalReceiver(MapPayloads.Down.ID, (p, ctx) -> ctx.client().execute(() -> MapStore.onDown(p)));
 
         HudRenderCallback.EVENT.register(PhoneHud::render);
@@ -76,6 +80,33 @@ public class PocketPhoneClient implements ClientModInitializer {
         while (clipKey.wasPressed()) ClipClient.saveLastSeconds();
         while (alertKey.wasPressed()) ClientPhone.sendAlert();
 
+        String debugCos = System.getProperty("pocketphone.debugCos");
+        if (debugCos != null && mc.player != null) {
+            // Developer preview only: wear cosmetics, show the app, then look at yourself from the front.
+            if (++debugTicks == 200) {
+                Cosmetics.Look l = Cosmetics.Look.decode(debugCos);
+                Settings st = Settings.get();
+                st.cosPhone = l.phone(); st.cosHat = l.hat(); st.cosBack = l.back(); st.cosAura = l.aura(); st.cosKill = l.kill();
+                PhoneScreen ps = new PhoneScreen(PhoneScreen.App.COSMETICS);
+                mc.setScreen(ps);
+                if (mc.getServer() != null) {
+                    java.util.UUID id = mc.player.getUuid();
+                    mc.getServer().execute(() -> {
+                        var sp = mc.getServer().getPlayerManager().getPlayer(id);
+                        if (sp == null) return;
+                        sp.getAbilities().allowFlying = true;
+                        sp.getAbilities().flying = true;
+                        sp.sendAbilitiesUpdate();
+                        sp.requestTeleport(sp.getX(), sp.getY() + 3, sp.getZ());
+                    });
+                }
+            }
+            if (debugTicks == 400) {
+                mc.setScreen(null);
+                mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
+            }
+            if (debugTicks == 520) Cosmetics.preview(Cosmetics.KILLS.get(Settings.get().cosKill).id());
+        }
         if (DEBUG_CALL && mc.player != null && ++debugTicks == 200) {
             // Developer preview only (-Dpocketphone.debugCall=true): a fake call with yourself.
             ClientPhone.Call c = new ClientPhone.Call();
@@ -107,6 +138,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         ClipClient.tick();
         VoiceCall.tick();
         PhoneHold.tick(mc);
+        Cosmetics.tick(mc);
         MapStore.tick(mc);
 
         ClientPhone.Call call = ClientPhone.call;

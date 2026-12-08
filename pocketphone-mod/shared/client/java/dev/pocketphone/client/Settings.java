@@ -48,6 +48,8 @@ public final class Settings {
     // Privacy / profile
     public boolean shareLocation = true;
     public boolean phoneInHand = true;
+    public boolean showCosmetics = true;
+    public int cosPhone, cosHat, cosBack, cosAura, cosKill;
     public boolean shareCoords = true;
     public boolean sharePlaytime = true;
     public boolean shareServer = true;

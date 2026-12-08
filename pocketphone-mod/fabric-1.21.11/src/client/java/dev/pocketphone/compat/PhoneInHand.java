@@ -35,23 +35,28 @@ public final class PhoneInHand {
     private PhoneInHand() {}
 
     public static final int BIT = 0x80;
-    private static ItemStack phone;
 
     private static final class Extra {
         final ItemRenderState belt = new ItemRenderState();
         boolean hasBelt, onArm, holding;
         Arm phoneArm = Arm.LEFT;
         Arm side = Arm.LEFT;
+        java.util.UUID id;
     }
 
     private static final Map<PlayerEntityRenderState, Extra> extras = new WeakHashMap<>();
 
-    public static ItemStack phoneStack() {
-        if (phone == null) {
-            phone = new ItemStack(Items.PAPER);
-            phone.set(DataComponentTypes.ITEM_MODEL, PocketPhone.id("phone"));
+    private static final ItemStack[] phones = new ItemStack[dev.pocketphone.client.Cosmetics.PHONES.size()];
+
+    /** The phone item for a design (each design has its own 3D model and texture). */
+    public static ItemStack phoneStack(int design) {
+        if (design < 0 || design >= phones.length) design = 0;
+        if (phones[design] == null) {
+            ItemStack st = new ItemStack(Items.PAPER);
+            st.set(DataComponentTypes.ITEM_MODEL, PocketPhone.id("phone_" + dev.pocketphone.client.Cosmetics.PHONES.get(design).id()));
+            phones[design] = st;
         }
-        return phone;
+        return phones[design];
     }
 
     public static boolean holding(PlayerLikeEntity p) {
@@ -60,16 +65,20 @@ public final class PhoneInHand {
 
     public static void init() {
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
-            if (renderer instanceof PlayerEntityRenderer<?> r) helper.register(new Belt(r));
+            if (renderer instanceof PlayerEntityRenderer<?> r) {
+                helper.register(new Belt(r));
+                helper.register(new CosmeticLayer(r));
+            }
         });
     }
 
     /** Called after the game filled in what a player is holding for this frame. */
     public static void update(PlayerLikeEntity p, PlayerEntityRenderState s) {
         Extra x = extras.get(s);
-        if (x != null) x.hasBelt = x.holding = false;
-        if (!holding(p) || p.isSpectator() || p.isSleeping()) return;
         if (x == null) extras.put(s, x = new Extra());
+        x.hasBelt = x.holding = false;
+        x.id = p.getUuid();
+        if (!holding(p) || p.isSpectator() || p.isSleeping()) return;
         x.holding = true;
         ItemModelManager models = MinecraftClient.getInstance().getItemModelManager();
         Arm off = s.mainArm.getOpposite();
@@ -83,7 +92,7 @@ public final class PhoneInHand {
             boolean legs = !p.getEquippedStack(EquipmentSlot.LEGS).isEmpty();
             x.onArm = chest && !legs;
         }
-        ItemStack ph = phoneStack();
+        ItemStack ph = phoneStack(dev.pocketphone.client.Cosmetics.of(p.getUuid()).phone());
         if (off == Arm.LEFT) {
             models.updateForLivingEntity(s.leftHandItemState, ph, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, p);
             s.leftHandItem = ph;
@@ -134,6 +143,55 @@ public final class PhoneInHand {
                 m.scale(0.36f, 0.36f, 0.36f);
             }
             x.belt.render(m, queue, light, OverlayTexture.DEFAULT_UV, s.outlineColor);
+            m.pop();
+        }
+    }
+
+    private static final net.minecraft.util.Identifier WHITE = PocketPhone.id("textures/misc/white.png");
+
+    /** Hats, wings and auras: animated 3D boxes attached to the head, body or feet. */
+    private static final class CosmeticLayer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
+        CosmeticLayer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> ctx) {
+            super(ctx);
+        }
+
+        @Override
+        public void render(MatrixStack m, OrderedRenderCommandQueue queue, int light, PlayerEntityRenderState s, float limbAngle, float limbDistance) {
+            Extra x = extras.get(s);
+            if (x == null || x.id == null || s.invisible) return;
+            dev.pocketphone.client.Cosmetics.Look look = dev.pocketphone.client.Cosmetics.of(x.id);
+            if (look.hat() == 0 && look.back() == 0 && look.aura() == 0) return;
+            double t = dev.pocketphone.client.CosmeticRender.time(x.id);
+            PlayerEntityModel model = getContextModel();
+            if (look.hat() > 0) {
+                m.push();
+                model.head.applyTransform(m);
+                draw(m, queue, light, (a, b) -> dev.pocketphone.client.CosmeticRender.head(dev.pocketphone.client.Cosmetics.HATS.get(look.hat()).id(), t, a, b));
+                m.pop();
+            }
+            if (look.back() > 0) {
+                m.push();
+                model.body.applyTransform(m);
+                draw(m, queue, light, (a, b) -> dev.pocketphone.client.CosmeticRender.back(dev.pocketphone.client.Cosmetics.BACKS.get(look.back()).id(), t, a, b));
+                m.pop();
+            }
+            if (look.aura() > 0) {
+                m.push();
+                draw(m, queue, light, (a, b) -> dev.pocketphone.client.CosmeticRender.aura(dev.pocketphone.client.Cosmetics.AURAS.get(look.aura()).id(), t, a, b));
+                m.pop();
+            }
+        }
+
+        private static void draw(MatrixStack m, OrderedRenderCommandQueue queue, int light,
+                                 java.util.function.BiConsumer<dev.pocketphone.client.Mesh, dev.pocketphone.client.Mesh> build) {
+            dev.pocketphone.client.Mesh solid = new dev.pocketphone.client.Mesh(), glow = new dev.pocketphone.client.Mesh();
+            build.accept(solid, glow);
+            m.push();
+            m.scale(1 / 16f, 1 / 16f, 1 / 16f);
+            if (!solid.isEmpty()) queue.submitCustom(m, net.minecraft.client.render.RenderLayers.entityTranslucent(WHITE),
+                    (entry, vc) -> solid.emit(entry, vc, light, OverlayTexture.DEFAULT_UV));
+            if (!glow.isEmpty()) queue.submitCustom(m, net.minecraft.client.render.RenderLayers.entityTranslucentEmissive(WHITE),
+                    (entry, vc) -> glow.emit(entry, vc, 0xF000F0, OverlayTexture.DEFAULT_UV));
             m.pop();
         }
     }

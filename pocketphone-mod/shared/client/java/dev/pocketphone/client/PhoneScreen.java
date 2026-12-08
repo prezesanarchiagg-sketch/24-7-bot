@@ -33,7 +33,7 @@ import java.util.*;
  * (PhoneLayout.PW x PH) and then scaled, so the phone looks the same at any size.
  */
 public class PhoneScreen extends VersionScreen {
-    public enum App { HOME, MESSAGES, CHAT, FRIENDS, PROFILE, CALLS, CALL, CAMERA, POST, FEED, TIKI, TIKI_CLIPS, TIKI_EDIT, TIKI_ME, MAP, SETTINGS }
+    public enum App { HOME, MESSAGES, CHAT, FRIENDS, PROFILE, CALLS, CALL, CAMERA, POST, FEED, TIKI, TIKI_CLIPS, TIKI_EDIT, TIKI_ME, MAP, SETTINGS, COSMETICS }
 
     private static final int PW = PhoneLayout.PW, PH = PhoneLayout.PH;
     private static final int sx = 5, sy = 5, sw = PW - 10, sh = PH - 10, top = sy + 14, bottom = sy + sh - 10;
@@ -211,8 +211,7 @@ public class PhoneScreen extends VersionScreen {
             Compat.translate(ctx, -PW / 2f, -PH / 2f);
         }
         // Body
-        Gfx.roundRect(ctx, -1, -1, PW + 1, PH + 1, 15, dragging ? BLUE : 0xFF3A3A40);
-        Gfx.roundRect(ctx, 0, 0, PW, PH, 14, 0xFF0E0E10);
+        PhoneSkin.draw(ctx, st.cosPhone, PW, PH, dragging ? BLUE : 0, 0xFF);
         int[] wp = Settings.WALLPAPERS[st.wallpaper];
         switch (app) {
             case HOME -> ctx.fillGradient(sx, sy, sx + sw, sy + sh, wp[0], wp[1]);
@@ -241,6 +240,7 @@ public class PhoneScreen extends VersionScreen {
             case TIKI_ME -> drawTikiMe(ctx);
             case MAP -> drawMap(ctx);
             case SETTINGS -> drawSettings(ctx, lx, ly);
+            case COSMETICS -> drawCosmetics(ctx);
         }
         // Quick fade when switching apps
         if (st.animations && appAt > 0 && now - appAt < 160 && app != App.CAMERA) {
@@ -405,6 +405,131 @@ public class PhoneScreen extends VersionScreen {
         ctx.drawText(textRenderer, Text.literal(title).formatted(Formatting.BOLD), back != null ? sx + 14 : sx + 6, top + 1, TEXT, false);
     }
 
+    // ------------------------------------------------------------------ COSMETICS
+
+    private int cosTab, cosPrevY, cosPrevH;
+    private float cosYaw = 20;
+    private boolean cosDragging;
+    private double cosLastX;
+    private long cosSpinAt;
+    private static dev.pocketphone.compat.FakePlayer cosModel;
+    private static Object cosWorld;
+
+    private void drawCosmetics(DrawContext ctx) {
+        header(ctx, "Cosmetics", App.HOME);
+        Settings st = Settings.get();
+        var mc = client();
+        // 3D preview of you, spinning (drag to turn)
+        cosPrevY = top + 13;
+        cosPrevH = 92;
+        int pTop = cosPrevY, pBot = cosPrevY + cosPrevH;
+        ctx.fillGradient(sx, pTop, sx + sw, pBot, 0xFF1A1033, 0xFF3A1F6E);
+        for (int i = 0; i < 18; i++) {
+            int gx = sx + (int) ((i * 37 + 11) % sw), gy = pTop + (int) ((i * 53 + 7) % cosPrevH);
+            if (Math.sin(System.currentTimeMillis() / 400.0 + i) > 0.3) ctx.fill(gx, gy, gx + 1, gy + 1, 0xAAFFFFFF);
+        }
+        ctx.fill(sx, pBot - 14, sx + sw, pBot, 0x33000000);
+        if (!cosDragging && System.currentTimeMillis() - cosSpinAt > 2500) cosYaw += 0.8f;
+        if (mc.world != null && mc.player != null) {
+            if (cosWorld != mc.world || cosModel == null) {
+                PlayerListEntry e = mc.getNetworkHandler() == null ? null : mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
+                cosModel = e == null ? null : new dev.pocketphone.compat.FakePlayer(mc.world, e.getProfile());
+                cosWorld = mc.world;
+            }
+            if (cosModel != null) {
+                cosModel.age = mc.player.age;
+                cosModel.setPosition(mc.player.getX(), mc.player.getY() + 4000, mc.player.getZ()); // far from the camera, so no name tag
+                cosModel.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, mc.player.getMainHandStack().copy());
+                cosModel.setStackInHand(net.minecraft.util.Hand.OFF_HAND, mc.player.getOffHandStack().copy());
+                cosModel.getDataTracker().set(dev.pocketphone.compat.FakePlayer.PARTS, (byte) (cosTab == 1 ? 0xFF : 0x7F));
+                Compat.pop(ctx);
+                int X1 = Math.round(ox + sx * s), Y1 = Math.round(oy + pTop * s), X2 = Math.round(ox + (sx + sw) * s), Y2 = Math.round(oy + pBot * s);
+                Compat.drawEntitySpin(ctx, X1, Y1, X2, Y2, 25 * s, 0.05f, cosYaw, cosModel);
+                Compat.afterEntity(ctx);
+                Compat.push(ctx);
+                Compat.translate(ctx, ox, oy);
+                Compat.scale(ctx, s, s);
+            }
+        }
+        small(ctx, "Drag to spin", sx + sw / 2, pBot - 10, 0xCCFFFFFF, 0.6f, true);
+
+        // Tabs
+        String[] tabs = {"Skin", "Phone", "Kills", "Aura"};
+        int ty = pBot + 3, tw = (sw - 8) / 4;
+        for (int i = 0; i < 4; i++) {
+            int x = sx + 4 + i * tw;
+            boolean on = cosTab == i;
+            Gfx.roundRect(ctx, x, ty, x + tw - 2, ty + 12, 6, on ? 0xFFE040FB : BUBBLE);
+            small(ctx, tabs[i], x + tw / 2 - 1, ty + 3, on ? 0xFFFFFFFF : TEXT, 0.72f, true);
+            int t = i;
+            buttons.add(new Btn(x, ty, tw - 2, 12, () -> { cosTab = t; scroll = 0; }));
+        }
+
+        // Items
+        int listTop = ty + 15;
+        clip(ctx, sx, listTop, sx + sw, bottom);
+        int y = listTop - (int) scroll;
+        int start = y;
+        switch (cosTab) {
+            case 0 -> {
+                y = cosSection(ctx, y, "HEAD");
+                y = cosGrid(ctx, y, Cosmetics.HATS, st.cosHat, i -> st.cosHat = i);
+                y = cosSection(ctx, y, "BACK");
+                y = cosGrid(ctx, y, Cosmetics.BACKS, st.cosBack, i -> st.cosBack = i);
+            }
+            case 1 -> {
+                y = cosSection(ctx, y, "PHONE DESIGN (others see it in your hand)");
+                y = cosGrid(ctx, y, Cosmetics.PHONES, st.cosPhone, i -> st.cosPhone = i);
+            }
+            case 2 -> {
+                y = cosSection(ctx, y, "WHEN YOU KILL SOMETHING");
+                y = cosGrid(ctx, y, Cosmetics.KILLS, st.cosKill, i -> st.cosKill = i);
+                if (st.cosKill > 0) {
+                    String k = Cosmetics.KILLS.get(st.cosKill).id();
+                    pill(ctx, sx + 6, y + 2, sw - 12, "▶ Try it", 0xFFE040FB, () -> Cosmetics.preview(k));
+                    y += 20;
+                }
+            }
+            default -> {
+                y = cosSection(ctx, y, "AURA AROUND YOU");
+                y = cosGrid(ctx, y, Cosmetics.AURAS, st.cosAura, i -> st.cosAura = i);
+            }
+        }
+        y += 2;
+        small(ctx, Cosmetics.serverMode() ? "Everyone on this server with Pocket Phone sees these."
+                : "Friends see these. Others with Pocket Phone see them", sx + sw / 2, y, SUB, 0.55f, true);
+        if (!Cosmetics.serverMode()) small(ctx, "once you take your phone out.", sx + sw / 2, y + 7, SUB, 0.55f, true);
+        y += 18;
+        ctx.disableScissor();
+        maxScroll = Math.max(0, y - start - (bottom - listTop));
+    }
+
+    private int cosSection(DrawContext ctx, int y, String title) {
+        small(ctx, title, sx + 6, y + 2, SUB, 0.6f);
+        return y + 10;
+    }
+
+    private int cosGrid(DrawContext ctx, int y, List<Cosmetics.Item> items, int selected, java.util.function.IntConsumer pick) {
+        int cols = 2, cw = (sw - 10) / cols, ch = 24;
+        for (int i = 0; i < items.size(); i++) {
+            Cosmetics.Item it = items.get(i);
+            int x = sx + 4 + (i % cols) * (cw + 2), yy = y + (i / cols) * (ch + 2);
+            boolean on = i == selected;
+            Gfx.roundRect(ctx, x, yy, x + cw, yy + ch, 6, on ? 0xFFE040FB : LINE);
+            Gfx.roundRect(ctx, x + 1, yy + 1, x + cw - 1, yy + ch - 1, 5, CARD);
+            int c = it.color();
+            if (it.id().equals("neon") || it.id().equals("rainbow"))
+                c = 0xFF000000 | java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 3000) / 3000f, 0.85f, 1f);
+            Gfx.fillCircle(ctx, x + 9, yy + ch / 2, 5, c);
+            small(ctx, trim(it.name(), (int) ((cw - 22) / 0.7f)), x + 17, yy + 5, TEXT, 0.7f);
+            small(ctx, trim(it.desc(), (int) ((cw - 22) / 0.5f)), x + 17, yy + 14, SUB, 0.5f);
+            if (on) small(ctx, "✔", x + cw - 8, yy + 3, 0xFFE040FB, 0.7f);
+            int idx = i;
+            buttons.add(new Btn(x, yy, cw, ch, () -> { pick.accept(idx); Cosmetics.changed(); }));
+        }
+        return y + ((items.size() + cols - 1) / cols) * (ch + 2) + 2;
+    }
+
     // ------------------------------------------------------------------ HOME
 
     private void drawHome(DrawContext ctx) {
@@ -421,7 +546,8 @@ public class PhoneScreen extends VersionScreen {
                 new Icon("Photos", "❀", 0xFFAF52DE, App.FEED, 0),
                 new Icon("Tikitakis", "♪", 0xFF111111, App.TIKI, 0),
                 new Icon("Map", "⌖", AMBER, App.MAP, ClientPhone.waypoints.size()),
-                new Icon("Settings", "⚙", 0xFF8E8E93, App.SETTINGS, 0));
+                new Icon("Settings", "⚙", 0xFF8E8E93, App.SETTINGS, 0),
+                new Icon("Cosmetics", "✦", 0xFFE040FB, App.COSMETICS, 0));
         int cols = 4, size = 26, gap = (sw - cols * size) / (cols + 1);
         int y0 = top + 44;
         for (int i = 0; i < icons.size(); i++) {
@@ -1536,6 +1662,11 @@ public class PhoneScreen extends VersionScreen {
                     return true;
                 }
             }
+            if (app == App.COSMETICS && Gfx.inside(lx, ly, sx, cosPrevY, sw, cosPrevH)) {
+                cosDragging = true;
+                cosLastX = mouseX;
+                return true;
+            }
             if (app == App.MAP && mapTab == 0 && Gfx.inside(lx, ly, mapVx, mapVy, mapVw, mapVh)) {
                 mapDragging = true;
                 mapLastX = mouseX;
@@ -1567,6 +1698,12 @@ public class PhoneScreen extends VersionScreen {
 
     @Override
     protected void onMouseDrag(double mouseX, double mouseY, int button) {
+        if (cosDragging) {
+            cosYaw += (float) (mouseX - cosLastX) * 1.6f;
+            cosLastX = mouseX;
+            cosSpinAt = System.currentTimeMillis();
+            return;
+        }
         if (mapDragging) {
             double per = MapRender.width() / (double) mapVw / s; // image pixels per screen pixel
             MapRender.pan((mouseX - mapLastX) * per, (mouseY - mapLastY) * per);
@@ -1583,6 +1720,7 @@ public class PhoneScreen extends VersionScreen {
     @Override
     protected void onMouseUp(double mouseX, double mouseY, int button) {
         mapDragging = false;
+        cosDragging = false;
         if (dragging) {
             dragging = false;
             Settings.get().save();
