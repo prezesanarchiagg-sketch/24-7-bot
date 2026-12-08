@@ -3,14 +3,20 @@
   "id": "pocketphone",
   "version": "${version}",
   "name": "Pocket Phone",
-  "description": "A smartphone you hold at the side of your screen: text friends, call them, take photos and post them to a shared feed.",
-  "authors": ["24-7-bot"],
+  "description": "A phone at the side of your screen: text friends, call them, share your location, take photos and post Tikitakis clips. Texts and calls work on any server through /msg; install it on the server too to share clips.",
+  "authors": [
+    "24-7-bot"
+  ],
   "license": "MIT",
   "icon": "assets/pocketphone/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.pocketphone.PocketPhone"],
-    "client": ["dev.pocketphone.client.PocketPhoneClient"]
+    "main": [
+      "dev.pocketphone.PocketPhone"
+    ],
+    "client": [
+      "dev.pocketphone.client.PocketPhoneClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.17.0",

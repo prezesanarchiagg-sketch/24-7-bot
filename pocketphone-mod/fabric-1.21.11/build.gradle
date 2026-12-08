@@ -39,3 +39,9 @@ java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
 }
+
+// Code shared by every Minecraft version lives in ../shared; only dev.pocketphone.compat differs per version.
+sourceSets {
+    main { java { srcDir '../shared/main/java' } }
+    client { java { srcDir '../shared/client/java' } }
+}

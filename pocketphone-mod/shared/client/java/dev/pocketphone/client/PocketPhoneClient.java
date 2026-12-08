@@ -1,0 +1,115 @@
+package dev.pocketphone.client;
+
+import dev.pocketphone.PocketPhone;
+import dev.pocketphone.compat.Compat;
+import dev.pocketphone.net.ClipPayloads;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.option.Perspective;
+import net.minecraft.sound.SoundEvents;
+import org.lwjgl.glfw.GLFW;
+
+public class PocketPhoneClient implements ClientModInitializer {
+    public static KeyBinding openKey, pinKey, clipKey;
+
+    private static int captureTicks = -1;
+    private static boolean hudWasHidden;
+    private static Perspective perspectiveAfterCapture;
+    private static int ringTicks;
+
+    @Override
+    public void onInitializeClient() {
+        openKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.open", GLFW.GLFW_KEY_P));
+        pinKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.pin", GLFW.GLFW_KEY_O));
+        clipKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.clip", GLFW.GLFW_KEY_F8));
+
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(() -> {
+            ClientPhone.onJoin(client);
+            ClipClient.onJoin();
+        }));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
+            ClientPhone.reset();
+            ClipClient.reset();
+            ReplayBuffer.clear();
+        }));
+        ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signed, sender, params, time) -> ClientPhone.onChatMessage(message));
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || ClientPhone.onChatMessage(message));
+
+        ClientPlayNetworking.registerGlobalReceiver(ClipPayloads.Feed.ID, (p, ctx) -> ctx.client().execute(() -> ClipClient.onFeed(p.json())));
+        ClientPlayNetworking.registerGlobalReceiver(ClipPayloads.Data.ID, (p, ctx) -> ctx.client().execute(() -> ClipClient.onData(p)));
+        ClientPlayNetworking.registerGlobalReceiver(ClipPayloads.Notice.ID, (p, ctx) -> ctx.client().execute(() -> ClipClient.onNotice(p)));
+
+        HudRenderCallback.EVENT.register(PhoneHud::render);
+        ClientTickEvents.END_CLIENT_TICK.register(PocketPhoneClient::tick);
+    }
+
+    public static void openPhone() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.currentScreen instanceof PhoneScreen || captureTicks >= 0 || mc.player == null) return;
+        mc.setScreen(new PhoneScreen(null));
+    }
+
+    private static void tick(MinecraftClient mc) {
+        while (openKey.wasPressed()) if (mc.currentScreen == null) openPhone();
+        while (pinKey.wasPressed()) {
+            Settings st = Settings.get();
+            st.sidePhone = !st.sidePhone;
+            st.save();
+            PhoneHud.bump();
+        }
+        while (clipKey.wasPressed()) ClipClient.saveLastSeconds();
+
+        ClientPhone.tick(mc);
+        ReplayBuffer.tick(mc);
+        ClipClient.tick();
+
+        ClientPhone.Call call = ClientPhone.call;
+        if (call != null && "INCOMING".equals(call.state)) {
+            if (ringTicks++ % 30 == 0) ClientPhone.ring();
+        } else {
+            ringTicks = 0;
+        }
+        ClientPhone.toasts.removeIf(t -> System.currentTimeMillis() - t.shownAt() > 5000);
+
+        if (captureTicks > 0 && --captureTicks == 0) {
+            Compat.capture(full -> {
+                byte[] png = null;
+                try (full) {
+                    png = PhotoUtil.encodeForUpload(full);
+                } catch (Exception e) {
+                    PocketPhone.LOG.warn("Photo capture failed", e);
+                }
+                byte[] result = png;
+                mc.execute(() -> {
+                    captureTicks = -1;
+                    mc.options.hudHidden = hudWasHidden;
+                    if (perspectiveAfterCapture != null) mc.options.setPerspective(perspectiveAfterCapture);
+                    Compat.sound(SoundEvents.BLOCK_NOTE_BLOCK_HAT.value(), 2.0f, Settings.get().volume);
+                    PhoneScreen screen = new PhoneScreen(PhoneScreen.App.POST);
+                    mc.setScreen(screen);
+                    screen.setCapturedPhoto(result);
+                });
+            });
+        }
+    }
+
+    /** Closes the phone, hides the HUD for a few frames, then grabs the screen as a photo. */
+    public static void capturePhoto(Perspective restoreTo) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        perspectiveAfterCapture = restoreTo;
+        hudWasHidden = mc.options.hudHidden;
+        mc.options.hudHidden = true;
+        captureTicks = 3;
+    }
+
+    public static boolean capturing() {
+        return captureTicks >= 0;
+    }
+}

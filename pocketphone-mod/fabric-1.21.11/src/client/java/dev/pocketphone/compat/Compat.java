@@ -1,0 +1,87 @@
+package dev.pocketphone.compat;
+
+import com.mojang.authlib.GameProfile;
+import dev.pocketphone.PocketPhone;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.PlayerSkinDrawer;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.client.util.DefaultSkinHelper;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.entity.player.SkinTextures;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
+
+import java.util.UUID;
+import java.util.function.Consumer;
+
+/** Everything that differs between Minecraft versions, for 1.21.11. */
+public final class Compat {
+    private Compat() {}
+
+    private static KeyBinding.Category category;
+
+    public static void push(DrawContext c) { c.getMatrices().pushMatrix(); }
+    public static void pop(DrawContext c) { c.getMatrices().popMatrix(); }
+    public static void translate(DrawContext c, float x, float y) { c.getMatrices().translate(x, y); }
+    public static void scale(DrawContext c, float sx, float sy) { c.getMatrices().scale(sx, sy); }
+    public static void rotate(DrawContext c, float degrees) { c.getMatrices().rotate((float) Math.toRadians(degrees)); }
+
+    /** Scissor in phone-local coordinates; this version transforms scissor rects by the matrix itself. */
+    public static void scissor(DrawContext c, int x1, int y1, int x2, int y2, float ox, float oy, float s) {
+        c.enableScissor(x1, y1, x2, y2);
+    }
+
+    public static void texture(DrawContext c, Identifier id, int x, int y, int w, int h, int texW, int texH) {
+        c.drawTexture(RenderPipelines.GUI_TEXTURED, id, x, y, 0, 0, w, h, texW, texH, texW, texH);
+    }
+
+    public static NativeImageBackedTexture texture(NativeImage img) {
+        return new NativeImageBackedTexture(() -> PocketPhone.MOD_ID, img);
+    }
+
+    public static NativeImageBackedTexture texture(int w, int h) {
+        return new NativeImageBackedTexture(() -> PocketPhone.MOD_ID, w, h, false);
+    }
+
+    public static int getArgb(NativeImage img, int x, int y) { return img.getColorArgb(x, y); }
+    public static void setArgb(NativeImage img, int x, int y, int argb) { img.setColorArgb(x, y, argb); }
+
+    public static void sound(SoundEvent e, float pitch, float volume) {
+        MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(e, pitch, volume));
+    }
+
+    /** Grabs the game's screen. The consumer may run later and must close the image. */
+    public static void capture(Consumer<NativeImage> consumer) {
+        ScreenshotRecorder.takeScreenshot(MinecraftClient.getInstance().getFramebuffer(), consumer);
+    }
+
+    public static String name(GameProfile p) { return p.name(); }
+    public static UUID id(GameProfile p) { return p.id(); }
+
+    public static KeyBinding key(String translationKey, int glfwKey) {
+        if (category == null) category = KeyBinding.Category.create(PocketPhone.id("phone"));
+        return new KeyBinding(translationKey, InputUtil.Type.KEYSYM, glfwKey, category);
+    }
+
+    public static boolean matches(KeyBinding k, int key, int scancode) { return k.matchesKey(new KeyInput(key, scancode, 0)); }
+    public static InputUtil.Key keyOf(int key, int scancode) { return InputUtil.fromKeyCode(new KeyInput(key, scancode, 0)); }
+
+    public static void head(DrawContext c, UUID uuid, int x, int y, int size) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        SkinTextures skin = null;
+        if (mc.getNetworkHandler() != null) {
+            PlayerListEntry e = mc.getNetworkHandler().getPlayerListEntry(uuid);
+            if (e != null) skin = e.getSkinTextures();
+        }
+        if (skin == null) skin = DefaultSkinHelper.getSkinTextures(uuid);
+        PlayerSkinDrawer.draw(c, skin, x, y, size);
+    }
+}

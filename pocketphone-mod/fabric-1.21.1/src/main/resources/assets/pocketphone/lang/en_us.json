@@ -1,5 +1,6 @@
 {
-  "item.pocketphone.phone": "Phone",
   "key.pocketphone.open": "Open / close phone",
-  "category.pocketphone": "Pocket Phone"
+  "key.pocketphone.pin": "Show / hide side phone",
+  "key.pocketphone.clip": "Save Tikitakis clip (last seconds)",
+  "key.category.pocketphone.phone": "Pocket Phone"
 }

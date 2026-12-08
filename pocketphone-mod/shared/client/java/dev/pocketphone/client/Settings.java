@@ -1,0 +1,152 @@
+package dev.pocketphone.client;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import dev.pocketphone.PocketPhone;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Everything you can change in the Settings app. Saved in config/pocketphone/settings.json. */
+public final class Settings {
+    // Phone
+    public float scale = 1.0f;          // size of the open phone
+    public float sideSize = 0.55f;      // size of the side phone compared to the open one
+    public float anchorX = -1;          // phone centre as a fraction of the screen; -1 = right edge
+    public float anchorY = 0.5f;
+    public boolean sidePhone = true;
+    public boolean autoHide = true;
+    public int autoHideSeconds = 8;
+    public boolean animations = true;
+    public boolean walkBob = true;
+    public boolean darkMode = false;
+    public int wallpaper = 0;
+    public boolean clock24 = true;
+
+    // Sound
+    public float volume = 0.8f;
+    public int ringtone = 0;
+    public int notifySound = 0;
+    public boolean keyClicks = true;
+    public boolean doNotDisturb = false;
+
+    // Notification channels: popup + sound for each
+    public Map<String, Channel> channels = new LinkedHashMap<>();
+
+    // Privacy / profile
+    public boolean shareLocation = true;
+    public boolean shareCoords = true;
+    public boolean sharePlaytime = true;
+    public boolean shareServer = true;
+    public String status = "Playing";
+    public String bio = "";
+
+    // Tikitakis
+    public String handle = "";
+    public String tikiBio = "";
+    public int clipSeconds = 15;
+    public int clipFps = 10;
+    public int clipQuality = 1;
+    public boolean recordClips = true;
+
+    public static final class Channel {
+        public boolean popup = true, sound = true;
+        public Channel() {}
+    }
+
+    public static final String[][] CHANNELS = {
+            {"msg", "Messages"}, {"friend", "Friend requests"}, {"call", "Calls"},
+            {"tiki", "Tikitakis"}, {"location", "Location"}, {"system", "Phone"}};
+
+    public static final List<String> SOUND_NAMES = List.of("Bell", "Chime", "Pling", "Flute", "Xylophone", "Bit", "Banjo", "Cow bell");
+    public static final List<RegistryEntry<SoundEvent>> SOUNDS = List.of(
+            SoundEvents.BLOCK_NOTE_BLOCK_BELL, SoundEvents.BLOCK_NOTE_BLOCK_CHIME, SoundEvents.BLOCK_NOTE_BLOCK_PLING,
+            SoundEvents.BLOCK_NOTE_BLOCK_FLUTE, SoundEvents.BLOCK_NOTE_BLOCK_XYLOPHONE, SoundEvents.BLOCK_NOTE_BLOCK_BIT,
+            SoundEvents.BLOCK_NOTE_BLOCK_BANJO, SoundEvents.BLOCK_NOTE_BLOCK_COW_BELL);
+
+    public static final String[] WALLPAPER_NAMES = {"Sunset", "Ocean", "Forest", "Nether", "Night", "Candy"};
+    public static final int[][] WALLPAPERS = {
+            {0xFF2B3A78, 0xFFB0508A}, {0xFF0B486B, 0xFF3BB3C3}, {0xFF1E4D2B, 0xFF8BC34A},
+            {0xFF3A0A0A, 0xFFD84315}, {0xFF0B0B1A, 0xFF3A3A6A}, {0xFFFF8FB1, 0xFF8FD3FF}};
+
+    public static final String[] QUALITY_NAMES = {"Small", "Medium", "Large"};
+    public static final int[][] QUALITY = {{160, 90}, {240, 135}, {320, 180}};
+
+    private static Settings instance;
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    public static Settings get() {
+        if (instance == null) instance = load();
+        return instance;
+    }
+
+    /** Back to defaults (keeps nothing). */
+    public static void reset() {
+        instance = new Settings();
+        for (String[] c : CHANNELS) instance.channel(c[0]);
+        instance.save();
+    }
+
+    public Channel channel(String id) {
+        return channels.computeIfAbsent(id, k -> new Channel());
+    }
+
+    private static Path file() {
+        return MinecraftClient.getInstance().runDirectory.toPath().resolve("config").resolve("pocketphone").resolve("settings.json");
+    }
+
+    private static Settings load() {
+        Settings s = null;
+        try {
+            if (Files.exists(file())) s = GSON.fromJson(Files.readString(file(), StandardCharsets.UTF_8), Settings.class);
+        } catch (Exception e) {
+            PocketPhone.LOG.warn("Couldn't read phone settings, using defaults", e);
+        }
+        if (s == null) s = new Settings();
+        if (s.channels == null) s.channels = new LinkedHashMap<>();
+        for (String[] c : CHANNELS) s.channel(c[0]);
+        if (s.status == null) s.status = "";
+        if (s.bio == null) s.bio = "";
+        if (s.handle == null) s.handle = "";
+        if (s.tikiBio == null) s.tikiBio = "";
+        s.clamp();
+        return s;
+    }
+
+    public void clamp() {
+        scale = clamp(scale, 0.5f, 1.6f);
+        sideSize = clamp(sideSize, 0.3f, 1.0f);
+        autoHideSeconds = Math.max(3, Math.min(60, autoHideSeconds));
+        volume = clamp(volume, 0f, 1f);
+        ringtone = Math.floorMod(ringtone, SOUNDS.size());
+        notifySound = Math.floorMod(notifySound, SOUNDS.size());
+        wallpaper = Math.floorMod(wallpaper, WALLPAPERS.length);
+        clipSeconds = Math.max(5, Math.min(30, clipSeconds));
+        clipFps = Math.max(5, Math.min(20, clipFps));
+        clipQuality = Math.floorMod(clipQuality, QUALITY.length);
+        if (anchorX != -1) anchorX = clamp(anchorX, 0f, 1f);
+        anchorY = clamp(anchorY, 0f, 1f);
+    }
+
+    public void save() {
+        clamp();
+        try {
+            Files.createDirectories(file().getParent());
+            Files.writeString(file(), GSON.toJson(this), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            PocketPhone.LOG.warn("Couldn't save phone settings", e);
+        }
+    }
+
+    private static float clamp(float v, float lo, float hi) {
+        return Math.max(lo, Math.min(hi, v));
+    }
+}

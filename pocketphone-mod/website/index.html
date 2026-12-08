@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Pocket Phone: a client-side phone mod for Minecraft. Text friends, call them and take photos on any server. Fabric 1.21.11 and 1.21.1.">
+<meta property="og:title" content="Pocket Phone — Minecraft phone mod">
+<meta property="og:description" content="A phone at the side of your screen. Text friends, call them, take photos. Works on any server.">
+<meta name="theme-color" content="#0f0d08">
+<title>Pocket Phone</title>
+<meta name="claude:search" content="Download page for Pocket Phone, a client-side Minecraft mod that puts a phone at the side of your screen for texting friends, calling them and taking photos on any server. Dark page with big mustard download buttons, a phone mock-up, feature cards, install steps, controls and an update log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;600;800&display=swap">
+<style>
+/* Same look as the Scary Baboon site: dark page, Bungee headlines in mustard and blood red,
+   chunky black-shadow buttons, mono labels. Phone mock-up on the left, downloads on the right. */
+:root{
+  --bg:#0f0d08; --panel:#1b1810; --ink:#f3ebb4; --muted:#b5aa78; --mustard:#d6c55c; --blood:#c8261a; --line:#3a3420; --blue:#0a84ff;
+  --fd:'Bungee',Impact,'Arial Black',sans-serif; --fb:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:56px;padding-block:16px 64px}
+.nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding-top:16px}
+.nav b{font-family:var(--fd);font-weight:400;font-size:20px;color:var(--mustard)}
+.nav nav{display:flex;flex-wrap:wrap;gap:14px;font-family:var(--fm);font-size:13px}
+.nav a{text-decoration:none;color:var(--muted)}.nav a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:center}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.poster{position:relative;border:3px solid var(--line);box-shadow:0 0 0 1px #000,0 30px 80px -20px rgba(214,197,92,.35);aspect-ratio:1;overflow:hidden;
+  background:linear-gradient(#5aa9e6 0 58%,#4caf3a 58% 63%,#7a5230 63%);display:grid;place-items:center}
+.poster::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 24px,transparent 24px 48px);pointer-events:none}
+.cloud{position:absolute;height:18px;background:#fff;opacity:.9;box-shadow:18px 0 #fff,-18px 0 #fff,0 -18px #fff}
+.phone{position:relative;width:46%;aspect-ratio:9/18.5;background:#0e0e10;border-radius:28px;padding:8px;box-shadow:0 0 0 3px #3a3a40,12px 16px 0 rgba(0,0,0,.45);transform:rotate(-6deg);animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:rotate(-6deg) translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.phone{animation:none}}
+.scr{height:100%;border-radius:21px;background:#f2f2f7;overflow:hidden;display:flex;flex-direction:column;color:#1c1c1e;font-size:clamp(8px,1.3vw,12px)}
+.notch{width:40%;height:14px;background:#000;border-radius:0 0 10px 10px;margin:0 auto}
+.who{text-align:center;padding:4px 0 6px;border-bottom:1px solid #d1d1d6;font-weight:600}
+.msgs{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:8px}
+.b{max-width:80%;padding:4px 8px;border-radius:12px;line-height:1.25}.b.in{background:#e5e5ea;align-self:flex-start}.b.me{background:var(--blue);color:#fff;align-self:flex-end}
+.typing{margin:0 8px 10px;border:1px solid #c7c7cc;border-radius:12px;padding:4px 10px;color:#8e8e93;background:#fff}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(48px,9vw,96px);line-height:.88;margin:8px 0 14px;color:var(--mustard);text-wrap:balance}
+h1 span{display:block;color:var(--blood)}
+.lede{font-size:18px;max-width:46ch}
+.actions{display:grid;gap:12px;margin-top:24px;max-width:460px}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border:3px solid #000;font-family:var(--fd);font-size:22px;text-decoration:none;cursor:pointer;box-shadow:5px 5px 0 #000;transition:transform .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn small{font-family:var(--fm);font-size:12px;letter-spacing:.06em;opacity:.85;text-align:right}
+.dl{background:var(--mustard);color:#17150c}
+.alt{background:var(--panel);color:var(--ink);border-color:#000}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.facts span{font-family:var(--fm);font-size:12px;border:1px solid var(--line);padding:4px 8px;color:var(--muted)}
+.facts .live{color:#9ff0a8;border-color:#1d5a2a}
+h2{font-family:var(--fd);font-weight:400;font-size:28px;margin:0 0 16px;color:var(--mustard)}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.feats div{border-left:3px solid var(--blood);padding:10px 14px;background:var(--panel)}
+.feats b{display:block;font-family:var(--fd);font-weight:400;font-size:17px}
+.feats span{font-size:14px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px}
+.card h3{font-family:var(--fm);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.card ul,.card ol{margin:0;padding-left:20px}.card li{margin:6px 0}
+kbd{font-family:var(--fm);font-size:12px;background:#2b2618;border:1px solid var(--line);border-bottom-width:2px;padding:0 5px;border-radius:2px}
+code{font-family:var(--fm);font-size:13px;background:#2b2618;padding:0 4px;overflow-wrap:anywhere}
+.chat{font-family:var(--fm);font-size:13px;background:#000;border:2px solid var(--line);padding:12px 14px;margin:12px 0 0;line-height:1.7}
+.chat .p{color:#d38cff}.chat .h{color:#6c6450;text-decoration:line-through}
+.log{display:grid;gap:12px}
+.log article{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--mustard);padding:16px 18px}
+.log article.new{border-left-color:var(--blood)}
+.log h3{margin:0 0 2px;font-family:var(--fd);font-weight:400;font-size:20px}
+.log time{font-family:var(--fm);font-size:12px;color:var(--muted)}
+.log ul{margin:10px 0 0;padding-left:18px}.log li{margin:3px 0}
+.tag{font-family:var(--fm);font-size:11px;background:var(--blood);color:#fff;padding:1px 6px;margin-left:8px;vertical-align:middle}
+details{background:var(--panel);border:1px solid var(--line);padding:12px 16px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0;color:var(--muted)}
+footer{font-family:var(--fm);font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="nav"><b>POCKET PHONE 📱</b><nav><a href="#download">Download</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#install">Install</a><a href="#controls">Controls</a><a href="#updates">Update log</a><a href="#faq">FAQ</a></nav></header>
+
+<section class="hero" id="download">
+  <div class="poster" aria-label="A phone showing a text chat, over a blocky sky and grass">
+    <div class="cloud" style="top:12%;left:16%;width:60px"></div>
+    <div class="cloud" style="top:22%;right:14%;width:80px"></div>
+    <div class="phone"><div class="scr">
+      <div class="notch"></div>
+      <div class="who">Steve_Builds ●</div>
+      <div class="msgs">
+        <div class="b in">just bored on the server</div>
+        <div class="b in">can you coach me rn</div>
+        <div class="b me">ok meet at -514 64 -170</div>
+        <div class="b me">calling you ☎</div>
+      </div>
+      <div class="typing">Message</div>
+    </div></div>
+  </div>
+  <div>
+    <div class="eyebrow">Minecraft mod · Fabric · client-side</div>
+    <h1>POCKET<span>PHONE</span></h1>
+    <p class="lede">A phone that sits on the side of your screen. Text your friends, call them and take photos, on <b>any server</b>. The server doesn't need the mod. Only you and your friends do.</p>
+    <div class="actions">
+      <a class="btn dl" href="downloads/pocketphone-1.1.0+fabric-1.21.11.jar" download>DOWNLOAD 1.21.11 <small>Fabric · 63 KB</small></a>
+      <a class="btn dl" href="downloads/pocketphone-1.1.0+fabric-1.21.1.jar" download>DOWNLOAD 1.21.1 <small>Fabric · 62 KB</small></a>
+      <a class="btn alt" href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener">GET FABRIC API <small>required</small></a>
+    </div>
+    <div class="facts"><span class="live">● v1.1.0</span><span>CLIENT-SIDE</span><span>NO SERVER MOD</span><span>WORKS ON ATERNOS</span><span>FABRIC</span></div>
+  </div>
+</section>
+
+<section id="features">
+  <h2>WHAT'S ON THE PHONE</h2>
+  <div class="feats">
+    <div><b>✉ Messages</b><span>Text any friend who's online. New texts pop up as banners and show on the side phone.</span></div>
+    <div><b>☎ Calls</b><span>Ring a friend. They answer or decline. On a call you see their live player model when they're close by.</span></div>
+    <div><b>☺ Friends</b><span>Type a name to send a friend request. Accept or decline the ones you get. See who's online.</span></div>
+    <div><b>◉ Camera</b><span>The phone screen becomes a viewfinder. Flip to selfie, snap, keep it or export it to your screenshots.</span></div>
+    <div><b>❀ Gallery</b><span>Every photo you keep, with captions and favourites.</span></div>
+    <div><b>⇆ Keep moving</b><span>The game doesn't pause. You can walk, jump and sneak with the phone out until you start typing.</span></div>
+  </div>
+</section>
+
+<section id="how" class="grid2">
+  <div>
+    <h2>HOW IT WORKS</h2>
+    <p>Every Minecraft server already lets players whisper with <code>/msg</code>. Pocket Phone sends your texts, friend requests and calls as whispers tagged <code>[Phone]</code>.</p>
+    <p>If your friend has the mod, the whisper turns into a phone notification and is hidden from chat. If they don't, they just see a normal whisper, so nothing breaks.</p>
+    <p>Your chats are saved on your own computer, in <code>config/pocketphone/</code>.</p>
+  </div>
+  <div class="card">
+    <h3>What the server sees</h3>
+    <div class="chat">
+      <div class="p">You whisper to Steve_Builds: [Phone] ok meet at -514 64 -170</div>
+      <div class="p">You whisper to Steve_Builds: [Phone*call] is calling you on Pocket Phone</div>
+      <div class="h">(hidden from your chat when you have the mod)</div>
+    </div>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="card" id="install">
+    <h3>Install</h3>
+    <ol>
+      <li>Install <a href="https://fabricmc.net/use/" target="_blank" rel="noopener">Fabric Loader</a> for <b>1.21.11</b> or <b>1.21.1</b>.</li>
+      <li>Download <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener">Fabric API</a> for the same version.</li>
+      <li>Put the Pocket Phone <code>.jar</code> and the Fabric API <code>.jar</code> in <code>.minecraft/mods</code>.</li>
+      <li>Start Minecraft with the Fabric profile and join any server.</li>
+      <li>Your friends install it the same way. <b>Nothing goes on the server.</b></li>
+    </ol>
+  </div>
+  <div class="card" id="controls">
+    <h3>Controls</h3>
+    <ul>
+      <li><kbd>P</kbd> take out the phone / put it away</li>
+      <li><kbd>O</kbd> show or hide the small phone on the side</li>
+      <li><kbd>Enter</kbd> or <kbd>T</kbd> start typing · <kbd>Enter</kbd> send</li>
+      <li><kbd>Esc</kbd> stop typing, then put the phone away</li>
+      <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> keep walking while the phone is out</li>
+      <li>Mouse wheel scrolls · click the bottom bar to go home</li>
+    </ul>
+  </div>
+</section>
+
+<section id="updates">
+  <h2>UPDATE LOG</h2>
+  <div class="log">
+    <article class="new"><h3>1.1.0 · Client-side <span class="tag">NEW</span></h3><time>December 2026</time>
+      <ul><li>Works on any server: no server mod, no plugin.</li><li>Texts, friend requests and calls travel as <code>/msg</code> whispers.</li><li>The phone stays on the side of your screen (<kbd>O</kbd> to hide it).</li><li>The photo feed is now your own gallery. Photos are saved on your computer.</li><li>No crafting needed: press <kbd>P</kbd>.</li></ul></article>
+    <article><h3>1.0.0 · First release</h3><time>December 2026</time>
+      <ul><li>Messages, friends, calls, camera and a shared photo feed.</li><li>Fabric 1.21.11 and 1.21.1. Needed the mod on the server too.</li></ul></article>
+  </div>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+  <details><summary>Do calls have voice?</summary><p>No. A call shows your friend's live player model when they're nearby, and you can text during it. For voice, use a mod like Simple Voice Chat.</p></details>
+  <details><summary>Can I text someone who's offline?</summary><p>No. Whispers only reach players who are online, so the phone tells you when a friend is offline.</p></details>
+  <details><summary>Can I send photos to friends?</summary><p>Not in 1.1.0. Chat can't carry pictures, so photos stay in your own gallery. You can export them to your screenshots folder and share them however you like.</p></details>
+  <details><summary>What if my friend doesn't have the mod?</summary><p>They see your texts as normal whispers starting with <code>[Phone]</code>. They can reply with <code>/msg yourname [Phone] hi</code> and it shows up on your phone.</p></details>
+  <details><summary>Forge, NeoForge, other versions?</summary><p>Only Fabric 1.21.11 and 1.21.1 for now.</p></details>
+  <details><summary>Is it allowed on servers?</summary><p>It only sends normal <code>/msg</code> commands, the same as typing them yourself. If a server blocks <code>/msg</code>, the phone can't send anything there.</p></details>
+</section>
+
+<footer>Pocket Phone 1.1.0 · MIT licence · not affiliated with Mojang or Microsoft · <a href="https://github.com/prezesanarchiagg-sketch/24-7-bot">source on GitHub</a></footer>
+</main>
+</body>
+</html>

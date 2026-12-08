@@ -1,0 +1,1394 @@
+package dev.pocketphone.client;
+
+import dev.pocketphone.PocketPhone;
+import dev.pocketphone.compat.Compat;
+import dev.pocketphone.compat.VersionScreen;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.option.Perspective;
+import net.minecraft.client.texture.NativeImage;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+/**
+ * The open phone. It floats where you put it (drag the top bar), doesn't pause the game or hide the world,
+ * and your movement keys keep working while you aren't typing. Everything is drawn in a fixed local size
+ * (PhoneLayout.PW x PH) and then scaled, so the phone looks the same at any size.
+ */
+public class PhoneScreen extends VersionScreen {
+    public enum App { HOME, MESSAGES, CHAT, FRIENDS, PROFILE, CALLS, CALL, CAMERA, POST, FEED, TIKI, TIKI_CLIPS, TIKI_EDIT, TIKI_ME, MAP, SETTINGS }
+
+    private static final int PW = PhoneLayout.PW, PH = PhoneLayout.PH;
+    private static final int sx = 5, sy = 5, sw = PW - 10, sh = PH - 10, top = sy + 14, bottom = sy + sh - 10;
+    private static final int BLUE = 0xFF0A84FF, GREEN = 0xFF34C759, RED = 0xFFFF3B30, PINK = 0xFFFF2D55, AMBER = 0xFFFFB300;
+    private int BG, CARD, TEXT, SUB, LINE, BUBBLE, HEADER;
+
+    private static App lastApp = App.HOME;
+    private static UUID lastChat;
+
+    private record Btn(int x, int y, int w, int h, Runnable action) {}
+
+    private App app;
+    private UUID chatWith, profileOf;
+    private ClipClient.Draft editing;
+    private int tikiIndex;
+    private final Set<Long> viewed = new HashSet<>();
+    private final List<Btn> buttons = new ArrayList<>();
+    private double scroll;
+    private int maxScroll;
+    private UUID confirmRemove;
+    private boolean confirmReset;
+    private Perspective perspectiveBeforeCamera;
+    private boolean selfie;
+    private long lastCallSeen = System.currentTimeMillis();
+
+    // Text input (our own, so it scales with the phone)
+    private String typing;
+    private final Map<String, String> fields = new HashMap<>();
+
+    // Placement and animation
+    private float s = 1, ox, oy;
+    private final long openedAt = System.currentTimeMillis();
+    private long closingAt = -1, appAt;
+    private boolean dragging;
+    private float dragDX, dragDY;
+
+    private byte[] captured;
+    private Identifier capturedTex;
+    private int capturedW, capturedH;
+
+    public PhoneScreen(App app) {
+        super(Text.literal("Phone"));
+        this.chatWith = lastChat;
+        if (app != null) this.app = app;
+        else if (ClientPhone.call != null) this.app = App.CALL;
+        else this.app = switch (lastApp) { case CAMERA, POST, CALL, TIKI_EDIT -> App.HOME; default -> lastApp; };
+        if (this.app == App.CHAT && (chatWith == null || ClientPhone.friend(chatWith) == null)) this.app = App.MESSAGES;
+        if (this.app == App.PROFILE) this.app = App.FRIENDS;
+        ClientPhone.lastActivity = System.currentTimeMillis();
+    }
+
+    public void setCapturedPhoto(byte[] png) {
+        captured = png;
+        if (png == null) return;
+        try {
+            NativeImage img = NativeImage.read(new ByteArrayInputStream(png));
+            capturedW = img.getWidth();
+            capturedH = img.getHeight();
+            capturedTex = PocketPhone.id("captured");
+            client().getTextureManager().registerTexture(capturedTex, Compat.texture(img));
+        } catch (IOException e) {
+            captured = null;
+        }
+    }
+
+    private net.minecraft.client.MinecraftClient client() { return net.minecraft.client.MinecraftClient.getInstance(); }
+
+    @Override public boolean shouldPause() { return false; }
+
+    @Override
+    protected void init() {
+        enterApp(app);
+        appAt = 0;
+    }
+
+    // ------------------------------------------------------------------ app switching
+
+    private void open(App next) {
+        enterApp(next);
+        appAt = System.currentTimeMillis();
+    }
+
+    private void enterApp(App next) {
+        if (app == App.CAMERA && next != App.CAMERA && perspectiveBeforeCamera != null) {
+            client().options.setPerspective(perspectiveBeforeCamera);
+            perspectiveBeforeCamera = null;
+        }
+        if (next == App.CAMERA && perspectiveBeforeCamera == null) {
+            perspectiveBeforeCamera = client().options.getPerspective();
+            selfie = false;
+            client().options.setPerspective(Perspective.FIRST_PERSON);
+        }
+        if (next == App.TIKI && Settings.get().handle.isBlank()) next = App.TIKI_ME;
+        if (next == App.TIKI && ClipClient.canShare()) ClipClient.action("list", 0);
+        if (next == App.PROFILE && profileOf != null) ClientPhone.send("profile", profileOf.toString());
+        if (app != next) scroll = 0;
+        app = next;
+        typing = null;
+        confirmRemove = null;
+        confirmReset = false;
+        click();
+    }
+
+    private void click() {
+        if (Settings.get().keyClicks && appAt != 0) Compat.sound(net.minecraft.sound.SoundEvents.UI_BUTTON_CLICK.value(), 1.6f, 0.25f * Settings.get().volume);
+    }
+
+    @Override
+    public void close() {
+        if (Settings.get().animations && closingAt < 0) {
+            closingAt = System.currentTimeMillis();
+            typing = null;
+        } else if (closingAt < 0 || !Settings.get().animations) {
+            client().setScreen(null);
+        }
+    }
+
+    @Override
+    public void removed() {
+        if (perspectiveBeforeCamera != null && !PocketPhoneClient.capturing()) client().options.setPerspective(perspectiveBeforeCamera);
+        lastApp = app;
+        lastChat = chatWith;
+        if (capturedTex != null) client().getTextureManager().destroyTexture(capturedTex);
+        ClientPhone.lastActivity = System.currentTimeMillis();
+    }
+
+    // ------------------------------------------------------------------ rendering
+
+    @Override
+    public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        // No blur or dark overlay: the world stays visible next to the phone.
+    }
+
+    private void theme() {
+        boolean d = Settings.get().darkMode;
+        BG = d ? 0xFF000000 : 0xFFF2F2F7;
+        CARD = d ? 0xFF1C1C1E : 0xFFFFFFFF;
+        TEXT = d ? 0xFFFFFFFF : 0xFF1C1C1E;
+        SUB = 0xFF8E8E93;
+        LINE = d ? 0xFF38383A : 0xFFD1D1D6;
+        BUBBLE = d ? 0xFF3A3A3C : 0xFFE5E5EA;
+        HEADER = d ? 0xFF111113 : 0xFFF9F9FB;
+    }
+
+    @Override
+    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        Settings st = Settings.get();
+        theme();
+        long now = System.currentTimeMillis();
+        if (app == App.CALL && ClientPhone.call == null && lastCallSeen + 2500 < now) open(App.HOME);
+        if (ClientPhone.call != null) lastCallSeen = now;
+        if (ClientPhone.call != null && "INCOMING".equals(ClientPhone.call.state) && app != App.CALL) open(App.CALL);
+
+        // Where the phone goes, and the open/close animation
+        s = PhoneLayout.openScale(width, height);
+        float[] c = PhoneLayout.centre(width, height, s);
+        float t = st.animations ? Gfx.ease((now - openedAt) / 230f) : 1;
+        if (closingAt >= 0) {
+            t = st.animations ? 1 - Gfx.ease((now - closingAt) / 180f) : 0;
+            if (t <= 0) { client().setScreen(null); return; }
+        }
+        float shake = st.animations && ClientPhone.call != null && "INCOMING".equals(ClientPhone.call.state) && now % 1000 < 450
+                ? (float) Math.sin(now / 18.0) * 2.5f : 0;
+        ox = c[0] - PW * s / 2 + shake;
+        oy = c[1] - PH * s / 2 + (1 - t) * (height - c[1] + PH * s / 2 + 10);
+        float rot = (1 - t) * 12 * (c[0] > width / 2f ? 1 : -1);
+
+        buttons.clear();
+        Compat.push(ctx);
+        Compat.translate(ctx, ox, oy);
+        Compat.scale(ctx, s, s);
+        if (rot != 0) {
+            Compat.translate(ctx, PW / 2f, PH / 2f);
+            Compat.rotate(ctx, rot);
+            Compat.translate(ctx, -PW / 2f, -PH / 2f);
+        }
+        // Body
+        Gfx.roundRect(ctx, -1, -1, PW + 1, PH + 1, 15, dragging ? BLUE : 0xFF3A3A40);
+        Gfx.roundRect(ctx, 0, 0, PW, PH, 14, 0xFF0E0E10);
+        int[] wp = Settings.WALLPAPERS[st.wallpaper];
+        switch (app) {
+            case HOME -> ctx.fillGradient(sx, sy, sx + sw, sy + sh, wp[0], wp[1]);
+            case CAMERA -> {}
+            case CALL -> ctx.fillGradient(sx, sy, sx + sw, sy + sh, 0xFF1F2A33, 0xFF0B0F12);
+            case TIKI, TIKI_EDIT -> ctx.fill(sx, sy, sx + sw, sy + sh, 0xFF000000);
+            default -> ctx.fill(sx, sy, sx + sw, sy + sh, BG);
+        }
+
+        int lx = (int) ((mouseX - ox) / s), ly = (int) ((mouseY - oy) / s);
+        clip(ctx, sx, sy, sx + sw, sy + sh);
+        switch (app) {
+            case HOME -> drawHome(ctx);
+            case MESSAGES -> drawMessages(ctx);
+            case CHAT -> drawChat(ctx);
+            case FRIENDS -> drawFriends(ctx);
+            case PROFILE -> drawProfile(ctx);
+            case CALLS -> drawCalls(ctx);
+            case CALL -> drawCall(ctx);
+            case CAMERA -> drawCamera(ctx);
+            case POST -> drawPost(ctx);
+            case FEED -> drawFeed(ctx);
+            case TIKI -> drawTiki(ctx);
+            case TIKI_CLIPS -> drawTikiClips(ctx);
+            case TIKI_EDIT -> drawTikiEdit(ctx);
+            case TIKI_ME -> drawTikiMe(ctx);
+            case MAP -> drawMap(ctx);
+            case SETTINGS -> drawSettings(ctx, lx, ly);
+        }
+        // Quick fade when switching apps
+        if (st.animations && appAt > 0 && now - appAt < 160 && app != App.CAMERA) {
+            int base = app == App.HOME ? wp[0] : (app == App.CALL || app == App.TIKI ? 0xFF000000 : BG);
+            ctx.fill(sx, sy, sx + sw, sy + sh, Gfx.alpha(base, 1 - (now - appAt) / 160f));
+        }
+        drawStatusBar(ctx);
+        ctx.disableScissor();
+
+        boolean dark = app == App.HOME || app == App.CAMERA || app == App.CALL || app == App.TIKI || app == App.TIKI_EDIT || st.darkMode;
+        ctx.fill(sx + sw / 2 - 18, sy + sh - 5, sx + sw / 2 + 18, sy + sh - 3, dark ? 0xFFFFFFFF : 0xFF1C1C1E);
+        if (app != App.HOME) buttons.add(new Btn(sx + sw / 2 - 24, sy + sh - 9, 48, 9, () -> open(App.HOME)));
+        Compat.pop(ctx);
+
+        // Hint under the phone
+        String key = PocketPhoneClient.openKey.getBoundKeyLocalizedText().getString();
+        String hint = typing != null ? "Enter to send · Esc to stop typing" : "WASD walk · drag top bar to move · " + key + "/Esc close";
+        float hy = oy + PH * s + 3;
+        if (hy + 6 > height) hy = oy - 8;
+        Gfx.text(ctx, hint, ox + PW * s / 2, hy, 0xFFDDDDDD, 0.6f, true, true);
+    }
+
+    private void clip(DrawContext ctx, int x1, int y1, int x2, int y2) {
+        Compat.scissor(ctx, x1, y1, x2, y2, ox, oy, s);
+    }
+
+    /** Draws a living entity (a "video" feed) at phone-local coordinates, outside the phone's scaling. */
+    private void entity(DrawContext ctx, int x1, int y1, int x2, int y2, LivingEntity e) {
+        Compat.pop(ctx);
+        int X1 = Math.round(ox + x1 * s), Y1 = Math.round(oy + y1 * s), X2 = Math.round(ox + x2 * s), Y2 = Math.round(oy + y2 * s);
+        int size = Math.max(4, (Y2 - Y1) / 3);
+        InventoryScreen.drawEntity(ctx, X1, Y1, X2, Y2, size, 0.0625f, (X1 + X2) / 2f, Y1 + (Y2 - Y1) / 3f, e);
+        Compat.push(ctx);
+        Compat.translate(ctx, ox, oy);
+        Compat.scale(ctx, s, s);
+    }
+
+    private void drawStatusBar(DrawContext ctx) {
+        boolean dark = app == App.HOME || app == App.CAMERA || app == App.CALL || app == App.TIKI || app == App.TIKI_EDIT || Settings.get().darkMode;
+        int c = dark ? 0xFFFFFFFF : TEXT;
+        if (app == App.CAMERA || app == App.TIKI || app == App.TIKI_EDIT) ctx.fill(sx, sy, sx + sw, sy + 13, 0xAA000000);
+        else if (app != App.HOME && app != App.CALL) ctx.fill(sx, sy, sx + sw, sy + 13, BG);
+        small(ctx, LocalDateTime.now().format(DateTimeFormatter.ofPattern(Settings.get().clock24 ? "HH:mm" : "h:mm")), sx + 8, sy + 4, c, 0.75f);
+        ctx.fill(sx + sw / 2 - 14, sy + 2, sx + sw / 2 + 14, sy + 9, 0xFF000000);
+        if (ReplayBuffer.recording()) Gfx.fillCircle(ctx, sx + sw / 2 + 10, sy + 5, 2, 0xFFFF3B30);
+        if (Settings.get().doNotDisturb) small(ctx, "☾", sx + 34, sy + 3, c, 0.75f);
+        int bx = sx + sw - 22;
+        boolean signal = ClientPhone.serverHasPhone();
+        for (int i = 0; i < 4; i++) {
+            int bh = 2 + i;
+            ctx.fill(bx - 14 + i * 3, sy + 9 - bh, bx - 12 + i * 3, sy + 9, signal ? c : (c & 0x40FFFFFF));
+        }
+        ctx.fill(bx, sy + 4, bx + 13, sy + 9, c);
+        ctx.fill(bx + 1, sy + 5, bx + 12, sy + 8, 0xFF000000);
+        ctx.fill(bx + 1, sy + 5, bx + 10, sy + 8, c);
+        ctx.fill(bx + 13, sy + 5, bx + 14, sy + 8, c);
+        // Drag handle: the whole status bar
+        buttons.add(0, new Btn(sx, sy, sw, 12, null));
+    }
+
+    private void header(DrawContext ctx, String title, App back) {
+        if (back != null) {
+            ctx.drawText(textRenderer, "‹", sx + 5, top + 1, BLUE, false);
+            buttons.add(new Btn(sx, top - 2, 18, 14, () -> open(back)));
+        }
+        ctx.drawText(textRenderer, Text.literal(title).formatted(Formatting.BOLD), back != null ? sx + 14 : sx + 6, top + 1, TEXT, false);
+    }
+
+    // ------------------------------------------------------------------ HOME
+
+    private void drawHome(DrawContext ctx) {
+        LocalDateTime now = LocalDateTime.now();
+        Gfx.text(ctx, now.format(DateTimeFormatter.ofPattern(Settings.get().clock24 ? "HH:mm" : "h:mm")), sx + sw / 2f, top + 4, 0xFFFFFFFF, 2.4f, true, true);
+        small(ctx, now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH)), sx + sw / 2, top + 28, 0xFFE8E8FF, 0.75f, true);
+
+        record Icon(String label, String glyph, int color, App app, int badge) {}
+        List<Icon> icons = List.of(
+                new Icon("Messages", "✉", GREEN, App.MESSAGES, ClientPhone.totalUnread()),
+                new Icon("Phone", "☎", 0xFF30B050, App.CALLS, ClientPhone.call != null ? 1 : 0),
+                new Icon("Friends", "☺", 0xFFFF9500, App.FRIENDS, ClientPhone.requests.size()),
+                new Icon("Camera", "◉", 0xFF5E5E66, App.CAMERA, 0),
+                new Icon("Photos", "❀", 0xFFAF52DE, App.FEED, 0),
+                new Icon("Tikitakis", "♪", 0xFF111111, App.TIKI, 0),
+                new Icon("Map", "⌖", AMBER, App.MAP, ClientPhone.waypoints.size()),
+                new Icon("Settings", "⚙", 0xFF8E8E93, App.SETTINGS, 0));
+        int cols = 4, size = 26, gap = (sw - cols * size) / (cols + 1);
+        int y0 = top + 44;
+        for (int i = 0; i < icons.size(); i++) {
+            Icon ic = icons.get(i);
+            int x = sx + gap + (i % cols) * (size + gap), y = y0 + (i / cols) * (size + 22);
+            Gfx.roundRect(ctx, x, y, x + size, y + size, 7, ic.color());
+            if (ic.app() == App.TIKI) {
+                Gfx.text(ctx, "♪", x + size / 2f + 1, y + size / 2f - 5, 0xFF25F4EE, 1.4f, true, false);
+                Gfx.text(ctx, "♪", x + size / 2f - 1, y + size / 2f - 7, PINK, 1.4f, true, false);
+            }
+            Gfx.text(ctx, ic.glyph(), x + size / 2f, y + size / 2f - 6, 0xFFFFFFFF, 1.4f, true, true);
+            small(ctx, ic.label(), x + size / 2, y + size + 3, 0xFFFFFFFF, 0.65f, true);
+            if (ic.badge() > 0) {
+                Gfx.fillCircle(ctx, x + size - 1, y + 1, 6, RED);
+                small(ctx, ic.badge() > 9 ? "9+" : Integer.toString(ic.badge()), x + size - 1, y - 2, 0xFFFFFFFF, 0.7f, true);
+            }
+            App target = ic.app();
+            buttons.add(new Btn(x - 2, y - 2, size + 4, size + 14, () -> open(target)));
+        }
+
+        int cy = bottom - 40;
+        Gfx.roundRect(ctx, sx + 6, cy, sx + sw - 6, cy + 32, 8, 0x66FFFFFF);
+        long online = ClientPhone.friends.stream().filter(f -> f.online).count();
+        small(ctx, ClientPhone.synced ? ClientPhone.friends.size() + " friends · " + online + " online" : "Join a world to use the phone", sx + sw / 2, cy + 5, 0xFFFFFFFF, 0.7f, true);
+        small(ctx, ClipClient.canShare() ? ClipClient.feed.size() + " Tikitakis clips on this server" : "Tikitakis sharing: server needs the mod", sx + sw / 2, cy + 14, 0xFFF0F0F0, 0.65f, true);
+        String clipKey = PocketPhoneClient.clipKey.getBoundKeyLocalizedText().getString();
+        small(ctx, ReplayBuffer.recording() ? "● " + clipKey + " saves the last " + Settings.get().clipSeconds + "s" : "Clip recording is off", sx + sw / 2, cy + 23, 0xFFFFE0E0, 0.65f, true);
+    }
+
+    // ------------------------------------------------------------------ MESSAGES
+
+    private void drawMessages(DrawContext ctx) {
+        header(ctx, "Messages", App.HOME);
+        List<ClientPhone.Friend> list = new ArrayList<>(ClientPhone.friends);
+        list.sort((a, b) -> Long.compare(b.lastTime(), a.lastTime()));
+        int rowH = 26;
+        if (list.isEmpty()) emptyState(ctx, "No conversations yet", "Add friends to start texting", "Open Friends", () -> open(App.FRIENDS));
+        clip(ctx, sx, top + 14, sx + sw, bottom);
+        int y = top + 16 - (int) scroll;
+        for (ClientPhone.Friend f : list) {
+            if (y + rowH > top + 14 && y < bottom) {
+                Gfx.head(ctx, f.uuid, sx + 6, y + 4, 16);
+                if (f.online) Gfx.fillCircle(ctx, sx + 21, y + 19, 2, GREEN);
+                int unread = ClientPhone.unread(f);
+                ctx.drawText(textRenderer, Text.literal(f.name).formatted(unread > 0 ? Formatting.BOLD : Formatting.RESET), sx + 27, y + 3, TEXT, false);
+                String last = f.msgs.isEmpty() ? "Say hi!" : (f.msgs.get(f.msgs.size() - 1).mine() ? "You: " : "") + f.msgs.get(f.msgs.size() - 1).text();
+                small(ctx, trim(last, (int) ((sw - 40) / 0.7f)), sx + 27, y + 14, SUB, 0.7f);
+                if (!f.msgs.isEmpty()) {
+                    String tt = ago(f.lastTime());
+                    small(ctx, tt, sx + sw - 6 - (int) (textRenderer.getWidth(tt) * 0.65f), y + 4, SUB, 0.65f);
+                }
+                if (unread > 0) Gfx.fillCircle(ctx, sx + sw - 8, y + 17, 3, BLUE);
+                ctx.fill(sx + 27, y + rowH - 1, sx + sw, y + rowH, LINE);
+                UUID id = f.uuid;
+                buttons.add(new Btn(sx, Math.max(y, top + 14), sw, rowH, () -> openChat(id)));
+            }
+            y += rowH;
+        }
+        ctx.disableScissor();
+        maxScroll = Math.max(0, list.size() * rowH - (bottom - top - 16));
+    }
+
+    private void openChat(UUID id) {
+        chatWith = id;
+        open(App.CHAT);
+    }
+
+    private void openProfile(UUID id) {
+        profileOf = id;
+        open(App.PROFILE);
+    }
+
+    // ------------------------------------------------------------------ CHAT
+
+    private void drawChat(DrawContext ctx) {
+        ClientPhone.Friend f = ClientPhone.friend(chatWith);
+        if (f == null) { open(App.MESSAGES); return; }
+        ClientPhone.markRead(f);
+
+        int listTop = top + 26, listBottom = bottom - 20;
+        int maxW = (int) (sw * 0.72f);
+        float ts = 0.8f;
+        List<List<OrderedText>> wrapped = new ArrayList<>();
+        int[] heights = new int[f.msgs.size()];
+        int total = 0;
+        for (int i = 0; i < f.msgs.size(); i++) {
+            List<OrderedText> lines = textRenderer.wrapLines(Text.literal(f.msgs.get(i).text()), (int) ((maxW - 8) / ts));
+            wrapped.add(lines);
+            heights[i] = (int) (lines.size() * 9 * ts) + 7;
+            total += heights[i] + 3;
+        }
+        maxScroll = Math.max(0, total - (listBottom - listTop));
+        scroll = Math.min(scroll, maxScroll);
+
+        clip(ctx, sx, listTop, sx + sw, listBottom);
+        int y = listBottom + (int) scroll;
+        for (int i = f.msgs.size() - 1; i >= 0; i--) {
+            ClientPhone.Msg m = f.msgs.get(i);
+            int h = heights[i];
+            y -= h + 3;
+            if (y > listBottom || y + h < listTop) continue;
+            int w = 0;
+            for (OrderedText line : wrapped.get(i)) w = Math.max(w, textRenderer.getWidth(line));
+            int bw = (int) (w * ts) + 10;
+            int bx = m.mine() ? sx + sw - 5 - bw : sx + 5;
+            Gfx.roundRect(ctx, bx, y, bx + bw, y + h, 6, m.mine() ? BLUE : BUBBLE);
+            int ly = y + 4;
+            for (OrderedText line : wrapped.get(i)) {
+                Gfx.text(ctx, line, bx + 5, ly, m.mine() ? 0xFFFFFFFF : TEXT, ts);
+                ly += (int) (9 * ts);
+            }
+        }
+        if (f.msgs.isEmpty()) small(ctx, "Send " + f.name + " a message!", sx + sw / 2, listBottom - 20, SUB, 0.7f, true);
+        ctx.disableScissor();
+
+        ctx.fill(sx, top - 1, sx + sw, listTop, HEADER);
+        ctx.fill(sx, listTop - 1, sx + sw, listTop, LINE);
+        ctx.drawText(textRenderer, "‹", sx + 5, top + 6, BLUE, false);
+        buttons.add(new Btn(sx, top, 16, 24, () -> open(App.MESSAGES)));
+        Gfx.head(ctx, f.uuid, sx + sw / 2 - 5, top, 10);
+        small(ctx, f.name + (f.online ? " ●" : " (offline)") + " ›", sx + sw / 2, top + 13, f.online ? 0xFF30A14E : SUB, 0.7f, true);
+        UUID id = f.uuid;
+        buttons.add(new Btn(sx + 30, top, sw - 60, 24, () -> openProfile(id)));
+        ctx.drawText(textRenderer, "☎", sx + sw - 14, top + 5, BLUE, false);
+        buttons.add(new Btn(sx + sw - 18, top, 18, 22, () -> { ClientPhone.send("call", id.toString()); open(App.CALL); }));
+
+        ctx.fill(sx, listBottom, sx + sw, bottom, BG);
+        drawInput(ctx, "chat", sx + 4, bottom - 17, sw - 26, f.online ? "Message" : "Offline — can't deliver");
+        boolean empty = fields.getOrDefault("chat", "").isBlank();
+        Gfx.fillCircle(ctx, sx + sw - 11, bottom - 10, 7, empty ? 0xFFB0B0B8 : BLUE);
+        ctx.drawCenteredTextWithShadow(textRenderer, "↑", sx + sw - 11, bottom - 14, 0xFFFFFFFF);
+        buttons.add(new Btn(sx + sw - 20, bottom - 19, 18, 18, () -> submit("chat")));
+    }
+
+    // ------------------------------------------------------------------ FRIENDS
+
+    private void drawFriends(DrawContext ctx) {
+        header(ctx, "Friends", App.HOME);
+        drawInput(ctx, "friend", sx + 4, top + 16, sw - 26, "Add by name…");
+        Gfx.fillCircle(ctx, sx + sw - 11, top + 23, 7, BLUE);
+        ctx.drawCenteredTextWithShadow(textRenderer, "+", sx + sw - 11, top + 19, 0xFFFFFFFF);
+        buttons.add(new Btn(sx + sw - 20, top + 14, 18, 18, () -> submit("friend")));
+
+        int listTop = top + 36;
+        clip(ctx, sx, listTop, sx + sw, bottom);
+        int y = listTop + 2 - (int) scroll;
+        int start = y;
+        if (!ClientPhone.requests.isEmpty()) {
+            y = section(ctx, "REQUESTS", y);
+            for (ClientPhone.Person p : ClientPhone.requests) {
+                row(ctx, p.uuid(), p.name(), "wants to be friends", y);
+                UUID id = p.uuid();
+                rowButton(ctx, y, 1, "✖", RED, () -> ClientPhone.send("friend_deny", id.toString()));
+                y = rowButton(ctx, y, 0, "✔", GREEN, () -> ClientPhone.send("friend_accept", id.toString()));
+            }
+        }
+        if (!ClientPhone.outgoing.isEmpty()) {
+            y = section(ctx, "SENT", y);
+            for (ClientPhone.Person p : ClientPhone.outgoing) { row(ctx, p.uuid(), p.name(), "Waiting…", y); y += 22; }
+        }
+        y = section(ctx, "FRIENDS (" + ClientPhone.friends.size() + ")", y);
+        if (ClientPhone.friends.isEmpty()) {
+            small(ctx, "Type an online player's name", sx + sw / 2, y + 4, SUB, 0.7f, true);
+            small(ctx, "above and press + to add them.", sx + sw / 2, y + 12, SUB, 0.7f, true);
+            y += 24;
+        }
+        for (ClientPhone.Friend f : sortedFriends()) {
+            row(ctx, f.uuid, f.name, f.online ? "Online · tap for profile" : "Offline", y);
+            UUID id = f.uuid;
+            if (y + 20 > listTop && y < bottom) buttons.add(new Btn(sx + 3, y, sw - 60, 21, () -> openProfile(id)));
+            boolean confirming = id.equals(confirmRemove);
+            rowButton(ctx, y, 0, confirming ? "?" : "✖", confirming ? RED : 0xFFC7C7CC, () -> {
+                if (id.equals(confirmRemove)) { ClientPhone.send("friend_remove", id.toString()); confirmRemove = null; }
+                else confirmRemove = id;
+            });
+            rowButton(ctx, y, 1, "☎", 0xFF30B050, () -> { ClientPhone.send("call", id.toString()); open(App.CALL); });
+            y = rowButton(ctx, y, 2, "✉", BLUE, () -> openChat(id));
+        }
+        ctx.disableScissor();
+        if (confirmRemove != null) small(ctx, "Click ? again to remove friend", sx + sw / 2, bottom - 8, RED, 0.65f, true);
+        maxScroll = Math.max(0, y - start - (bottom - listTop) + 4);
+    }
+
+    private List<ClientPhone.Friend> sortedFriends() {
+        List<ClientPhone.Friend> list = new ArrayList<>(ClientPhone.friends);
+        list.sort(Comparator.comparing((ClientPhone.Friend f) -> !f.online).thenComparing(f -> f.name.toLowerCase(Locale.ROOT)));
+        return list;
+    }
+
+    private int section(DrawContext ctx, String title, int y) {
+        small(ctx, title, sx + 6, y + 4, SUB, 0.65f);
+        return y + 12;
+    }
+
+    private void row(DrawContext ctx, UUID uuid, String name, String sub, int y) {
+        ctx.fill(sx + 3, y, sx + sw - 3, y + 21, CARD);
+        Gfx.head(ctx, uuid, sx + 6, y + 3, 14);
+        ctx.drawText(textRenderer, trim(name, sw - 80), sx + 24, y + (sub == null ? 7 : 2), TEXT, false);
+        if (sub != null) small(ctx, trim(sub, (int) ((sw - 80) / 0.65f)), sx + 24, y + 12, sub.startsWith("Online") ? 0xFF30A14E : SUB, 0.65f);
+    }
+
+    private int rowButton(DrawContext ctx, int y, int slot, String glyph, int color, Runnable action) {
+        int cx = sx + sw - 12 - slot * 17, cy = y + 10;
+        Gfx.fillCircle(ctx, cx, cy, 7, color);
+        ctx.drawCenteredTextWithShadow(textRenderer, glyph, cx, cy - 4, 0xFFFFFFFF);
+        if (y + 20 > top + 30 && y < bottom) buttons.add(new Btn(cx - 8, cy - 8, 16, 16, action));
+        return y + 22;
+    }
+
+    // ------------------------------------------------------------------ PROFILE
+
+    private void drawProfile(DrawContext ctx) {
+        ClientPhone.Friend f = ClientPhone.friend(profileOf);
+        if (f == null) { open(App.FRIENDS); return; }
+        header(ctx, "Profile", App.FRIENDS);
+        int cx = sx + sw / 2;
+        Gfx.head(ctx, f.uuid, cx - 18, top + 16, 36);
+        small(ctx, f.name, cx, top + 56, TEXT, 1f, true);
+        small(ctx, f.online ? "● Online" : "Offline", cx, top + 67, f.online ? 0xFF30A14E : SUB, 0.7f, true);
+        Map<String, String> p = f.profile;
+        int y = top + 80;
+        if (p.containsKey("status")) { small(ctx, "“" + p.get("status") + "”", cx, y, TEXT, 0.75f, true); y += 10; }
+        if (p.containsKey("bio")) {
+            for (OrderedText line : textRenderer.wrapLines(Text.literal(p.get("bio")), (int) ((sw - 12) / 0.7f))) {
+                Gfx.text(ctx, line, sx + 8, y, SUB, 0.7f);
+                y += 7;
+            }
+        }
+        y += 4;
+        ctx.fill(sx + 4, y, sx + sw - 4, y + 66, CARD);
+        String online = p.containsKey("online") ? durationLong(Long.parseLong(p.get("online").replaceAll("[^0-9]", "0")) * 1000) : null;
+        String[][] rows = {
+                {"Server", p.get("server")},
+                {"Playing for", online},
+                {"Coordinates", p.get("pos")},
+                {"Dimension", p.containsKey("dim") ? p.get("dim").replace('_', ' ') : null},
+                {"Tikitakis", p.containsKey("tiki") ? "@" + p.get("tiki") : null}};
+        int ry = y + 4;
+        for (String[] r : rows) {
+            small(ctx, r[0], sx + 9, ry, SUB, 0.7f);
+            String v = r[1] == null ? (f.profileTime == 0 ? "…" : "hidden") : r[1];
+            small(ctx, trim(v, (int) ((sw - 70) / 0.7f)), sx + sw - 9 - (int) (textRenderer.getWidth(trim(v, (int) ((sw - 70) / 0.7f))) * 0.7f), ry, TEXT, 0.7f);
+            ry += 12;
+        }
+        y += 70;
+        if (!f.online) small(ctx, "Profiles update when they're online.", cx, y, SUB, 0.65f, true);
+        else if (f.profileTime > 0) small(ctx, "Updated " + ago(f.profileTime) + (ago(f.profileTime).equals("now") ? "" : " ago"), cx, y, SUB, 0.65f, true);
+        y += 12;
+        UUID id = f.uuid;
+        int bw = (sw - 16) / 3;
+        pill(ctx, sx + 4, y, bw, "Message", BLUE, () -> openChat(id));
+        pill(ctx, sx + 8 + bw, y, bw, "Call", 0xFF30B050, () -> { ClientPhone.send("call", id.toString()); open(App.CALL); });
+        pill(ctx, sx + 12 + bw * 2, y, bw, "Refresh", 0xFF8E8E93, () -> ClientPhone.send("profile", id.toString()));
+        y += 20;
+        boolean tracking = ClientPhone.waypoints.containsKey(id);
+        pill(ctx, sx + 4, y, sw - 8, tracking ? "Stop showing location" : "⌖ Show their location", tracking ? RED : AMBER,
+                () -> ClientPhone.send(tracking ? "unlocate" : "locate", id.toString()));
+    }
+
+    // ------------------------------------------------------------------ MAP
+
+    private void drawMap(DrawContext ctx) {
+        header(ctx, "Map", App.HOME);
+        PlayerEntity me = client().player;
+        int y = top + 16;
+        ctx.fill(sx + 3, y, sx + sw - 3, y + 34, CARD);
+        if (me != null) {
+            Gfx.head(ctx, me.getUuid(), sx + 6, y + 4, 14);
+            small(ctx, "You", sx + 24, y + 4, TEXT, 0.8f);
+            small(ctx, (int) Math.floor(me.getX()) + " " + (int) Math.floor(me.getY()) + " " + (int) Math.floor(me.getZ()) + " · " + ClientPhone.dimension().replace('_', ' '), sx + 24, y + 14, SUB, 0.65f);
+        }
+        boolean sharing = Settings.get().shareLocation;
+        small(ctx, "Share my location", sx + 8, y + 25, TEXT, 0.65f);
+        toggle(ctx, sx + sw - 26, y + 22, sharing, () -> { Settings.get().shareLocation = !sharing; Settings.get().save(); });
+        y += 38;
+        y = section(ctx, "FRIENDS ON THE MAP", y);
+        clip(ctx, sx, y, sx + sw, bottom);
+        int listTop = y;
+        y -= (int) scroll;
+        int start = y;
+        if (ClientPhone.friends.isEmpty()) { small(ctx, "Add friends to find them here.", sx + sw / 2, y + 6, SUB, 0.7f, true); y += 20; }
+        for (ClientPhone.Friend f : sortedFriends()) {
+            ClientPhone.Waypoint w = ClientPhone.waypoints.get(f.uuid);
+            String sub;
+            if (w == null) sub = f.online ? "Online" : "Offline";
+            else if (w.updated == 0) sub = "Waiting for location…";
+            else if (me != null && !w.dim.isEmpty() && !w.dim.equals(ClientPhone.dimension())) sub = "In the " + w.dim.replace('_', ' ');
+            else if (me != null) {
+                double dx = w.x - me.getX(), dz = w.z - me.getZ();
+                sub = (int) Math.sqrt(dx * dx + dz * dz) + "m away · " + (int) w.x + " " + (int) w.y + " " + (int) w.z;
+            } else sub = "";
+            row(ctx, f.uuid, f.name, sub, y);
+            UUID id = f.uuid;
+            if (w != null) y = rowButton(ctx, y, 0, "✖", RED, () -> ClientPhone.send("unlocate", id.toString()));
+            else y = rowButton(ctx, y, 0, "⌖", f.online ? AMBER : 0xFFC7C7CC, () -> ClientPhone.send("locate", id.toString()));
+        }
+        ctx.disableScissor();
+        maxScroll = Math.max(0, y - start - (bottom - listTop));
+        small(ctx, "Markers show on your screen while tracking.", sx + sw / 2, bottom - 7, SUB, 0.6f, true);
+    }
+
+    // ------------------------------------------------------------------ CALLS
+
+    private void drawCalls(DrawContext ctx) {
+        header(ctx, "Phone", App.HOME);
+        int listTop = top + 16;
+        clip(ctx, sx, listTop, sx + sw, bottom);
+        int y = listTop - (int) scroll;
+        int start = y;
+        if (ClientPhone.friends.isEmpty()) emptyState(ctx, "No contacts", "Add friends so you can call them", "Open Friends", () -> open(App.FRIENDS));
+        if (ClientPhone.call != null) {
+            pill(ctx, sx + 4, y + 2, sw - 8, "Return to call with " + ClientPhone.call.name, 0xFF30B050, () -> open(App.CALL));
+            y += 22;
+        }
+        for (ClientPhone.Friend f : sortedFriends()) {
+            row(ctx, f.uuid, f.name, f.online ? "Online" : "Offline", y);
+            UUID id = f.uuid;
+            rowButton(ctx, y, 1, "✉", BLUE, () -> openChat(id));
+            y = rowButton(ctx, y, 0, "☎", f.online ? 0xFF30B050 : 0xFFC7C7CC, () -> { ClientPhone.send("call", id.toString()); open(App.CALL); });
+        }
+        ctx.disableScissor();
+        maxScroll = Math.max(0, y - start - (bottom - listTop));
+    }
+
+    // ------------------------------------------------------------------ CALL
+
+    private void drawCall(DrawContext ctx) {
+        ClientPhone.Call call = ClientPhone.call;
+        if (call == null) { small(ctx, "Call ended", sx + sw / 2, sy + sh / 2, 0xFFFFFFFF, 1f, true); return; }
+        int cx = sx + sw / 2;
+        PlayerEntity peer = client().world == null ? null : client().world.getPlayerByUuid(call.peer);
+        if ("ACTIVE".equals(call.state)) {
+            int vTop = top + 22, vBottom = bottom - 40;
+            if (peer != null) entity(ctx, sx, vTop, sx + sw, vBottom, peer);
+            else {
+                int hs = Math.min(sw - 40, 64);
+                Gfx.head(ctx, call.peer, cx - hs / 2, vTop + 10, hs);
+                small(ctx, "Video paused: too far away", cx, vTop + 16 + hs, 0xFFB0B0B8, 0.65f, true);
+            }
+            int bw = sw / 3, bh = (int) (bw * 1.4f);
+            int bx = sx + sw - bw - 5, by = vBottom - bh - 2;
+            Gfx.roundRect(ctx, bx - 1, by - 1, bx + bw + 1, by + bh + 1, 4, 0xFFFFFFFF);
+            ctx.fillGradient(bx, by, bx + bw, by + bh, 0xFF5B8BD0, 0xFF6FB36F);
+            if (client().player != null) entity(ctx, bx, by, bx + bw, by + bh, client().player);
+            ctx.fill(sx, top - 1, sx + sw, top + 22, 0x66000000);
+            small(ctx, call.name, cx, top + 2, 0xFFFFFFFF, 0.9f, true);
+            small(ctx, duration(System.currentTimeMillis() - call.startedLocal), cx, top + 12, 0xFFD0D0D0, 0.7f, true);
+            int by2 = bottom - 20;
+            roundIcon(ctx, cx - 28, by2, 11, 0x66FFFFFF, "✉", () -> openChat(call.peer));
+            roundIcon(ctx, cx, by2, 11, RED, "☎", () -> ClientPhone.send("call_end", ""));
+            roundIcon(ctx, cx + 28, by2, 11, 0x66FFFFFF, "⌖", () -> ClientPhone.send("locate", call.peer.toString()));
+            return;
+        }
+        int hs = Math.min(sw - 50, 56);
+        float pulse = Settings.get().animations ? (float) (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 250.0)) : 0;
+        Gfx.fillCircle(ctx, cx, top + 24 + hs / 2, hs / 2 + 4 + (int) (pulse * 5), Gfx.alpha(0xFF30B050, 0.25f + 0.2f * pulse));
+        Gfx.head(ctx, call.peer, cx - hs / 2, top + 24, hs);
+        small(ctx, call.name, cx, top + 34 + hs, 0xFFFFFFFF, 1.2f, true);
+        String dots = ".".repeat((int) (System.currentTimeMillis() / 400 % 4));
+        if ("INCOMING".equals(call.state)) {
+            small(ctx, "Video call" + dots, cx, top + 48 + hs, 0xFFB0B0B8, 0.75f, true);
+            roundIcon(ctx, cx - 30, bottom - 26, 13, RED, "✖", () -> ClientPhone.send("call_decline", ""));
+            roundIcon(ctx, cx + 30, bottom - 26, 13, GREEN, "☎", () -> ClientPhone.send("call_accept", ""));
+            small(ctx, "Decline", cx - 30, bottom - 10, 0xFFFFFFFF, 0.6f, true);
+            small(ctx, "Accept", cx + 30, bottom - 10, 0xFFFFFFFF, 0.6f, true);
+        } else {
+            small(ctx, "Calling" + dots, cx, top + 48 + hs, 0xFFB0B0B8, 0.75f, true);
+            roundIcon(ctx, cx, bottom - 26, 13, RED, "☎", () -> ClientPhone.send("call_end", ""));
+        }
+    }
+
+    private void roundIcon(DrawContext ctx, int cx, int cy, int r, int color, String glyph, Runnable action) {
+        Gfx.fillCircle(ctx, cx, cy, r, color);
+        ctx.drawCenteredTextWithShadow(textRenderer, glyph, cx, cy - 4, 0xFFFFFFFF);
+        buttons.add(new Btn(cx - r, cy - r, r * 2, r * 2, action));
+    }
+
+    // ------------------------------------------------------------------ CAMERA
+
+    private void drawCamera(DrawContext ctx) {
+        int barTop = bottom - 38;
+        ctx.fill(sx, barTop, sx + sw, sy + sh, 0xCC000000);
+        int vh = barTop - (sy + 13);
+        for (int i = 1; i < 3; i++) {
+            ctx.fill(sx + sw * i / 3, sy + 13, sx + sw * i / 3 + 1, barTop, 0x40FFFFFF);
+            ctx.fill(sx, sy + 13 + vh * i / 3, sx + sw, sy + 14 + vh * i / 3, 0x40FFFFFF);
+        }
+        small(ctx, selfie ? "SELFIE" : "PHOTO", sx + sw / 2, barTop + 2, 0xFFFFCC00, 0.6f, true);
+        int cy = barTop + 20;
+        Gfx.fillCircle(ctx, sx + sw / 2, cy, 11, 0xFFFFFFFF);
+        Gfx.fillCircle(ctx, sx + sw / 2, cy, 9, 0xFF000000);
+        Gfx.fillCircle(ctx, sx + sw / 2, cy, 8, 0xFFFFFFFF);
+        buttons.add(new Btn(sx + sw / 2 - 12, cy - 12, 24, 24, this::takePhoto));
+        Gfx.fillCircle(ctx, sx + sw - 20, cy, 8, 0x66FFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, "⟲", sx + sw - 20, cy - 4, 0xFFFFFFFF);
+        buttons.add(new Btn(sx + sw - 29, cy - 9, 18, 18, () -> {
+            selfie = !selfie;
+            client().options.setPerspective(selfie ? Perspective.THIRD_PERSON_FRONT : Perspective.FIRST_PERSON);
+        }));
+        Gfx.roundRect(ctx, sx + 12, cy - 8, sx + 28, cy + 8, 3, 0xFF8E8E93);
+        ctx.drawCenteredTextWithShadow(textRenderer, "❀", sx + 20, cy - 4, 0xFFFFFFFF);
+        buttons.add(new Btn(sx + 10, cy - 10, 20, 20, () -> open(App.FEED)));
+    }
+
+    private void takePhoto() {
+        Perspective restore = perspectiveBeforeCamera;
+        perspectiveBeforeCamera = null;
+        lastApp = App.POST;
+        PocketPhoneClient.capturePhoto(restore);
+        client().setScreen(null);
+    }
+
+    // ------------------------------------------------------------------ POST (new photo)
+
+    private void drawPost(DrawContext ctx) {
+        header(ctx, "New photo", App.CAMERA);
+        if (captured == null || capturedTex == null) { small(ctx, "Couldn't take the photo.", sx + sw / 2, top + 40, RED, 0.75f, true); return; }
+        int iw = sw - 8, ih = Math.min((int) (iw * (capturedH / (float) capturedW)), bottom - top - 70);
+        Compat.texture(ctx, capturedTex, sx + 4, top + 16, iw, ih, capturedW, capturedH);
+        drawInput(ctx, "caption", sx + 4, bottom - 40, sw - 8, "Write a caption…");
+        int by = bottom - 20, bw = (sw - 16) / 3;
+        pill(ctx, sx + 4, by, bw, "Retake", 0xFF8E8E93, () -> open(App.CAMERA));
+        pill(ctx, sx + 8 + bw, by, bw, "Export", 0xFF5E5CE6, this::saveCaptured);
+        pill(ctx, sx + 12 + bw * 2, by, bw, "Keep", BLUE, () -> submit("caption"));
+    }
+
+    private void saveCaptured() {
+        if (captured == null) return;
+        try {
+            Path dir = client().runDirectory.toPath().resolve("screenshots");
+            Files.createDirectories(dir);
+            Path file = dir.resolve("phone_" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".png");
+            Files.write(file, captured);
+            ClientPhone.toast("info", "Saved", "Saved to screenshots/" + file.getFileName());
+        } catch (IOException e) {
+            ClientPhone.toast("error", "Photos", "Couldn't save the photo.");
+        }
+    }
+
+    // ------------------------------------------------------------------ FEED (gallery)
+
+    private void drawFeed(DrawContext ctx) {
+        header(ctx, "Photos", App.HOME);
+        Gfx.fillCircle(ctx, sx + sw - 11, top + 4, 6, BLUE);
+        ctx.drawCenteredTextWithShadow(textRenderer, "+", sx + sw - 11, top, 0xFFFFFFFF);
+        buttons.add(new Btn(sx + sw - 19, top - 3, 16, 15, () -> open(App.CAMERA)));
+        int listTop = top + 14;
+        clip(ctx, sx, listTop, sx + sw, bottom);
+        int y = listTop + 2 - (int) scroll;
+        int start = y;
+        if (ClientPhone.posts.isEmpty()) emptyState(ctx, "No photos yet", "Take one with the Camera!", "Open Camera", () -> open(App.CAMERA));
+        for (ClientPhone.Post p : ClientPhone.posts) {
+            int iw = sw - 8;
+            ClientPhone.PhotoTex tex = y < bottom + 200 && y > listTop - 400 ? ClientPhone.photo(p.id) : null;
+            int ih = tex != null ? (int) (iw * (tex.h() / (float) tex.w())) : (int) (iw * 9 / 16f);
+            List<OrderedText> cap = p.caption.isEmpty() ? List.of() : textRenderer.wrapLines(Text.literal(p.caption), (int) ((iw - 4) / 0.75f));
+            int cardH = 18 + ih + 16 + cap.size() * 7;
+            if (y + cardH > listTop && y < bottom) {
+                ctx.fill(sx + 2, y, sx + sw - 2, y + cardH, CARD);
+                Gfx.head(ctx, p.author, sx + 6, y + 4, 10);
+                ctx.drawText(textRenderer, trim(p.name, sw - 60), sx + 19, y + 5, TEXT, false);
+                String tt = ago(p.time);
+                small(ctx, tt, sx + sw - 6 - (int) (textRenderer.getWidth(tt) * 0.65f), y + 6, SUB, 0.65f);
+                int iy = y + 18;
+                if (tex != null) Compat.texture(ctx, tex.id(), sx + 4, iy, iw, ih, tex.w(), tex.h());
+                else ctx.fill(sx + 4, iy, sx + 4 + iw, iy + ih, BUBBLE);
+                int ay = iy + ih + 4;
+                long id = p.id;
+                ctx.drawText(textRenderer, p.liked ? "❤" : "♡", sx + 6, ay, p.liked ? RED : TEXT, false);
+                small(ctx, p.liked ? "Favorite" : "Add to favorites", sx + 17, ay + 2, TEXT, 0.7f);
+                if (ay > listTop && ay < bottom) buttons.add(new Btn(sx + 3, ay - 2, 70, 12, () -> ClientPhone.send("like", Long.toString(id))));
+                small(ctx, "Delete", sx + sw - 30, ay + 2, RED, 0.7f);
+                if (ay > listTop && ay < bottom) buttons.add(new Btn(sx + sw - 32, ay - 2, 28, 12, () -> ClientPhone.send("post_delete", Long.toString(id))));
+                int cy = ay + 12;
+                for (OrderedText line : cap) { Gfx.text(ctx, line, sx + 6, cy, TEXT, 0.75f); cy += 7; }
+            }
+            y += cardH + 4;
+        }
+        ctx.disableScissor();
+        maxScroll = Math.max(0, y - start - (bottom - listTop));
+    }
+
+    // ------------------------------------------------------------------ TIKITAKIS
+
+    private void tikiTabs(DrawContext ctx, int active) {
+        String[] tabs = {"For you", "My clips", "Account"};
+        App[] apps = {App.TIKI, App.TIKI_CLIPS, App.TIKI_ME};
+        int tw = sw / 3;
+        boolean dark = app == App.TIKI;
+        for (int i = 0; i < 3; i++) {
+            int x = sx + i * tw;
+            int col = i == active ? (dark ? 0xFFFFFFFF : TEXT) : SUB;
+            small(ctx, tabs[i], x + tw / 2, top + 2, col, 0.75f, true);
+            if (i == active) ctx.fill(x + tw / 2 - 10, top + 11, x + tw / 2 + 10, top + 12, PINK);
+            App target = apps[i];
+            buttons.add(new Btn(x, top - 2, tw, 15, () -> open(target)));
+        }
+    }
+
+    private void drawTiki(DrawContext ctx) {
+        tikiTabs(ctx, 0);
+        int vy = top + 16, vh = bottom - 44 - vy;
+        if (!ClipClient.canShare()) {
+            small(ctx, "Sharing is off on this server", sx + sw / 2, vy + 30, 0xFFFFFFFF, 0.85f, true);
+            int y = vy + 44;
+            for (OrderedText line : textRenderer.wrapLines(Text.literal("To watch other players' clips, the server needs Pocket Phone installed. Your own clips are still saved on your phone."), (int) ((sw - 16) / 0.7f))) {
+                Gfx.text(ctx, line, sx + 8, y, 0xFFB0B0B8, 0.7f);
+                y += 8;
+            }
+            pill(ctx, sx + 20, y + 8, sw - 40, "My clips", PINK, () -> open(App.TIKI_CLIPS));
+            return;
+        }
+        List<ClipClient.FeedClip> feed = ClipClient.feed;
+        if (feed.isEmpty()) {
+            small(ctx, ClipClient.feedLoaded ? "No clips yet" : "Loading…", sx + sw / 2, vy + 40, 0xFFFFFFFF, 0.9f, true);
+            String k = PocketPhoneClient.clipKey.getBoundKeyLocalizedText().getString();
+            small(ctx, "Press " + k + " in game to save the last " + Settings.get().clipSeconds + "s,", sx + sw / 2, vy + 54, 0xFFB0B0B8, 0.65f, true);
+            small(ctx, "then post it from My clips.", sx + sw / 2, vy + 62, 0xFFB0B0B8, 0.65f, true);
+            return;
+        }
+        tikiIndex = Math.max(0, Math.min(feed.size() - 1, tikiIndex));
+        ClipClient.FeedClip c = feed.get(tikiIndex);
+        if (viewed.add(c.id)) ClipClient.action("view", c.id);
+        ClipClient.Video v = ClipClient.feedVideo(c.id);
+        if (v != null) {
+            v.draw(ctx, sx, vy, sw, vh, true);
+            ctx.fill(sx, vy + vh, sx + (int) (sw * v.progress()), vy + vh + 1, PINK);
+        } else {
+            small(ctx, "Loading clip…", sx + sw / 2, vy + vh / 2 - 3, 0xFFB0B0B8, 0.75f, true);
+        }
+        if (!c.text.isEmpty()) overlayText(ctx, c.text, vy + vh - 16);
+        // Right-side actions
+        int ax = sx + sw - 14, ay = vy + vh - 72;
+        Gfx.head(ctx, c.author, ax - 7, ay, 14);
+        ay += 22;
+        ctx.drawCenteredTextWithShadow(textRenderer, c.liked ? "❤" : "♡", ax, ay, c.liked ? PINK : 0xFFFFFFFF);
+        small(ctx, Integer.toString(c.likes), ax, ay + 10, 0xFFFFFFFF, 0.6f, true);
+        buttons.add(new Btn(ax - 9, ay - 2, 18, 18, () -> ClipClient.action("like", c.id)));
+        ay += 22;
+        ctx.drawCenteredTextWithShadow(textRenderer, "◉", ax, ay, 0xFFFFFFFF);
+        small(ctx, Integer.toString(c.views), ax, ay + 10, 0xFFFFFFFF, 0.6f, true);
+        if (ClientPhone.me != null && c.author.equals(ClientPhone.me)) {
+            ay += 22;
+            ctx.drawCenteredTextWithShadow(textRenderer, "✖", ax, ay, RED);
+            buttons.add(new Btn(ax - 9, ay - 2, 18, 14, () -> ClipClient.action("delete", c.id)));
+        }
+        // Info
+        int iy = bottom - 40;
+        ctx.drawText(textRenderer, Text.literal("@" + c.handle).formatted(Formatting.BOLD), sx + 5, iy, 0xFFFFFFFF, false);
+        small(ctx, ago(c.time), sx + 8 + textRenderer.getWidth("@" + c.handle), iy + 2, 0xFFB0B0B8, 0.6f);
+        if (!c.title.isEmpty()) small(ctx, trim(c.title, (int) ((sw - 10) / 0.75f)), sx + 5, iy + 11, 0xFFE0E0E0, 0.75f);
+        small(ctx, (tikiIndex + 1) + "/" + feed.size() + " · scroll for more", sx + 5, iy + 22, 0xFF8E8E93, 0.6f);
+        roundIcon(ctx, sx + sw - 32, bottom - 10, 6, 0x55FFFFFF, "▲", () -> tikiIndex--);
+        roundIcon(ctx, sx + sw - 14, bottom - 10, 6, 0x55FFFFFF, "▼", () -> tikiIndex++);
+    }
+
+    private void overlayText(DrawContext ctx, String text, int y) {
+        int tw = (int) (textRenderer.getWidth(text) * 0.8f);
+        tw = Math.min(tw, sw - 10);
+        ctx.fill(sx + sw / 2 - tw / 2 - 3, y - 2, sx + sw / 2 + tw / 2 + 3, y + 9, 0xAA000000);
+        small(ctx, trim(text, (int) ((sw - 10) / 0.8f)), sx + sw / 2, y, 0xFFFFFFFF, 0.8f, true);
+    }
+
+    private void drawTikiClips(DrawContext ctx) {
+        tikiTabs(ctx, 1);
+        int y = top + 18;
+        String k = PocketPhoneClient.clipKey.getBoundKeyLocalizedText().getString();
+        ctx.fill(sx + 3, y, sx + sw - 3, y + 22, CARD);
+        if (ReplayBuffer.recording()) {
+            Gfx.fillCircle(ctx, sx + 10, y + 11, 3, RED);
+            small(ctx, "Recording. Press " + k + " to save", sx + 17, y + 4, TEXT, 0.7f);
+            small(ctx, String.format(Locale.ROOT, "the last %ds (%.0fs ready)", Settings.get().clipSeconds, ReplayBuffer.seconds()), sx + 17, y + 13, SUB, 0.65f);
+        } else {
+            small(ctx, "Clip recording is off.", sx + 8, y + 4, TEXT, 0.7f);
+            small(ctx, "Turn it on in Settings › Tikitakis", sx + 8, y + 13, SUB, 0.65f);
+        }
+        y += 26;
+        float up = ClipClient.uploadProgress();
+        if (up >= 0) {
+            ctx.fill(sx + 4, y, sx + sw - 4, y + 3, BUBBLE);
+            ctx.fill(sx + 4, y, sx + 4 + (int) ((sw - 8) * up), y + 3, PINK);
+            small(ctx, "Uploading " + (int) (up * 100) + "%", sx + sw / 2, y + 5, SUB, 0.6f, true);
+            y += 14;
+        }
+        clip(ctx, sx, y, sx + sw, bottom);
+        int listTop = y;
+        y -= (int) scroll;
+        int start = y;
+        if (ClipClient.drafts.isEmpty()) { small(ctx, "No clips saved yet.", sx + sw / 2, y + 10, SUB, 0.75f, true); y += 24; }
+        for (ClipClient.Draft d : ClipClient.drafts) {
+            ctx.fill(sx + 3, y, sx + sw - 3, y + 24, CARD);
+            Gfx.roundRect(ctx, sx + 6, y + 3, sx + 30, y + 21, 3, 0xFF000000);
+            small(ctx, "▶", sx + 18, y + 9, 0xFFFFFFFF, 0.7f, true);
+            ctx.drawText(textRenderer, trim(d.title.isEmpty() ? "Untitled clip" : d.title, sw - 50), sx + 34, y + 3, TEXT, false);
+            small(ctx, String.format(Locale.ROOT, "%.0fs · %s%s", d.seconds, new SimpleDateFormat("d MMM HH:mm", Locale.ENGLISH).format(new Date(d.id)), d.posted ? " · posted" : ""), sx + 34, y + 14, d.posted ? PINK : SUB, 0.65f);
+            ClipClient.Draft dd = d;
+            if (y + 24 > listTop && y < bottom) buttons.add(new Btn(sx + 3, y, sw - 6, 24, () -> { editing = dd; fields.put("title", dd.title); fields.put("cliptext", dd.text); open(App.TIKI_EDIT); }));
+            y += 27;
+        }
+        ctx.disableScissor();
+        maxScroll = Math.max(0, y - start - (bottom - listTop));
+    }
+
+    private void drawTikiEdit(DrawContext ctx) {
+        if (editing == null || !ClipClient.drafts.contains(editing)) { open(App.TIKI_CLIPS); return; }
+        ctx.drawText(textRenderer, "‹", sx + 5, top + 1, 0xFFFFFFFF, false);
+        buttons.add(new Btn(sx, top - 2, 18, 14, () -> { commitClipFields(); open(App.TIKI_CLIPS); }));
+        small(ctx, "Edit clip", sx + sw / 2, top + 2, 0xFFFFFFFF, 0.85f, true);
+        int vy = top + 16, vh = 84;
+        ClipClient.Video v = ClipClient.draftVideo(editing);
+        if (v != null) v.draw(ctx, sx, vy, sw, vh, true);
+        else small(ctx, "Loading…", sx + sw / 2, vy + vh / 2 - 3, 0xFFB0B0B8, 0.75f, true);
+        String text = fields.getOrDefault("cliptext", editing.text);
+        if (!text.isEmpty()) overlayText(ctx, text, vy + vh - 14);
+        int y = vy + vh + 6;
+        small(ctx, "TITLE", sx + 6, y, 0xFF8E8E93, 0.6f);
+        drawInput(ctx, "title", sx + 4, y + 7, sw - 8, "Give it a title");
+        y += 26;
+        small(ctx, "TEXT ON VIDEO", sx + 6, y, 0xFF8E8E93, 0.6f);
+        drawInput(ctx, "cliptext", sx + 4, y + 7, sw - 8, "Add text");
+        y += 28;
+        boolean can = ClipClient.canShare();
+        pill(ctx, sx + 4, y, sw - 8, editing.posted ? "Post again" : "Post to Tikitakis", can ? PINK : 0xFF555555, () -> {
+            commitClipFields();
+            ClipClient.upload(editing);
+            open(App.TIKI_CLIPS);
+        });
+        if (!can) small(ctx, "This server needs Pocket Phone to share clips.", sx + sw / 2, y + 19, 0xFFB0B0B8, 0.6f, true);
+        y += 30;
+        pill(ctx, sx + 4, y, sw - 8, "Delete clip", 0xFF3A3A3C, () -> { ClipClient.deleteDraft(editing); open(App.TIKI_CLIPS); });
+    }
+
+    private void commitClipFields() {
+        if (editing == null) return;
+        editing.title = clean(fields.getOrDefault("title", editing.title), 80);
+        editing.text = clean(fields.getOrDefault("cliptext", editing.text), 120);
+        ClipClient.saveDrafts();
+    }
+
+    private void drawTikiMe(DrawContext ctx) {
+        Settings st = Settings.get();
+        tikiTabs(ctx, 2);
+        int cx = sx + sw / 2, y = top + 20;
+        if (client().player != null) Gfx.head(ctx, client().player.getUuid(), cx - 16, y, 32);
+        y += 38;
+        if (st.handle.isBlank()) {
+            small(ctx, "Create your Tikitakis account", cx, y, TEXT, 0.85f, true);
+            y += 14;
+        } else {
+            ctx.drawCenteredTextWithShadow(textRenderer, "@" + st.handle, cx, y, PINK);
+            y += 12;
+            int posted = 0, likes = 0;
+            for (ClipClient.FeedClip c : ClipClient.feed) if (c.author.equals(ClientPhone.me)) { posted++; likes += c.likes; }
+            small(ctx, posted + " clips · " + likes + " likes", cx, y, SUB, 0.7f, true);
+            y += 12;
+        }
+        small(ctx, "USERNAME", sx + 6, y, SUB, 0.6f);
+        drawInput(ctx, "handle", sx + 4, y + 7, sw - 8, "@yourname");
+        y += 26;
+        small(ctx, "BIO", sx + 6, y, SUB, 0.6f);
+        drawInput(ctx, "tikibio", sx + 4, y + 7, sw - 8, "Say something about you");
+        y += 28;
+        pill(ctx, sx + 4, y, sw - 8, st.handle.isBlank() ? "Create account" : "Save", PINK, () -> { submit("handle"); submit("tikibio"); });
+        if (!st.tikiBio.isBlank()) {
+            y += 24;
+            for (OrderedText line : textRenderer.wrapLines(Text.literal(st.tikiBio), (int) ((sw - 12) / 0.7f))) { Gfx.text(ctx, line, sx + 8, y, SUB, 0.7f); y += 8; }
+        }
+    }
+
+    // ------------------------------------------------------------------ SETTINGS
+
+    private record Row(String kind, String label, String value, Runnable a, Runnable b) {}
+
+    private List<Row> settingsRows() {
+        Settings st = Settings.get();
+        List<Row> r = new ArrayList<>();
+        Runnable save = st::save;
+        r.add(new Row("head", "PHONE", null, null, null));
+        r.add(toggleRow("Side phone on screen", st.sidePhone, () -> st.sidePhone = !st.sidePhone));
+        r.add(new Row("step", "Phone size", Math.round(st.scale * 100) + "%", () -> { st.scale -= 0.1f; save.run(); }, () -> { st.scale += 0.1f; save.run(); }));
+        r.add(new Row("step", "Side phone size", Math.round(st.sideSize * 100) + "%", () -> { st.sideSize -= 0.05f; save.run(); }, () -> { st.sideSize += 0.05f; save.run(); }));
+        String pos = st.anchorX < 0 ? "Right" : Math.abs(st.anchorX) < 0.01f && Math.abs(st.anchorY - 0.5f) < 0.01f ? "Left"
+                : Math.abs(st.anchorX - 0.5f) < 0.01f && Math.abs(st.anchorY - 0.5f) < 0.01f ? "Middle" : "Custom";
+        r.add(new Row("cycle", "Position", pos, () -> {
+            switch (pos) {
+                case "Right" -> { st.anchorX = 0; st.anchorY = 0.5f; }
+                case "Left" -> { st.anchorX = 0.5f; st.anchorY = 0.5f; }
+                default -> { st.anchorX = -1; st.anchorY = 0.5f; }
+            }
+            save.run();
+        }, null));
+        r.add(new Row("info", "Tip: drag the top bar to move it", null, null, null));
+        r.add(toggleRow("Auto-hide when idle", st.autoHide, () -> st.autoHide = !st.autoHide));
+        r.add(new Row("step", "Hide after", st.autoHideSeconds + "s", () -> { st.autoHideSeconds -= st.autoHideSeconds > 10 ? 5 : 1; save.run(); }, () -> { st.autoHideSeconds += st.autoHideSeconds >= 10 ? 5 : 1; save.run(); }));
+        r.add(toggleRow("Animations", st.animations, () -> st.animations = !st.animations));
+        r.add(toggleRow("Phone bobs when walking", st.walkBob, () -> st.walkBob = !st.walkBob));
+        r.add(toggleRow("Dark mode", st.darkMode, () -> st.darkMode = !st.darkMode));
+        r.add(new Row("cycle", "Wallpaper", Settings.WALLPAPER_NAMES[st.wallpaper], () -> { st.wallpaper++; save.run(); }, null));
+        r.add(toggleRow("24-hour clock", st.clock24, () -> st.clock24 = !st.clock24));
+
+        r.add(new Row("head", "SOUND", null, null, null));
+        r.add(new Row("step", "Volume", Math.round(st.volume * 100) + "%", () -> { st.volume -= 0.1f; save.run(); ClientPhone.notifySound(1.2f); }, () -> { st.volume += 0.1f; save.run(); ClientPhone.notifySound(1.2f); }));
+        r.add(new Row("cycle", "Ringtone", Settings.SOUND_NAMES.get(st.ringtone), () -> { st.ringtone++; save.run(); Compat.sound(Settings.SOUNDS.get(st.ringtone).value(), 1f, st.volume); }, null));
+        r.add(new Row("cycle", "Notification sound", Settings.SOUND_NAMES.get(st.notifySound), () -> { st.notifySound++; save.run(); ClientPhone.notifySound(1.2f); }, null));
+        r.add(toggleRow("Click sounds", st.keyClicks, () -> st.keyClicks = !st.keyClicks));
+        r.add(toggleRow("Do not disturb", st.doNotDisturb, () -> st.doNotDisturb = !st.doNotDisturb));
+
+        r.add(new Row("head", "NOTIFICATIONS", null, null, null));
+        for (String[] ch : Settings.CHANNELS) {
+            Settings.Channel c = st.channel(ch[0]);
+            r.add(new Row("channel", ch[1], (c.popup ? "1" : "0") + (c.sound ? "1" : "0"),
+                    () -> { c.popup = !c.popup; save.run(); }, () -> { c.sound = !c.sound; save.run(); }));
+        }
+
+        r.add(new Row("head", "PROFILE & PRIVACY", null, null, null));
+        r.add(new Row("text", "Status", st.status, () -> startTyping("status"), null));
+        r.add(new Row("text", "Bio", st.bio, () -> startTyping("bio"), null));
+        r.add(toggleRow("Share location", st.shareLocation, () -> st.shareLocation = !st.shareLocation));
+        r.add(toggleRow("Show coordinates", st.shareCoords, () -> st.shareCoords = !st.shareCoords));
+        r.add(toggleRow("Show playtime", st.sharePlaytime, () -> st.sharePlaytime = !st.sharePlaytime));
+        r.add(toggleRow("Show server", st.shareServer, () -> st.shareServer = !st.shareServer));
+
+        r.add(new Row("head", "TIKITAKIS", null, null, null));
+        r.add(toggleRow("Record clips (" + PocketPhoneClient.clipKey.getBoundKeyLocalizedText().getString() + " saves)", st.recordClips, () -> { st.recordClips = !st.recordClips; ReplayBuffer.clear(); }));
+        r.add(new Row("step", "Clip length", st.clipSeconds + "s", () -> { st.clipSeconds -= 5; save.run(); }, () -> { st.clipSeconds += 5; save.run(); }));
+        r.add(new Row("step", "Frame rate", st.clipFps + " fps", () -> { st.clipFps -= 5; save.run(); }, () -> { st.clipFps += 5; save.run(); }));
+        r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
+
+        r.add(new Row("head", "ABOUT", null, null, null));
+        r.add(new Row("info", "Pocket Phone 1.2.0", null, null, null));
+        r.add(new Row("action", confirmReset ? "Click again to reset everything" : "Reset all settings", null, () -> {
+            if (confirmReset) { Settings.reset(); confirmReset = false; ClientPhone.toast("info", "Settings", "Everything is back to default."); }
+            else confirmReset = true;
+        }, null));
+        return r;
+    }
+
+    private Row toggleRow(String label, boolean on, Runnable flip) {
+        return new Row("toggle", label, on ? "on" : "off", () -> { flip.run(); Settings.get().save(); }, null);
+    }
+
+    private void drawSettings(DrawContext ctx, int mx, int my) {
+        header(ctx, "Settings", App.HOME);
+        int listTop = top + 14;
+        clip(ctx, sx, listTop, sx + sw, bottom);
+        int y = listTop - (int) scroll;
+        int start = y;
+        for (Row r : settingsRows()) {
+            boolean visible = y + 18 > listTop && y < bottom;
+            switch (r.kind()) {
+                case "head" -> { small(ctx, r.label(), sx + 6, y + 8, SUB, 0.65f); y += 17; continue; }
+                case "info" -> { small(ctx, r.label(), sx + 8, y + 3, SUB, 0.62f); y += 11; continue; }
+                default -> {}
+            }
+            ctx.fill(sx + 3, y, sx + sw - 3, y + 17, CARD);
+            ctx.fill(sx + 8, y + 16, sx + sw - 3, y + 17, LINE);
+            small(ctx, trim(r.label(), (int) ((sw - 60) / 0.72f)), sx + 8, y + 5, r.kind().equals("action") ? RED : TEXT, 0.72f);
+            int rx = sx + sw - 8;
+            switch (r.kind()) {
+                case "toggle" -> {
+                    toggle(ctx, rx - 18, y + 3, "on".equals(r.value()), null);
+                    if (visible) buttons.add(new Btn(sx + 3, y, sw - 6, 17, r.a()));
+                }
+                case "step" -> {
+                    String v = r.value();
+                    int vw = (int) (textRenderer.getWidth(v) * 0.72f);
+                    small(ctx, "‹", rx - vw - 18, y + 4, BLUE, 0.9f);
+                    small(ctx, v, rx - 8 - vw, y + 5, TEXT, 0.72f);
+                    small(ctx, "›", rx - 4, y + 4, BLUE, 0.9f);
+                    if (visible) {
+                        buttons.add(new Btn(rx - vw - 24, y, 14, 17, r.a()));
+                        buttons.add(new Btn(rx - 8, y, 12, 17, r.b()));
+                    }
+                }
+                case "cycle" -> {
+                    String v = r.value() + " ›";
+                    small(ctx, v, rx - (int) (textRenderer.getWidth(v) * 0.72f), y + 5, BLUE, 0.72f);
+                    if (visible) buttons.add(new Btn(sx + 3, y, sw - 6, 17, r.a()));
+                }
+                case "channel" -> {
+                    boolean pop = r.value().charAt(0) == '1', snd = r.value().charAt(1) == '1';
+                    small(ctx, "Pop-up", rx - 72, y + 5, pop ? BLUE : SUB, 0.62f);
+                    small(ctx, "Sound", rx - 26, y + 5, snd ? BLUE : SUB, 0.62f);
+                    Gfx.fillCircle(ctx, rx - 76, y + 8, 2, pop ? BLUE : LINE);
+                    Gfx.fillCircle(ctx, rx - 30, y + 8, 2, snd ? BLUE : LINE);
+                    if (visible) {
+                        buttons.add(new Btn(rx - 80, y, 40, 17, r.a()));
+                        buttons.add(new Btn(rx - 34, y, 34, 17, r.b()));
+                    }
+                }
+                case "text" -> {
+                    if (r.label().toLowerCase(Locale.ROOT).equals(typing)) {
+                        y += 17;
+                        drawInput(ctx, typing, sx + 4, y + 1, sw - 8, r.label());
+                        y += 18;
+                        continue;
+                    }
+                    String v = r.value().isBlank() ? "Add ›" : trim(r.value(), (int) (60 / 0.72f)) + " ›";
+                    small(ctx, v, rx - (int) (textRenderer.getWidth(v) * 0.72f), y + 5, r.value().isBlank() ? BLUE : SUB, 0.72f);
+                    if (visible) buttons.add(new Btn(sx + 3, y, sw - 6, 17, r.a()));
+                }
+                case "action" -> { if (visible) buttons.add(new Btn(sx + 3, y, sw - 6, 17, r.a())); }
+                default -> {}
+            }
+            y += 17;
+        }
+        ctx.disableScissor();
+        maxScroll = Math.max(0, y - start - (bottom - listTop) + 4);
+    }
+
+    private void toggle(DrawContext ctx, int x, int y, boolean on, Runnable action) {
+        Gfx.roundRect(ctx, x, y, x + 18, y + 10, 5, on ? GREEN : LINE);
+        Gfx.fillCircle(ctx, on ? x + 13 : x + 5, y + 5, 4, 0xFFFFFFFF);
+        if (action != null) buttons.add(new Btn(x - 2, y - 2, 22, 14, action));
+    }
+
+    // ------------------------------------------------------------------ shared drawing
+
+    private void emptyState(DrawContext ctx, String title, String sub, String button, Runnable action) {
+        int y = top + 50;
+        small(ctx, title, sx + sw / 2, y, TEXT, 0.9f, true);
+        small(ctx, sub, sx + sw / 2, y + 12, SUB, 0.65f, true);
+        pill(ctx, sx + (sw - 70) / 2, y + 24, 70, button, BLUE, action);
+    }
+
+    private void pill(DrawContext ctx, int x, int y, int w, String label, int color, Runnable action) {
+        Gfx.roundRect(ctx, x, y, x + w, y + 16, 8, color);
+        small(ctx, trim(label, (int) ((w - 6) / 0.75f)), x + w / 2, y + 5, 0xFFFFFFFF, 0.75f, true);
+        buttons.add(new Btn(x, y, w, 16, action));
+    }
+
+    private void drawInput(DrawContext ctx, String target, int x, int y, int w, String placeholder) {
+        boolean active = target.equals(typing);
+        String value = fields.getOrDefault(target, initial(target));
+        boolean dark = app == App.TIKI_EDIT;
+        Gfx.roundRect(ctx, x, y, x + w, y + 15, 7, active ? BLUE : (dark ? 0xFF3A3A3C : LINE));
+        Gfx.roundRect(ctx, x + 1, y + 1, x + w - 1, y + 14, 6, dark ? 0xFF1C1C1E : CARD);
+        float ts = 0.8f;
+        int maxW = (int) ((w - 12) / ts);
+        String shown = value;
+        while (textRenderer.getWidth(shown) > maxW && !shown.isEmpty()) shown = shown.substring(1);
+        if (value.isEmpty() && !active) small(ctx, placeholder, x + 6, y + 4, SUB, ts);
+        else small(ctx, shown, x + 6, y + 4, dark ? 0xFFFFFFFF : TEXT, ts);
+        if (active && (System.currentTimeMillis() / 500) % 2 == 0) {
+            int cx = x + 6 + (int) (textRenderer.getWidth(shown) * ts);
+            ctx.fill(cx, y + 3, cx + 1, y + 12, BLUE);
+        }
+        buttons.add(new Btn(x, y, w, 15, () -> startTyping(target)));
+    }
+
+    private String initial(String target) {
+        Settings st = Settings.get();
+        return switch (target) {
+            case "status" -> st.status;
+            case "bio" -> st.bio;
+            case "handle" -> st.handle;
+            case "tikibio" -> st.tikiBio;
+            case "title" -> editing != null ? editing.title : "";
+            case "cliptext" -> editing != null ? editing.text : "";
+            default -> "";
+        };
+    }
+
+    private void startTyping(String target) {
+        fields.putIfAbsent(target, initial(target));
+        typing = target;
+        KeyBinding.unpressAll();
+    }
+
+    private void small(DrawContext ctx, String s, int x, int y, int color, float scale) {
+        Gfx.text(ctx, s, x, y, color, scale, false, false);
+    }
+
+    private void small(DrawContext ctx, String s, int x, int y, int color, float scale, boolean centered) {
+        Gfx.text(ctx, s, x, y, color, scale, centered, false);
+    }
+
+    private String trim(String s, int width) {
+        if (textRenderer.getWidth(s) <= width) return s;
+        return textRenderer.trimToWidth(s, Math.max(0, width - textRenderer.getWidth("…"))) + "…";
+    }
+
+    private static String clean(String s, int max) {
+        s = s.strip().replace('§', ' ');
+        return s.length() > max ? s.substring(0, max) : s;
+    }
+
+    static String duration(long ms) {
+        long sec = Math.max(0, ms / 1000);
+        return String.format("%02d:%02d", sec / 60, sec % 60);
+    }
+
+    static String durationLong(long ms) {
+        long m = Math.max(0, ms / 60000);
+        return m < 60 ? m + " min" : (m / 60) + "h " + (m % 60) + "m";
+    }
+
+    static String ago(long time) {
+        long sec = Math.max(0, (System.currentTimeMillis() - time) / 1000);
+        if (sec < 60) return "now";
+        if (sec < 3600) return sec / 60 + "m";
+        if (sec < 86400) return sec / 3600 + "h";
+        return sec / 86400 + "d";
+    }
+
+    // ------------------------------------------------------------------ input
+
+    private void submit(String target) {
+        String text = fields.getOrDefault(target, "").strip();
+        Settings st = Settings.get();
+        switch (target) {
+            case "chat" -> {
+                if (text.isEmpty() || chatWith == null) return;
+                ClientPhone.send("msg", chatWith.toString(), text);
+                fields.put("chat", "");
+                scroll = 0;
+                return; // keep typing
+            }
+            case "friend" -> {
+                if (text.isEmpty()) { startTyping("friend"); return; }
+                ClientPhone.send("friend_add", text);
+                fields.put("friend", "");
+            }
+            case "caption" -> {
+                if (captured == null) return;
+                if (ClientPhone.uploadPhoto(captured, text)) { captured = null; fields.put("caption", ""); open(App.FEED); }
+                else ClientPhone.toast("error", "Photos", "Couldn't save the photo.");
+            }
+            case "status" -> { st.status = clean(text, 40); st.save(); fields.remove(target); }
+            case "bio" -> { st.bio = clean(text, 60); st.save(); fields.remove(target); }
+            case "handle" -> {
+                String h = text.replace("@", "").replaceAll("[^A-Za-z0-9_.]", "");
+                if (h.isEmpty()) { ClientPhone.toast("error", "Tikitakis", "Pick a username (letters, numbers, _ and .)."); return; }
+                st.handle = h.length() > 20 ? h.substring(0, 20) : h;
+                st.save();
+                fields.put(target, st.handle);
+            }
+            case "tikibio" -> { st.tikiBio = clean(text, 100); st.save(); }
+            case "title", "cliptext" -> commitClipFields();
+            default -> {}
+        }
+        typing = null;
+    }
+
+    @Override
+    protected boolean onMouseDown(double mouseX, double mouseY, int button) {
+        if (closingAt >= 0 || System.currentTimeMillis() - openedAt < 120) return true;
+        double lx = (mouseX - ox) / s, ly = (mouseY - oy) / s;
+        boolean onPhone = lx >= 0 && ly >= 0 && lx < PW && ly < PH;
+        if (button == 0) {
+            for (int i = buttons.size() - 1; i >= 0; i--) {
+                Btn b = buttons.get(i);
+                if (b.action() == null) continue;
+                if (Gfx.inside(lx, ly, b.x(), b.y(), b.w(), b.h())) {
+                    boolean keepTyping = typing != null && "chat".equals(typing);
+                    if (typing != null && !keepTyping) submitQuiet();
+                    if (Settings.get().keyClicks) Compat.sound(net.minecraft.sound.SoundEvents.UI_BUTTON_CLICK.value(), 1.6f, 0.25f * Settings.get().volume);
+                    b.action().run();
+                    ClientPhone.lastActivity = System.currentTimeMillis();
+                    return true;
+                }
+            }
+            boolean inScreen = lx >= sx && ly >= sy + 12 && lx < sx + sw && ly < sy + sh;
+            if (onPhone && !inScreen) {
+                dragging = true;
+                float[] c = PhoneLayout.centre(width, height, s);
+                dragDX = (float) (mouseX - c[0]);
+                dragDY = (float) (mouseY - c[1]);
+                return true;
+            }
+        }
+        if (typing != null) submitQuiet();
+        return onPhone;
+    }
+
+    /** Leaving a text box: save what was typed where that makes sense. */
+    private void submitQuiet() {
+        String t = typing;
+        if (t == null) return;
+        switch (t) {
+            case "status", "bio", "tikibio", "title", "cliptext" -> submit(t);
+            default -> typing = null;
+        }
+    }
+
+    @Override
+    protected void onMouseDrag(double mouseX, double mouseY, int button) {
+        if (!dragging) return;
+        Settings st = Settings.get();
+        st.anchorX = Math.max(0, Math.min(1, (float) ((mouseX - dragDX) / width)));
+        st.anchorY = Math.max(0, Math.min(1, (float) ((mouseY - dragDY) / height)));
+    }
+
+    @Override
+    protected void onMouseUp(double mouseX, double mouseY, int button) {
+        if (dragging) {
+            dragging = false;
+            Settings.get().save();
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        double lx = (mouseX - ox) / s, ly = (mouseY - oy) / s;
+        if (lx < 0 || ly < 0 || lx >= PW || ly >= PH) return false;
+        if (app == App.TIKI) {
+            tikiIndex += vertical < 0 ? 1 : -1;
+            return true;
+        }
+        scroll = Math.max(0, Math.min(maxScroll, scroll + (app == App.CHAT ? vertical : -vertical) * 14));
+        return true;
+    }
+
+    @Override
+    protected boolean onKeyDown(int key, int scancode, int modifiers) {
+        boolean ctrl = (modifiers & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SUPER)) != 0;
+        if (typing != null) {
+            String v = fields.getOrDefault(typing, "");
+            switch (key) {
+                case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> submit(typing);
+                case GLFW.GLFW_KEY_ESCAPE -> submitQuiet();
+                case GLFW.GLFW_KEY_BACKSPACE -> {
+                    if (!v.isEmpty()) {
+                        if (ctrl) { String tr = v.stripTrailing(); int i = tr.lastIndexOf(' '); v = i < 0 ? "" : tr.substring(0, i + 1); }
+                        else v = v.substring(0, v.offsetByCodePoints(v.length(), -1));
+                        fields.put(typing, v);
+                    }
+                }
+                case GLFW.GLFW_KEY_V -> { if (ctrl) onChar(client().keyboard.getClipboard()); }
+                default -> {}
+            }
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_ESCAPE || Compat.matches(PocketPhoneClient.openKey, key, scancode)) { close(); return true; }
+        String primary = switch (app) {
+            case CHAT -> "chat";
+            case FRIENDS -> "friend";
+            case POST -> "caption";
+            case TIKI_EDIT -> "title";
+            default -> null;
+        };
+        if (primary != null && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || Compat.matches(client().options.chatKey, key, scancode))) {
+            startTyping(primary);
+            return true;
+        }
+        if (app == App.CAMERA && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_SPACE)) { takePhoto(); return true; }
+        if (app == App.TIKI && (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_DOWN)) { tikiIndex += key == GLFW.GLFW_KEY_DOWN ? 1 : -1; return true; }
+        if (Compat.matches(PocketPhoneClient.clipKey, key, scancode)) { ClipClient.saveLastSeconds(); return true; }
+        // Let held keys (walk, jump, sneak, sprint) reach the game while the phone is out.
+        KeyBinding.setKeyPressed(Compat.keyOf(key, scancode), true);
+        return true;
+    }
+
+    @Override
+    protected void onKeyUp(int key, int scancode) {
+        KeyBinding.setKeyPressed(Compat.keyOf(key, scancode), false);
+    }
+
+    @Override
+    protected boolean onChar(String chars) {
+        if (typing == null || chars == null) return false;
+        StringBuilder b = new StringBuilder(fields.getOrDefault(typing, ""));
+        int max = switch (typing) { case "status", "handle" -> 40; case "bio", "title" -> 80; default -> 256; };
+        for (char c : chars.toCharArray()) if (c >= 32 && c != 127 && c != '§' && b.length() < max) b.append(c);
+        fields.put(typing, b.toString());
+        return true;
+    }
+}
