@@ -309,32 +309,40 @@ public class PhoneScreen extends VersionScreen {
             Gfx.head(ctx, who, cxp - hs / 2, y1 + h / 4, hs);
             return;
         }
-        // Chest-up framing: about one block of the player fills the picture.
-        float unit = h * 0.95f;              // pixels per block (phone-local)
-        float yOff = 0.42f;                  // shifts the body down so the head sits in the upper part
+        // Waist-up framing, head near the top of the picture.
+        float unit = h * 0.6f;               // pixels per block (phone-local)
+        float yOff = 0.33f;
+        float centreH = 0.9f + yOff;          // block height that lands in the middle of the box
         int ex1 = Math.round(x1 + bobX), ey1 = Math.round(y1 + bobY);
-        float lookX = anim ? (float) (Math.sin(t * 0.6) * w * 0.12) : 0;
-        float lookY = anim ? (float) (Math.sin(t * 0.9) * h * 0.04) : 0;
-        entity(ctx, ex1, ey1, ex1 + w, ey1 + h, unit, yOff, cxp + lookX, y1 + h * 0.32f + lookY, e, x1, y1, x2, y2);
+        float lookX = anim ? (float) (Math.sin(t * 0.6) * w * 0.10) : 0;
+        float lookY = anim ? (float) (Math.sin(t * 0.9) * h * 0.03) : 0;
+        float eyeY = y1 + h / 2f - (1.62f - centreH) * unit;
+        entity(ctx, ex1, ey1, ex1 + w, ey1 + h, unit, yOff, cxp + lookX, eyeY + lookY, e, x1, y1, x2, y2);
 
-        // The arm holding the phone: from the shoulder out towards the camera (bottom-left corner).
+        // Their right arm reaches towards the camera (bottom-left), holding the phone that films them.
         Identifier skin = Compat.skinTexture(who);
         boolean slim = Compat.slimArms(who);
-        float centreH = 0.9f + yOff;                         // block height drawn at the middle of the box
-        float shoulderY = y1 + h / 2f - (1.40f - centreH) * unit + bobY;
-        float shoulderX = cxp - 0.30f * unit + bobX;
-        float tipX = x1 - w * 0.02f, tipY = y2 + h * 0.12f;
+        float shoulderY = y1 + h / 2f - (1.38f - centreH) * unit + bobY;
+        float shoulderX = cxp - 0.37f * unit + bobX;
+        float tipX = x1 - w * 0.02f, tipY = y2 - h * 0.06f;
         float dx = tipX - shoulderX, dy = tipY - shoulderY;
-        float len = (float) Math.sqrt(dx * dx + dy * dy);
-        int armW = Math.round(unit * 0.30f);
+        int len = Math.round((float) Math.sqrt(dx * dx + dy * dy));
+        int aw = slim ? 3 : 4;
+        int w1 = Math.round(unit * 0.27f), w2 = Math.round(unit * 0.42f);
         clip(ctx, x1, y1, x2, y2);
         Compat.push(ctx);
         Compat.translate(ctx, shoulderX, shoulderY);
         Compat.rotate(ctx, (float) Math.toDegrees(Math.atan2(-dx, dy)));
-        int aw = slim ? 3 : 4;
-        Compat.skinPart(ctx, skin, -armW / 2, 0, armW, Math.round(len), 44, 20, aw, 12);   // arm
-        Compat.skinPart(ctx, skin, -armW / 2, 0, armW, Math.round(len), 44, 36, aw, 12);   // sleeve layer
-        ctx.fillGradient(-armW / 2, 0, armW / 2, Math.round(len), 0x00000000, 0x30000000);
+        int half = len / 2;
+        // upper arm (narrow, further away) then forearm and hand (wider, closer to the camera)
+        Compat.skinPart(ctx, skin, -w1 / 2, -2, w1, half + 2, 44, 20, aw, 6);
+        Compat.skinPart(ctx, skin, -w1 / 2, -2, w1, half + 2, 44, 36, aw, 6);
+        Compat.skinPart(ctx, skin, -w2 / 2, half, w2, len - half, 44, 26, aw, 6);
+        Compat.skinPart(ctx, skin, -w2 / 2, half, w2, len - half, 44, 42, aw, 6);
+        ctx.fillGradient(-w2 / 2, half, w2 / 2, len, 0x00000000, 0x40000000);
+        // the phone itself, peeking in at the edge of the shot
+        Gfx.roundRect(ctx, -w2 / 2 - 3, len - 14, w2 / 2 + 3, len + 30, 3, 0xFF1C1C1E);
+        ctx.fill(-w2 / 2 - 1, len - 12, w2 / 2 + 1, len - 11, 0xFF3A3A3C);
         Compat.pop(ctx);
         ctx.disableScissor();
 
@@ -353,6 +361,7 @@ public class PhoneScreen extends VersionScreen {
         ctx.enableScissor(CX1, CY1, CX2, CY2);
         InventoryScreen.drawEntity(ctx, X1, Y1, X2, Y2, Math.max(4, Math.round(unit * s)), yOff, ox + lookX * s, oy + lookY * s, e);
         ctx.disableScissor();
+        Compat.afterEntity(ctx);
         Compat.push(ctx);
         Compat.translate(ctx, ox, oy);
         Compat.scale(ctx, s, s);

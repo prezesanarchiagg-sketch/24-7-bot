@@ -99,4 +99,10 @@ public final class Compat {
     public static void skinPart(DrawContext c, Identifier id, int x, int y, int w, int h, int u, int v, int rw, int rh) {
         c.drawTexture(id, x, y, w, h, u, v, rw, rh, 64, 64);
     }
+
+    /** After drawing an entity in the GUI: lets later 2D drawing show on top of it. */
+    public static void afterEntity(DrawContext c) {
+        c.draw();
+        com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, MinecraftClient.IS_SYSTEM_MAC);
+    }
 }

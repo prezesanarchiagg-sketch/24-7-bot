@@ -22,7 +22,8 @@ public class PocketPhoneClient implements ClientModInitializer {
     private static int captureTicks = -1;
     private static boolean hudWasHidden;
     private static Perspective perspectiveAfterCapture;
-    private static int ringTicks;
+    private static int ringTicks, debugTicks;
+    private static final boolean DEBUG_CALL = Boolean.getBoolean("pocketphone.debugCall");
 
     @Override
     public void onInitializeClient() {
@@ -68,6 +69,14 @@ public class PocketPhoneClient implements ClientModInitializer {
         while (clipKey.wasPressed()) ClipClient.saveLastSeconds();
         while (alertKey.wasPressed()) ClientPhone.sendAlert();
 
+        if (DEBUG_CALL && mc.player != null && ++debugTicks == 200) {
+            // Developer preview only (-Dpocketphone.debugCall=true): a fake call with yourself.
+            ClientPhone.Call c = new ClientPhone.Call();
+            c.state = "ACTIVE"; c.peer = mc.player.getUuid(); c.name = mc.player.getName().getString();
+            c.startedLocal = System.currentTimeMillis();
+            ClientPhone.call = c;
+            mc.setScreen(new PhoneScreen(PhoneScreen.App.CALL));
+        }
         ClientPhone.tick(mc);
         ReplayBuffer.tick(mc);
         ClipClient.tick();

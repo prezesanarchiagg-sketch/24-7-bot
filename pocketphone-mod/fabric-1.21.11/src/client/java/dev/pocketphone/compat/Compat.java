@@ -102,4 +102,9 @@ public final class Compat {
     public static void skinPart(DrawContext c, Identifier id, int x, int y, int w, int h, int u, int v, int rw, int rh) {
         c.drawTexture(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, w, h, rw, rh, 64, 64);
     }
+
+    /** After drawing an entity in the GUI: lets later 2D drawing show on top of it. */
+    public static void afterEntity(DrawContext c) {
+        // 1.21.11 draws entities into their own picture, nothing to clean up.
+    }
 }

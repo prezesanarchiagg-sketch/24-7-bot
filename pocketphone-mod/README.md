@@ -3,14 +3,16 @@
 A phone on your Minecraft screen. It's client-side and works on any server through `/msg` whispers.
 
 - Side phone you can drag, resize and auto-hide, with open, walk-bob and incoming-call animations
-- Messages, friends and video calls
+- Messages and friends
+- Vlog-style video calls (friend's skin holding the phone) with voice through Simple Voice Chat, if installed
+- Alert key (K): sends your coords to all online friends, with an alarm and a red marker
 - Profiles showing server, playtime, coords and dimension, each one optional
 - Friend location waypoints
 - Camera and photos
 - **Tikitakis**: press F8 to save the last N seconds as a clip, add a title and text, and post it (sharing needs the mod on the server)
 - Settings for size, position, wallpaper, dark mode, sounds, ringtone, do not disturb, per-channel pop-ups and sounds, privacy, and clip length, fps and quality
 
-Keys: **P** opens the phone, **O** toggles the side phone, **F8** saves a clip.
+Keys: **P** opens the phone, **O** toggles the side phone, **F8** saves a clip, **K** sends an alert.
 
 ## Layout
 - `shared/main`, `shared/client`: code shared by both versions
