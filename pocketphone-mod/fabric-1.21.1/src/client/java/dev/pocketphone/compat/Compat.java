@@ -105,4 +105,20 @@ public final class Compat {
         c.draw();
         com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, MinecraftClient.IS_SYSTEM_MAC);
     }
+
+    /** Tells the server (and so everyone nearby) whether our phone is out, using a spare skin-layer bit. */
+    public static void sendPhoneOut(boolean out) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.getNetworkHandler() == null) return;
+        net.minecraft.network.packet.c2s.common.SyncedClientOptions o = mc.options.getSyncedOptions();
+        int parts = out ? o.playerModelParts() | PhoneInHand.BIT : o.playerModelParts() & ~PhoneInHand.BIT;
+        mc.getNetworkHandler().sendPacket(new net.minecraft.network.packet.c2s.common.ClientOptionsC2SPacket(
+                new net.minecraft.network.packet.c2s.common.SyncedClientOptions(o.language(), o.viewDistance(), o.chatVisibility(),
+                        o.chatColorsEnabled(), parts, o.mainArm(), o.filtersText(), o.allowsServerListing())));
+    }
+
+    /** Whether this player has their phone out (as their game told everyone). */
+    public static boolean phoneOut(net.minecraft.entity.player.PlayerEntity p) {
+        return PhoneInHand.holding(p);
+    }
 }

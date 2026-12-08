@@ -28,6 +28,7 @@ public class PocketPhoneClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        dev.pocketphone.compat.PhoneInHand.init();
         openKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.open", GLFW.GLFW_KEY_P));
         pinKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.pin", GLFW.GLFW_KEY_O));
         clipKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.clip", GLFW.GLFW_KEY_F8));
@@ -43,6 +44,7 @@ public class PocketPhoneClient implements ClientModInitializer {
             ClipClient.reset();
             MapStore.reset();
             ReplayBuffer.clear();
+            BehindView.clear();
         }));
         ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signed, sender, params, time) -> ClientPhone.onChatMessage(message));
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || ClientPhone.onChatMessage(message));
@@ -81,11 +83,30 @@ public class PocketPhoneClient implements ClientModInitializer {
             c.startedLocal = System.currentTimeMillis();
             ClientPhone.call = c;
             mc.setScreen(new PhoneScreen(PhoneScreen.App.CALL));
+            if (Boolean.getBoolean("pocketphone.debugHold") && mc.getServer() != null) {
+                java.util.UUID id = mc.player.getUuid();
+                String item = System.getProperty("pocketphone.debugItem", "torch");
+                mc.getServer().execute(() -> {
+                    var sp = mc.getServer().getPlayerManager().getPlayer(id);
+                    if (sp == null) return;
+                    sp.setStackInHand(net.minecraft.util.Hand.OFF_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.TORCH));
+                    sp.getAbilities().allowFlying = true;
+                    sp.getAbilities().flying = true;
+                    sp.sendAbilitiesUpdate();
+                    sp.requestTeleport(sp.getX(), sp.getY() + 3, sp.getZ());
+                    if (item.contains("chest")) sp.equipStack(net.minecraft.entity.EquipmentSlot.CHEST, new net.minecraft.item.ItemStack(net.minecraft.item.Items.IRON_CHESTPLATE));
+                });
+            }
+        }
+        if (DEBUG_CALL && Boolean.getBoolean("pocketphone.debugHold") && debugTicks == 300) {
+            mc.setScreen(null);
+            mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
         }
         ClientPhone.tick(mc);
         ReplayBuffer.tick(mc);
         ClipClient.tick();
         VoiceCall.tick();
+        PhoneHold.tick(mc);
         MapStore.tick(mc);
 
         ClientPhone.Call call = ClientPhone.call;

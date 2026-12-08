@@ -10,6 +10,9 @@
   "license": "MIT",
   "icon": "assets/pocketphone/icon.png",
   "environment": "*",
+  "mixins": [
+    {"config": "pocketphone.client.mixins.json", "environment": "client"}
+  ],
   "entrypoints": {
     "main": [
       "dev.pocketphone.PocketPhone"

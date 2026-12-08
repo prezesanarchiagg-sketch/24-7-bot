@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.pocketphone.compat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HeldItemFeatureRendererMixin",
+    "PlayerEntityRendererMixin",
+    "PlayerEntityModelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

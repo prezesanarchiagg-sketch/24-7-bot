@@ -37,6 +37,7 @@ public final class Settings {
     public int notifySound = 0;
     public boolean keyClicks = true;
     public boolean callVoice = true;
+    public boolean callScenery = true;
     public boolean recordMap = true;
     public boolean shareMap = true;
     public boolean doNotDisturb = false;
@@ -46,6 +47,7 @@ public final class Settings {
 
     // Privacy / profile
     public boolean shareLocation = true;
+    public boolean phoneInHand = true;
     public boolean shareCoords = true;
     public boolean sharePlaytime = true;
     public boolean shareServer = true;

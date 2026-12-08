@@ -296,9 +296,16 @@ public class PhoneScreen extends VersionScreen {
         int skyTop = 0xFF6FA8FF, skyBottom = 0xFFB9DCFF, ground = 0xFF5DA03A;
         if (dim.contains("nether")) { skyTop = 0xFF3A0A0A; skyBottom = 0xFF8A2A14; ground = 0xFF5A1A1A; }
         else if (dim.contains("end")) { skyTop = 0xFF0E0A1A; skyBottom = 0xFF2A2140; ground = 0xFFDCD9A0; }
-        ctx.fillGradient(x1, y1, x2, y2 - h / 4, skyTop, skyBottom);
-        ctx.fill(x1, y2 - h / 4, x2, y2, ground);
-        ctx.fill(x1, y2 - h / 4, x2, y2 - h / 4 + 1, 0x30000000);
+        // What's behind them, from the explored map; plain sky and grass if we don't know where they are.
+        int res = w < 60 ? 2 : 1;
+        Identifier behind = Settings.get().callScenery ? BehindView.render(who, Math.max(8, w * res * 2 / 2), Math.max(8, h * res)) : null;
+        if (behind != null) {
+            Compat.texture(ctx, behind, x1, y1, w, h, BehindView.width(who), BehindView.height(who));
+        } else {
+            ctx.fillGradient(x1, y1, x2, y2 - h / 4, skyTop, skyBottom);
+            ctx.fill(x1, y2 - h / 4, x2, y2, ground);
+            ctx.fill(x1, y2 - h / 4, x2, y2 - h / 4 + 1, 0x30000000);
+        }
 
         float bobX = anim ? (float) (Math.sin(t * 1.3) * 1.2 + Math.sin(t * 3.1) * 0.4) : 0;
         float bobY = anim ? (float) (Math.cos(t * 1.7) * 1.0) : 0;
@@ -1261,6 +1268,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(toggleRow("Click sounds", st.keyClicks, () -> st.keyClicks = !st.keyClicks));
         r.add(toggleRow("Do not disturb", st.doNotDisturb, () -> st.doNotDisturb = !st.doNotDisturb));
         r.add(new Row("info", "Alerts from friends still ring in do not disturb", null, null, null));
+        r.add(toggleRow("Show scenery behind people in calls", st.callScenery, () -> st.callScenery = !st.callScenery));
         r.add(toggleRow("Voice in calls", st.callVoice, () -> st.callVoice = !st.callVoice));
         r.add(new Row("info", VoiceCall.installed() ? "Uses Simple Voice Chat when the server has it" : "Built-in voice: talks straight to your friend", null, null, null));
         r.add(new Row("info", "Built-in voice connects you directly, so your friend's game can see your IP", null, null, null));
@@ -1278,6 +1286,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("text", "Bio", st.bio, () -> startTyping("bio"), null));
         r.add(new Row("info", "Alert key: " + PocketPhoneClient.alertKey.getBoundKeyLocalizedText().getString() + " sends your coords to online friends", null, null, null));
         r.add(toggleRow("Share location", st.shareLocation, () -> st.shareLocation = !st.shareLocation));
+        r.add(toggleRow("Show the phone in your hand to others", st.phoneInHand, () -> st.phoneInHand = !st.phoneInHand));
         r.add(toggleRow("Show coordinates", st.shareCoords, () -> st.shareCoords = !st.shareCoords));
         r.add(toggleRow("Show playtime", st.sharePlaytime, () -> st.sharePlaytime = !st.sharePlaytime));
         r.add(toggleRow("Show server", st.shareServer, () -> st.shareServer = !st.shareServer));
@@ -1294,7 +1303,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
 
         r.add(new Row("head", "ABOUT", null, null, null));
-        r.add(new Row("info", "Pocket Phone 1.5.0", null, null, null));
+        r.add(new Row("info", "Pocket Phone 1.6.0", null, null, null));
         r.add(new Row("action", confirmReset ? "Click again to reset everything" : "Reset all settings", null, () -> {
             if (confirmReset) { Settings.reset(); confirmReset = false; ClientPhone.toast("info", "Settings", "Everything is back to default."); }
             else confirmReset = true;

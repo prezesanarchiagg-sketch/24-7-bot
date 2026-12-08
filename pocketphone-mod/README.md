@@ -4,7 +4,9 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 
 - Side phone you can drag, resize and auto-hide, with open, walk-bob and incoming-call animations
 - Messages and friends
-- Vlog-style video calls (friend's skin holding the phone) with voice through Simple Voice Chat, if installed
+- Vlog-style video calls (friend's skin holding the phone, with the 3D skin layer) showing the land behind them
+- Built-in voice in calls, peer to peer and encrypted, no other mod needed (uses Simple Voice Chat instead when the server has it)
+- Other modded players see the phone in your hand; your off-hand item moves to your belt (or arm with a chestplate)
 - Alert key (K): sends your coords to all online friends, with an alarm and a red marker
 - Profiles showing server, playtime, coords and dimension, each one optional
 - Friend location waypoints

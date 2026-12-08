@@ -107,4 +107,20 @@ public final class Compat {
     public static void afterEntity(DrawContext c) {
         // 1.21.11 draws entities into their own picture, nothing to clean up.
     }
+
+    /** Tells the server (and so everyone nearby) whether our phone is out, using a spare skin-layer bit. */
+    public static void sendPhoneOut(boolean out) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.getNetworkHandler() == null) return;
+        net.minecraft.network.packet.c2s.common.SyncedClientOptions o = mc.options.getSyncedOptions();
+        int parts = out ? o.playerModelParts() | PhoneInHand.BIT : o.playerModelParts() & ~PhoneInHand.BIT;
+        mc.getNetworkHandler().sendPacket(new net.minecraft.network.packet.c2s.common.ClientOptionsC2SPacket(
+                new net.minecraft.network.packet.c2s.common.SyncedClientOptions(o.language(), o.viewDistance(), o.chatVisibility(),
+                        o.chatColorsEnabled(), parts, o.mainArm(), o.filtersText(), o.allowsServerListing(), o.particleStatus())));
+    }
+
+    /** Whether this player has their phone out (as their game told everyone). */
+    public static boolean phoneOut(net.minecraft.entity.player.PlayerEntity p) {
+        return PhoneInHand.holding(p);
+    }
 }

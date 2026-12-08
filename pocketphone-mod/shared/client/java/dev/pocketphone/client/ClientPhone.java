@@ -131,9 +131,18 @@ public final class ClientPhone {
     }
 
     /** Runs every client tick. */
+    private static long lastCam;
+
     public static void tick(MinecraftClient mc) {
         if (!synced) return;
         ClientPlayNetworkHandler nh = mc.getNetworkHandler();
+        // In a video call, tell the friend where our camera is so they can see the land behind us.
+        if (call != null && "ACTIVE".equals(call.state) && mc.player != null && Settings.get().shareLocation
+                && !call.peer.equals(me) && System.currentTimeMillis() - lastCam > 3000) {
+            lastCam = System.currentTimeMillis();
+            whisperRaw(call.name, String.format(Locale.ROOT, "[Phone*cam] %.1f %.1f %.1f %.0f %s", mc.player.getX(), mc.player.getY(),
+                    mc.player.getZ(), net.minecraft.util.math.MathHelper.wrapDegrees(mc.player.getYaw()), dimension()));
+        }
         for (Friend f : friends) {
             boolean on = nh != null && nh.getPlayerListEntry(f.uuid) != null;
             if (on) {
@@ -404,6 +413,15 @@ public final class ClientPhone {
                 if (p.length >= 2) VoiceCall.join(from, p[0], p[1]);
             }
             case "vc" -> BuiltinVoice.onOffer(from, name, text);
+            case "cam" -> {
+                if (call == null || !call.peer.equals(from) || !"ACTIVE".equals(call.state)) return;
+                String[] p = text.trim().split("\\s+");
+                if (p.length < 5) return;
+                try {
+                    BehindView.setPeer(from, new BehindView.Cam(Double.parseDouble(p[0]), Double.parseDouble(p[1]), Double.parseDouble(p[2]),
+                            Float.parseFloat(p[3]), p[4], System.currentTimeMillis()));
+                } catch (NumberFormatException ignored) {}
+            }
             case "tiki" -> { if (friend(from) != null) WebClips.onAnnounce(from, name, text); }
             case "tiki?" -> { if (friend(from) != null) WebClips.onAsk(name); }
             case "tikidel" -> WebClips.onDelete(from, text);
