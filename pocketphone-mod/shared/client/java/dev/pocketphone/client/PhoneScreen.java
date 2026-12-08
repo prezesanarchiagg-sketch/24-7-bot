@@ -1019,6 +1019,53 @@ public class PhoneScreen extends VersionScreen {
         Compat.texture(ctx, MapRender.TEX, vx, vy, vw, vh, MapRender.width(), MapRender.height());
         float fx = vw / (float) MapRender.width(), fy = vh / (float) MapRender.height();
         clip(ctx, vx, vy, vx + vw, vy + vh);
+        MapExtras.mapShown();
+        // claimed areas
+        for (MapExtras.Claim c : MapExtras.claims()) {
+            if (!c.dim.equals(dim)) continue;
+            int[][] corners = {{c.x1, c.z1}, {c.x2 + 1, c.z1}, {c.x2 + 1, c.z2 + 1}, {c.x1, c.z2 + 1}};
+            float[][] pp = new float[4][];
+            for (int i = 0; i < 4; i++) { float[] p = MapRender.project(corners[i][0], MapRender.centerY, corners[i][1]); pp[i] = new float[]{vx + p[0] * fx, vy + p[1] * fy}; }
+            for (int i = 0; i < 4; i++) line(ctx, pp[i][0], pp[i][1], pp[(i + 1) % 4][0], pp[(i + 1) % 4][1], c.color, 1);
+            float lx = (pp[0][0] + pp[2][0]) / 2, ly = (pp[0][1] + pp[2][1]) / 2;
+            String label = "⚑ " + c.name + (c.owner.isEmpty() ? "" : " (" + c.owner + ")");
+            ctx.fill((int) lx - (int) (textRenderer.getWidth(label) * 0.27f) - 2, (int) ly - 2, (int) lx + (int) (textRenderer.getWidth(label) * 0.27f) + 2, (int) ly + 6, 0x99000000);
+            small(ctx, label, (int) lx, (int) ly, c.color, 0.55f, true);
+        }
+        // drawings
+        for (MapExtras.Stroke st : MapExtras.strokes()) {
+            if (!st.dim.equals(dim)) continue;
+            float[] prev = null;
+            for (int[] pt : st.pts) {
+                float[] p = MapRender.project(pt[0] + 0.5, MapRender.centerY, pt[1] + 0.5);
+                float[] q = {vx + p[0] * fx, vy + p[1] * fy};
+                if (prev != null) line(ctx, prev[0], prev[1], q[0], q[1], st.color, 2);
+                prev = q;
+            }
+        }
+        if (mapClaimStart != null && mapClaimEnd != null) {
+            float[] a = MapRender.project(mapClaimStart[0], MapRender.centerY, mapClaimStart[1]), b = MapRender.project(mapClaimEnd[0], MapRender.centerY, mapClaimEnd[1]);
+            float[] c2 = MapRender.project(mapClaimEnd[0], MapRender.centerY, mapClaimStart[1]), d2 = MapRender.project(mapClaimStart[0], MapRender.centerY, mapClaimEnd[1]);
+            float[][] pp = {a, c2, b, d2};
+            for (int i = 0; i < 4; i++) line(ctx, vx + pp[i][0] * fx, vy + pp[i][1] * fy, vx + pp[(i + 1) % 4][0] * fx, vy + pp[(i + 1) % 4][1] * fy, MapExtras.COLORS[mapColor], 1);
+        }
+        // saved places
+        for (Places.Place pl : Places.places) {
+            if (!pl.dim.equals(dim) || !pl.show) continue;
+            float[] p = MapRender.project(pl.x + 0.5, pl.y, pl.z + 0.5);
+            int px = vx + (int) (p[0] * fx), py = vy + (int) (p[1] * fy);
+            Gfx.fillCircle(ctx, px, py, 3, pl.color);
+            small(ctx, pl.name, px, py + 4, 0xFFFFFFFF, 0.5f, true);
+        }
+        // Friends shown live (not tracked)
+        for (MapExtras.Live l : MapExtras.live.values()) {
+            if (ClientPhone.waypoints.containsKey(l.id()) || (!l.dim().isEmpty() && !l.dim().equals(dim))) continue;
+            float[] p = MapRender.project(l.x(), l.y(), l.z());
+            int px = vx + (int) (p[0] * fx), py = vy + (int) (p[1] * fy);
+            Gfx.fillCircle(ctx, px, py, 6, 0xFF34C759);
+            Gfx.head(ctx, l.id(), px - 4, py - 4, 8);
+            small(ctx, l.name(), px, py + 7, 0xFFFFFFFF, 0.55f, true);
+        }
         // Friends sharing their location
         PlayerEntity me = client().player;
         for (ClientPhone.Waypoint w : ClientPhone.waypoints.values()) {
@@ -1044,6 +1091,23 @@ public class PhoneScreen extends VersionScreen {
         roundIcon(ctx, cx, vy + 29, 7, 0xAA000000, "-", () -> zoomMap(-1));
         roundIcon(ctx, cx, vy + 46, 7, 0xAA000000, "⟲", () -> MapRender.rot = (MapRender.rot + 1) & 3);
         roundIcon(ctx, cx, vy + 63, 7, MapRender.follow ? BLUE : 0xAA000000, "◎", () -> MapRender.follow = true);
+        // Tools on the left: draw, claim, colour, undo
+        int tx = vx + 10;
+        roundIcon(ctx, tx, vy + 20, 7, mapTool == 1 ? MapExtras.COLORS[mapColor] : 0xAA000000, "✎", () -> { mapTool = mapTool == 1 ? 0 : 1; });
+        roundIcon(ctx, tx, vy + 37, 7, mapTool == 2 ? MapExtras.COLORS[mapColor] : 0xAA000000, "▭", () -> { mapTool = mapTool == 2 ? 0 : 2; mapClaimStart = mapClaimEnd = null; });
+        if (mapTool != 0) {
+            Gfx.fillCircle(ctx, tx, vy + 54, 7, 0xAA000000);
+            Gfx.fillCircle(ctx, tx, vy + 54, 4, MapExtras.COLORS[mapColor]);
+            buttons.add(new Btn(tx - 7, vy + 47, 14, 14, () -> mapColor = (mapColor + 1) % MapExtras.COLORS.length));
+            roundIcon(ctx, tx, vy + 71, 7, 0xAA000000, "↶", () -> {
+                if (mapTool == 1) { List<MapExtras.Stroke> l = MapExtras.strokes(); for (int i = l.size() - 1; i >= 0; i--) if (l.get(i).dim.equals(dim)) { l.remove(i); break; } }
+                else { List<MapExtras.Claim> l = MapExtras.claims(); for (int i = l.size() - 1; i >= 0; i--) if (l.get(i).dim.equals(dim) && l.get(i).owner.equals(client().getSession().getUsername())) { l.remove(i); break; } }
+                MapExtras.save();
+            });
+            String hint = mapTool == 1 ? "Drag to draw on the map" : "Drag a box to claim an area";
+            ctx.fill(vx, vy + vh - 10, vx + vw, vy + vh, 0x99000000);
+            small(ctx, hint, vx + vw / 2, vy + vh - 8, 0xFFFFFFFF, 0.6f, true);
+        }
         // Info
         int chunks = MapStore.count(dim);
         String info = chunks + " chunks explored · " + dim.replace("the_", "").replace('_', ' ');
@@ -1061,6 +1125,59 @@ public class PhoneScreen extends VersionScreen {
         int bw = (sw - 12) / 2;
         pill(ctx, sx + 4, by + 9, bw, "Export map", 0xFF5E5CE6, this::exportMap);
         pill(ctx, sx + 8 + bw, by + 9, bw, "Paste map", BLUE, this::pasteMap);
+    }
+
+    private int mapTool, mapColor;
+    private boolean mapDrawing;
+    private int[] mapClaimStart, mapClaimEnd;
+    private MapExtras.Stroke mapStroke;
+
+    /** Map pixel under the mouse (phone coordinates) as world x/z. */
+    private int[] mapWorld(double lx, double ly) {
+        double px = (lx - mapVx) * MapRender.width() / (double) mapVw, py = (ly - mapVy) * MapRender.height() / (double) mapVh;
+        double[] w = MapRender.unproject(px, py);
+        return new int[]{(int) Math.floor(w[0]), (int) Math.floor(w[1])};
+    }
+
+    private void mapToolDown(double lx, double ly) {
+        int[] w = mapWorld(lx, ly);
+        if (mapTool == 1) {
+            mapStroke = new MapExtras.Stroke();
+            mapStroke.dim = ClientPhone.dimension();
+            mapStroke.color = MapExtras.COLORS[mapColor];
+            mapStroke.pts.add(w);
+            MapExtras.strokes().add(mapStroke);
+        } else { mapClaimStart = w; mapClaimEnd = w; }
+    }
+
+    private void mapToolDrag(double lx, double ly) {
+        int[] w = mapWorld(lx, ly);
+        if (mapTool == 1 && mapStroke != null) {
+            int[] last = mapStroke.pts.get(mapStroke.pts.size() - 1);
+            if (Math.abs(last[0] - w[0]) + Math.abs(last[1] - w[1]) >= 2 && mapStroke.pts.size() < 400) mapStroke.pts.add(w);
+        } else if (mapTool == 2 && mapClaimStart != null) mapClaimEnd = w;
+    }
+
+    private void mapToolUp() {
+        if (mapTool == 1 && mapStroke != null) { if (mapStroke.pts.size() < 2) MapExtras.strokes().remove(mapStroke); mapStroke = null; MapExtras.save(); }
+        if (mapTool == 2 && mapClaimStart != null && mapClaimEnd != null) {
+            if (Math.abs(mapClaimStart[0] - mapClaimEnd[0]) >= 3 && Math.abs(mapClaimStart[1] - mapClaimEnd[1]) >= 3) {
+                MapExtras.Claim c = MapExtras.claim("Area " + (MapExtras.claims().size() + 1), mapClaimStart[0], mapClaimStart[1], mapClaimEnd[0], mapClaimEnd[1], ClientPhone.dimension(), MapExtras.COLORS[mapColor]);
+                int n = MapExtras.share(c);
+                ClientPhone.toast("location", "Area claimed", c.x1 + " " + c.z1 + " → " + c.x2 + " " + c.z2 + (n > 0 ? " · sent to " + n + " friends" : ""));
+            }
+            mapClaimStart = mapClaimEnd = null;
+        }
+    }
+
+    /** A thick-ish line between two phone points. */
+    private static void line(DrawContext ctx, float x1, float y1, float x2, float y2, int color, int t) {
+        int steps = (int) Math.max(1, Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)));
+        if (steps > 2000) return;
+        for (int i = 0; i <= steps; i++) {
+            int x = Math.round(x1 + (x2 - x1) * i / steps), y = Math.round(y1 + (y2 - y1) * i / steps);
+            ctx.fill(x, y, x + t, y + t, color);
+        }
     }
 
     private void zoomMap(int dir) {
@@ -1901,6 +2018,11 @@ public class PhoneScreen extends VersionScreen {
                 cosLastX = mouseX;
                 return true;
             }
+            if (app == App.MAP && mapTab == 0 && mapTool != 0 && Gfx.inside(lx + 0, ly, mapVx + 20, mapVy + 10, mapVw - 40, mapVh - 20)) {
+                mapToolDown(lx, ly);
+                mapDrawing = true;
+                return true;
+            }
             if (app == App.MAP && mapTab == 0 && Gfx.inside(lx, ly, mapVx, mapVy, mapVw, mapVh)) {
                 mapDragging = true;
                 mapLastX = mouseX;
@@ -1936,6 +2058,7 @@ public class PhoneScreen extends VersionScreen {
             mini.mouseDrag(ui, (mouseX - ox) / s, (mouseY - oy) / s);
             return;
         }
+        if (mapDrawing) { mapToolDrag((mouseX - ox) / s, (mouseY - oy) / s); return; }
         if (cosDragging) {
             cosYaw += (float) (mouseX - cosLastX) * 1.6f;
             cosLastX = mouseX;
@@ -1957,6 +2080,7 @@ public class PhoneScreen extends VersionScreen {
 
     @Override
     protected void onMouseUp(double mouseX, double mouseY, int button) {
+        if (mapDrawing) { mapDrawing = false; mapToolUp(); }
         mapDragging = false;
         cosDragging = false;
         if (miniDragging && mini != null) mini.mouseUp(ui);

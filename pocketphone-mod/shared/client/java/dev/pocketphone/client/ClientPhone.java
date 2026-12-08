@@ -425,6 +425,7 @@ public final class ClientPhone {
             case "home" -> { if (friend(from) != null) Places.onShared(name, text, "shared"); }
             case "died" -> { if (friend(from) != null) Places.onFriendDied(name, text); }
             case "ginv", "g", "gleave", "gplace" -> Groups.onWhisper(from, name, code, text);
+            case "claim" -> MapExtras.onClaim(from, name, text);
             case "tikic" -> TikiSocial.onComment(from, name, text);
             case "story", "story?" -> Stories.onWhisper(from, name, code, text);
             case "trade", "tradeok", "tradedel" -> Trades.onWhisper(from, name, code, text);
@@ -464,6 +465,7 @@ public final class ClientPhone {
             case "loc" -> {
                 Waypoint w = waypoints.get(from);
                 String[] p = text.trim().split("\\s+");
+                if (w == null && p.length >= 3 && friend(from) != null) { MapExtras.onLocation(from, name, p); return; }
                 if (w == null || p.length < 3) return;
                 try {
                     boolean first = w.updated == 0;

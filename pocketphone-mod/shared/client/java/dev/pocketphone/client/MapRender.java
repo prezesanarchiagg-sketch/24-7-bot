@@ -56,6 +56,21 @@ public final class MapRender {
         return new float[]{sx, sy};
     }
 
+    /** Image pixel back to world x/z (on the centre height). */
+    public static double[] unproject(double px, double py) {
+        double a = zoom;
+        double d = (px - texW / 2.0) / a, sum = 2 * (py - texH / 2.0) / a;
+        double u = (sum + d) / 2, v = (sum - d) / 2;
+        double wx, wz;
+        switch (rot) {
+            case 1 -> { wx = v; wz = -u; }
+            case 2 -> { wx = -u; wz = -v; }
+            case 3 -> { wx = -v; wz = u; }
+            default -> { wx = u; wz = v; }
+        }
+        return new double[]{centerX + wx, centerZ + wz};
+    }
+
     /** Moves the centre by a drag of (dx, dy) image pixels. */
     public static void pan(double dx, double dy) {
         follow = false;
