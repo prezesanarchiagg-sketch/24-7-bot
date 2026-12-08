@@ -58,7 +58,7 @@
 |  __/ (_) | (__|   &lt;  __/ |_  |  __/| | | | (_) | | | |  __/
 |_|   \___/ \___|_|\_\___|\__| |_|   |_| |_|\___/|_| |_|\___|
 </pre>
-<div class="bar"><span>v1.3.0 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
+<div class="bar"><span>v1.4.0 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
 
 <section class="term">
   <h2>[ BOOT ]</h2>
@@ -72,12 +72,12 @@
     <table>
       <tr><th>file</th><th>minecraft</th><th>loader</th><th></th></tr>
       <tr>
-        <td>pocketphone-1.3.0+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.3.0+fabric-1.21.11.jar" href="#">GET</a></td>
+        <td>pocketphone-1.4.0+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.4.0+fabric-1.21.11.jar" href="#">GET</a></td>
       </tr>
       <tr>
-        <td>pocketphone-1.3.0+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.3.0+fabric-1.21.1.jar" href="#">GET</a></td>
+        <td>pocketphone-1.4.0+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.4.0+fabric-1.21.1.jar" href="#">GET</a></td>
       </tr>
       <tr class="mute">
         <td>forge / neoforge / quilt</td><td>—</td><td>—</td>
@@ -124,6 +124,8 @@
         <li><b>Friends</b>. Add, accept, or remove friends.</li>
         <li><b>Video calls</b>. Vlog-style: you see your friend's skin from the waist up, looking at you and holding the phone, at any distance.</li>
         <li><b>Voice in calls</b>. With <a href="https://modrinth.com/plugin/simple-voice-chat">Simple Voice Chat</a> installed, calls connect a private voice channel so you can actually talk.</li>
+        <li><b>3D map</b>. Everywhere you walk gets recorded and shown as a 3D block map you can drag, zoom and turn. Places you haven't been are grey, and when you go back somewhere the map updates.</li>
+        <li><b>Shared map</b>. With the mod on the server, everyone's explored land merges into one big map. No server mod? Hit <i>Export map</i>, send the file, and your friend drags it onto Minecraft to paste it in.</li>
         <li><b>Alert key</b>. Press <kbd>K</kbd> and every online friend gets an alarm with your coords and a red marker pointing to you.</li>
         <li><b>Profiles</b>. See which server a friend is on, how long they've played, their coords and dimension. You choose what to share.</li>
         <li><b>Waypoints</b>. Friends who share their location appear as markers with distance on your screen.</li>
@@ -159,6 +161,7 @@
     <details><summary>My friend can't see my messages</summary><p>They need the mod too, and the server must allow <code>/msg</code>. Players without the mod just see normal whispers that start with <code>[Phone]</code>.</p></details>
     <details><summary>Tikitakis says "server needs the mod"</summary><p>Clip videos are too big for chat, so sharing needs the mod on the server. Your clips are still saved on your phone.</p></details>
     <details><summary>Can people see my coordinates?</summary><p>Only friends, only when they ask, and only if <i>Share location</i> / <i>Show coordinates</i> is on in Settings → Profile &amp; Privacy.</p></details>
+    <details><summary>How do I share my map?</summary><p>If the server has Pocket Phone, it happens automatically: everyone sees the whole map. If not, open Map, press <b>Export map</b> and send the <code>.ppmap</code> file (it's in <code>.minecraft/pocketphone-maps</code>). Your friend drags it onto the Minecraft window while the phone is open, or puts it in <code>pocketphone-maps/paste-here</code> and presses <b>Paste map</b>.</p></details>
     <details><summary>How do we talk in calls?</summary><p>Install <a href="https://modrinth.com/plugin/simple-voice-chat">Simple Voice Chat</a> (it has to be on the server too, that's how voice works in Minecraft). When a call connects, Pocket Phone puts you both in a private voice group, and takes you out when you hang up.</p></details>
     <details><summary>Does recording clips lag?</summary><p>It grabs small, low-fps frames. If it's slow, lower the quality or frame rate, or turn recording off in Settings → Tikitakis.</p></details>
   </div>
@@ -178,8 +181,8 @@
     a.href = (local ? "downloads/" : RAW) + a.dataset.file;
     a.target = "_blank"; a.rel = "noopener";
   });
-  document.getElementById("raw11").href = RAW + "pocketphone-1.3.0+fabric-1.21.11.jar";
-  document.getElementById("raw1").href = RAW + "pocketphone-1.3.0+fabric-1.21.1.jar";
+  document.getElementById("raw11").href = RAW + "pocketphone-1.4.0+fabric-1.21.11.jar";
+  document.getElementById("raw1").href = RAW + "pocketphone-1.4.0+fabric-1.21.1.jar";
 
   // Clock
   const clock = document.getElementById("clock");
@@ -188,7 +191,7 @@
   // Boot log
   const lines = [
     ["[ OK ] ", "loading fabric loader"],
-    ["[ OK ] ", "mounting pocketphone-1.3.0.jar"],
+    ["[ OK ] ", "mounting pocketphone-1.4.0.jar"],
     ["[ OK ] ", "recipe.phone ............ removed"],
     ["[ OK ] ", "side phone ............... drag · scale · auto-hide"],
     ["[ OK ] ", "messages / friends / calls via /msg"],
@@ -197,6 +200,7 @@
     ["[ OK ] ", "replay buffer armed ..... press F8"],
     ["[ OK ] ", "voice link .............. simple voice chat"],
     ["[ OK ] ", "sos beacon .............. press K"],
+    ["[ OK ] ", "terrain scanner ......... 3d map online"],
     ["",       "ready. scroll down to download."],
   ];
   const boot = document.getElementById("boot");

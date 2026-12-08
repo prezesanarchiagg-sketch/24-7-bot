@@ -8,6 +8,7 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - Alert key (K): sends your coords to all online friends, with an alarm and a red marker
 - Profiles showing server, playtime, coords and dimension, each one optional
 - Friend location waypoints
+- 3D explored map: records terrain as you walk, grey where you haven't been, shared through the server or as .ppmap files
 - Camera and photos
 - **Tikitakis**: press F8 to save the last N seconds as a clip, add a title and text, and post it (sharing needs the mod on the server)
 - Settings for size, position, wallpaper, dark mode, sounds, ringtone, do not disturb, per-channel pop-ups and sounds, privacy, and clip length, fps and quality
