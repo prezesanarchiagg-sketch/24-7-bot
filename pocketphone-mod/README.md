@@ -8,6 +8,15 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - Built-in voice in calls, peer to peer and encrypted, no other mod needed (uses Simple Voice Chat instead when the server has it)
 - Cosmetics app: animated 3D hats, wings, jetpack, auras, kill effects and phone designs that other Pocket Phone players see
 - Friend suggestions (mutual friends, players with the mod, players near you)
+- Group calls (up to 4 people) and screen sharing in calls (with the built-in voice)
+- Browser: paste a link or search; films and websites open in your computer's browser, simple pages can be read on the phone; bookmarks and history
+- Nether travel calculator: type Overworld coords, get the exact Nether spot (and back)
+- Weather, Notes (checklists), Music (discs and soundtrack), Homes and portals, Deaths (last 10, friends get told), Stats and badges
+- Games: Slither Byte, Buzz Dash and Ore Merge
+- Ringtone maker, theme editor, group chats and clans (with clan waypoints), 24 h stories, trade offers
+- Emotes (B), pets, trails, capes, more hats and wings, phone stickers; some unlock with badges
+- Tikitakis: comments, reposts, Following feed, game sounds in clips
+- Map: friends shown live, drawing, land claims
 - Other modded players see the phone in your hand; your off-hand item moves to your belt (or arm with a chestplate)
 - Alert key (K): sends your coords to all online friends, with an alarm and a red marker
 - Profiles showing server, playtime, coords and dimension, each one optional
@@ -17,7 +26,7 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - **Tikitakis**: press F8 to save the last N seconds as a clip, add a title and text, and post it (works on any server: uploads to litterbox.catbox.moe for 3 days and sends friends the link; goes through the server instead if it has the mod)
 - Settings for size, position, wallpaper, dark mode, sounds, ringtone, do not disturb, per-channel pop-ups and sounds, privacy, and clip length, fps and quality
 
-Keys: **P** opens the phone, **O** toggles the side phone, **F8** saves a clip, **K** sends an alert.
+Keys: **P** opens the phone, **O** toggles the side phone, **F8** saves a clip, **K** sends an alert, **B** opens the emote wheel.
 
 ## Layout
 - `shared/main`, `shared/client`: code shared by both versions
