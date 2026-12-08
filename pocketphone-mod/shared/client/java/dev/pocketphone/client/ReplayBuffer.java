@@ -11,6 +11,7 @@ public final class ReplayBuffer {
     private ReplayBuffer() {}
 
     private static final ArrayDeque<short[]> frames = new ArrayDeque<>();
+    private static final ArrayDeque<Long> times = new ArrayDeque<>();
     private static int w, h, fps;
     private static long nextCapture;
     private static boolean busy;
@@ -42,7 +43,9 @@ public final class ReplayBuffer {
                     busy = false;
                     if (tw != w || th != h) return;
                     frames.addLast(f);
-                    while (frames.size() > max) frames.removeFirst();
+                    times.addLast(System.currentTimeMillis());
+                    while (frames.size() > max) { frames.removeFirst(); times.removeFirst(); }
+                    ClipSounds.forget(times.peekFirst());
                 });
             } catch (Exception e) {
                 mc.execute(() -> busy = false);
@@ -52,6 +55,7 @@ public final class ReplayBuffer {
 
     public static void clear() {
         frames.clear();
+        times.clear();
         busy = false;
     }
 
@@ -62,6 +66,6 @@ public final class ReplayBuffer {
     /** A copy of what's in the buffer right now, or null if it's nearly empty. */
     public static ClipCodec.Clip snapshot() {
         if (frames.size() < Math.max(2, fps)) return null;
-        return new ClipCodec.Clip(w, h, fps, new ArrayList<>(frames));
+        return new ClipCodec.Clip(w, h, fps, new ArrayList<>(frames), ClipSounds.forFrames(new ArrayList<>(times)));
     }
 }

@@ -14,7 +14,11 @@ import java.util.zip.InflaterInputStream;
 public final class ClipCodec {
     private ClipCodec() {}
 
-    public record Clip(int w, int h, int fps, List<short[]> frames) {
+    /** A sound heard while recording: plays when the clip reaches that frame. */
+    public record Snd(int frame, String id, float volume, float pitch) {}
+
+    public record Clip(int w, int h, int fps, List<short[]> frames, List<Snd> sounds) {
+        public Clip(int w, int h, int fps, List<short[]> frames) { this(w, h, fps, frames, List.of()); }
         public float seconds() { return frames.size() / (float) fps; }
     }
 
@@ -39,6 +43,19 @@ public final class ClipCodec {
             z.write(buf);
             prev = f;
         }
+        // sounds come after the frames, so older phones simply ignore them
+        DataOutputStream zs = new DataOutputStream(z);
+        zs.writeBytes("SND1");
+        int n = Math.min(c.sounds().size(), 2000);
+        zs.writeShort(n);
+        for (int i = 0; i < n; i++) {
+            Snd sd = c.sounds().get(i);
+            zs.writeShort(sd.frame());
+            zs.writeUTF(sd.id());
+            zs.writeByte(Math.round(Math.max(0, Math.min(1, sd.volume())) * 255));
+            zs.writeByte(Math.round(Math.max(0.5f, Math.min(2f, sd.pitch())) * 100) - 50);
+        }
+        zs.flush();
         z.finish();
         return bytes.toByteArray();
     }
@@ -61,7 +78,23 @@ public final class ClipCodec {
             frames.add(f);
             prev = f;
         }
-        return new Clip(w, h, fps, frames);
+        List<Snd> sounds = new ArrayList<>();
+        try {
+            byte[] m = new byte[4];
+            z.readFully(m);
+            if (m[0] == 'S' && m[1] == 'N' && m[2] == 'D' && m[3] == '1') {
+                int count = z.readUnsignedShort();
+                for (int i = 0; i < count && i < 2000; i++) {
+                    int fr = z.readUnsignedShort();
+                    String id = z.readUTF();
+                    float vol = z.readUnsignedByte() / 255f, pitch = (z.readUnsignedByte() + 50) / 100f;
+                    sounds.add(new Snd(fr, id, vol, pitch));
+                }
+            }
+        } catch (IOException ignored) {
+            // an older clip without sounds
+        }
+        return new Clip(w, h, fps, frames, sounds);
     }
 
     public static short rgb565(int argb) {

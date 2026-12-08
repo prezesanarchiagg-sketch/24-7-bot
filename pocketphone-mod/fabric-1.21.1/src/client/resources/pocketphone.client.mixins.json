@@ -6,7 +6,8 @@
   "client": [
     "HeldItemFeatureRendererMixin",
     "PlayerEntityRendererMixin",
-    "PlayerEntityModelMixin"
+    "PlayerEntityModelMixin",
+    "SoundManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -74,6 +74,8 @@ public final class Settings {
     public int clipFps = 10;
     public int clipQuality = 1;
     public boolean recordClips = true;
+    public boolean clipSounds = true;
+    public java.util.List<String> tikiFollow = new java.util.ArrayList<>();
 
     public static final class Channel {
         public boolean popup = true, sound = true;
@@ -137,6 +139,7 @@ public final class Settings {
         if (s.tikiBio == null) s.tikiBio = "";
         if (s.gameBest == null) s.gameBest = new java.util.HashMap<>();
         if (s.customTune == null) s.customTune = "";
+        if (s.tikiFollow == null) s.tikiFollow = new java.util.ArrayList<>();
         if (s.badges == null) s.badges = "";
         if (s.iconColors == null) s.iconColors = new java.util.HashMap<>();
         s.clamp();

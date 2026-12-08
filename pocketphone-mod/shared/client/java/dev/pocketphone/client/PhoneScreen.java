@@ -1332,6 +1332,23 @@ public class PhoneScreen extends VersionScreen {
             return;
         }
         List<ClipClient.FeedClip> feed = ClipClient.feed;
+        if (tikiFollowing) feed = feed.stream().filter(fc -> TikiSocial.follows(fc.author) || fc.author.equals(ClientPhone.me)).toList();
+        // For you / Following switch
+        String[] modes = {"For you", "Following"};
+        for (int i = 0; i < 2; i++) {
+            int mx0 = sx + sw / 2 - 40 + i * 41;
+            boolean on = (i == 1) == tikiFollowing;
+            Gfx.roundRect(ctx, mx0, vy - 1, mx0 + 39, vy + 9, 5, on ? 0xCCFFFFFF : 0x44FFFFFF);
+            small(ctx, modes[i], mx0 + 20, vy + 1, on ? 0xFF000000 : 0xFFFFFFFF, 0.6f, true);
+            boolean f = i == 1;
+            buttons.add(new Btn(mx0, vy - 1, 39, 10, () -> { tikiFollowing = f; tikiIndex = 0; tikiComments = false; }));
+        }
+        vy += 11; vh -= 11;
+        if (feed.isEmpty() && tikiFollowing) {
+            small(ctx, "Nobody followed yet", sx + sw / 2, vy + 40, 0xFFFFFFFF, 0.9f, true);
+            small(ctx, "Tap + under someone's picture to follow", sx + sw / 2, vy + 54, 0xFFB0B0B8, 0.62f, true);
+            return;
+        }
         if (feed.isEmpty()) {
             small(ctx, !ClipClient.feedLoaded ? "Loading…" : ClipClient.serverMode() ? "No clips yet" : "No clips from friends yet", sx + sw / 2, vy + 40, 0xFFFFFFFF, 0.9f, true);
             String k = PocketPhoneClient.clipKey.getBoundKeyLocalizedText().getString();
@@ -1350,9 +1367,33 @@ public class PhoneScreen extends VersionScreen {
             small(ctx, "Loading clip…", sx + sw / 2, vy + vh / 2 - 3, 0xFFB0B0B8, 0.75f, true);
         }
         if (!c.text.isEmpty()) overlayText(ctx, c.text, vy + vh - 16);
+        long cid = c.url != null ? c.postId : c.id;
+        if (tikiComments) { drawTikiComments(ctx, c, cid, vy, vh); return; }
         // Right-side actions
-        int ax = sx + sw - 14, ay = vy + vh - 72;
+        int ax = sx + sw - 14, ay = vy + vh - 104;
         Gfx.head(ctx, c.author, ax - 7, ay, 14);
+        if (!c.author.equals(ClientPhone.me)) {
+            boolean fol = TikiSocial.follows(c.author);
+            Gfx.fillCircle(ctx, ax, ay + 15, 4, fol ? 0xFF8E8E93 : PINK);
+            small(ctx, fol ? "✔" : "+", ax, ay + 12, 0xFFFFFFFF, 0.6f, true);
+            UUID fa = c.author;
+            buttons.add(new Btn(ax - 6, ay + 9, 12, 12, () -> TikiSocial.toggleFollow(fa)));
+        }
+        ay += 22;
+        int nc = TikiSocial.of(c.author, cid).size();
+        ctx.drawCenteredTextWithShadow(textRenderer, "✉", ax, ay, 0xFFFFFFFF);
+        small(ctx, Integer.toString(nc), ax, ay + 10, 0xFFFFFFFF, 0.6f, true);
+        buttons.add(new Btn(ax - 9, ay - 2, 18, 18, () -> { tikiComments = true; scroll = 0; }));
+        ay += 22;
+        if (c.url != null && !c.author.equals(ClientPhone.me)) {
+            ctx.drawCenteredTextWithShadow(textRenderer, "↻", ax, ay, 0xFFFFFFFF);
+            small(ctx, "Share", ax, ay + 10, 0xFFFFFFFF, 0.5f, true);
+            long pid = c.postId;
+            buttons.add(new Btn(ax - 9, ay - 2, 18, 18, () -> {
+                int n = WebClips.repost(pid);
+                ClientPhone.toast("tiki", "Reposted", n == 0 ? "No other friends online" : "Shared with " + n + (n == 1 ? " friend" : " friends"));
+            }));
+        }
         ay += 22;
         ctx.drawCenteredTextWithShadow(textRenderer, c.liked ? "❤" : "♡", ax, ay, c.liked ? PINK : 0xFFFFFFFF);
         small(ctx, Integer.toString(c.likes), ax, ay + 10, 0xFFFFFFFF, 0.6f, true);
@@ -1376,6 +1417,38 @@ public class PhoneScreen extends VersionScreen {
         roundIcon(ctx, sx + sw - 32, bottom - 10, 6, 0x55FFFFFF, "▲", () -> tikiIndex--);
         roundIcon(ctx, sx + sw - 14, bottom - 10, 6, 0x55FFFFFF, "▼", () -> tikiIndex++);
     }
+
+    private boolean tikiFollowing, tikiComments;
+
+    private void drawTikiComments(DrawContext ctx, ClipClient.FeedClip c, long cid, int vy, int vh) {
+        int py = vy + vh / 3;
+        Gfx.roundRect(ctx, sx, py, sx + sw, bottom, 8, 0xF01C1C1E);
+        List<TikiSocial.Comment> list = TikiSocial.of(c.author, cid);
+        small(ctx, list.size() + " comments", sx + sw / 2, py + 4, 0xFFFFFFFF, 0.75f, true);
+        small(ctx, "✖", sx + sw - 10, py + 3, 0xFFFFFFFF, 0.8f);
+        buttons.add(new Btn(sx + sw - 16, py, 16, 14, () -> tikiComments = false));
+        int listTop = py + 15, listBottom = bottom - 20;
+        clip(ctx, sx, listTop, sx + sw, listBottom);
+        int y = listTop - (int) scroll, start = y;
+        for (TikiSocial.Comment cm : list) {
+            small(ctx, cm.name + "  " + ago(cm.time), sx + 6, y, 0xFF8E8E93, 0.6f);
+            y += 7;
+            for (OrderedText line : textRenderer.wrapLines(Text.literal(cm.text), (int) ((sw - 12) / 0.72f))) {
+                Gfx.text(ctx, line, sx + 6, y, 0xFFFFFFFF, 0.72f);
+                y += 8;
+            }
+            y += 4;
+        }
+        if (list.isEmpty()) small(ctx, "Be the first to comment", sx + sw / 2, listTop + 20, 0xFF8E8E93, 0.7f, true);
+        ctx.disableScissor();
+        maxScroll = Math.max(0, y - start - (listBottom - listTop));
+        tikiCommentTarget = c.author;
+        tikiCommentId = cid;
+        drawInput(ctx, "tikicomment", sx + 4, bottom - 17, sw - 8, "Add a comment…");
+    }
+
+    private UUID tikiCommentTarget;
+    private long tikiCommentId;
 
     private void overlayText(DrawContext ctx, String text, int y) {
         int tw = (int) (textRenderer.getWidth(text) * 0.8f);
@@ -1570,6 +1643,7 @@ public class PhoneScreen extends VersionScreen {
 
         r.add(new Row("head", "TIKITAKIS", null, null, null));
         r.add(toggleRow("Record clips (" + PocketPhoneClient.clipKey.getBoundKeyLocalizedText().getString() + " saves)", st.recordClips, () -> { st.recordClips = !st.recordClips; ReplayBuffer.clear(); }));
+        r.add(toggleRow("Sounds in clips", st.clipSounds, () -> st.clipSounds = !st.clipSounds));
         r.add(new Row("step", "Clip length", st.clipSeconds + "s", () -> { st.clipSeconds -= 5; save.run(); }, () -> { st.clipSeconds += 5; save.run(); }));
         r.add(new Row("step", "Frame rate", st.clipFps + " fps", () -> { st.clipFps -= 5; save.run(); }, () -> { st.clipFps += 5; save.run(); }));
         r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
@@ -1787,6 +1861,11 @@ public class PhoneScreen extends VersionScreen {
                 fields.put(target, st.handle);
             }
             case "tikibio" -> { st.tikiBio = clean(text, 100); st.save(); }
+            case "tikicomment" -> {
+                if (!text.isBlank() && tikiCommentTarget != null) TikiSocial.comment(tikiCommentTarget, tikiCommentId, text);
+                fields.put("tikicomment", "");
+                return; // keep typing
+            }
             case "title", "cliptext" -> commitClipFields();
             default -> {
                 if (target.startsWith("m:") && mini != null && mini.submit(ui, target.substring(2), text)) return;

@@ -64,6 +64,7 @@ public final class ClipClient {
             int n = clip.frames().size();
             int frame = playing ? (int) ((System.currentTimeMillis() - start) * clip.fps() / 1000 % n) : 0;
             if (frame != shownFrame) {
+                if (playing && Settings.get().clipSounds) ClipSounds.play(clip, shownFrame, frame);
                 shownFrame = frame;
                 NativeImage img = tex.getImage();
                 short[] f = clip.frames().get(frame);

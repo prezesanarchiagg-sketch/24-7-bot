@@ -229,6 +229,21 @@ public final class WebClips {
         ClientPhone.toast("tiki", "Tikitakis", "Removed. The file itself expires within 3 days.");
     }
 
+    /** Shares a friend's clip with your own friends. */
+    public static int repost(long id) {
+        load();
+        for (Post p : posts) if (p.id == id) {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            Post r = new Post();
+            r.id = p.id; r.url = p.url; r.seconds = p.seconds; r.handle = p.handle; r.text = p.text;
+            r.title = "↻ " + (mc.player == null ? "" : mc.player.getName().getString()) + ": " + (p.title == null ? "" : p.title);
+            int sent = 0;
+            for (ClientPhone.Friend f : ClientPhone.friends) if (f.online && !f.uuid.equals(p.author)) { ClientPhone.whisperTo(f.name, announce(r, f.name)); sent++; }
+            return sent;
+        }
+        return 0;
+    }
+
     public static void like(long id) {
         for (Post p : posts) if (p.id == id) { p.liked = !p.liked; save(); return; }
     }
