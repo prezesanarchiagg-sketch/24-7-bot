@@ -1,34 +1,21 @@
-# Pocket Phone (Minecraft mod)
+# Pocket Phone (Fabric 1.21.11 / 1.21.1)
 
-A smartphone you hold at the side of your screen: text friends, video-call them,
-take photos with a camera and post them to a shared feed. The game keeps running
-and you can keep walking while the phone is out.
+A phone on your Minecraft screen. It's client-side and works on any server through `/msg` whispers.
 
-| Folder | Minecraft | Loader |
-|---|---|---|
-| `fabric-1.21.11/` | 1.21.11 | Fabric (+ Fabric API) |
-| `fabric-1.21.1/`  | 1.21.1  | Fabric (+ Fabric API) |
+- Side phone you can drag, resize and auto-hide, with open, walk-bob and incoming-call animations
+- Messages, friends and video calls
+- Profiles showing server, playtime, coords and dimension, each one optional
+- Friend location waypoints
+- Camera and photos
+- **Tikitakis**: press F8 to save the last N seconds as a clip, add a title and text, and post it (sharing needs the mod on the server)
+- Settings for size, position, wallpaper, dark mode, sounds, ringtone, do not disturb, per-channel pop-ups and sounds, privacy, and clip length, fps and quality
 
-Install the mod on the **server and every player**: messages, calls and photos go through the server.
+Keys: **P** opens the phone, **O** toggles the side phone, **F8** saves a clip.
 
-## Build
+## Layout
+- `shared/main`, `shared/client`: code shared by both versions
+- `fabric-1.21.11`, `fabric-1.21.1`: per-version build plus `compat/` adapters
+- `downloads/`: built jars
+- `website/`: download page (hacker/terminal style)
 
-```
-cd fabric-1.21.11   # or fabric-1.21.1
-./gradlew build     # jar ends up in build/libs/
-```
-
-Needs Java 21.
-
-## In game
-
-* Craft a Phone (iron ingots around a glass pane, redstone and copper ingot) and right-click it, or press **P**.
-* Apps: Messages, Phone (calls), Friends, Camera, Photos (feed).
-* Enter/T to type, Esc to stop typing / put the phone away, WASD still moves you.
-
-## Limits
-
-* Calls have no voice audio; the "video" shows your friend's live player model when they are loaded nearby.
-* Only Fabric builds exist so far.
-
-**Ready-made downloads:** see [DOWNLOAD.md](DOWNLOAD.md).
+Build: `cd fabric-1.21.11 && ./gradlew build` (Java 21).
