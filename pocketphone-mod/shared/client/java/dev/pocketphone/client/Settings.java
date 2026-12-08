@@ -49,6 +49,7 @@ public final class Settings {
     public boolean shareLocation = true;
     public boolean phoneInHand = true;
     public boolean showCosmetics = true;
+    public boolean shareFriendList = true;
     public int cosPhone, cosHat, cosBack, cosAura, cosKill;
     public boolean shareCoords = true;
     public boolean sharePlaytime = true;

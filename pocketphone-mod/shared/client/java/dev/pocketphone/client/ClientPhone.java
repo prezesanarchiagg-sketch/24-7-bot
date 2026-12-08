@@ -273,6 +273,11 @@ public final class ClientPhone {
 
     public static void send(String type, String a) { send(type, a, ""); }
 
+    /** We already sent them a request, or they sent us one. */
+    public static boolean isRequested(UUID id) {
+        return find(requests, id) != null || find(outgoing, id) != null;
+    }
+
     public static boolean serverHasPhone() {
         return synced && MinecraftClient.getInstance().getNetworkHandler() != null;
     }
@@ -368,6 +373,7 @@ public final class ClientPhone {
             toast("msg", name, text);
             return;
         }
+        Suggestions.sawPhone(from);
         switch (code) {
             case "friend" -> {
                 if (friend(from) != null || remove(outgoing, from) != null) {
@@ -414,6 +420,8 @@ public final class ClientPhone {
             }
             case "vc" -> BuiltinVoice.onOffer(from, name, text);
             case "cos", "cos?" -> Cosmetics.onWhisper(from, name, code, text);
+            case "fof?" -> Suggestions.onAsk(from, name);
+            case "fof" -> Suggestions.onList(from, name, text);
             case "cam" -> {
                 if (call == null || !call.peer.equals(from) || !"ACTIVE".equals(call.state)) return;
                 String[] p = text.trim().split("\\s+");

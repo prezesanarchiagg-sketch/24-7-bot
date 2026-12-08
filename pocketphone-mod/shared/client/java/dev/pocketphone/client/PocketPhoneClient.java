@@ -40,12 +40,14 @@ public class PocketPhoneClient implements ClientModInitializer {
             ClipClient.onJoin();
             MapStore.onJoin();
             Cosmetics.reset();
+            Suggestions.reset();
         }));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             ClientPhone.reset();
             ClipClient.reset();
             MapStore.reset();
             Cosmetics.reset();
+            Suggestions.reset();
             ReplayBuffer.clear();
             BehindView.clear();
         }));
@@ -139,6 +141,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         VoiceCall.tick();
         PhoneHold.tick(mc);
         Cosmetics.tick(mc);
+        Suggestions.tick(mc);
         MapStore.tick(mc);
 
         ClientPhone.Call call = ClientPhone.call;

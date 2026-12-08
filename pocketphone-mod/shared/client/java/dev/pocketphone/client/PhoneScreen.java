@@ -708,6 +708,18 @@ public class PhoneScreen extends VersionScreen {
             y = section(ctx, "SENT", y);
             for (ClientPhone.Person p : ClientPhone.outgoing) { row(ctx, p.uuid(), p.name(), "Waiting…", y); y += 22; }
         }
+        Suggestions.askFriends();
+        List<Suggestions.Suggestion> sugg = Suggestions.list();
+        if (!sugg.isEmpty()) {
+            y = section(ctx, "PEOPLE YOU MAY KNOW", y);
+            for (Suggestions.Suggestion sg : sugg) {
+                row(ctx, sg.id(), sg.name(), sg.reason(), y);
+                UUID id = sg.id();
+                String n = sg.name();
+                rowButton(ctx, y, 1, "✖", 0xFFC7C7CC, () -> Suggestions.dismiss(id));
+                y = rowButton(ctx, y, 0, "+", BLUE, () -> ClientPhone.send("friend_add", n));
+            }
+        }
         y = section(ctx, "FRIENDS (" + ClientPhone.friends.size() + ")", y);
         if (ClientPhone.friends.isEmpty()) {
             small(ctx, "Type an online player's name", sx + sw / 2, y + 4, SUB, 0.7f, true);
@@ -1413,6 +1425,8 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("info", "Alert key: " + PocketPhoneClient.alertKey.getBoundKeyLocalizedText().getString() + " sends your coords to online friends", null, null, null));
         r.add(toggleRow("Share location", st.shareLocation, () -> st.shareLocation = !st.shareLocation));
         r.add(toggleRow("Show the phone in your hand to others", st.phoneInHand, () -> st.phoneInHand = !st.phoneInHand));
+        r.add(toggleRow("Let friends see who your friends are", st.shareFriendList, () -> st.shareFriendList = !st.shareFriendList));
+        r.add(toggleRow("Show other players' cosmetics", st.showCosmetics, () -> st.showCosmetics = !st.showCosmetics));
         r.add(toggleRow("Show coordinates", st.shareCoords, () -> st.shareCoords = !st.shareCoords));
         r.add(toggleRow("Show playtime", st.sharePlaytime, () -> st.sharePlaytime = !st.sharePlaytime));
         r.add(toggleRow("Show server", st.shareServer, () -> st.shareServer = !st.shareServer));
@@ -1429,7 +1443,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
 
         r.add(new Row("head", "ABOUT", null, null, null));
-        r.add(new Row("info", "Pocket Phone 1.6.0", null, null, null));
+        r.add(new Row("info", "Pocket Phone 1.7.0", null, null, null));
         r.add(new Row("action", confirmReset ? "Click again to reset everything" : "Reset all settings", null, () -> {
             if (confirmReset) { Settings.reset(); confirmReset = false; ClientPhone.toast("info", "Settings", "Everything is back to default."); }
             else confirmReset = true;
