@@ -18,8 +18,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Browser: paste a link (or search words). Films and full websites open on your computer in your normal browser;
- * "Read here" shows the page's text and links right on the phone.
+ * Browser: paste a link (or search words). With the Rinku mod installed, real websites and films play right inside
+ * the phone (or full screen). Without it, pages are shown as text and links, and films open on your computer.
  */
 public final class BrowserApp extends MiniApp {
     private static final HttpClient HTTP = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL)
@@ -35,6 +35,96 @@ public final class BrowserApp extends MiniApp {
     private List<Block> page;
     private boolean loading;
     private final List<String> back = new ArrayList<>();
+
+    // live web page (Rinku)
+    private WebView web;
+    private boolean webKeys, goingFull;
+    private int ax, ay, aw, ah;
+    private static final int PAGE_WIDTH = 400; // the page thinks it's on a phone this many pixels wide
+    static final String RINKU_PAGE = "https://modrinth.com/mod/rinku";
+
+    private void openWeb(PhoneScreen.Ui ui, String u) {
+        addHistory(Settings.get(), u);
+        ui.setValue("url", u);
+        url = null; page = null; error = null; loading = false;
+        if (web == null) web = WebView.open(u);
+        else web.load(u);
+        if (web == null) { read(ui, u, true); return; }
+        webKeys = false;
+    }
+
+    void closeWeb() {
+        if (web != null) web.close();
+        web = null;
+        webKeys = false;
+    }
+
+    void leftFullScreen() { goingFull = false; }
+
+    void fullScreen() {
+        if (web == null) return;
+        goingFull = true;
+        webKeys = false;
+        net.minecraft.client.MinecraftClient.getInstance().setScreen(new WebScreen(this, web));
+    }
+
+    @Override
+    public void closed() {
+        if (!goingFull) closeWeb();
+    }
+
+    private boolean inPage(double x, double y) { return web != null && x >= ax && y >= ay && x < ax + aw && y < ay + ah; }
+    private int wx(double x) { return (int) Math.round((x - ax) * web.width() / (double) Math.max(1, aw)); }
+    private int wy(double y) { return (int) Math.round((y - ay) * web.height() / (double) Math.max(1, ah)); }
+
+    @Override
+    public boolean mouseDown(PhoneScreen.Ui ui, double x, double y) {
+        if (!inPage(x, y)) { webKeys = false; return false; }
+        ui.stopTyping();
+        webKeys = true;
+        lastX = x; lastY = y;
+        web.focus(true);
+        web.mouseMove(wx(x), wy(y));
+        web.mouseDown(wx(x), wy(y), 0);
+        return true;
+    }
+
+    @Override
+    public void mouseDrag(PhoneScreen.Ui ui, double x, double y) {
+        lastX = x; lastY = y;
+        if (web != null) web.mouseMove(wx(x), wy(y));
+    }
+
+    private double lastX, lastY;
+
+    @Override
+    public void mouseUp(PhoneScreen.Ui ui) {
+        if (web != null) web.mouseUp(wx(lastX), wy(lastY), 0);
+    }
+
+    @Override
+    public boolean wheel(PhoneScreen.Ui ui, double amount) {
+        if (web == null) return false;
+        web.wheel(web.width() / 2, web.height() / 2, amount);
+        return true;
+    }
+
+    @Override
+    public boolean capturesKeys() { return web != null && webKeys; }
+
+    @Override
+    public void rawKey(int key, int scancode, int mods, boolean down) {
+        if (web == null) return;
+        if (down) web.keyDown(key, scancode, mods); else web.keyUp(key, scancode, mods);
+    }
+
+    @Override
+    public void typed(String chars) {
+        if (web != null) for (char c : chars.toCharArray()) web.typed(c, 0);
+    }
+
+    @Override
+    public void releaseKeys() { webKeys = false; }
 
     @Override
     public void opened(PhoneScreen.Ui ui) {
@@ -86,7 +176,9 @@ public final class BrowserApp extends MiniApp {
         if (!name.equals("url")) return false;
         String u = toUrl(text);
         if (u == null) return false;
-        if (isVideo(u)) openOnComputer(u); else read(ui, u, true);
+        if (WebView.ready()) openWeb(ui, u);
+        else if (isVideo(u)) openOnComputer(u);
+        else read(ui, u, true);
         return false;
     }
 
@@ -191,8 +283,13 @@ public final class BrowserApp extends MiniApp {
         return s.replaceAll("\\s+", " ").strip();
     }
 
+    /** Developer test only: a page to open once the web engine is ready. */
+    static String debugUrl;
+
     @Override
     public void draw(PhoneScreen.Ui ui) {
+        if (debugUrl != null && WebView.ready()) { openWeb(ui, debugUrl); debugUrl = null; }
+        if (web != null) { drawWeb(ui); return; }
         Settings st = Settings.get();
         ui.header("Browser", () -> {
             if (!back.isEmpty()) read(ui, back.remove(back.size() - 1), false);
@@ -222,10 +319,26 @@ public final class BrowserApp extends MiniApp {
         if (url == null) {
             ry = list(ui, "BOOKMARKS", st.browserBookmarks, ry, "No bookmarks yet");
             ry = list(ui, "RECENT", st.browserHistory, ry, "Nothing yet");
-            ui.text("Films and videos (YouTube, Twitch…) open on", x0 + 2, ry + 4, ui.sub(), 0.55f);
-            ui.text("your computer's browser. Other pages can be", x0 + 2, ry + 11, ui.sub(), 0.55f);
-            ui.text("read right here on the phone.", x0 + 2, ry + 18, ui.sub(), 0.55f);
-            ry += 26;
+            if (WebView.ready()) {
+                ui.text("Websites and films play right here.", x0 + 2, ry + 4, ui.sub(), 0.55f);
+                ui.text("Press ⤢ Full for the whole screen.", x0 + 2, ry + 11, ui.sub(), 0.55f);
+                ry += 20;
+            } else if (WebView.installed()) {
+                ui.text("Rinku is getting the web engine ready…", x0 + 2, ry + 4, 0xFFFF9500, 0.55f);
+                ui.text("Until then pages show as text, films open", x0 + 2, ry + 11, ui.sub(), 0.55f);
+                ui.text("on your computer.", x0 + 2, ry + 18, ui.sub(), 0.55f);
+                ry += 26;
+            } else {
+                ui.round(x0, ry + 2, x0 + w, ry + 48, 5, ui.card());
+                ui.text("See real websites and films", x0 + 5, ry + 6, ui.text(), 0.65f);
+                ui.text("inside Minecraft: add the free Rinku", x0 + 5, ry + 14, ui.sub(), 0.55f);
+                ui.text("mod to your mods folder.", x0 + 5, ry + 21, ui.sub(), 0.55f);
+                ui.pill(x0 + 5, ry + 30, w - 10, "Get Rinku (opens on PC)", 0xFF0A84FF, () -> openOnComputer(RINKU_PAGE));
+                ry += 52;
+                ui.text("Without it, films open on your computer and", x0 + 2, ry + 4, ui.sub(), 0.55f);
+                ui.text("other pages show here as text.", x0 + 2, ry + 11, ui.sub(), 0.55f);
+                ry += 20;
+            }
         } else if (loading) {
             ui.center("Loading…", ui.x + ui.w / 2, ry + 30, ui.sub(), 0.8f);
         } else if (error != null) {
@@ -264,6 +377,38 @@ public final class BrowserApp extends MiniApp {
         ui.maxScroll(ry - start - (ui.bottom - listTop));
     }
 
+    private void drawWeb(PhoneScreen.Ui ui) {
+        Settings st = Settings.get();
+        ui.header("Browser", () -> { if (web.canBack()) web.back(); else { closeWeb(); ui.setValue("url", ""); } });
+        int x0 = ui.x + 4, w = ui.w - 8;
+        int y = ui.top + 15;
+        String current = web.url();
+        if (!ui.typing() && !current.isEmpty()) ui.setValue("url", current);
+        ui.input("url", x0, y, w - 18, "Paste a link or search");
+        ui.pill(x0 + w - 16, y, 16, web.loading() ? "✕" : "⟳", 0xFF0A84FF, () -> { if (web.loading()) web.load(current); else web.reload(); });
+        y += 18;
+        int bw = (w - 8) / 3;
+        ui.pill(x0, y, bw, "⤢ Full", 0xFF34C759, this::fullScreen);
+        ui.pill(x0 + bw + 4, y, bw, "🖥 On PC", 0xFF8E8E93, () -> openOnComputer(current));
+        boolean saved = st.browserBookmarks.contains(current);
+        ui.pill(x0 + 2 * (bw + 4), y, bw, saved ? "★" : "☆", saved ? 0xFFFFB300 : 0xFF8E8E93, () -> {
+            if (!st.browserBookmarks.remove(current)) st.browserBookmarks.add(0, current);
+            st.save();
+        });
+        y += 18;
+        ax = ui.x; ay = y; aw = ui.w; ah = ui.bottom - y;
+        web.resize(PAGE_WIDTH, Math.round(PAGE_WIDTH * ah / (float) aw));
+        ui.fill(ax, ay, ax + aw, ay + ah, 0xFFFFFFFF);
+        net.minecraft.util.Identifier tex = web.texture();
+        if (tex != null) ui.image(tex, ax, ay, aw, ah, web.width(), web.height());
+        else ui.center("Loading…", ui.x + ui.w / 2, ay + ah / 2, 0xFF8E8E93, 0.8f);
+        if (web.loading()) ui.fill(ax, ay, ax + (int) (aw * (0.3 + 0.6 * ((System.currentTimeMillis() / 40) % 100) / 100.0)), ay + 1, 0xFF0A84FF);
+        if (webKeys) {
+            ui.fill(ax, ui.bottom - 9, ax + aw, ui.bottom, 0xCC000000);
+            ui.center("Typing into the page · Esc to stop", ui.x + ui.w / 2, ui.bottom - 7, 0xFFFFFFFF, 0.55f);
+        }
+    }
+
     private int list(PhoneScreen.Ui ui, String head, List<String> items, int y, String empty) {
         y = ui.section(head, y);
         if (items.isEmpty()) { ui.text(empty, ui.x + 8, y + 2, ui.sub(), 0.6f); return y + 12; }
@@ -271,7 +416,7 @@ public final class BrowserApp extends MiniApp {
             ui.round(ui.x + 4, y, ui.x + ui.w - 4, y + 13, 4, ui.card());
             String shown = u.replaceFirst("^https?://(www\\.)?", "");
             ui.text(ui.trim((isVideo(u) ? "▶ " : "") + shown, (int) ((ui.w - 16) / 0.62f)), ui.x + 8, y + 4, ui.text(), 0.62f);
-            ui.button(ui.x + 4, y, ui.w - 8, 13, () -> { if (isVideo(u)) openOnComputer(u); else read(ui, u, true); });
+            ui.button(ui.x + 4, y, ui.w - 8, 13, () -> { if (WebView.ready()) openWeb(ui, u); else if (isVideo(u)) openOnComputer(u); else read(ui, u, true); });
             y += 15;
         }
         return y + 2;

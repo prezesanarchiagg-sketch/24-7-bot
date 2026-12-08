@@ -1,12 +1,13 @@
-# Download Pocket Phone 1.8.0
+# Download Pocket Phone 1.8.1
 
 | Minecraft | Loader | File |
 |---|---|---|
-| 1.21.11 | Fabric | [pocketphone-1.8.0+fabric-1.21.11.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.8.0+fabric-1.21.11.jar) |
-| 1.21.1 | Fabric | [pocketphone-1.8.0+fabric-1.21.1.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.8.0+fabric-1.21.1.jar) |
+| 1.21.11 | Fabric | [pocketphone-1.8.1+fabric-1.21.11.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.8.1+fabric-1.21.11.jar) |
+| 1.21.1 | Fabric | [pocketphone-1.8.1+fabric-1.21.1.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.8.1+fabric-1.21.1.jar) |
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api/versions) for your Minecraft version.
 2. Put the Pocket Phone jar in `.minecraft/mods`.
+3. Optional: add [Rinku](https://modrinth.com/mod/rinku) (same Minecraft version) to see websites and films inside the phone's Browser app.
 3. Start the game. The phone is on your screen; press **P** to open it.
 
 The mod is client-side. You and your friends each need it. It works on any server through `/msg`.

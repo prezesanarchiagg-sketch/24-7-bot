@@ -24,6 +24,16 @@ public abstract class MiniApp {
     /** Mouse wheel; return true if the app used it (otherwise the page scrolls). */
     public boolean wheel(PhoneScreen.Ui ui, double amount) { return false; }
 
+    /** True while the app wants every key and typed letter (e.g. typing into a web page). Esc stops it. */
+    public boolean capturesKeys() { return false; }
+
+    public void rawKey(int key, int scancode, int mods, boolean down) {}
+
+    public void typed(String chars) {}
+
+    /** Esc pressed while {@link #capturesKeys()} was true. */
+    public void releaseKeys() {}
+
     /** Black background (games, music) instead of the normal light/dark one. */
     public boolean dark() { return false; }
 

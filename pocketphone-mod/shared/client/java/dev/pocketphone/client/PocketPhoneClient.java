@@ -121,6 +121,14 @@ public class PocketPhoneClient implements ClientModInitializer {
                 PocketPhone.LOG.info("DEBUGAPP {}", k < labels.size() ? labels.get(k) : "home2");
             }
         }
+        String debugWeb = System.getProperty("pocketphone.debugWeb");
+        if (debugWeb != null && mc.player != null) {
+            // Developer test only: open a page in the Browser app, then full screen.
+            int t = ++debugTicks;
+            if (t == 150) { BrowserApp.debugUrl = debugWeb; PhoneScreen ps = new PhoneScreen(PhoneScreen.App.HOME); mc.setScreen(ps); ps.debugOpen(Apps.BROWSER); }
+            if (t % 100 == 0) PocketPhone.LOG.info("DEBUGWEB t={} installed={} ready={}", t, WebView.installed(), WebView.ready());
+            if (t == 1400) { PocketPhone.LOG.info("DEBUGWEB full"); Apps.BROWSER.fullScreen(); }
+        }
         String debugCos = System.getProperty("pocketphone.debugCos");
         if (debugCos != null && mc.player != null) {
             // Developer preview only: wear cosmetics, show the app, then look at yourself from the front.
@@ -185,6 +193,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         ClipClient.tick();
         VoiceCall.tick();
         ScreenShare.tick(mc);
+        DebugDuo.tick(mc);
         PhoneHold.tick(mc);
         Cosmetics.tick(mc);
         Suggestions.tick(mc);

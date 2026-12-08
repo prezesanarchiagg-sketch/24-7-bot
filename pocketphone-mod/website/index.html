@@ -58,7 +58,7 @@
 |  __/ (_) | (__|   &lt;  __/ |_  |  __/| | | | (_) | | | |  __/
 |_|   \___/ \___|_|\_\___|\__| |_|   |_| |_|\___/|_| |_|\___|
 </pre>
-<div class="bar"><span>v1.8.0 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
+<div class="bar"><span>v1.8.1 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
 
 <section class="term">
   <h2>[ BOOT ]</h2>
@@ -72,12 +72,12 @@
     <table>
       <tr><th>file</th><th>minecraft</th><th>loader</th><th></th></tr>
       <tr>
-        <td>pocketphone-1.8.0+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.8.0+fabric-1.21.11.jar" href="#">GET</a></td>
+        <td>pocketphone-1.8.1+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.8.1+fabric-1.21.11.jar" href="#">GET</a></td>
       </tr>
       <tr>
-        <td>pocketphone-1.8.0+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.8.0+fabric-1.21.1.jar" href="#">GET</a></td>
+        <td>pocketphone-1.8.1+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.8.1+fabric-1.21.1.jar" href="#">GET</a></td>
       </tr>
       <tr class="mute">
         <td>forge / neoforge / quilt</td><td>—</td><td>—</td>
@@ -129,7 +129,7 @@
         <li><b>Auras</b>. Flame ring, galaxy orbit, hearts, electric, rainbow rings, shadow smoke or your own snow cloud, spinning around you.</li>
         <li><b>Kill effects</b>. Lightning, fireworks, soul swirl, heart burst, totem sparkles or an ender rift when you kill something. Try them from the app.</li>
         <li><b>Phone designs</b>. Classic, Arctic, Gold, Rose, Ocean, Neon (colour cycling), Creeper and Galaxy (twinkling). Changes the phone on your screen and the one in your hand.</li>
-        <li><b>Browser</b>. Paste a link or type a search. Films, YouTube and websites open in your computer's own browser; simple pages can also be read right on the phone. Bookmarks and history.</li>
+        <li><b>Browser</b>. Paste a link or type a search. Add the free <a href="https://modrinth.com/mod/rinku">Rinku</a> mod and real websites and films play right inside the phone, or full screen with <i>⤢ Full</i>. Without it, films open in your computer's browser and simple pages are shown as text. Bookmarks and history.</li>
         <li><b>Nether travel calculator</b>. Type your Overworld coords and get the exact spot to build the Nether portal (and the other way). One tap marks it on screen.</li>
         <li><b>Group calls &amp; screen sharing</b>. Add up to 3 friends to a call and share what you see, about twice a second, over the encrypted built-in voice link.</li>
         <li><b>New apps</b>. Weather (night timer, moon, phantoms), Notes, Music, Homes &amp; portals, Deaths, Stats &amp; badges, Ringtone maker, Theme editor, Groups &amp; clans, Stories (24 h), Trade.</li>
@@ -178,7 +178,7 @@
     <details><summary>How do I share my map?</summary><p>If the server has Pocket Phone, it happens automatically: everyone sees the whole map. If not, open Map, press <b>Export map</b> and send the <code>.ppmap</code> file (it's in <code>.minecraft/pocketphone-maps</code>). Your friend drags it onto the Minecraft window while the phone is open, or puts it in <code>pocketphone-maps/paste-here</code> and presses <b>Paste map</b>.</p></details>
     <details><summary>How do we talk in calls?</summary><p>Just call. Pocket Phone has its own voice chat: when the call connects, the two phones swap an encrypted key through a hidden /msg and then send your voice straight to each other. No other mod, nothing on the server. Use headphones so your friend doesn't hear an echo. Your friend's game can see your IP address, like in any direct call. If the server has Simple Voice Chat, the phone uses that instead.</p></details>
     <details><summary>Who sees my cosmetics?</summary><p>Everyone with Pocket Phone, never vanilla players. On a server with the mod everyone sees them straight away. Without it, your friends see them, and other Pocket Phone players see them as soon as you take your phone out. You can hide other people's cosmetics in Settings.</p></details>
-    <details><summary>Can I watch films in the Browser app?</summary><p>Yes: paste the link and it opens in your computer's own browser, so it plays at full quality with sound. Minecraft can't play video inside the phone without a whole browser engine, so simple text pages are the only thing shown on the phone itself.</p></details>
+    <details><summary>Can I watch films in the Browser app?</summary><p>Yes. Put <a href="https://modrinth.com/mod/rinku">Rinku</a> (for your Minecraft version) in your mods folder next to Pocket Phone. The first time you start the game it downloads its web engine (Chromium), then websites and videos show inside the phone. Press <b>⤢ Full</b> for the whole screen, click the page to type into it and press Esc to stop typing. Sites that need DRM (Netflix, Disney+) won't play there; use <b>On PC</b> for those. Without Rinku, films open in your computer's own browser.</p></details>
     <details><summary>Voice says "couldn't connect"?</summary><p>Some home routers and school or work networks block direct connections. Try another network, or ask the server to add Simple Voice Chat, which the phone will use automatically.</p></details>
     <details><summary>Does recording clips lag?</summary><p>It grabs small, low-fps frames. If it's slow, lower the quality or frame rate, or turn recording off in Settings → Tikitakis.</p></details>
   </div>
@@ -198,8 +198,8 @@
     a.href = (local ? "downloads/" : RAW) + a.dataset.file;
     a.target = "_blank"; a.rel = "noopener";
   });
-  document.getElementById("raw11").href = RAW + "pocketphone-1.8.0+fabric-1.21.11.jar";
-  document.getElementById("raw1").href = RAW + "pocketphone-1.8.0+fabric-1.21.1.jar";
+  document.getElementById("raw11").href = RAW + "pocketphone-1.8.1+fabric-1.21.11.jar";
+  document.getElementById("raw1").href = RAW + "pocketphone-1.8.1+fabric-1.21.1.jar";
 
   // Clock
   const clock = document.getElementById("clock");
@@ -208,7 +208,7 @@
   // Boot log
   const lines = [
     ["[ OK ] ", "loading fabric loader"],
-    ["[ OK ] ", "mounting pocketphone-1.8.0.jar"],
+    ["[ OK ] ", "mounting pocketphone-1.8.1.jar"],
     ["[ OK ] ", "recipe.phone ............ removed"],
     ["[ OK ] ", "side phone ............... drag · scale · auto-hide"],
     ["[ OK ] ", "messages / friends / calls via /msg"],

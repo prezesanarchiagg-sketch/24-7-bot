@@ -1864,7 +1864,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
 
         r.add(new Row("head", "ABOUT", null, null, null));
-        r.add(new Row("info", "Pocket Phone 1.8.0", null, null, null));
+        r.add(new Row("info", "Pocket Phone 1.8.1", null, null, null));
         r.add(new Row("action", confirmReset ? "Click again to reset everything" : "Reset all settings", null, () -> {
             if (confirmReset) { Settings.reset(); confirmReset = false; ClientPhone.toast("info", "Settings", "Everything is back to default."); }
             else confirmReset = true;
@@ -2230,6 +2230,11 @@ public class PhoneScreen extends VersionScreen {
             }
             return true;
         }
+        if (app == App.EXTRA && mini != null && mini.capturesKeys()) {
+            if (key == GLFW.GLFW_KEY_ESCAPE) mini.releaseKeys();
+            else mini.rawKey(key, scancode, modifiers, true);
+            return true;
+        }
         if (key == GLFW.GLFW_KEY_ESCAPE || Compat.matches(PocketPhoneClient.openKey, key, scancode)) { close(); return true; }
         if (app == App.EXTRA && mini != null && mini.key(ui, key)) return true;
         String primary = switch (app) {
@@ -2254,11 +2259,13 @@ public class PhoneScreen extends VersionScreen {
 
     @Override
     protected void onKeyUp(int key, int scancode) {
+        if (app == App.EXTRA && mini != null && mini.capturesKeys()) { mini.rawKey(key, scancode, 0, false); return; }
         KeyBinding.setKeyPressed(Compat.keyOf(key, scancode), false);
     }
 
     @Override
     protected boolean onChar(String chars) {
+        if (typing == null && app == App.EXTRA && mini != null && mini.capturesKeys() && chars != null) { mini.typed(chars); return true; }
         if (typing == null || chars == null) return false;
         StringBuilder b = new StringBuilder(fields.getOrDefault(typing, ""));
         int max = switch (typing) { case "status", "handle" -> 40; case "bio", "title" -> 80; default -> 256; };

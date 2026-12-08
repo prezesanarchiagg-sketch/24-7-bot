@@ -9,7 +9,7 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - Cosmetics app: animated 3D hats, wings, jetpack, auras, kill effects and phone designs that other Pocket Phone players see
 - Friend suggestions (mutual friends, players with the mod, players near you)
 - Group calls (up to 4 people) and screen sharing in calls (with the built-in voice)
-- Browser: paste a link or search; films and websites open in your computer's browser, simple pages can be read on the phone; bookmarks and history
+- Browser: paste a link or search. With the free [Rinku](https://modrinth.com/mod/rinku) mod installed, real websites and films play inside the phone or full screen; without it, films open in your computer's browser and simple pages are read on the phone. Bookmarks and history
 - Nether travel calculator: type Overworld coords, get the exact Nether spot (and back)
 - Weather, Notes (checklists), Music (discs and soundtrack), Homes and portals, Deaths (last 10, friends get told), Stats and badges
 - Games: Slither Byte, Buzz Dash and Ore Merge
