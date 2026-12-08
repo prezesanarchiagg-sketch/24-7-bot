@@ -2,5 +2,6 @@
   "key.pocketphone.open": "Open / close phone",
   "key.pocketphone.pin": "Show / hide side phone",
   "key.pocketphone.clip": "Save Tikitakis clip (last seconds)",
-  "key.category.pocketphone.phone": "Pocket Phone"
+  "key.category.pocketphone.phone": "Pocket Phone",
+  "key.pocketphone.alert": "Send alert with coords to friends"
 }

@@ -187,7 +187,7 @@ public final class PhoneHud {
         for (ClientPhone.Waypoint wp : ClientPhone.waypoints.values()) {
             if (wp.updated == 0) continue;
             if (!wp.dim.isEmpty() && !wp.dim.equals(dim)) {
-                String s = wp.name + " is in the " + wp.dim.replace("the_", "").replace('_', ' ');
+                String s = (wp.alert ? "⚠ " : "") + wp.name + " is in the " + wp.dim.replace("the_", "").replace('_', ' ');
                 ctx.drawCenteredTextWithShadow(tr, s, w / 2, 24 + otherRow++ * 11, 0xFFFFD23F);
                 continue;
             }
@@ -210,16 +210,17 @@ public final class PhoneHud {
             }
             sx = Math.max(14, Math.min(w - 14, sx));
             sy = Math.max(20, Math.min(h - 40, sy));
-            int col = 0xFFFFD23F;
+            boolean alert = wp.alert;
+            int col = alert ? ((System.currentTimeMillis() / 300) % 2 == 0 ? 0xFFFF3B30 : 0xFFFFFFFF) : 0xFFFFD23F;
             // diamond marker
             for (int i = 0; i < 6; i++) ctx.fill(sx - i, sy - 6 + i, sx + i + 1, sy - 5 + i, col);
             for (int i = 0; i < 6; i++) ctx.fill(sx - 5 + i, sy + i, sx + 6 - i, sy + i + 1, col);
             Gfx.head(ctx, wp.uuid, sx - 5, sy - 22, 10);
-            String label = wp.name + " · " + (dist >= 1000 ? String.format(Locale.ROOT, "%.1fkm", dist / 1000) : (int) dist + "m");
+            String label = (alert ? "⚠ HELP " : "") + wp.name + " · " + (dist >= 1000 ? String.format(Locale.ROOT, "%.1fkm", dist / 1000) : (int) dist + "m");
             if (!onScreen) label = (rel < 0 ? "◀ " : "") + label + (rel >= 0 ? " ▶" : "");
             int lw = tr.getWidth(label);
             int lx = Math.max(2, Math.min(w - lw - 2, sx - lw / 2));
-            ctx.fill(lx - 2, sy + 8, lx + lw + 2, sy + 19, 0x90000000);
+            ctx.fill(lx - 2, sy + 8, lx + lw + 2, sy + 19, alert ? 0xC0B00000 : 0x90000000);
             ctx.drawText(tr, label, lx, sy + 10, 0xFFFFFFFF, false);
         }
     }
@@ -238,6 +239,7 @@ public final class PhoneHud {
             case "friend" -> 0xFFFF9500;
             case "post", "tiki" -> 0xFFFF2D55;
             case "location" -> 0xFFFFB300;
+            case "alert" -> 0xFFFF3B30;
             case "error" -> 0xFFFF3B30;
             default -> 0xFF0A84FF;
         };
@@ -250,6 +252,7 @@ public final class PhoneHud {
             case "friend" -> "☺";
             case "post", "tiki" -> "♪";
             case "location" -> "⌖";
+            case "alert" -> "⚠";
             case "error" -> "!";
             default -> "i";
         };

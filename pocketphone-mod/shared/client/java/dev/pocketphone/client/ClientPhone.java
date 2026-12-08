@@ -87,6 +87,8 @@ public final class ClientPhone {
         public double x, y, z;
         public String dim = "";
         public long updated, started, lastAsk;
+        /** Set when this marker came from a friend's alert: fixed spot, no live updates. */
+        public boolean alert;
     }
     public static final Map<UUID, Waypoint> waypoints = new LinkedHashMap<>();
 
@@ -154,8 +156,8 @@ public final class ClientPhone {
         }
         recentlySent.values().removeIf(t -> now - t > 15_000);
         for (Waypoint w : new ArrayList<>(waypoints.values())) {
-            if (now - w.started > 10 * 60_000 || !isOnline(w.uuid)) { waypoints.remove(w.uuid); continue; }
-            if (now - w.lastAsk > 10_000) { w.lastAsk = now; whisper(w.name, "loc?", "asked where you are"); }
+            if (now - w.started > 10 * 60_000 || (!w.alert && !isOnline(w.uuid))) { waypoints.remove(w.uuid); continue; }
+            if (!w.alert && now - w.lastAsk > 10_000) { w.lastAsk = now; whisper(w.name, "loc?", "asked where you are"); }
         }
         if (mc.world != null && mc.world.getTime() % 40 == 0) saveIfDirty();
     }
@@ -393,7 +395,13 @@ public final class ClientPhone {
                     call.state = "ACTIVE";
                     call.startedLocal = System.currentTimeMillis();
                     ding(1.6f);
+                    VoiceCall.host(from);
                 }
+            }
+            case "voice" -> {
+                if (call == null || !call.peer.equals(from) || !"ACTIVE".equals(call.state)) return;
+                String[] p = text.trim().split("\\s+");
+                if (p.length >= 2) VoiceCall.join(from, p[0], p[1]);
             }
             case "prof?" -> {
                 if (friend(from) != null) whisperRaw(name, "[Phone*prof] " + profileString());
@@ -426,6 +434,22 @@ public final class ClientPhone {
                     w.dim = p.length > 3 ? p[3] : "";
                     w.updated = System.currentTimeMillis();
                     if (first) toast("location", name, "is sharing their location. Look for the marker!");
+                } catch (NumberFormatException ignored) {}
+            }
+            case "sos" -> {
+                if (friend(from) == null) return;
+                String[] p = text.trim().split("\\s+");
+                if (p.length < 3) return;
+                try {
+                    Waypoint w = waypoints.computeIfAbsent(from, k -> new Waypoint());
+                    w.uuid = from;
+                    w.name = name;
+                    w.x = Integer.parseInt(p[0]) + 0.5; w.y = Integer.parseInt(p[1]); w.z = Integer.parseInt(p[2]) + 0.5;
+                    w.dim = p.length > 3 ? p[3] : "";
+                    w.alert = true;
+                    w.started = w.updated = w.lastAsk = System.currentTimeMillis();
+                    String where = p[0] + " " + p[1] + " " + p[2] + (w.dim.isEmpty() || w.dim.equals(dimension()) ? "" : " (" + w.dim.replace('_', ' ') + ")");
+                    toast("alert", "⚠ " + name + " needs help!", where);
                 } catch (NumberFormatException ignored) {}
             }
             case "locno" -> {
@@ -490,6 +514,40 @@ public final class ClientPhone {
         String n = call.name;
         call = null;
         toast("call_end", "Call ended", byPeer ? n + " " + why + "." : n + ": " + why + ".");
+    }
+
+    private static long lastAlert;
+
+    /** Alert key: sends your coordinates to every online friend. */
+    public static void sendAlert() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null) return;
+        long now = System.currentTimeMillis();
+        if (now - lastAlert < 10_000) { toast("error", "Alert", "Wait a few seconds before sending another alert."); return; }
+        List<Friend> online = new ArrayList<>();
+        for (Friend f : friends) if (f.online) online.add(f);
+        if (online.isEmpty()) { toast("error", "Alert", friends.isEmpty() ? "Add friends first to send alerts." : "None of your friends are online."); return; }
+        lastAlert = now;
+        String body = String.format(Locale.ROOT, "[Phone*sos] %d %d %d %s", (int) Math.floor(mc.player.getX()),
+                (int) Math.floor(mc.player.getY()), (int) Math.floor(mc.player.getZ()), dimension());
+        for (Friend f : online) whisperRaw(f.name, body);
+        lastActivity = now;
+        toasts.add(new Toast("alert", "Alert sent", "Sent your coords to " + online.size() + (online.size() == 1 ? " friend" : " friends") + ".", now));
+        PhoneHud.bump();
+        ding(1.8f);
+    }
+
+    /** Loud, urgent sound for incoming alerts (plays even in do not disturb). */
+    static void alarm() {
+        float v = Math.max(0.4f, Settings.get().volume);
+        Compat.sound(net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), 2.0f, v);
+        Compat.sound(net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), 1.5f, v);
+        Compat.sound(net.minecraft.sound.SoundEvents.BLOCK_ANVIL_LAND, 1.6f, v * 0.35f);
+    }
+
+    /** Tells the friend on the call which voice group to join. */
+    static void sendVoiceInvite(Call c, String groupAndPassword) {
+        whisperRaw(c.name, TAG + "*voice] " + groupAndPassword);
     }
 
     private static Friend becomeFriends(UUID u, String name) {
@@ -597,6 +655,7 @@ public final class ClientPhone {
             case "call", "call_end" -> "call";
             case "tiki" -> "tiki";
             case "location" -> "location";
+            case "alert" -> "alert";
             default -> "system";
         };
     }
@@ -605,7 +664,7 @@ public final class ClientPhone {
         lastActivity = System.currentTimeMillis();
         Settings st = Settings.get();
         Settings.Channel ch = st.channel(channelOf(kind));
-        boolean quiet = st.doNotDisturb && !"error".equals(kind);
+        boolean quiet = st.doNotDisturb && !"error".equals(kind) && !"alert".equals(kind);
         if (ch.popup && !quiet) {
             toasts.add(new Toast(kind, title, body, System.currentTimeMillis()));
             while (toasts.size() > 4) toasts.remove(0);
@@ -616,6 +675,7 @@ public final class ClientPhone {
             case "msg", "tiki", "location" -> notifySound(1.2f);
             case "friend" -> notifySound(1.5f);
             case "error" -> ding(0.6f);
+            case "alert" -> alarm();
             default -> {}
         }
     }

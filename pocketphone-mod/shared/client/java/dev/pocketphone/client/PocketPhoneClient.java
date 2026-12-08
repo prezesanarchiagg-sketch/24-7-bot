@@ -17,7 +17,7 @@ import net.minecraft.sound.SoundEvents;
 import org.lwjgl.glfw.GLFW;
 
 public class PocketPhoneClient implements ClientModInitializer {
-    public static KeyBinding openKey, pinKey, clipKey;
+    public static KeyBinding openKey, pinKey, clipKey, alertKey;
 
     private static int captureTicks = -1;
     private static boolean hudWasHidden;
@@ -29,6 +29,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         openKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.open", GLFW.GLFW_KEY_P));
         pinKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.pin", GLFW.GLFW_KEY_O));
         clipKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.clip", GLFW.GLFW_KEY_F8));
+        alertKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.alert", GLFW.GLFW_KEY_K));
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(() -> {
             ClientPhone.onJoin(client);
@@ -65,10 +66,12 @@ public class PocketPhoneClient implements ClientModInitializer {
             PhoneHud.bump();
         }
         while (clipKey.wasPressed()) ClipClient.saveLastSeconds();
+        while (alertKey.wasPressed()) ClientPhone.sendAlert();
 
         ClientPhone.tick(mc);
         ReplayBuffer.tick(mc);
         ClipClient.tick();
+        VoiceCall.tick();
 
         ClientPhone.Call call = ClientPhone.call;
         if (call != null && "INCOMING".equals(call.state)) {

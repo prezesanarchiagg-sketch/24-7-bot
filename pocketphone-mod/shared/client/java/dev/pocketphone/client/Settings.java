@@ -36,6 +36,7 @@ public final class Settings {
     public int ringtone = 0;
     public int notifySound = 0;
     public boolean keyClicks = true;
+    public boolean callVoice = true;
     public boolean doNotDisturb = false;
 
     // Notification channels: popup + sound for each
@@ -64,7 +65,7 @@ public final class Settings {
 
     public static final String[][] CHANNELS = {
             {"msg", "Messages"}, {"friend", "Friend requests"}, {"call", "Calls"},
-            {"tiki", "Tikitakis"}, {"location", "Location"}, {"system", "Phone"}};
+            {"tiki", "Tikitakis"}, {"location", "Location"}, {"alert", "Alerts"}, {"system", "Phone"}};
 
     public static final List<String> SOUND_NAMES = List.of("Bell", "Chime", "Pling", "Flute", "Xylophone", "Bit", "Banjo", "Cow bell");
     public static final List<RegistryEntry<SoundEvent>> SOUNDS = List.of(

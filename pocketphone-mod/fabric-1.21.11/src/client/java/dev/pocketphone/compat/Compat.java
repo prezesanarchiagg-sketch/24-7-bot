@@ -84,4 +84,22 @@ public final class Compat {
         if (skin == null) skin = DefaultSkinHelper.getSkinTextures(uuid);
         PlayerSkinDrawer.draw(c, skin, x, y, size);
     }
+
+    public static SkinTextures skin(UUID uuid) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.getNetworkHandler() != null) {
+            PlayerListEntry e = mc.getNetworkHandler().getPlayerListEntry(uuid);
+            if (e != null) return e.getSkinTextures();
+        }
+        return DefaultSkinHelper.getSkinTextures(uuid);
+    }
+
+    public static Identifier skinTexture(UUID uuid) { SkinTextures skin = skin(uuid); return skin.body().texturePath(); }
+
+    public static boolean slimArms(UUID uuid) { SkinTextures skin = skin(uuid); return skin.model() == net.minecraft.entity.player.PlayerSkinType.SLIM; }
+
+    /** Draws part of a 64x64 skin: region (u, v, rw, rh) stretched to w x h. */
+    public static void skinPart(DrawContext c, Identifier id, int x, int y, int w, int h, int u, int v, int rw, int rh) {
+        c.drawTexture(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, w, h, rw, rh, 64, 64);
+    }
 }

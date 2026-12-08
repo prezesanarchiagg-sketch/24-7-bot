@@ -5,6 +5,8 @@ import dev.pocketphone.compat.Compat;
 import dev.pocketphone.compat.VersionScreen;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.network.OtherClientPlayerEntity;
+import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.texture.NativeImage;
@@ -265,12 +267,92 @@ public class PhoneScreen extends VersionScreen {
         Compat.scissor(ctx, x1, y1, x2, y2, ox, oy, s);
     }
 
-    /** Draws a living entity (a "video" feed) at phone-local coordinates, outside the phone's scaling. */
-    private void entity(DrawContext ctx, int x1, int y1, int x2, int y2, LivingEntity e) {
+    private static final Map<UUID, OtherClientPlayerEntity> fakes = new HashMap<>();
+    private static Object fakesWorld;
+
+    /** A stand-in copy of a player (skin from the tab list), so video works at any distance. */
+    private OtherClientPlayerEntity fake(UUID uuid) {
+        var mc = client();
+        if (mc.world == null || mc.getNetworkHandler() == null) return null;
+        if (fakesWorld != mc.world) { fakes.clear(); fakesWorld = mc.world; }
+        return fakes.computeIfAbsent(uuid, u -> {
+            PlayerListEntry e = mc.getNetworkHandler().getPlayerListEntry(u);
+            return e == null ? null : new OtherClientPlayerEntity(mc.world, e.getProfile());
+        });
+    }
+
+    /**
+     * Video call picture, vlog style: the player's skin from the chest up, looking into the camera,
+     * with their arm reaching out to hold the phone, and a little handheld wobble.
+     */
+    private void vlog(DrawContext ctx, UUID who, int x1, int y1, int x2, int y2, boolean talking, UUID seed) {
+        long now = System.currentTimeMillis();
+        double t = now / 1000.0 + (seed.getLeastSignificantBits() & 0xFF);
+        boolean anim = Settings.get().animations;
+        int w = x2 - x1, h = y2 - y1;
+        // Background: a sky that matches where they are
+        ClientPhone.Waypoint wp = ClientPhone.waypoints.get(who);
+        String dim = who.equals(ClientPhone.me) ? ClientPhone.dimension() : wp != null ? wp.dim : "";
+        int skyTop = 0xFF6FA8FF, skyBottom = 0xFFB9DCFF, ground = 0xFF5DA03A;
+        if (dim.contains("nether")) { skyTop = 0xFF3A0A0A; skyBottom = 0xFF8A2A14; ground = 0xFF5A1A1A; }
+        else if (dim.contains("end")) { skyTop = 0xFF0E0A1A; skyBottom = 0xFF2A2140; ground = 0xFFDCD9A0; }
+        ctx.fillGradient(x1, y1, x2, y2 - h / 4, skyTop, skyBottom);
+        ctx.fill(x1, y2 - h / 4, x2, y2, ground);
+        ctx.fill(x1, y2 - h / 4, x2, y2 - h / 4 + 1, 0x30000000);
+
+        float bobX = anim ? (float) (Math.sin(t * 1.3) * 1.2 + Math.sin(t * 3.1) * 0.4) : 0;
+        float bobY = anim ? (float) (Math.cos(t * 1.7) * 1.0) : 0;
+        int cxp = x1 + w / 2;
+        OtherClientPlayerEntity e = fake(who);
+        if (e == null) {
+            int hs = Math.min(w, h) / 2;
+            Gfx.head(ctx, who, cxp - hs / 2, y1 + h / 4, hs);
+            return;
+        }
+        // Chest-up framing: about one block of the player fills the picture.
+        float unit = h * 0.95f;              // pixels per block (phone-local)
+        float yOff = 0.42f;                  // shifts the body down so the head sits in the upper part
+        int ex1 = Math.round(x1 + bobX), ey1 = Math.round(y1 + bobY);
+        float lookX = anim ? (float) (Math.sin(t * 0.6) * w * 0.12) : 0;
+        float lookY = anim ? (float) (Math.sin(t * 0.9) * h * 0.04) : 0;
+        entity(ctx, ex1, ey1, ex1 + w, ey1 + h, unit, yOff, cxp + lookX, y1 + h * 0.32f + lookY, e, x1, y1, x2, y2);
+
+        // The arm holding the phone: from the shoulder out towards the camera (bottom-left corner).
+        Identifier skin = Compat.skinTexture(who);
+        boolean slim = Compat.slimArms(who);
+        float centreH = 0.9f + yOff;                         // block height drawn at the middle of the box
+        float shoulderY = y1 + h / 2f - (1.40f - centreH) * unit + bobY;
+        float shoulderX = cxp - 0.30f * unit + bobX;
+        float tipX = x1 - w * 0.02f, tipY = y2 + h * 0.12f;
+        float dx = tipX - shoulderX, dy = tipY - shoulderY;
+        float len = (float) Math.sqrt(dx * dx + dy * dy);
+        int armW = Math.round(unit * 0.30f);
+        clip(ctx, x1, y1, x2, y2);
+        Compat.push(ctx);
+        Compat.translate(ctx, shoulderX, shoulderY);
+        Compat.rotate(ctx, (float) Math.toDegrees(Math.atan2(-dx, dy)));
+        int aw = slim ? 3 : 4;
+        Compat.skinPart(ctx, skin, -armW / 2, 0, armW, Math.round(len), 44, 20, aw, 12);   // arm
+        Compat.skinPart(ctx, skin, -armW / 2, 0, armW, Math.round(len), 44, 36, aw, 12);   // sleeve layer
+        ctx.fillGradient(-armW / 2, 0, armW / 2, Math.round(len), 0x00000000, 0x30000000);
+        Compat.pop(ctx);
+        ctx.disableScissor();
+
+        if (talking) {
+            ctx.fill(x1, y1, x2, y1 + 1, GREEN); ctx.fill(x1, y2 - 1, x2, y2, GREEN);
+            ctx.fill(x1, y1, x1 + 1, y2, GREEN); ctx.fill(x2 - 1, y1, x2, y2, GREEN);
+        }
+    }
+
+    /** Draws a living entity at phone-local coordinates, outside the phone's scaling. */
+    private void entity(DrawContext ctx, int x1, int y1, int x2, int y2, float unit, float yOff, float lookX, float lookY,
+                        LivingEntity e, int cx1, int cy1, int cx2, int cy2) {
         Compat.pop(ctx);
         int X1 = Math.round(ox + x1 * s), Y1 = Math.round(oy + y1 * s), X2 = Math.round(ox + x2 * s), Y2 = Math.round(oy + y2 * s);
-        int size = Math.max(4, (Y2 - Y1) / 3);
-        InventoryScreen.drawEntity(ctx, X1, Y1, X2, Y2, size, 0.0625f, (X1 + X2) / 2f, Y1 + (Y2 - Y1) / 3f, e);
+        int CX1 = Math.round(ox + cx1 * s), CY1 = Math.round(oy + cy1 * s), CX2 = Math.round(ox + cx2 * s), CY2 = Math.round(oy + cy2 * s);
+        ctx.enableScissor(CX1, CY1, CX2, CY2);
+        InventoryScreen.drawEntity(ctx, X1, Y1, X2, Y2, Math.max(4, Math.round(unit * s)), yOff, ox + lookX * s, oy + lookY * s, e);
+        ctx.disableScissor();
         Compat.push(ctx);
         Compat.translate(ctx, ox, oy);
         Compat.scale(ctx, s, s);
@@ -599,6 +681,9 @@ public class PhoneScreen extends VersionScreen {
         small(ctx, "Share my location", sx + 8, y + 25, TEXT, 0.65f);
         toggle(ctx, sx + sw - 26, y + 22, sharing, () -> { Settings.get().shareLocation = !sharing; Settings.get().save(); });
         y += 38;
+        String ak = PocketPhoneClient.alertKey.getBoundKeyLocalizedText().getString();
+        pill(ctx, sx + 4, y, sw - 8, "⚠ Send alert to friends (" + ak + ")", RED, ClientPhone::sendAlert);
+        y += 20;
         y = section(ctx, "FRIENDS ON THE MAP", y);
         clip(ctx, sx, y, sx + sw, bottom);
         int listTop = y;
@@ -656,25 +741,25 @@ public class PhoneScreen extends VersionScreen {
         int cx = sx + sw / 2;
         PlayerEntity peer = client().world == null ? null : client().world.getPlayerByUuid(call.peer);
         if ("ACTIVE".equals(call.state)) {
-            int vTop = top + 22, vBottom = bottom - 40;
-            if (peer != null) entity(ctx, sx, vTop, sx + sw, vBottom, peer);
-            else {
-                int hs = Math.min(sw - 40, 64);
-                Gfx.head(ctx, call.peer, cx - hs / 2, vTop + 10, hs);
-                small(ctx, "Video paused: too far away", cx, vTop + 16 + hs, 0xFFB0B0B8, 0.65f, true);
-            }
-            int bw = sw / 3, bh = (int) (bw * 1.4f);
-            int bx = sx + sw - bw - 5, by = vBottom - bh - 2;
-            Gfx.roundRect(ctx, bx - 1, by - 1, bx + bw + 1, by + bh + 1, 4, 0xFFFFFFFF);
-            ctx.fillGradient(bx, by, bx + bw, by + bh, 0xFF5B8BD0, 0xFF6FB36F);
-            if (client().player != null) entity(ctx, bx, by, bx + bw, by + bh, client().player);
+            int vTop = sy + 13, vBottom = bottom - 30;
+            boolean peerTalking = VoiceCall.talking(call.peer);
+            vlog(ctx, call.peer, sx, vTop, sx + sw, vBottom, peerTalking, call.peer);
+            // Your own selfie camera in the corner
+            int bw = sw / 3, bh = (int) (bw * 1.35f);
+            int bx = sx + sw - bw - 5, by = vBottom - bh - 4;
+            Gfx.roundRect(ctx, bx - 1, by - 1, bx + bw + 1, by + bh + 1, 4, ClientPhone.me != null && VoiceCall.talking(ClientPhone.me) ? GREEN : 0xFFFFFFFF);
+            if (ClientPhone.me != null) vlog(ctx, ClientPhone.me, bx, by, bx + bw, by + bh, false, ClientPhone.me);
             ctx.fill(sx, top - 1, sx + sw, top + 22, 0x66000000);
             small(ctx, call.name, cx, top + 2, 0xFFFFFFFF, 0.9f, true);
             small(ctx, duration(System.currentTimeMillis() - call.startedLocal), cx, top + 12, 0xFFD0D0D0, 0.7f, true);
-            int by2 = bottom - 20;
-            roundIcon(ctx, cx - 28, by2, 11, 0x66FFFFFF, "✉", () -> openChat(call.peer));
-            roundIcon(ctx, cx, by2, 11, RED, "☎", () -> ClientPhone.send("call_end", ""));
-            roundIcon(ctx, cx + 28, by2, 11, 0x66FFFFFF, "⌖", () -> ClientPhone.send("locate", call.peer.toString()));
+            String voice = VoiceCall.status.isEmpty() ? (VoiceCall.ready() ? "Connecting voice…" : (VoiceCall.installed() ? "No voice" : "No voice: install Simple Voice Chat")) : VoiceCall.status;
+            boolean on = voice.equals("Voice on");
+            ctx.fill(sx, vBottom, sx + sw, bottom, 0xFF0B0F12);
+            small(ctx, (on ? "🎤 " : "") + voice + (on && peerTalking ? " · talking" : ""), cx, vBottom + 3, on ? GREEN : 0xFFB0B0B8, 0.6f, true);
+            int by2 = bottom - 13;
+            roundIcon(ctx, cx - 28, by2, 9, 0x66FFFFFF, "✉", () -> openChat(call.peer));
+            roundIcon(ctx, cx, by2, 9, RED, "☎", () -> ClientPhone.send("call_end", ""));
+            roundIcon(ctx, cx + 28, by2, 9, 0x66FFFFFF, "⌖", () -> ClientPhone.send("locate", call.peer.toString()));
             return;
         }
         int hs = Math.min(sw - 50, 56);
@@ -1030,6 +1115,9 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("cycle", "Notification sound", Settings.SOUND_NAMES.get(st.notifySound), () -> { st.notifySound++; save.run(); ClientPhone.notifySound(1.2f); }, null));
         r.add(toggleRow("Click sounds", st.keyClicks, () -> st.keyClicks = !st.keyClicks));
         r.add(toggleRow("Do not disturb", st.doNotDisturb, () -> st.doNotDisturb = !st.doNotDisturb));
+        r.add(new Row("info", "Alerts from friends still ring in do not disturb", null, null, null));
+        r.add(toggleRow("Voice in calls (Simple Voice Chat)", st.callVoice, () -> st.callVoice = !st.callVoice));
+        r.add(new Row("info", VoiceCall.installed() ? "Simple Voice Chat found ✔" : "Install Simple Voice Chat to talk in calls", null, null, null));
 
         r.add(new Row("head", "NOTIFICATIONS", null, null, null));
         for (String[] ch : Settings.CHANNELS) {
@@ -1041,6 +1129,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("head", "PROFILE & PRIVACY", null, null, null));
         r.add(new Row("text", "Status", st.status, () -> startTyping("status"), null));
         r.add(new Row("text", "Bio", st.bio, () -> startTyping("bio"), null));
+        r.add(new Row("info", "Alert key: " + PocketPhoneClient.alertKey.getBoundKeyLocalizedText().getString() + " sends your coords to online friends", null, null, null));
         r.add(toggleRow("Share location", st.shareLocation, () -> st.shareLocation = !st.shareLocation));
         r.add(toggleRow("Show coordinates", st.shareCoords, () -> st.shareCoords = !st.shareCoords));
         r.add(toggleRow("Show playtime", st.sharePlaytime, () -> st.sharePlaytime = !st.sharePlaytime));
@@ -1372,6 +1461,7 @@ public class PhoneScreen extends VersionScreen {
         if (app == App.CAMERA && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_SPACE)) { takePhoto(); return true; }
         if (app == App.TIKI && (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_DOWN)) { tikiIndex += key == GLFW.GLFW_KEY_DOWN ? 1 : -1; return true; }
         if (Compat.matches(PocketPhoneClient.clipKey, key, scancode)) { ClipClient.saveLastSeconds(); return true; }
+        if (Compat.matches(PocketPhoneClient.alertKey, key, scancode)) { ClientPhone.sendAlert(); return true; }
         // Let held keys (walk, jump, sneak, sprint) reach the game while the phone is out.
         KeyBinding.setKeyPressed(Compat.keyOf(key, scancode), true);
         return true;
