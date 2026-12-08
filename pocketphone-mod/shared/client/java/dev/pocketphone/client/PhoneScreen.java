@@ -33,14 +33,19 @@ import java.util.*;
  * (PhoneLayout.PW x PH) and then scaled, so the phone looks the same at any size.
  */
 public class PhoneScreen extends VersionScreen {
-    public enum App { HOME, MESSAGES, CHAT, FRIENDS, PROFILE, CALLS, CALL, CAMERA, POST, FEED, TIKI, TIKI_CLIPS, TIKI_EDIT, TIKI_ME, MAP, SETTINGS, COSMETICS }
+    public enum App { HOME, MESSAGES, CHAT, FRIENDS, PROFILE, CALLS, CALL, CAMERA, POST, FEED, TIKI, TIKI_CLIPS, TIKI_EDIT, TIKI_ME, MAP, SETTINGS, COSMETICS, EXTRA }
 
     private static final int PW = PhoneLayout.PW, PH = PhoneLayout.PH;
-    private static final int sx = 5, sy = 5, sw = PW - 10, sh = PH - 10, top = sy + 14, bottom = sy + sh - 10;
+    static final int sx = 5, sy = 5, sw = PW - 10, sh = PH - 10, top = sy + 14, bottom = sy + sh - 10;
     private static final int BLUE = 0xFF0A84FF, GREEN = 0xFF34C759, RED = 0xFFFF3B30, PINK = 0xFFFF2D55, AMBER = 0xFFFFB300;
     private int BG, CARD, TEXT, SUB, LINE, BUBBLE, HEADER;
 
     private static App lastApp = App.HOME;
+    private static MiniApp lastMini;
+    private MiniApp mini;
+    private boolean miniDragging;
+    private static int homePage;
+    final Ui ui = new Ui();
     private static UUID lastChat;
 
     private record Btn(int x, int y, int w, int h, Runnable action) {}
@@ -82,6 +87,10 @@ public class PhoneScreen extends VersionScreen {
         else this.app = switch (lastApp) { case CAMERA, POST, CALL, TIKI_EDIT -> App.HOME; default -> lastApp; };
         if (this.app == App.CHAT && (chatWith == null || ClientPhone.friend(chatWith) == null)) this.app = App.MESSAGES;
         if (this.app == App.PROFILE) this.app = App.FRIENDS;
+        if (this.app == App.EXTRA) {
+            mini = lastMini;
+            if (mini == null) this.app = App.HOME;
+        }
         ClientPhone.lastActivity = System.currentTimeMillis();
     }
 
@@ -130,6 +139,7 @@ public class PhoneScreen extends VersionScreen {
         if (next == App.TIKI && ClipClient.canShare()) ClipClient.action("list", 0);
         if (next == App.PROFILE && profileOf != null) ClientPhone.send("profile", profileOf.toString());
         if (app != next) scroll = 0;
+        if (app == App.EXTRA && mini != null && next != App.EXTRA) mini.closed();
         app = next;
         typing = null;
         confirmRemove = null;
@@ -155,6 +165,8 @@ public class PhoneScreen extends VersionScreen {
     public void removed() {
         if (perspectiveBeforeCamera != null && !PocketPhoneClient.capturing()) client().options.setPerspective(perspectiveBeforeCamera);
         lastApp = app;
+        lastMini = mini;
+        if (mini != null) mini.closed();
         lastChat = chatWith;
         if (capturedTex != null) client().getTextureManager().destroyTexture(capturedTex);
         ClientPhone.lastActivity = System.currentTimeMillis();
@@ -218,6 +230,7 @@ public class PhoneScreen extends VersionScreen {
             case CAMERA -> {}
             case CALL -> ctx.fillGradient(sx, sy, sx + sw, sy + sh, 0xFF1F2A33, 0xFF0B0F12);
             case TIKI, TIKI_EDIT -> ctx.fill(sx, sy, sx + sw, sy + sh, 0xFF000000);
+            case EXTRA -> ctx.fill(sx, sy, sx + sw, sy + sh, mini != null && mini.dark() ? 0xFF000000 : BG);
             default -> ctx.fill(sx, sy, sx + sw, sy + sh, BG);
         }
 
@@ -241,6 +254,10 @@ public class PhoneScreen extends VersionScreen {
             case MAP -> drawMap(ctx);
             case SETTINGS -> drawSettings(ctx, lx, ly);
             case COSMETICS -> drawCosmetics(ctx);
+            case EXTRA -> {
+                ui.ctx = ctx;
+                if (mini != null) mini.draw(ui);
+            }
         }
         // Quick fade when switching apps
         if (st.animations && appAt > 0 && now - appAt < 160 && app != App.CAMERA) {
@@ -250,7 +267,7 @@ public class PhoneScreen extends VersionScreen {
         drawStatusBar(ctx);
         ctx.disableScissor();
 
-        boolean dark = app == App.HOME || app == App.CAMERA || app == App.CALL || app == App.TIKI || app == App.TIKI_EDIT || st.darkMode;
+        boolean dark = app == App.HOME || app == App.CAMERA || app == App.CALL || app == App.TIKI || app == App.TIKI_EDIT || (app == App.EXTRA && mini != null && mini.dark()) || st.darkMode;
         ctx.fill(sx + sw / 2 - 18, sy + sh - 5, sx + sw / 2 + 18, sy + sh - 3, dark ? 0xFFFFFFFF : 0xFF1C1C1E);
         if (app != App.HOME) buttons.add(new Btn(sx + sw / 2 - 24, sy + sh - 9, 48, 9, () -> open(App.HOME)));
         Compat.pop(ctx);
@@ -375,7 +392,7 @@ public class PhoneScreen extends VersionScreen {
     }
 
     private void drawStatusBar(DrawContext ctx) {
-        boolean dark = app == App.HOME || app == App.CAMERA || app == App.CALL || app == App.TIKI || app == App.TIKI_EDIT || Settings.get().darkMode;
+        boolean dark = app == App.HOME || app == App.CAMERA || app == App.CALL || app == App.TIKI || app == App.TIKI_EDIT || (app == App.EXTRA && mini != null && mini.dark()) || Settings.get().darkMode;
         int c = dark ? 0xFFFFFFFF : TEXT;
         if (app == App.CAMERA || app == App.TIKI || app == App.TIKI_EDIT) ctx.fill(sx, sy, sx + sw, sy + 13, 0xAA000000);
         else if (app != App.HOME && app != App.CALL) ctx.fill(sx, sy, sx + sw, sy + 13, BG);
@@ -403,6 +420,79 @@ public class PhoneScreen extends VersionScreen {
             buttons.add(new Btn(sx, top - 2, 18, 14, () -> open(back)));
         }
         ctx.drawText(textRenderer, Text.literal(title).formatted(Formatting.BOLD), back != null ? sx + 14 : sx + 6, top + 1, TEXT, false);
+    }
+
+    // ------------------------------------------------------------------ mini apps
+
+    void openMini(MiniApp m) {
+        if (mini != null && mini != m && app == App.EXTRA) mini.closed();
+        mini = m;
+        open(App.EXTRA);
+        m.opened(ui);
+    }
+
+    /** Drawing kit for apps in their own files ({@link MiniApp}). Coordinates are phone pixels. */
+    public final class Ui {
+        public DrawContext ctx;
+        public final int x = sx, y = sy, w = sw, h = sh, top = PhoneScreen.top, bottom = PhoneScreen.bottom;
+        public static final int BLUE = PhoneScreen.BLUE, GREEN = PhoneScreen.GREEN, RED = PhoneScreen.RED, PINK = PhoneScreen.PINK, AMBER = PhoneScreen.AMBER;
+
+        public int bg() { return BG; }
+        public int card() { return CARD; }
+        public int text() { return TEXT; }
+        public int sub() { return SUB; }
+        public int line() { return LINE; }
+        public int bubble() { return BUBBLE; }
+
+        public void header(String title) { PhoneScreen.this.header(ctx, title, App.HOME); }
+        public void header(String title, Runnable back) {
+            ctx.drawText(textRenderer, "‹", sx + 5, PhoneScreen.top + 1, PhoneScreen.BLUE, false);
+            buttons.add(new Btn(sx, PhoneScreen.top - 2, 18, 14, back));
+            ctx.drawText(textRenderer, Text.literal(title).formatted(Formatting.BOLD), sx + 14, PhoneScreen.top + 1, TEXT, false);
+        }
+        public void text(String s, int x, int y, int color, float scale) { small(ctx, s, x, y, color, scale); }
+        public void center(String s, int x, int y, int color, float scale) { small(ctx, s, x, y, color, scale, true); }
+        public void big(String s, float x, float y, int color, float scale, boolean centered) { Gfx.text(ctx, s, x, y, color, scale, centered, true); }
+        public void fill(int x1, int y1, int x2, int y2, int color) { ctx.fill(x1, y1, x2, y2, color); }
+        public void gradient(int x1, int y1, int x2, int y2, int top, int bottom) { ctx.fillGradient(x1, y1, x2, y2, top, bottom); }
+        public void round(int x1, int y1, int x2, int y2, int r, int color) { Gfx.roundRect(ctx, x1, y1, x2, y2, r, color); }
+        public void circle(int cx, int cy, int r, int color) { Gfx.fillCircle(ctx, cx, cy, r, color); }
+        public void head(java.util.UUID id, int x, int y, int size) { Gfx.head(ctx, id, x, y, size); }
+        public void pill(int x, int y, int w, String label, int color, Runnable action) { PhoneScreen.this.pill(ctx, x, y, w, label, color, action); }
+        public void button(int x, int y, int w, int h, Runnable action) { buttons.add(new Btn(x, y, w, h, action)); }
+        public void input(String name, int x, int y, int w, String placeholder) { drawInput(ctx, "m:" + name, x, y, w, placeholder); }
+        public String value(String name) { return fields.getOrDefault("m:" + name, ""); }
+        public void setValue(String name, String v) { fields.put("m:" + name, v); }
+        public void type(String name) { startTyping("m:" + name); }
+        public boolean typing() { return typing != null; }
+        public void stopTyping() { typing = null; }
+        public void row(java.util.UUID id, String name, String sub, int y) { PhoneScreen.this.row(ctx, id, name, sub, y); }
+        public int rowButton(int y, int slot, String glyph, int color, Runnable action) { return PhoneScreen.this.rowButton(ctx, y, slot, glyph, color, action); }
+        public int section(String title, int y) { return PhoneScreen.this.section(ctx, title, y); }
+        public void clip(int x1, int y1, int x2, int y2) { PhoneScreen.this.clip(ctx, x1, y1, x2, y2); }
+        public void unclip() { ctx.disableScissor(); }
+        public int scroll() { return (int) scroll; }
+        public void maxScroll(int m) { maxScroll = Math.max(0, m); scroll = Math.min(scroll, maxScroll); }
+        public void resetScroll() { scroll = 0; }
+        public String trim(String s, int width) { return PhoneScreen.this.trim(s, width); }
+        public int width(String s) { return textRenderer.getWidth(s); }
+        public void home() { open(App.HOME); }
+        public void openChat(java.util.UUID id) { PhoneScreen.this.openChat(id); }
+        public void openCall() { open(App.CALL); }
+        public void openMap() { open(App.MAP); }
+        public void openMini(MiniApp m) { PhoneScreen.this.openMini(m); }
+        public void tabs(String[] names, int selected, int y, int color, java.util.function.IntConsumer pick) {
+            int tw = (sw - 8) / names.length;
+            for (int i = 0; i < names.length; i++) {
+                int x = sx + 4 + i * tw;
+                boolean on = selected == i;
+                Gfx.roundRect(ctx, x, y, x + tw - 2, y + 12, 6, on ? color : BUBBLE);
+                small(ctx, trim(names[i], (int) ((tw - 6) / 0.7f)), x + tw / 2 - 1, y + 3, on ? 0xFFFFFFFF : TEXT, 0.7f, true);
+                int t = i;
+                buttons.add(new Btn(x, y, tw - 2, 12, () -> { pick.accept(t); scroll = 0; }));
+            }
+        }
+        public void toggle(int x, int y, boolean on, Runnable action) { PhoneScreen.this.toggle(ctx, x, y, on, action); }
     }
 
     // ------------------------------------------------------------------ COSMETICS
@@ -537,35 +627,52 @@ public class PhoneScreen extends VersionScreen {
         Gfx.text(ctx, now.format(DateTimeFormatter.ofPattern(Settings.get().clock24 ? "HH:mm" : "h:mm")), sx + sw / 2f, top + 4, 0xFFFFFFFF, 2.4f, true, true);
         small(ctx, now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH)), sx + sw / 2, top + 28, 0xFFE8E8FF, 0.75f, true);
 
-        record Icon(String label, String glyph, int color, App app, int badge) {}
-        List<Icon> icons = List.of(
-                new Icon("Messages", "✉", GREEN, App.MESSAGES, ClientPhone.totalUnread()),
-                new Icon("Phone", "☎", 0xFF30B050, App.CALLS, ClientPhone.call != null ? 1 : 0),
-                new Icon("Friends", "☺", 0xFFFF9500, App.FRIENDS, ClientPhone.requests.size()),
-                new Icon("Camera", "◉", 0xFF5E5E66, App.CAMERA, 0),
-                new Icon("Photos", "❀", 0xFFAF52DE, App.FEED, 0),
-                new Icon("Tikitakis", "♪", 0xFF111111, App.TIKI, 0),
-                new Icon("Map", "⌖", AMBER, App.MAP, ClientPhone.waypoints.size()),
-                new Icon("Settings", "⚙", 0xFF8E8E93, App.SETTINGS, 0),
-                new Icon("Cosmetics", "✦", 0xFFE040FB, App.COSMETICS, 0));
+        record Icon(String label, String glyph, int color, App app, int badge, MiniApp mini) {}
+        List<Icon> icons = new ArrayList<>(List.of(
+                new Icon("Messages", "✉", GREEN, App.MESSAGES, ClientPhone.totalUnread(), null),
+                new Icon("Phone", "☎", 0xFF30B050, App.CALLS, ClientPhone.call != null ? 1 : 0, null),
+                new Icon("Friends", "☺", 0xFFFF9500, App.FRIENDS, ClientPhone.requests.size(), null),
+                new Icon("Camera", "◉", 0xFF5E5E66, App.CAMERA, 0, null),
+                new Icon("Photos", "❀", 0xFFAF52DE, App.FEED, 0, null),
+                new Icon("Tikitakis", "♪", 0xFF111111, App.TIKI, 0, null),
+                new Icon("Map", "⌖", AMBER, App.MAP, ClientPhone.waypoints.size(), null),
+                new Icon("Settings", "⚙", 0xFF8E8E93, App.SETTINGS, 0, null),
+                new Icon("Cosmetics", "✦", 0xFFE040FB, App.COSMETICS, 0, null)));
+        for (Apps.Entry e : Apps.ALL) icons.add(new Icon(e.label(), e.glyph(), Theme.iconColor(e.label(), e.color()), App.EXTRA, e.badge().getAsInt(), e.app()));
+        int perPage = 12, pages = (icons.size() + perPage - 1) / perPage;
+        homePage = Math.max(0, Math.min(pages - 1, homePage));
         int cols = 4, size = 26, gap = (sw - cols * size) / (cols + 1);
-        int y0 = top + 44;
-        for (int i = 0; i < icons.size(); i++) {
+        int y0 = top + 42;
+        for (int i = homePage * perPage; i < Math.min(icons.size(), (homePage + 1) * perPage); i++) {
             Icon ic = icons.get(i);
-            int x = sx + gap + (i % cols) * (size + gap), y = y0 + (i / cols) * (size + 22);
-            Gfx.roundRect(ctx, x, y, x + size, y + size, 7, ic.color());
+            int k = i - homePage * perPage;
+            int x = sx + gap + (k % cols) * (size + gap), y = y0 + (k / cols) * (size + 20);
+            Gfx.roundRect(ctx, x, y, x + size, y + size, 7, App.EXTRA == ic.app() ? ic.color() : Theme.iconColor(ic.label(), ic.color()));
             if (ic.app() == App.TIKI) {
                 Gfx.text(ctx, "♪", x + size / 2f + 1, y + size / 2f - 5, 0xFF25F4EE, 1.4f, true, false);
                 Gfx.text(ctx, "♪", x + size / 2f - 1, y + size / 2f - 7, PINK, 1.4f, true, false);
             }
             Gfx.text(ctx, ic.glyph(), x + size / 2f, y + size / 2f - 6, 0xFFFFFFFF, 1.4f, true, true);
-            small(ctx, ic.label(), x + size / 2, y + size + 3, 0xFFFFFFFF, 0.65f, true);
+            small(ctx, ic.label(), x + size / 2, y + size + 3, 0xFFFFFFFF, 0.62f, true);
             if (ic.badge() > 0) {
                 Gfx.fillCircle(ctx, x + size - 1, y + 1, 6, RED);
                 small(ctx, ic.badge() > 9 ? "9+" : Integer.toString(ic.badge()), x + size - 1, y - 2, 0xFFFFFFFF, 0.7f, true);
             }
             App target = ic.app();
-            buttons.add(new Btn(x - 2, y - 2, size + 4, size + 14, () -> open(target)));
+            MiniApp m = ic.mini();
+            buttons.add(new Btn(x - 2, y - 2, size + 4, size + 14, () -> { if (m != null) openMini(m); else open(target); }));
+        }
+        // page dots (scroll or click to switch)
+        int dy = y0 + 3 * (size + 20) - 2;
+        for (int p = 0; p < pages; p++) {
+            int dx = sx + sw / 2 + (p - (pages - 1) / 2f > 0 ? 1 : -1) * 0 + (int) ((p - (pages - 1) / 2f) * 9);
+            Gfx.fillCircle(ctx, dx, dy, 2, p == homePage ? 0xFFFFFFFF : 0x66FFFFFF);
+            int pp = p;
+            buttons.add(new Btn(dx - 4, dy - 4, 8, 8, () -> homePage = pp));
+        }
+        if (pages > 1) {
+            if (homePage > 0) { small(ctx, "‹", sx + 4, dy - 4, 0xFFFFFFFF, 1f); buttons.add(new Btn(sx, dy - 8, 14, 14, () -> homePage--)); }
+            if (homePage < pages - 1) { small(ctx, "›", sx + sw - 8, dy - 4, 0xFFFFFFFF, 1f); buttons.add(new Btn(sx + sw - 14, dy - 8, 14, 14, () -> homePage++)); }
         }
 
         int cy = bottom - 40;
@@ -782,6 +889,20 @@ public class PhoneScreen extends VersionScreen {
         Map<String, String> p = f.profile;
         int y = top + 80;
         if (p.containsKey("status")) { small(ctx, "“" + p.get("status") + "”", cx, y, TEXT, 0.75f, true); y += 10; }
+        if (p.containsKey("bdg")) {
+            String codes = p.get("bdg");
+            int n = 0;
+            for (char c : codes.toCharArray()) if (Badges.byCode(c) != null) n++;
+            int bx = cx - n * 6;
+            for (char c : codes.toCharArray()) {
+                Badges.Badge b = Badges.byCode(c);
+                if (b == null) continue;
+                Gfx.fillCircle(ctx, bx + 5, y + 5, 5, b.color());
+                Gfx.text(ctx, b.glyph(), bx + 5, y + 2, 0xFFFFFFFF, 0.6f, true, false);
+                bx += 12;
+            }
+            if (n > 0) y += 13;
+        }
         if (p.containsKey("bio")) {
             for (OrderedText line : textRenderer.wrapLines(Text.literal(p.get("bio")), (int) ((sw - 12) / 0.7f))) {
                 Gfx.text(ctx, line, sx + 8, y, SUB, 0.7f);
@@ -1653,7 +1774,9 @@ public class PhoneScreen extends VersionScreen {
             }
             case "tikibio" -> { st.tikiBio = clean(text, 100); st.save(); }
             case "title", "cliptext" -> commitClipFields();
-            default -> {}
+            default -> {
+                if (target.startsWith("m:") && mini != null && mini.submit(ui, target.substring(2), text)) return;
+            }
         }
         typing = null;
     }
@@ -1675,6 +1798,10 @@ public class PhoneScreen extends VersionScreen {
                     ClientPhone.lastActivity = System.currentTimeMillis();
                     return true;
                 }
+            }
+            if (app == App.EXTRA && mini != null && lx >= sx && ly >= top && lx < sx + sw && ly < sy + sh && mini.mouseDown(ui, lx, ly)) {
+                miniDragging = true;
+                return true;
             }
             if (app == App.COSMETICS && Gfx.inside(lx, ly, sx, cosPrevY, sw, cosPrevH)) {
                 cosDragging = true;
@@ -1712,6 +1839,10 @@ public class PhoneScreen extends VersionScreen {
 
     @Override
     protected void onMouseDrag(double mouseX, double mouseY, int button) {
+        if (miniDragging && mini != null) {
+            mini.mouseDrag(ui, (mouseX - ox) / s, (mouseY - oy) / s);
+            return;
+        }
         if (cosDragging) {
             cosYaw += (float) (mouseX - cosLastX) * 1.6f;
             cosLastX = mouseX;
@@ -1735,6 +1866,8 @@ public class PhoneScreen extends VersionScreen {
     protected void onMouseUp(double mouseX, double mouseY, int button) {
         mapDragging = false;
         cosDragging = false;
+        if (miniDragging && mini != null) mini.mouseUp(ui);
+        miniDragging = false;
         if (dragging) {
             dragging = false;
             Settings.get().save();
@@ -1749,6 +1882,11 @@ public class PhoneScreen extends VersionScreen {
             tikiIndex += vertical < 0 ? 1 : -1;
             return true;
         }
+        if (app == App.HOME) {
+            homePage += vertical < 0 ? 1 : -1;
+            return true;
+        }
+        if (app == App.EXTRA && mini != null && mini.wheel(ui, vertical)) return true;
         if (app == App.MAP && mapTab == 0) {
             zoomMap(vertical > 0 ? 1 : -1);
             return true;
@@ -1778,6 +1916,7 @@ public class PhoneScreen extends VersionScreen {
             return true;
         }
         if (key == GLFW.GLFW_KEY_ESCAPE || Compat.matches(PocketPhoneClient.openKey, key, scancode)) { close(); return true; }
+        if (app == App.EXTRA && mini != null && mini.key(ui, key)) return true;
         String primary = switch (app) {
             case CHAT -> "chat";
             case FRIENDS -> "friend";

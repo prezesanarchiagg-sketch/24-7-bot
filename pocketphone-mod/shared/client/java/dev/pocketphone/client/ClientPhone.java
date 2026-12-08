@@ -422,6 +422,9 @@ public final class ClientPhone {
             case "cos", "cos?" -> Cosmetics.onWhisper(from, name, code, text);
             case "fof?" -> Suggestions.onAsk(from, name);
             case "fof" -> Suggestions.onList(from, name, text);
+            case "home" -> { if (friend(from) != null) Places.onShared(name, text, "shared"); }
+            case "died" -> { if (friend(from) != null) Places.onFriendDied(name, text); }
+            case "ginv", "g", "gleave", "gplace" -> Groups.onWhisper(from, name, code, text);
             case "cam" -> {
                 if (call == null || !call.peer.equals(from) || !"ACTIVE".equals(call.state)) return;
                 String[] p = text.trim().split("\\s+");
@@ -661,6 +664,7 @@ public final class ClientPhone {
             b.append("dim=").append(dimension()).append(';');
         }
         if (!st.handle.isBlank()) b.append("tiki=").append(kv(st.handle, 20)).append(';');
+        if (!st.badges.isBlank()) b.append("bdg=").append(st.badges.replaceAll("[^A-Za-z]", "")).append(';');
         if (!st.bio.isBlank()) b.append("bio=").append(kv(st.bio, 60)).append(';');
         String out = b.toString();
         return out.length() > 200 ? out.substring(0, 200) : out;

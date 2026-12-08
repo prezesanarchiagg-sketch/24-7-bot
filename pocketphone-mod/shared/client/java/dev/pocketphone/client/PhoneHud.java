@@ -43,6 +43,7 @@ public final class PhoneHud {
         Settings st = Settings.get();
 
         drawWaypoints(ctx, tr, mc, w, h);
+        Places.drawMarkers(ctx, tr, mc, w, h);
 
         // Side phone
         boolean open = mc.currentScreen instanceof PhoneScreen;

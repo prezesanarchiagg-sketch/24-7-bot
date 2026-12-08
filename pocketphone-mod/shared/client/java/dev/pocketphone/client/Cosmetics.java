@@ -267,4 +267,7 @@ public final class Cosmetics {
         others.forEach((k, v) -> out.add(k + "=" + v.encode()));
         return out;
     }
+
+    /** What a badge unlocks, or null. */
+    public static String unlockText(char badge) { return null; }
 }

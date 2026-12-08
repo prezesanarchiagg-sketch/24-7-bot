@@ -50,6 +50,10 @@ public final class Settings {
     public boolean phoneInHand = true;
     public boolean showCosmetics = true;
     public boolean shareFriendList = true;
+    public boolean tellFriendsDeath = true;
+    public boolean showPlaces = true;
+    public String badges = "";
+    public java.util.Map<String, Integer> iconColors = new java.util.HashMap<>();
     public int cosPhone, cosHat, cosBack, cosAura, cosKill;
     public boolean shareCoords = true;
     public boolean sharePlaytime = true;
@@ -125,6 +129,8 @@ public final class Settings {
         if (s.bio == null) s.bio = "";
         if (s.handle == null) s.handle = "";
         if (s.tikiBio == null) s.tikiBio = "";
+        if (s.badges == null) s.badges = "";
+        if (s.iconColors == null) s.iconColors = new java.util.HashMap<>();
         s.clamp();
         return s;
     }
