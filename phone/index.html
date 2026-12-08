@@ -58,7 +58,7 @@
 |  __/ (_) | (__|   &lt;  __/ |_  |  __/| | | | (_) | | | |  __/
 |_|   \___/ \___|_|\_\___|\__| |_|   |_| |_|\___/|_| |_|\___|
 </pre>
-<div class="bar"><span>v1.6.0 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
+<div class="bar"><span>v1.7.0 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
 
 <section class="term">
   <h2>[ BOOT ]</h2>
@@ -72,12 +72,12 @@
     <table>
       <tr><th>file</th><th>minecraft</th><th>loader</th><th></th></tr>
       <tr>
-        <td>pocketphone-1.6.0+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.6.0+fabric-1.21.11.jar" href="#">GET</a></td>
+        <td>pocketphone-1.7.0+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.7.0+fabric-1.21.11.jar" href="#">GET</a></td>
       </tr>
       <tr>
-        <td>pocketphone-1.6.0+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.6.0+fabric-1.21.1.jar" href="#">GET</a></td>
+        <td>pocketphone-1.7.0+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.7.0+fabric-1.21.1.jar" href="#">GET</a></td>
       </tr>
       <tr class="mute">
         <td>forge / neoforge / quilt</td><td>—</td><td>—</td>
@@ -125,6 +125,11 @@
         <li><b>Video calls</b>. Vlog-style: you see your friend's skin from the waist up, with the 3D skin layer, looking at you and holding the phone, at any distance.</li>
         <li><b>What's behind you</b>. The call video shows the real land behind your friend, drawn from the 3D map, with sky and fog.</li>
         <li><b>Built-in voice chat</b>. Calls have voice with no other mod and no server mod. The phones connect straight to each other, encrypted. (Uses <a href="https://modrinth.com/plugin/simple-voice-chat">Simple Voice Chat</a> instead if the server has it.)</li>
+        <li><b>Cosmetics app</b>. Animated 3D stuff other players see: hats (crown, halo, devil horns, top hat, cat ears, RGB headphones), wings (angel, demon, butterfly) and a jetpack with flames.</li>
+        <li><b>Auras</b>. Flame ring, galaxy orbit, hearts, electric, rainbow rings, shadow smoke or your own snow cloud, spinning around you.</li>
+        <li><b>Kill effects</b>. Lightning, fireworks, soul swirl, heart burst, totem sparkles or an ender rift when you kill something. Try them from the app.</li>
+        <li><b>Phone designs</b>. Classic, Arctic, Gold, Rose, Ocean, Neon (colour cycling), Creeper and Galaxy (twinkling). Changes the phone on your screen and the one in your hand.</li>
+        <li><b>People you may know</b>. The Friends app suggests players who are friends with your friends, have Pocket Phone, are near you, or have played near you.</li>
         <li><b>Phone in your hand</b>. Other players with the mod see the phone in your hand while you use it. Whatever was in your off hand goes to your belt, or onto your arm if you wear a chestplate.</li>
         <li><b>3D map</b>. Everywhere you walk gets recorded and shown as a 3D block map you can drag, zoom and turn. Places you haven't been are grey, and when you go back somewhere the map updates.</li>
         <li><b>Shared map</b>. With the mod on the server, everyone's explored land merges into one big map. No server mod? Hit <i>Export map</i>, send the file, and your friend drags it onto Minecraft to paste it in.</li>
@@ -165,6 +170,7 @@
     <details><summary>Can people see my coordinates?</summary><p>Only friends, only when they ask, and only if <i>Share location</i> / <i>Show coordinates</i> is on in Settings → Profile &amp; Privacy.</p></details>
     <details><summary>How do I share my map?</summary><p>If the server has Pocket Phone, it happens automatically: everyone sees the whole map. If not, open Map, press <b>Export map</b> and send the <code>.ppmap</code> file (it's in <code>.minecraft/pocketphone-maps</code>). Your friend drags it onto the Minecraft window while the phone is open, or puts it in <code>pocketphone-maps/paste-here</code> and presses <b>Paste map</b>.</p></details>
     <details><summary>How do we talk in calls?</summary><p>Just call. Pocket Phone has its own voice chat: when the call connects, the two phones swap an encrypted key through a hidden /msg and then send your voice straight to each other. No other mod, nothing on the server. Use headphones so your friend doesn't hear an echo. Your friend's game can see your IP address, like in any direct call. If the server has Simple Voice Chat, the phone uses that instead.</p></details>
+    <details><summary>Who sees my cosmetics?</summary><p>Everyone with Pocket Phone, never vanilla players. On a server with the mod everyone sees them straight away. Without it, your friends see them, and other Pocket Phone players see them as soon as you take your phone out. You can hide other people's cosmetics in Settings.</p></details>
     <details><summary>Voice says "couldn't connect"?</summary><p>Some home routers and school or work networks block direct connections. Try another network, or ask the server to add Simple Voice Chat, which the phone will use automatically.</p></details>
     <details><summary>Does recording clips lag?</summary><p>It grabs small, low-fps frames. If it's slow, lower the quality or frame rate, or turn recording off in Settings → Tikitakis.</p></details>
   </div>
@@ -184,8 +190,8 @@
     a.href = (local ? "downloads/" : RAW) + a.dataset.file;
     a.target = "_blank"; a.rel = "noopener";
   });
-  document.getElementById("raw11").href = RAW + "pocketphone-1.6.0+fabric-1.21.11.jar";
-  document.getElementById("raw1").href = RAW + "pocketphone-1.6.0+fabric-1.21.1.jar";
+  document.getElementById("raw11").href = RAW + "pocketphone-1.7.0+fabric-1.21.11.jar";
+  document.getElementById("raw1").href = RAW + "pocketphone-1.7.0+fabric-1.21.1.jar";
 
   // Clock
   const clock = document.getElementById("clock");
@@ -194,7 +200,7 @@
   // Boot log
   const lines = [
     ["[ OK ] ", "loading fabric loader"],
-    ["[ OK ] ", "mounting pocketphone-1.6.0.jar"],
+    ["[ OK ] ", "mounting pocketphone-1.7.0.jar"],
     ["[ OK ] ", "recipe.phone ............ removed"],
     ["[ OK ] ", "side phone ............... drag · scale · auto-hide"],
     ["[ OK ] ", "messages / friends / calls via /msg"],
