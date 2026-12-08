@@ -676,8 +676,29 @@ public class PhoneScreen extends VersionScreen {
 
     // ------------------------------------------------------------------ MAP
 
+    private static int mapTab;
+    private boolean mapDragging;
+    private double mapLastX, mapLastY;
+    private int mapVx, mapVy, mapVw, mapVh;
+
+    private void mapTabs(DrawContext ctx) {
+        ctx.drawText(textRenderer, "‹", sx + 5, top + 1, BLUE, false);
+        buttons.add(new Btn(sx, top - 2, 18, 14, () -> open(App.HOME)));
+        String[] tabs = {"3D map", "Friends"};
+        int tw = (sw - 20) / 2;
+        for (int i = 0; i < 2; i++) {
+            int x = sx + 18 + i * tw;
+            boolean on = mapTab == i;
+            Gfx.roundRect(ctx, x, top - 1, x + tw - 2, top + 11, 6, on ? BLUE : BUBBLE);
+            small(ctx, tabs[i], x + tw / 2 - 1, top + 2, on ? 0xFFFFFFFF : TEXT, 0.72f, true);
+            int t = i;
+            buttons.add(new Btn(x, top - 1, tw - 2, 12, () -> { mapTab = t; scroll = 0; }));
+        }
+    }
+
     private void drawMap(DrawContext ctx) {
-        header(ctx, "Map", App.HOME);
+        if (mapTab == 0) { drawMap3D(ctx); return; }
+        mapTabs(ctx);
         PlayerEntity me = client().player;
         int y = top + 16;
         ctx.fill(sx + 3, y, sx + sw - 3, y + 34, CARD);
@@ -717,6 +738,114 @@ public class PhoneScreen extends VersionScreen {
         ctx.disableScissor();
         maxScroll = Math.max(0, y - start - (bottom - listTop));
         small(ctx, "Markers show on your screen while tracking.", sx + sw / 2, bottom - 7, SUB, 0.6f, true);
+    }
+
+    private void drawMap3D(DrawContext ctx) {
+        String dim = ClientPhone.dimension();
+        int vx = sx, vy = top + 13, vw = sw, vh = bottom - 24 - vy;
+        mapVx = vx; mapVy = vy; mapVw = vw; mapVh = vh;
+        int res = Math.max(1, Math.min(3, Math.round(s * 1.5f)));
+        MapRender.update(vw * res, vh * res, dim);
+        Compat.texture(ctx, MapRender.TEX, vx, vy, vw, vh, MapRender.width(), MapRender.height());
+        float fx = vw / (float) MapRender.width(), fy = vh / (float) MapRender.height();
+        clip(ctx, vx, vy, vx + vw, vy + vh);
+        // Friends sharing their location
+        PlayerEntity me = client().player;
+        for (ClientPhone.Waypoint w : ClientPhone.waypoints.values()) {
+            if (w.updated == 0 || (!w.dim.isEmpty() && !w.dim.equals(dim))) continue;
+            float[] p = MapRender.project(w.x, w.y, w.z);
+            int px = vx + (int) (p[0] * fx), py = vy + (int) (p[1] * fy);
+            Gfx.fillCircle(ctx, px, py, 6, w.alert ? RED : AMBER);
+            Gfx.head(ctx, w.uuid, px - 4, py - 4, 8);
+            small(ctx, w.name, px, py + 7, 0xFFFFFFFF, 0.55f, true);
+        }
+        if (me != null) {
+            float[] p = MapRender.project(me.getX(), me.getY(), me.getZ());
+            int px = vx + (int) (p[0] * fx), py = vy + (int) (p[1] * fy);
+            Gfx.fillCircle(ctx, px, py, 6, 0xFFFFFFFF);
+            Gfx.head(ctx, me.getUuid(), px - 4, py - 4, 8);
+            small(ctx, "You", px, py + 7, 0xFFFFFFFF, 0.55f, true);
+        }
+        ctx.disableScissor();
+
+        // Controls on the right
+        int cx = vx + vw - 11;
+        roundIcon(ctx, cx, vy + 12, 7, 0xAA000000, "+", () -> zoomMap(1));
+        roundIcon(ctx, cx, vy + 29, 7, 0xAA000000, "-", () -> zoomMap(-1));
+        roundIcon(ctx, cx, vy + 46, 7, 0xAA000000, "⟲", () -> MapRender.rot = (MapRender.rot + 1) & 3);
+        roundIcon(ctx, cx, vy + 63, 7, MapRender.follow ? BLUE : 0xAA000000, "◎", () -> MapRender.follow = true);
+        // Info
+        int chunks = MapStore.count(dim);
+        String info = chunks + " chunks explored · " + dim.replace("the_", "").replace('_', ' ');
+        ctx.fill(vx, vy, vx + (int) (textRenderer.getWidth(info) * 0.6f) + 8, vy + 9, 0x99000000);
+        small(ctx, info, vx + 4, vy + 2, 0xFFFFFFFF, 0.6f);
+        if (!Settings.get().recordMap) small(ctx, "Recording is off (Settings)", vx + 4, vy + 11, AMBER, 0.6f);
+
+        mapTabs(ctx);
+        // Bottom bar
+        int by = bottom - 22;
+        ctx.fill(sx, by, sx + sw, bottom, BG);
+        boolean shared = MapStore.serverShares();
+        small(ctx, shared ? (Settings.get().shareMap ? "● Shared with everyone on this server" : "Sharing your map is off") : "Server has no Pocket Phone: share by file",
+                sx + sw / 2, by + 2, shared ? 0xFF30A14E : SUB, 0.58f, true);
+        int bw = (sw - 12) / 2;
+        pill(ctx, sx + 4, by + 9, bw, "Export map", 0xFF5E5CE6, this::exportMap);
+        pill(ctx, sx + 8 + bw, by + 9, bw, "Paste map", BLUE, this::pasteMap);
+    }
+
+    private void zoomMap(int dir) {
+        int i = 0;
+        for (int j = 0; j < MapRender.ZOOMS.length; j++) if (MapRender.ZOOMS[j] == MapRender.zoom) i = j;
+        i = Math.max(0, Math.min(MapRender.ZOOMS.length - 1, i + dir));
+        MapRender.zoom = MapRender.ZOOMS[i];
+    }
+
+    private void exportMap() {
+        try {
+            Path f = MapStore.export();
+            ClientPhone.toast("info", "Map exported", "Send " + f.getFileName() + " to friends. They drag it onto Minecraft to paste it in.");
+            net.minecraft.util.Util.getOperatingSystem().open(f.getParent().toFile());
+        } catch (Exception e) {
+            ClientPhone.toast("error", "Map", "Couldn't export the map.");
+        }
+    }
+
+    /** Pastes in map files from the import folder (or tells you where to put them). */
+    private void pasteMap() {
+        Path in = MapStore.exportDir().resolve("paste-here");
+        try {
+            Files.createDirectories(in);
+            List<Path> files;
+            try (var list = Files.list(in)) { files = list.filter(f -> f.toString().endsWith(".ppmap")).toList(); }
+            if (files.isEmpty()) {
+                ClientPhone.toast("info", "Paste a map", "Drag a .ppmap file onto Minecraft, or put it in this folder and press Paste again.");
+                net.minecraft.util.Util.getOperatingSystem().open(in.toFile());
+                return;
+            }
+            importMaps(files);
+            Path done = in.resolve("pasted");
+            Files.createDirectories(done);
+            for (Path f : files) Files.move(f, done.resolve(f.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception e) {
+            ClientPhone.toast("error", "Map", "Couldn't paste the map.");
+        }
+    }
+
+    private void importMaps(List<Path> files) {
+        int added = 0, bad = 0;
+        for (Path f : files) {
+            if (!f.toString().endsWith(".ppmap")) continue;
+            try { added += MapStore.importFile(f); } catch (Exception e) { bad++; }
+        }
+        if (bad > 0 && added == 0) ClientPhone.toast("error", "Map", "That isn't a Pocket Phone map file.");
+        else ClientPhone.toast("location", "Map pasted", added + " new chunks added" + (MapStore.serverShares() ? " and shared with the server." : "."));
+        app = App.MAP;
+        mapTab = 0;
+    }
+
+    @Override
+    protected void onFiles(List<Path> paths) {
+        importMaps(paths);
     }
 
     // ------------------------------------------------------------------ CALLS
@@ -1144,6 +1273,11 @@ public class PhoneScreen extends VersionScreen {
         r.add(toggleRow("Show playtime", st.sharePlaytime, () -> st.sharePlaytime = !st.sharePlaytime));
         r.add(toggleRow("Show server", st.shareServer, () -> st.shareServer = !st.shareServer));
 
+        r.add(new Row("head", "MAP", null, null, null));
+        r.add(toggleRow("Record the map as I explore", st.recordMap, () -> st.recordMap = !st.recordMap));
+        r.add(toggleRow("Share my map with the server", st.shareMap, () -> st.shareMap = !st.shareMap));
+        r.add(new Row("info", "Shared maps need Pocket Phone on the server", null, null, null));
+
         r.add(new Row("head", "TIKITAKIS", null, null, null));
         r.add(toggleRow("Record clips (" + PocketPhoneClient.clipKey.getBoundKeyLocalizedText().getString() + " saves)", st.recordClips, () -> { st.recordClips = !st.recordClips; ReplayBuffer.clear(); }));
         r.add(new Row("step", "Clip length", st.clipSeconds + "s", () -> { st.clipSeconds -= 5; save.run(); }, () -> { st.clipSeconds += 5; save.run(); }));
@@ -1151,7 +1285,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
 
         r.add(new Row("head", "ABOUT", null, null, null));
-        r.add(new Row("info", "Pocket Phone 1.2.0", null, null, null));
+        r.add(new Row("info", "Pocket Phone 1.4.0", null, null, null));
         r.add(new Row("action", confirmReset ? "Click again to reset everything" : "Reset all settings", null, () -> {
             if (confirmReset) { Settings.reset(); confirmReset = false; ClientPhone.toast("info", "Settings", "Everything is back to default."); }
             else confirmReset = true;
@@ -1384,6 +1518,12 @@ public class PhoneScreen extends VersionScreen {
                     return true;
                 }
             }
+            if (app == App.MAP && mapTab == 0 && Gfx.inside(lx, ly, mapVx, mapVy, mapVw, mapVh)) {
+                mapDragging = true;
+                mapLastX = mouseX;
+                mapLastY = mouseY;
+                return true;
+            }
             boolean inScreen = lx >= sx && ly >= sy + 12 && lx < sx + sw && ly < sy + sh;
             if (onPhone && !inScreen) {
                 dragging = true;
@@ -1409,6 +1549,13 @@ public class PhoneScreen extends VersionScreen {
 
     @Override
     protected void onMouseDrag(double mouseX, double mouseY, int button) {
+        if (mapDragging) {
+            double per = MapRender.width() / (double) mapVw / s; // image pixels per screen pixel
+            MapRender.pan((mouseX - mapLastX) * per, (mouseY - mapLastY) * per);
+            mapLastX = mouseX;
+            mapLastY = mouseY;
+            return;
+        }
         if (!dragging) return;
         Settings st = Settings.get();
         st.anchorX = Math.max(0, Math.min(1, (float) ((mouseX - dragDX) / width)));
@@ -1417,6 +1564,7 @@ public class PhoneScreen extends VersionScreen {
 
     @Override
     protected void onMouseUp(double mouseX, double mouseY, int button) {
+        mapDragging = false;
         if (dragging) {
             dragging = false;
             Settings.get().save();
@@ -1429,6 +1577,10 @@ public class PhoneScreen extends VersionScreen {
         if (lx < 0 || ly < 0 || lx >= PW || ly >= PH) return false;
         if (app == App.TIKI) {
             tikiIndex += vertical < 0 ? 1 : -1;
+            return true;
+        }
+        if (app == App.MAP && mapTab == 0) {
+            zoomMap(vertical > 0 ? 1 : -1);
             return true;
         }
         scroll = Math.max(0, Math.min(maxScroll, scroll + (app == App.CHAT ? vertical : -vertical) * 14));

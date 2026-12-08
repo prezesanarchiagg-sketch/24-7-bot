@@ -95,7 +95,7 @@ public final class ClientPhone {
     private static final Map<Long, PhotoTex> photos = new HashMap<>();
     private static final Properties lastRead = new Properties();
     private static boolean readLoaded;
-    private static String serverKey;
+    static String serverKey;
     private static boolean dirty;
     /** Bodies we whispered in the last few seconds, so the server's echo of them can be hidden. */
     private static final Map<String, Long> recentlySent = new HashMap<>();

@@ -37,6 +37,8 @@ public final class Settings {
     public int notifySound = 0;
     public boolean keyClicks = true;
     public boolean callVoice = true;
+    public boolean recordMap = true;
+    public boolean shareMap = true;
     public boolean doNotDisturb = false;
 
     // Notification channels: popup + sound for each

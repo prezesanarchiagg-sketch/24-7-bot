@@ -3,6 +3,7 @@ package dev.pocketphone.client;
 import dev.pocketphone.PocketPhone;
 import dev.pocketphone.compat.Compat;
 import dev.pocketphone.net.ClipPayloads;
+import dev.pocketphone.net.MapPayloads;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -35,10 +36,12 @@ public class PocketPhoneClient implements ClientModInitializer {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(() -> {
             ClientPhone.onJoin(client);
             ClipClient.onJoin();
+            MapStore.onJoin();
         }));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             ClientPhone.reset();
             ClipClient.reset();
+            MapStore.reset();
             ReplayBuffer.clear();
         }));
         ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signed, sender, params, time) -> ClientPhone.onChatMessage(message));
@@ -47,6 +50,8 @@ public class PocketPhoneClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(ClipPayloads.Feed.ID, (p, ctx) -> ctx.client().execute(() -> ClipClient.onFeed(p.json())));
         ClientPlayNetworking.registerGlobalReceiver(ClipPayloads.Data.ID, (p, ctx) -> ctx.client().execute(() -> ClipClient.onData(p)));
         ClientPlayNetworking.registerGlobalReceiver(ClipPayloads.Notice.ID, (p, ctx) -> ctx.client().execute(() -> ClipClient.onNotice(p)));
+
+        ClientPlayNetworking.registerGlobalReceiver(MapPayloads.Down.ID, (p, ctx) -> ctx.client().execute(() -> MapStore.onDown(p)));
 
         HudRenderCallback.EVENT.register(PhoneHud::render);
         ClientTickEvents.END_CLIENT_TICK.register(PocketPhoneClient::tick);
@@ -81,6 +86,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         ReplayBuffer.tick(mc);
         ClipClient.tick();
         VoiceCall.tick();
+        MapStore.tick(mc);
 
         ClientPhone.Call call = ClientPhone.call;
         if (call != null && "INCOMING".equals(call.state)) {

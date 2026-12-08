@@ -20,4 +20,12 @@ public abstract class VersionScreen extends Screen {
     @Override public boolean keyPressed(int key, int scancode, int modifiers) { return onKeyDown(key, scancode, modifiers); }
     @Override public boolean keyReleased(int key, int scancode, int modifiers) { onKeyUp(key, scancode); return true; }
     @Override public boolean charTyped(char chr, int modifiers) { return onChar(String.valueOf(chr)); }
+
+    /** Files dragged onto the game window while this screen is open. */
+    protected void onFiles(java.util.List<java.nio.file.Path> paths) {}
+
+    @Override
+    public void filesDragged(java.util.List<java.nio.file.Path> paths) {
+        onFiles(paths);
+    }
 }
