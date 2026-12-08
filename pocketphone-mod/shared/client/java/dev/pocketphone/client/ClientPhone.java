@@ -419,7 +419,7 @@ public final class ClientPhone {
                 if (p.length >= 2) VoiceCall.join(from, p[0], p[1]);
             }
             case "vc" -> BuiltinVoice.onOffer(from, name, text);
-            case "cos", "cos?" -> Cosmetics.onWhisper(from, name, code, text);
+            case "cos", "cos?", "emote" -> Cosmetics.onWhisper(from, name, code, text);
             case "fof?" -> Suggestions.onAsk(from, name);
             case "fof" -> Suggestions.onList(from, name, text);
             case "home" -> { if (friend(from) != null) Places.onShared(name, text, "shared"); }

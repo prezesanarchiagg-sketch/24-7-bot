@@ -46,17 +46,18 @@ public final class PhoneInHand {
 
     private static final Map<PlayerEntityRenderState, Extra> extras = new WeakHashMap<>();
 
-    private static final ItemStack[] phones = new ItemStack[dev.pocketphone.client.Cosmetics.PHONES.size()];
+    private static final ItemStack[][] phones = new ItemStack[dev.pocketphone.client.Cosmetics.PHONES.size()][dev.pocketphone.client.Cosmetics.STICKERS.size()];
 
-    /** The phone item for a design (each design has its own 3D model and texture). */
-    public static ItemStack phoneStack(int design) {
+    /** The phone item for a design and sticker (each has its own 3D model). */
+    public static ItemStack phoneStack(int design, int sticker) {
         if (design < 0 || design >= phones.length) design = 0;
-        if (phones[design] == null) {
+        if (sticker < 0 || sticker >= phones[0].length) sticker = 0;
+        if (phones[design][sticker] == null) {
             ItemStack st = new ItemStack(Items.PAPER);
-            st.set(DataComponentTypes.ITEM_MODEL, PocketPhone.id("phone_" + dev.pocketphone.client.Cosmetics.PHONES.get(design).id()));
-            phones[design] = st;
+            st.set(DataComponentTypes.ITEM_MODEL, PocketPhone.id("phone_" + dev.pocketphone.client.Cosmetics.PHONES.get(design).id() + (sticker > 0 ? "_s" + sticker : "")));
+            phones[design][sticker] = st;
         }
-        return phones[design];
+        return phones[design][sticker];
     }
 
     public static boolean holding(PlayerLikeEntity p) {
@@ -92,7 +93,8 @@ public final class PhoneInHand {
             boolean legs = !p.getEquippedStack(EquipmentSlot.LEGS).isEmpty();
             x.onArm = chest && !legs;
         }
-        ItemStack ph = phoneStack(dev.pocketphone.client.Cosmetics.of(p.getUuid()).phone());
+        dev.pocketphone.client.Cosmetics.Look lk = dev.pocketphone.client.Cosmetics.of(p.getUuid());
+        ItemStack ph = phoneStack(lk.phone(), lk.sticker());
         if (off == Arm.LEFT) {
             models.updateForLivingEntity(s.leftHandItemState, ph, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, p);
             s.leftHandItem = ph;
@@ -107,7 +109,9 @@ public final class PhoneInHand {
     /** Raises the arm holding the phone in front of them, like they're looking at the screen. */
     public static void adjustArms(PlayerEntityModel model, PlayerEntityRenderState s) {
         Extra x = extras.get(s);
-        if (x == null || !x.holding) return;
+        if (x == null) return;
+        if (dev.pocketphone.client.Emotes.apply(x.id, model.head, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg)) return;
+        if (!x.holding) return;
         boolean left = x.phoneArm == Arm.LEFT;
         var arm = left ? model.leftArm : model.rightArm;
         float swing = arm.pitch * 0.15f; // keep a little of the walking swing
@@ -160,7 +164,7 @@ public final class PhoneInHand {
             Extra x = extras.get(s);
             if (x == null || x.id == null || s.invisible) return;
             dev.pocketphone.client.Cosmetics.Look look = dev.pocketphone.client.Cosmetics.of(x.id);
-            if (look.hat() == 0 && look.back() == 0 && look.aura() == 0) return;
+            if (look.hat() == 0 && look.back() == 0 && look.aura() == 0 && look.pet() == 0 && look.cape() == 0) return;
             double t = dev.pocketphone.client.CosmeticRender.time(x.id);
             PlayerEntityModel model = getContextModel();
             if (look.hat() > 0) {
@@ -173,6 +177,18 @@ public final class PhoneInHand {
                 m.push();
                 model.body.applyTransform(m);
                 draw(m, queue, light, (a, b) -> dev.pocketphone.client.CosmeticRender.back(dev.pocketphone.client.Cosmetics.BACKS.get(look.back()).id(), t, a, b));
+                m.pop();
+            }
+            if (look.cape() > 0) {
+                m.push();
+                model.body.applyTransform(m);
+                float swing = Math.min(1f, limbDistance);
+                draw(m, queue, light, (a, b) -> dev.pocketphone.client.CosmeticRender.cape(dev.pocketphone.client.Cosmetics.CAPES.get(look.cape()).id(), t, swing, a, b));
+                m.pop();
+            }
+            if (look.pet() > 0) {
+                m.push();
+                draw(m, queue, light, (a, b) -> dev.pocketphone.client.CosmeticRender.pet(dev.pocketphone.client.Cosmetics.PETS.get(look.pet()).id(), t, a, b));
                 m.pop();
             }
             if (look.aura() > 0) {

@@ -18,7 +18,7 @@ import net.minecraft.sound.SoundEvents;
 import org.lwjgl.glfw.GLFW;
 
 public class PocketPhoneClient implements ClientModInitializer {
-    public static KeyBinding openKey, pinKey, clipKey, alertKey;
+    public static KeyBinding openKey, pinKey, clipKey, alertKey, emoteKey;
 
     private static int captureTicks = -1;
     private static boolean hudWasHidden;
@@ -34,6 +34,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         pinKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.pin", GLFW.GLFW_KEY_O));
         clipKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.clip", GLFW.GLFW_KEY_F8));
         alertKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.alert", GLFW.GLFW_KEY_K));
+        emoteKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.emote", GLFW.GLFW_KEY_B));
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(() -> {
             ClientPhone.onJoin(client);
@@ -46,6 +47,7 @@ public class PocketPhoneClient implements ClientModInitializer {
             Stories.reset();
             Trades.reset();
             MapExtras.reset();
+            Emotes.reset();
         }));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             ClientPhone.reset();
@@ -58,6 +60,7 @@ public class PocketPhoneClient implements ClientModInitializer {
             Stories.reset();
             Trades.reset();
             MapExtras.reset();
+            Emotes.reset();
             ReplayBuffer.clear();
             BehindView.clear();
         }));
@@ -91,6 +94,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         }
         while (clipKey.wasPressed()) ClipClient.saveLastSeconds();
         while (alertKey.wasPressed()) ClientPhone.sendAlert();
+        while (emoteKey.wasPressed()) if (mc.currentScreen == null) mc.setScreen(new EmoteScreen(net.minecraft.client.util.InputUtil.fromTranslationKey(emoteKey.getBoundKeyTranslationKey()).getCode()));
 
         String debugApps = System.getProperty("pocketphone.debugApps");
         if (debugApps != null && mc.player != null) {
@@ -124,6 +128,7 @@ public class PocketPhoneClient implements ClientModInitializer {
                 Cosmetics.Look l = Cosmetics.Look.decode(debugCos);
                 Settings st = Settings.get();
                 st.cosPhone = l.phone(); st.cosHat = l.hat(); st.cosBack = l.back(); st.cosAura = l.aura(); st.cosKill = l.kill();
+                st.cosPet = l.pet(); st.cosTrail = l.trail(); st.cosCape = l.cape(); st.cosSticker = l.sticker();
                 PhoneScreen ps = new PhoneScreen(PhoneScreen.App.COSMETICS);
                 mc.setScreen(ps);
                 if (mc.getServer() != null) {
@@ -142,6 +147,7 @@ public class PocketPhoneClient implements ClientModInitializer {
                 mc.setScreen(null);
                 mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
             }
+            if (debugTicks == 430 && System.getProperty("pocketphone.debugEmote") != null) Emotes.start(Integer.getInteger("pocketphone.debugEmote"));
             if (debugTicks == 520) Cosmetics.preview(Cosmetics.KILLS.get(Settings.get().cosKill).id());
         }
         if (DEBUG_CALL && mc.player != null && ++debugTicks == 200) {

@@ -20,6 +20,12 @@ public final class CosmeticServer {
         ServerPlayNetworking.registerGlobalReceiver(CosmeticPayloads.Set.ID, (p, ctx) -> {
             ServerPlayerEntity player = ctx.player();
             String code = p.code();
+            if (code.matches("E[0-9]{1,2}")) { // an emote: pass it on, don't keep it
+                CosmeticPayloads.One e = new CosmeticPayloads.One(player.getUuid(), code);
+                for (ServerPlayerEntity other : ctx.server().getPlayerManager().getPlayerList())
+                    if (other != player && ServerPlayNetworking.canSend(other, CosmeticPayloads.One.ID)) ServerPlayNetworking.send(other, e);
+                return;
+            }
             if (code.length() > 40 || !code.matches("[0-9.]+")) return;
             long now = System.currentTimeMillis();
             Long last = lastSet.get(player.getUuid());

@@ -60,7 +60,7 @@ public final class Settings {
     public int wallTop, wallBottom;
     public java.util.Map<String, Integer> gameBest = new java.util.HashMap<>();
     public java.util.Map<String, Integer> iconColors = new java.util.HashMap<>();
-    public int cosPhone, cosHat, cosBack, cosAura, cosKill;
+    public int cosPhone, cosHat, cosBack, cosAura, cosKill, cosPet, cosTrail, cosCape, cosSticker;
     public boolean shareCoords = true;
     public boolean sharePlaytime = true;
     public boolean shareServer = true;

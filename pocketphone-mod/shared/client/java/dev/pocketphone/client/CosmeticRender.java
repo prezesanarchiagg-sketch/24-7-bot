@@ -86,6 +86,49 @@ public final class CosmeticRender {
                 int c = hue(t * 0.25, 0xFF);
                 glow.box(-6.0f, -4.6f, -1.3f, -5.75f, -2.0f, 1.3f, c).box(5.75f, -4.6f, -1.3f, 6.0f, -2.0f, 1.3f, c);
             }
+            case "party" -> {
+                solid.push().move(1.5f, -8, -0.5f).rotZ(12);
+                for (int i = 0; i < 6; i++) {
+                    float w = 3.4f - i * 0.55f;
+                    solid.box(-w, -1.4f * (i + 1), -w, w, -1.4f * i, w, i % 2 == 0 ? 0xFFFF4081 : 0xFF40C4FF);
+                }
+                glow.push().move(1.5f, -8, -0.5f).rotZ(12).cube(0, -9.2f, 0, 1.6f, hue(t * 0.3, 0xFF)).pop();
+                solid.pop();
+            }
+            case "witch" -> {
+                solid.box(-6.5f, -8.6f, -6.5f, 6.5f, -8f, 6.5f, 0xFF2A1240)
+                        .box(-4f, -11f, -4f, 4f, -8.6f, 4f, 0xFF3A1A58)
+                        .box(-4.1f, -9.6f, -4.1f, 4.1f, -8.6f, 4.1f, 0xFF7CB342);
+                solid.push().move(0, -11, 0).rotX(-12)
+                        .box(-2.8f, -2.5f, -2.8f, 2.8f, 0, 2.8f, 0xFF3A1A58)
+                        .push().move(0, -2.5f, 0).rotX(-18).box(-1.6f, -2.5f, -1.6f, 1.6f, 0, 1.6f, 0xFF3A1A58)
+                        .push().move(0, -2.5f, 0).rotX(-25).box(-0.7f, -2f, -0.7f, 0.7f, 0, 0.7f, 0xFF3A1A58).pop().pop().pop();
+                glow.cube(2.8f, -9.1f, -4.2f, 0.8f, 0xFFFFD54F);
+            }
+            case "viking" -> {
+                int steel = 0xFF9E9E9E, dark = 0xFF6D6D6D;
+                solid.box(-4.5f, -9.6f, -4.5f, 4.5f, -6.5f, 4.5f, steel).box(-3.5f, -10.4f, -3.5f, 3.5f, -9.6f, 3.5f, steel)
+                        .box(-4.6f, -7.2f, -4.6f, 4.6f, -6.4f, 4.6f, dark).box(-0.5f, -6.5f, -4.7f, 0.5f, -3.6f, -4.4f, dark);
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    for (int k = 0; k < 4; k++) {
+                        float w = 1.5f - k * 0.25f;
+                        float x = sd * (5f + k * 1.1f), y = -8.4f - k * k * 0.55f;
+                        solid.box(x - w / 2, y - w / 2, -w / 2, x + w / 2, y + w / 2, w / 2, 0xFFF5F0E1);
+                    }
+                }
+            }
+            case "flowers" -> {
+                int[] cols = {0xFFFF5C8A, 0xFFFFEB3B, 0xFFFFFFFF, 0xFFBA68C8, 0xFF4FC3F7};
+                for (int i = 0; i < 14; i++) {
+                    double a = i * Math.PI * 2 / 14;
+                    float x = (float) Math.sin(a) * 4.6f, z = (float) Math.cos(a) * 4.6f;
+                    solid.cube(x, -8.4f, z, 1.0f, 0xFF4CAF50);
+                    if (i % 2 == 0) {
+                        solid.cube(x, -9.3f, z, 1.6f, cols[(i / 2) % cols.length]);
+                        solid.cube(x, -9.5f, z, 0.7f, 0xFFFFC107);
+                    }
+                }
+            }
             default -> {}
         }
     }
@@ -142,8 +185,154 @@ public final class CosmeticRender {
                             .box(cx - 0.5f, 10.8f, 3.2f, cx + 0.5f, 10.8f + len * 0.6f, 4.0f, 0xF0FFEA00);
                 }
             }
+            case "dragon" -> {
+                float flap = (float) (Math.sin(t * 1.5) * 20);
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    solid.push().move(sd * 1.2f, 2f, 2.3f).rotY(sd * (-30 + flap)).rotZ(sd * -18f);
+                    solid.box(Math.min(0, sd * 16f), -1.4f, 0, Math.max(0, sd * 16f), -0.2f, 1f, 0xFF1B5E20);
+                    for (int k = 0; k < 4; k++) {
+                        float bx = sd * (3 + k * 4.2f);
+                        solid.box(Math.min(bx, bx + sd * 0.9f), -0.5f, 0, Math.max(bx, bx + sd * 0.9f), 8 + k * 2.5f, 0.8f, 0xFF1B5E20);
+                        solid.box(Math.min(bx, bx + sd * 0.6f), -2.6f, 0.1f, Math.max(bx, bx + sd * 0.6f), -1.4f, 0.7f, 0xFFE0E0C0);
+                    }
+                    solid.quad(0, 0, 0.45f, sd * 16f, -0.7f, 0.45f, sd * 15f, 16f, 0.45f, 0, 10f, 0.45f, 0xE02E7D32);
+                    solid.pop();
+                }
+            }
+            case "fairy" -> {
+                float flap = (float) (Math.abs(Math.sin(t * 7)) * 40);
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    glow.push().move(sd * 0.8f, 3f, 2.3f).rotY(sd * (-15 + flap));
+                    glow.quad(0, 0, 0, sd * 7f, -9f, 0, sd * 10f, -6f, 0, sd * 3f, 1f, 0, 0x7080DEEA);
+                    glow.quad(0, 1f, 0, sd * 3f, 2f, 0, sd * 6f, 9f, 0, sd * 1f, 8f, 0, 0x70F48FB1);
+                    float tw = (float) (0.5 + 0.5 * Math.sin(t * 9 + sd));
+                    glow.cube(sd * 6f, -6f, 0.2f, 0.6f, alpha(0xFFFFFF, tw));
+                    glow.pop();
+                }
+            }
+            case "phoenix" -> {
+                float flap = (float) (Math.sin(t * 2.2) * 20);
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    glow.push().move(sd * 1.2f, 2.5f, 2.3f).rotY(sd * (-25 + flap)).rotZ(sd * -10f);
+                    for (int i = 0; i < 7; i++) {
+                        float x1 = sd * i * 2f, x2 = sd * (i * 2f + 2.2f);
+                        float flick = (float) Math.abs(Math.sin(t * 8 + i)) * 2f;
+                        int c = i < 3 ? 0xE0FFD600 : i < 5 ? 0xE0FF9100 : 0xE0FF3D00;
+                        glow.box(Math.min(x1, x2), -1.5f - i * 0.5f, 0, Math.max(x1, x2), 4 + i * 1.8f + flick, 0.8f, c);
+                    }
+                    glow.pop();
+                }
+            }
             default -> {}
         }
+    }
+
+    // ------------------------------------------------------------------ cape (body space, hangs from the shoulders)
+
+    /** swing: 0 standing still … 1 running. */
+    public static void cape(String cape, double t, float swing, Mesh solid, Mesh glow) {
+        float angle = 6 + swing * 55 + (float) Math.sin(t * 2) * 3;
+        solid.push().move(0, 0.2f, 2.6f).rotX(angle);
+        glow.push().move(0, 0.2f, 2.6f).rotX(angle);
+        int cols = 10, rows = 16;
+        float pw = 1f;
+        for (int r = 0; r < rows; r++) {
+            float ripple = (float) Math.sin(t * 4 - r * 0.5) * swing * 0.3f;
+            for (int c = 0; c < cols; c++) {
+                int col = capeColor(cape, c, r, t);
+                boolean glowing = (col >>> 24) == 0xFE;
+                float x = -5 + c * pw;
+                (glowing ? glow : solid).box(x, r, ripple, x + pw, r + 1, ripple + 0.8f, col | 0xFF000000);
+            }
+        }
+        solid.pop();
+        glow.pop();
+    }
+
+    /** Colour of one cape pixel (alpha 0xFE = glowing). */
+    private static int capeColor(String cape, int x, int y, double t) {
+        boolean edge = x == 0 || x == 9 || y == 15;
+        return switch (cape) {
+            case "red" -> edge ? 0xFF8E0000 : 0xFFD32F2F;
+            case "creeper" -> {
+                boolean face = (y >= 3 && y <= 4 && (x == 2 || x == 3 || x == 6 || x == 7)) || (y >= 5 && y <= 6 && x >= 4 && x <= 5)
+                        || (y >= 7 && y <= 8 && x >= 3 && x <= 6 && !(y == 8 && x >= 4 && x <= 5));
+                yield face ? 0xFF0B1F0B : ((x * 7 + y * 13) % 5 == 0 ? 0xFF66BB6A : 0xFF4CAF50);
+            }
+            case "flame" -> {
+                double f = y / 15.0 + Math.sin(t * 6 + x * 1.3 + y) * 0.12;
+                yield 0xFE000000 | (f > 0.7 ? 0xFFD600 : f > 0.4 ? 0xFF9100 : 0xDD2C00);
+            }
+            case "rainbow" -> 0xFE000000 | (java.awt.Color.HSBtoRGB((float) ((y / 16.0 - t * 0.3) % 1 + 1) % 1, 0.75f, 1f) & 0xFFFFFF);
+            case "ender" -> {
+                boolean spark = ((x * 31 + y * 17 + (int) (t * 3)) % 23) == 0;
+                yield spark ? 0xFEE1BEE7 : (edge ? 0xFF311B92 : 0xFF4A148C);
+            }
+            case "galaxy" -> {
+                boolean star = ((x * 13 + y * 29) % 11) == 0 && Math.sin(t * 3 + x * y) > 0;
+                yield star ? 0xFEFFFFFF : 0xFF000000 | (java.awt.Color.HSBtoRGB(0.7f + y * 0.01f, 0.8f, 0.25f + x * 0.02f) & 0xFFFFFF);
+            }
+            case "royal" -> edge ? 0xFEFFC83D : (x == 4 || x == 5) && y % 4 == 1 ? 0xFFFFFFFF : 0xFF6A1B9A;
+            default -> 0xFF888888;
+        };
+    }
+
+    // ------------------------------------------------------------------ pet (root space, floats by your shoulder)
+
+    public static void pet(String pet, double t, Mesh solid, Mesh glow) {
+        float bob = (float) Math.sin(t * 2.5) * 1.2f;
+        solid.push().move(-11, -2 + bob, 3).rotY((float) Math.sin(t * 0.7) * 25).scale(0.8f);
+        glow.push().move(-11, -2 + bob, 3).rotY((float) Math.sin(t * 0.7) * 25).scale(0.8f);
+        switch (pet) {
+            case "fox" -> {
+                solid.box(-2.5f, -2, -3, 2.5f, 2, 3, 0xFFFF8A3D).box(-2f, 0.5f, -3.1f, 2f, 2f, 2f, 0xFFFFF3E0)
+                        .box(-2, -6, -6, 2, -2, -2, 0xFFFF8A3D).box(-1, -4, -7.5f, 1, -2.5f, -6, 0xFFFFF3E0)
+                        .box(-2, -7.5f, -4, -0.8f, -6, -3, 0xFFFF8A3D).box(0.8f, -7.5f, -4, 2, -6, -3, 0xFFFF8A3D)
+                        .push().move(0, -1, 3).rotX(-35 + (float) Math.sin(t * 4) * 15).box(-1.2f, -1.2f, 0, 1.2f, 1.2f, 5, 0xFFFF8A3D).box(-1, -1, 5, 1, 1, 6.5f, 0xFFFFFFFF).pop()
+                        .box(-0.4f, -3.4f, -7.6f, 0.4f, -2.8f, -7.4f, 0xFF000000);
+                solid.box(-1.5f, -5f, -6.05f, -0.7f, -4.2f, -5.9f, 0xFF000000).box(0.7f, -5f, -6.05f, 1.5f, -4.2f, -5.9f, 0xFF000000);
+            }
+            case "slime" -> {
+                float sq = (float) Math.abs(Math.sin(t * 3)) * 0.8f;
+                solid.box(-3.5f - sq / 2, -7 + sq, -3.5f, 3.5f + sq / 2, 0, 3.5f, 0xB07CCB5B);
+                solid.box(-1.8f, -5f + sq, -2, 1.8f, -1.5f, 1.8f, 0xFF5EA843)
+                        .box(-2.2f, -5 + sq, -3.6f, -0.9f, -3.8f + sq, -3.5f, 0xFF1B3A12).box(0.9f, -5 + sq, -3.6f, 2.2f, -3.8f + sq, -3.5f, 0xFF1B3A12);
+            }
+            case "bee" -> {
+                solid.box(-2, -2, -3, 2, 2, 3, 0xFFFFC107).box(-2.05f, -2.05f, -1, 2.05f, 2.05f, 0, 0xFF3E2723).box(-2.05f, -2.05f, 1.2f, 2.05f, 2.05f, 2.2f, 0xFF3E2723)
+                        .box(-1.4f, -1, -3.1f, -0.6f, 0, -3f, 0xFF000000).box(0.6f, -1, -3.1f, 1.4f, 0, -3f, 0xFF000000).box(-0.3f, -0.3f, 3, 0.3f, 0.3f, 4, 0xFF3E2723);
+                float w = (float) Math.sin(t * 40) * 30;
+                for (int sd = -1; sd <= 1; sd += 2) glow.push().move(sd * 1f, -2, 0).rotZ(sd * (20 + w)).quad(0, 0, -1, sd * 4f, -1, -1, sd * 4f, -1, 1.5f, 0, 0, 1.5f, 0x90E3F2FD).pop();
+            }
+            case "ghost" -> {
+                int c = alpha(0xECEFF1, (float) (0.6 + 0.2 * Math.sin(t * 2)));
+                glow.box(-3, -7, -3, 3, 0, 3, c);
+                for (int i = -1; i <= 1; i++) glow.box(i * 2 - 0.9f, 0, -3, i * 2 + 0.9f, 1.5f + (float) Math.abs(Math.sin(t * 3 + i)), 3, c);
+                solid.box(-2f, -5f, -3.1f, -0.8f, -3.5f, -3f, 0xFF000000).box(0.8f, -5f, -3.1f, 2f, -3.5f, -3f, 0xFF000000).box(-0.6f, -2.6f, -3.1f, 0.6f, -1.6f, -3f, 0xFF000000);
+            }
+            case "robot" -> {
+                solid.box(-3, -5, -3, 3, 0, 3, 0xFF90A4AE).box(-3.2f, -5.5f, -3.2f, 3.2f, -5, 3.2f, 0xFF607D8B)
+                        .box(-0.3f, -8, -0.3f, 0.3f, -5.5f, 0.3f, 0xFF455A64)
+                        .push().move(0, -8, 0).rotY((float) (t * 360)).box(-3, -0.3f, -0.4f, 3, 0, 0.4f, 0xFF455A64).pop();
+                boolean blink = (t % 3) < 0.15;
+                glow.box(-2.2f, -3.8f, -3.1f, -0.6f, blink ? -3.4f : -2.4f, -3f, 0xFF00E5FF).box(0.6f, -3.8f, -3.1f, 2.2f, blink ? -3.4f : -2.4f, -3f, 0xFF00E5FF);
+                glow.cube(0, -8.4f, 0, 0.7f, (t % 1) < 0.5 ? 0xFFFF1744 : 0xFF00E676);
+            }
+            case "dragon" -> {
+                int pur = 0xFF7E57C2, light = 0xFFB39DDB;
+                solid.box(-2.5f, -3, -3, 2.5f, 1, 3, pur).box(-2, -6, -6, 2, -2.5f, -2.5f, pur).box(-1.2f, -4.5f, -8, 1.2f, -2.8f, -6, pur)
+                        .box(-1.8f, -7.5f, -4, -1f, -6, -3.4f, light).box(1f, -7.5f, -4, 1.8f, -6, -3.4f, light)
+                        .box(-1.6f, 0, -2.5f, 1.6f, 1.2f, 2, light)
+                        .push().move(0, -1, 3).rotX(-15 + (float) Math.sin(t * 3) * 10).box(-1, -1, 0, 1, 1, 5, pur).pop();
+                float flap = (float) Math.sin(t * 6) * 35;
+                for (int sd = -1; sd <= 1; sd += 2) solid.push().move(sd * 2.5f, -2.5f, 0).rotZ(sd * (-20 + flap)).quad(0, 0, -2, sd * 6f, -2, -1, sd * 6f, -2, 2, 0, 0, 2, 0xE09575CD).pop();
+                glow.box(-1.5f, -5.2f, -6.05f, -0.6f, -4.3f, -5.95f, 0xFFFFD600).box(0.6f, -5.2f, -6.05f, 1.5f, -4.3f, -5.95f, 0xFFFFD600);
+                if ((t % 4) < 0.6) glow.cube(0, -3.6f, -9.5f - (float) (t % 4) * 4, 1.2f, 0xE0FF6D00);
+            }
+            default -> {}
+        }
+        solid.pop();
+        glow.pop();
     }
 
     // ------------------------------------------------------------------ aura (around the feet / body)

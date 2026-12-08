@@ -33,9 +33,10 @@ public final class PhoneInHand {
     private PhoneInHand() {}
 
     public static final int BIT = 0x80;
-    private static Identifier model(int design) {
+    private static Identifier model(int design, int sticker) {
         if (design < 0 || design >= dev.pocketphone.client.Cosmetics.PHONES.size()) design = 0;
-        return PocketPhone.id("item/phone_" + dev.pocketphone.client.Cosmetics.PHONES.get(design).id());
+        if (sticker < 0 || sticker >= dev.pocketphone.client.Cosmetics.STICKERS.size()) sticker = 0;
+        return PocketPhone.id("item/phone_" + dev.pocketphone.client.Cosmetics.PHONES.get(design).id() + (sticker > 0 ? "_s" + sticker : ""));
     }
     /** A stand-in stack; seeing this exact object in a hand means "draw the phone model". */
     public static final ItemStack PHONE = new ItemStack(Items.PAPER);
@@ -46,7 +47,8 @@ public final class PhoneInHand {
 
     public static void init() {
         ModelLoadingPlugin.register(ctx -> {
-            for (int i = 0; i < dev.pocketphone.client.Cosmetics.PHONES.size(); i++) ctx.addModels(model(i));
+            for (int i = 0; i < dev.pocketphone.client.Cosmetics.PHONES.size(); i++)
+                for (int k = 0; k < dev.pocketphone.client.Cosmetics.STICKERS.size(); k++) ctx.addModels(model(i, k));
         });
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerEntityRenderer r) {
@@ -63,7 +65,8 @@ public final class PhoneInHand {
 
     /** Draws the phone in a hand, with the same hand transforms the game uses for held items. */
     public static void renderPhone(LivingEntity holder, ModelWithArms model, Arm arm, MatrixStack m, VertexConsumerProvider v, int light) {
-        BakedModel baked = MinecraftClient.getInstance().getBakedModelManager().getModel(model(dev.pocketphone.client.Cosmetics.of(holder.getUuid()).phone()));
+        dev.pocketphone.client.Cosmetics.Look lk = dev.pocketphone.client.Cosmetics.of(holder.getUuid());
+        BakedModel baked = MinecraftClient.getInstance().getBakedModelManager().getModel(model(lk.phone(), lk.sticker()));
         if (baked == null) return;
         boolean left = arm == Arm.LEFT;
         m.push();
@@ -79,6 +82,14 @@ public final class PhoneInHand {
 
     /** Raises the arm holding the phone in front of them, like they're looking at the screen. */
     public static void adjustArms(PlayerEntityModel<?> model, LivingEntity e) {
+        if (dev.pocketphone.client.Emotes.apply(e.getUuid(), model.head, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg)) {
+            model.hat.copyTransform(model.head);
+            model.rightSleeve.copyTransform(model.rightArm);
+            model.leftSleeve.copyTransform(model.leftArm);
+            model.rightPants.copyTransform(model.rightLeg);
+            model.leftPants.copyTransform(model.leftLeg);
+            return;
+        }
         if (!holding(e)) return;
         boolean left = e.getMainArm().getOpposite() == Arm.LEFT;
         var arm = left ? model.leftArm : model.rightArm;
@@ -137,7 +148,7 @@ public final class PhoneInHand {
             if (p.isInvisible()) return;
             java.util.UUID id = p.getUuid();
             dev.pocketphone.client.Cosmetics.Look look = dev.pocketphone.client.Cosmetics.of(id);
-            if (look.hat() == 0 && look.back() == 0 && look.aura() == 0) return;
+            if (look.hat() == 0 && look.back() == 0 && look.aura() == 0 && look.pet() == 0 && look.cape() == 0) return;
             double t = dev.pocketphone.client.CosmeticRender.time(id);
             PlayerEntityModel<AbstractClientPlayerEntity> model = getContextModel();
             if (look.hat() > 0) {
@@ -150,6 +161,18 @@ public final class PhoneInHand {
                 m.push();
                 model.body.rotate(m);
                 draw(m, v, light, (a, b) -> dev.pocketphone.client.CosmeticRender.back(dev.pocketphone.client.Cosmetics.BACKS.get(look.back()).id(), t, a, b));
+                m.pop();
+            }
+            if (look.cape() > 0) {
+                m.push();
+                model.body.rotate(m);
+                float swing = Math.min(1f, limbDistance);
+                draw(m, v, light, (a, b) -> dev.pocketphone.client.CosmeticRender.cape(dev.pocketphone.client.Cosmetics.CAPES.get(look.cape()).id(), t, swing, a, b));
+                m.pop();
+            }
+            if (look.pet() > 0) {
+                m.push();
+                draw(m, v, light, (a, b) -> dev.pocketphone.client.CosmeticRender.pet(dev.pocketphone.client.Cosmetics.PETS.get(look.pet()).id(), t, a, b));
                 m.pop();
             }
             if (look.aura() > 0) {

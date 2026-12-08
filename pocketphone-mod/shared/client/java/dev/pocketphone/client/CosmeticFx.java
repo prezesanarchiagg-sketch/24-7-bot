@@ -82,6 +82,35 @@ public final class CosmeticFx {
         }
     }
 
+    private static final java.util.Map<Integer, double[]> lastPos = new java.util.HashMap<>();
+
+    /** Trail particles where the player walks. */
+    static void trail(MinecraftClient mc, PlayerEntity p, String trail) {
+        double[] last = lastPos.get(p.getId());
+        double x = p.getX(), y = p.getY(), z = p.getZ();
+        lastPos.put(p.getId(), new double[]{x, y, z});
+        if (lastPos.size() > 200) lastPos.clear();
+        if (last == null) return;
+        double moved = Math.abs(x - last[0]) + Math.abs(z - last[2]) + Math.abs(y - last[1]);
+        if (moved < 0.05 || moved > 4) return;
+        boolean self = p == mc.player && mc.options.getPerspective() == Perspective.FIRST_PERSON;
+        if (self && R.nextFloat() < 0.5f) return;
+        double ox = (R.nextDouble() - 0.5) * 0.4, oz = (R.nextDouble() - 0.5) * 0.4;
+        switch (trail) {
+            case "sparkle" -> Compat.particle(ParticleTypes.END_ROD, x + ox, y + 0.1, z + oz, 0, 0.01, 0);
+            case "flame" -> Compat.particle(ParticleTypes.FLAME, x + ox, y + 0.05, z + oz, 0, 0.01, 0);
+            case "notes" -> { if (R.nextFloat() < 0.4f) Compat.particle(ParticleTypes.NOTE, x + ox, y + 0.3, z + oz, R.nextFloat(), 0, 0); }
+            case "hearts" -> { if (R.nextFloat() < 0.3f) Compat.particle(ParticleTypes.HEART, x + ox, y + 0.3, z + oz, 0, 0, 0); }
+            case "bubbles" -> Compat.particle(ParticleTypes.BUBBLE_POP, x + ox, y + 0.15, z + oz, 0, 0.03, 0);
+            case "soul" -> Compat.particle(ParticleTypes.SOUL_FIRE_FLAME, x + ox, y + 0.05, z + oz, 0, 0.01, 0);
+            case "rainbow" -> {
+                int rgb = java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 3000) / 3000f, 0.9f, 1f) & 0xFFFFFF;
+                Compat.particle(Compat.dust(rgb, 1.2f), x + ox, y + 0.1, z + oz, 0, 0, 0);
+            }
+            default -> {}
+        }
+    }
+
     static void jetpackParticles(MinecraftClient mc, PlayerEntity p) {
         if (p == mc.player && mc.options.getPerspective() == Perspective.FIRST_PERSON) return;
         boolean flying = !p.isOnGround();

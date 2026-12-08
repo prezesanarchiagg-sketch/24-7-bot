@@ -548,13 +548,13 @@ public class PhoneScreen extends VersionScreen {
         small(ctx, "Drag to spin", sx + sw / 2, pBot - 10, 0xCCFFFFFF, 0.6f, true);
 
         // Tabs
-        String[] tabs = {"Skin", "Phone", "Kills", "Aura"};
-        int ty = pBot + 3, tw = (sw - 8) / 4;
-        for (int i = 0; i < 4; i++) {
+        String[] tabs = {"Wear", "Phone", "Pets", "Effects", "Emotes"};
+        int ty = pBot + 3, tw = (sw - 8) / tabs.length;
+        for (int i = 0; i < tabs.length; i++) {
             int x = sx + 4 + i * tw;
             boolean on = cosTab == i;
             Gfx.roundRect(ctx, x, ty, x + tw - 2, ty + 12, 6, on ? 0xFFE040FB : BUBBLE);
-            small(ctx, tabs[i], x + tw / 2 - 1, ty + 3, on ? 0xFFFFFFFF : TEXT, 0.72f, true);
+            small(ctx, tabs[i], x + tw / 2 - 1, ty + 3, on ? 0xFFFFFFFF : TEXT, 0.62f, true);
             int t = i;
             buttons.add(new Btn(x, ty, tw - 2, 12, () -> { cosTab = t; scroll = 0; }));
         }
@@ -570,23 +570,47 @@ public class PhoneScreen extends VersionScreen {
                 y = cosGrid(ctx, y, Cosmetics.HATS, st.cosHat, i -> st.cosHat = i);
                 y = cosSection(ctx, y, "BACK");
                 y = cosGrid(ctx, y, Cosmetics.BACKS, st.cosBack, i -> st.cosBack = i);
+                y = cosSection(ctx, y, "CAPE");
+                y = cosGrid(ctx, y, Cosmetics.CAPES, st.cosCape, i -> st.cosCape = i);
             }
             case 1 -> {
                 y = cosSection(ctx, y, "PHONE DESIGN (others see it in your hand)");
                 y = cosGrid(ctx, y, Cosmetics.PHONES, st.cosPhone, i -> st.cosPhone = i);
+                y = cosSection(ctx, y, "STICKER ON THE BACK");
+                y = cosGrid(ctx, y, Cosmetics.STICKERS, st.cosSticker, i -> st.cosSticker = i);
             }
             case 2 -> {
+                y = cosSection(ctx, y, "A PET THAT FLOATS NEXT TO YOU");
+                y = cosGrid(ctx, y, Cosmetics.PETS, st.cosPet, i -> st.cosPet = i);
+            }
+            case 3 -> {
+                y = cosSection(ctx, y, "AURA AROUND YOU");
+                y = cosGrid(ctx, y, Cosmetics.AURAS, st.cosAura, i -> st.cosAura = i);
+                y = cosSection(ctx, y, "TRAIL WHEN YOU WALK");
+                y = cosGrid(ctx, y, Cosmetics.TRAILS, st.cosTrail, i -> st.cosTrail = i);
                 y = cosSection(ctx, y, "WHEN YOU KILL SOMETHING");
                 y = cosGrid(ctx, y, Cosmetics.KILLS, st.cosKill, i -> st.cosKill = i);
                 if (st.cosKill > 0) {
                     String k = Cosmetics.KILLS.get(st.cosKill).id();
-                    pill(ctx, sx + 6, y + 2, sw - 12, "▶ Try it", 0xFFE040FB, () -> Cosmetics.preview(k));
+                    pill(ctx, sx + 6, y + 2, sw - 12, "▶ Try kill effect", 0xFFE040FB, () -> Cosmetics.preview(k));
                     y += 20;
                 }
             }
             default -> {
-                y = cosSection(ctx, y, "AURA AROUND YOU");
-                y = cosGrid(ctx, y, Cosmetics.AURAS, st.cosAura, i -> st.cosAura = i);
+                String ek = PocketPhoneClient.emoteKey.getBoundKeyLocalizedText().getString();
+                y = cosSection(ctx, y, "TAP TO DO ONE · IN GAME HOLD " + ek.toUpperCase(Locale.ROOT));
+                int cols = 2, cw = (sw - 10) / cols;
+                for (int i = 0; i < Emotes.ALL.size(); i++) {
+                    Emotes.Emote e = Emotes.ALL.get(i);
+                    int x = sx + 4 + (i % cols) * (cw + 2), yy = y + (i / cols) * 22;
+                    Gfx.roundRect(ctx, x, yy, x + cw, yy + 20, 6, CARD);
+                    Gfx.fillCircle(ctx, x + 10, yy + 10, 7, 0xFFE040FB);
+                    small(ctx, e.glyph(), x + 10, yy + 6, 0xFFFFFFFF, 0.8f, true);
+                    small(ctx, e.name(), x + 21, yy + 7, TEXT, 0.75f);
+                    int idx = i;
+                    buttons.add(new Btn(x, yy, cw, 20, () -> Emotes.start(idx)));
+                }
+                y += ((Emotes.ALL.size() + 1) / 2) * 22 + 2;
             }
         }
         y += 2;
@@ -614,12 +638,22 @@ public class PhoneScreen extends VersionScreen {
             int c = it.color();
             if (it.id().equals("neon") || it.id().equals("rainbow"))
                 c = 0xFF000000 | java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 3000) / 3000f, 0.85f, 1f);
-            Gfx.fillCircle(ctx, x + 9, yy + ch / 2, 5, c);
-            small(ctx, trim(it.name(), (int) ((cw - 22) / 0.7f)), x + 17, yy + 5, TEXT, 0.7f);
+            boolean locked = !it.unlocked();
+            Gfx.fillCircle(ctx, x + 9, yy + ch / 2, 5, locked ? LINE : c);
+            if (locked) small(ctx, "🔒", x + 9, yy + ch / 2 - 3, SUB, 0.6f, true);
+            small(ctx, trim(it.name(), (int) ((cw - 22) / 0.7f)), x + 17, yy + 5, locked ? SUB : TEXT, 0.7f);
             small(ctx, trim(it.desc(), (int) ((cw - 22) / 0.5f)), x + 17, yy + 14, SUB, 0.5f);
             if (on) small(ctx, "✔", x + cw - 8, yy + 3, 0xFFE040FB, 0.7f);
             int idx = i;
-            buttons.add(new Btn(x, yy, cw, ch, () -> { pick.accept(idx); Cosmetics.changed(); }));
+            buttons.add(new Btn(x, yy, cw, ch, () -> {
+                if (locked) {
+                    Badges.Badge b = Badges.byCode(it.badge());
+                    ClientPhone.toast("system", "🔒 " + it.name(), b == null ? "Locked" : "Earn the " + b.name() + " badge: " + b.how());
+                    return;
+                }
+                pick.accept(idx);
+                Cosmetics.changed();
+            }));
         }
         return y + ((items.size() + cols - 1) / cols) * (ch + 2) + 2;
     }

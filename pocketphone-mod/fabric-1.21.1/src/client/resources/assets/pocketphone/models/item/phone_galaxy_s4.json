@@ -1,0 +1,221 @@
+{
+ "textures": {
+  "phone": "pocketphone:item/phone_galaxy",
+  "particle": "pocketphone:item/phone_galaxy",
+  "sticker": "pocketphone:item/sticker_diamond"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    2,
+    7.5
+   ],
+   "to": [
+    11,
+    13,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      6,
+      11
+     ],
+     "texture": "#phone"
+    },
+    "south": {
+     "uv": [
+      6,
+      0,
+      12,
+      11
+     ],
+     "texture": "#phone"
+    },
+    "east": {
+     "uv": [
+      12,
+      0,
+      13,
+      11
+     ],
+     "texture": "#phone"
+    },
+    "west": {
+     "uv": [
+      13,
+      0,
+      14,
+      11
+     ],
+     "texture": "#phone"
+    },
+    "up": {
+     "uv": [
+      0,
+      12,
+      6,
+      13
+     ],
+     "texture": "#phone"
+    },
+    "down": {
+     "uv": [
+      0,
+      13,
+      6,
+      14
+     ],
+     "texture": "#phone"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    4.5,
+    8.5
+   ],
+   "to": [
+    10,
+    8.5,
+    8.55
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#sticker"
+    }
+   }
+  }
+ ],
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    70,
+    180,
+    0
+   ],
+   "translation": [
+    0,
+    1,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    70,
+    180,
+    0
+   ],
+   "translation": [
+    0,
+    1,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "gui": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1.2,
+    1.2,
+    1.2
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    2,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  }
+ }
+}

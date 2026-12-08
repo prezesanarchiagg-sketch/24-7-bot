@@ -30,7 +30,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Cosmetics {
     private Cosmetics() {}
 
-    public record Item(String id, String name, String desc, int color) {}
+    /** badge: the badge code that unlocks it (' ' = free). */
+    public record Item(String id, String name, String desc, int color, char badge) {
+        public Item(String id, String name, String desc, int color) { this(id, name, desc, color, ' '); }
+        public boolean unlocked() { return badge == ' ' || Badges.has(badge); }
+    }
 
     public static final List<Item> PHONES = List.of(
             new Item("classic", "Classic", "Black glass", 0xFF2A2A30),
@@ -48,13 +52,56 @@ public final class Cosmetics {
             new Item("horns", "Devil horns", "Red and pointy", 0xFFB02020),
             new Item("tophat", "Top hat", "Very fancy", 0xFF26262A),
             new Item("catears", "Cat ears", "They twitch", 0xFFFF9EC4),
-            new Item("headphones", "Headphones", "RGB lights", 0xFF7C4DFF));
+            new Item("headphones", "Headphones", "RGB lights", 0xFF7C4DFF),
+            new Item("party", "Party hat", "With a pom-pom", 0xFFFF4081),
+            new Item("witch", "Witch hat", "Bent and pointy", 0xFF4A148C),
+            new Item("viking", "Viking helmet", "Earn: Hunter badge", 0xFF9E9E9E, 'h'),
+            new Item("flowers", "Flower crown", "Fresh flowers", 0xFFFFB3D1));
     public static final List<Item> BACKS = List.of(
             new Item("none", "None", "Nothing on your back", 0xFF8E8E93),
             new Item("angel", "Angel wings", "White feathers that flap", 0xFFF4F4FF),
             new Item("demon", "Demon wings", "Dark and leathery", 0xFF7A1020),
             new Item("butterfly", "Butterfly wings", "Glowing colours", 0xFFFF6EC7),
-            new Item("jetpack", "Jetpack", "With real flames", 0xFF8A8F99));
+            new Item("jetpack", "Jetpack", "With real flames", 0xFF8A8F99),
+            new Item("dragon", "Dragon wings", "Big scaly wings", 0xFF2E7D32),
+            new Item("fairy", "Fairy wings", "See-through and sparkly", 0xFF80DEEA),
+            new Item("phoenix", "Phoenix wings", "Earn: Slayer badge", 0xFFFF6D00, 'H'));
+    public static final List<Item> PETS = List.of(
+            new Item("none", "None", "No pet", 0xFF8E8E93),
+            new Item("fox", "Fox kit", "A tiny orange friend", 0xFFFF8A3D),
+            new Item("slime", "Slime buddy", "Bouncy and green", 0xFF7CCB5B),
+            new Item("bee", "Bumble", "Buzzes around you", 0xFFFFC107),
+            new Item("ghost", "Ghost", "Spooky but friendly", 0xFFECEFF1),
+            new Item("robot", "Robo drone", "Beeps and blinks", 0xFF90A4AE),
+            new Item("dragon", "Baby dragon", "Earn: Diamond hands badge", 0xFF7E57C2, 'd'));
+    public static final List<Item> TRAILS = List.of(
+            new Item("none", "None", "No trail", 0xFF8E8E93),
+            new Item("sparkle", "Sparkles", "Glittery footsteps", 0xFFFFF59D),
+            new Item("flame", "Fire steps", "Leave flames behind", 0xFFFF7043),
+            new Item("notes", "Music notes", "Walk to the beat", 0xFF66BB6A),
+            new Item("hearts", "Hearts", "Love everywhere", 0xFFFF4F8B),
+            new Item("bubbles", "Bubbles", "Pop pop pop", 0xFF4FC3F7),
+            new Item("soul", "Soul fire", "Blue flames", 0xFF4DD0E1),
+            new Item("rainbow", "Rainbow", "Earn: Explorer badge", 0xFFFFEB3B, 'e'));
+    public static final List<Item> CAPES = List.of(
+            new Item("none", "None", "No cape", 0xFF8E8E93),
+            new Item("red", "Hero", "Classic red", 0xFFD32F2F),
+            new Item("creeper", "Creeper", "Green with a face", 0xFF4CAF50),
+            new Item("flame", "Blaze", "Fiery and glowing", 0xFFFF6D00),
+            new Item("rainbow", "Rainbow", "Colours that flow", 0xFFFFEB3B),
+            new Item("ender", "Ender", "Purple sparkles", 0xFF6A1B9A),
+            new Item("galaxy", "Galaxy", "Earn: Pilot badge", 0xFF311B92, 'p'),
+            new Item("royal", "Royal", "Earn: Veteran badge", 0xFF7B1FA2, 'V'));
+    public static final List<Item> STICKERS = List.of(
+            new Item("none", "None", "Plain back", 0xFF8E8E93),
+            new Item("heart", "Heart", "On the back of your phone", 0xFFE6283C),
+            new Item("star", "Star", "On the back of your phone", 0xFFFFD228),
+            new Item("creeper", "Creeper", "On the back of your phone", 0xFF50BE46),
+            new Item("diamond", "Diamond", "On the back of your phone", 0xFF50DCE6),
+            new Item("smile", "Smiley", "On the back of your phone", 0xFFFFD228),
+            new Item("skull", "Skull", "On the back of your phone", 0xFFFAFAFA),
+            new Item("flame", "Flame", "On the back of your phone", 0xFFFF8C1E),
+            new Item("rainbow", "Rainbow", "On the back of your phone", 0xFF3C78F0));
     public static final List<Item> AURAS = List.of(
             new Item("none", "None", "No aura", 0xFF8E8E93),
             new Item("flame", "Flame ring", "Fire circles your feet", 0xFFFF7A1A),
@@ -74,18 +121,21 @@ public final class Cosmetics {
             new Item("ender", "Ender rift", "Sucked into the void", 0xFF9C27B0));
 
     /** One player's choices, as list indexes. */
-    public record Look(int phone, int hat, int back, int aura, int kill) {
-        public static final Look NONE = new Look(0, 0, 0, 0, 0);
+    public record Look(int phone, int hat, int back, int aura, int kill, int pet, int trail, int cape, int sticker) {
+        public static final Look NONE = new Look(0, 0, 0, 0, 0, 0, 0, 0, 0);
 
+        /** "1.phone.hat.back.aura.kill.pet.trail.cape.sticker" (older phones read the first five and ignore the rest). */
         public String encode() {
-            return "1." + phone + "." + hat + "." + back + "." + aura + "." + kill;
+            return "1." + phone + "." + hat + "." + back + "." + aura + "." + kill + "." + pet + "." + trail + "." + cape + "." + sticker;
         }
 
         public static Look decode(String s) {
             try {
                 String[] p = s.trim().split("\\.");
                 if (p.length < 6 || !p[0].equals("1")) return NONE;
-                return new Look(clamp(p[1], PHONES), clamp(p[2], HATS), clamp(p[3], BACKS), clamp(p[4], AURAS), clamp(p[5], KILLS));
+                return new Look(clamp(p[1], PHONES), clamp(p[2], HATS), clamp(p[3], BACKS), clamp(p[4], AURAS), clamp(p[5], KILLS),
+                        p.length > 6 ? clamp(p[6], PETS) : 0, p.length > 7 ? clamp(p[7], TRAILS) : 0,
+                        p.length > 8 ? clamp(p[8], CAPES) : 0, p.length > 9 ? clamp(p[9], STICKERS) : 0);
             } catch (RuntimeException e) {
                 return NONE;
             }
@@ -106,11 +156,13 @@ public final class Cosmetics {
 
     public static Look mine() {
         Settings st = Settings.get();
-        return new Look(idx(st.cosPhone, PHONES), idx(st.cosHat, HATS), idx(st.cosBack, BACKS), idx(st.cosAura, AURAS), idx(st.cosKill, KILLS));
+        return new Look(idx(st.cosPhone, PHONES), idx(st.cosHat, HATS), idx(st.cosBack, BACKS), idx(st.cosAura, AURAS), idx(st.cosKill, KILLS),
+                idx(st.cosPet, PETS), idx(st.cosTrail, TRAILS), idx(st.cosCape, CAPES), idx(st.cosSticker, STICKERS));
     }
 
+    /** Locked items (badge not earned yet) count as none. */
     private static int idx(int i, List<Item> l) {
-        return i < 0 || i >= l.size() ? 0 : i;
+        return i < 0 || i >= l.size() || !l.get(i).unlocked() ? 0 : i;
     }
 
     public static boolean isMe(UUID id) {
@@ -150,6 +202,7 @@ public final class Cosmetics {
 
     public static void onWhisper(UUID from, String name, String code, String text) {
         if ("cos".equals(code)) others.put(from, Look.decode(text));
+        else if ("emote".equals(code)) Emotes.onRemote(from, text);
         else if ("cos?".equals(code)) {
             long now = System.currentTimeMillis();
             Long last = replied.get(from);
@@ -161,7 +214,9 @@ public final class Cosmetics {
     }
 
     public static void onPayload(CosmeticPayloads.One p) {
-        if (!isMe(p.player())) others.put(p.player(), Look.decode(p.code()));
+        if (isMe(p.player())) return;
+        if (p.code().startsWith("E")) Emotes.onRemote(p.player(), p.code().substring(1));
+        else others.put(p.player(), Look.decode(p.code()));
     }
 
     // ------------------------------------------------------------------ every tick
@@ -220,6 +275,7 @@ public final class Cosmetics {
             Look l = of(p.getUuid());
             if (l.aura() > 0) CosmeticFx.auraParticles(mc, p, AURAS.get(l.aura()).id());
             if (BACKS.get(l.back()).id().equals("jetpack")) CosmeticFx.jetpackParticles(mc, p);
+            if (l.trail() > 0) CosmeticFx.trail(mc, p, TRAILS.get(l.trail()).id());
         }
         checkKills(mc, now);
     }
@@ -262,6 +318,9 @@ public final class Cosmetics {
         CosmeticFx.kill(mc, kill, at.x, at.y, at.z, 1.8f);
     }
 
+    /** We know this player has Pocket Phone (we've seen their look). */
+    public static boolean knows(UUID id) { return others.containsKey(id); }
+
     public static List<String> known() {
         List<String> out = new ArrayList<>();
         others.forEach((k, v) -> out.add(k + "=" + v.encode()));
@@ -269,5 +328,8 @@ public final class Cosmetics {
     }
 
     /** What a badge unlocks, or null. */
-    public static String unlockText(char badge) { return null; }
+    public static String unlockText(char badge) {
+        for (List<Item> l : List.of(HATS, BACKS, PETS, TRAILS, CAPES)) for (Item i : l) if (i.badge() == badge) return i.name();
+        return null;
+    }
 }
