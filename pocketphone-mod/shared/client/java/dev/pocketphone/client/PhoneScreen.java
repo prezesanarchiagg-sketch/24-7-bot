@@ -224,7 +224,7 @@ public class PhoneScreen extends VersionScreen {
         }
         // Body
         PhoneSkin.draw(ctx, st.cosPhone, PW, PH, dragging ? BLUE : 0, 0xFF);
-        int[] wp = Settings.WALLPAPERS[st.wallpaper];
+        int[] wp = Theme.wallpaper();
         switch (app) {
             case HOME -> ctx.fillGradient(sx, sy, sx + sw, sy + sh, wp[0], wp[1]);
             case CAMERA -> {}

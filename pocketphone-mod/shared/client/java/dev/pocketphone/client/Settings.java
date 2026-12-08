@@ -56,6 +56,8 @@ public final class Settings {
     public String customTune = "7,-1,9,-1,11,9,7,-1,4,-1,7,-1,11,-1,-1,-1";
     public int tuneInstrument = 0;
     public boolean useCustomTune = false;
+    public boolean customWall = false;
+    public int wallTop, wallBottom;
     public java.util.Map<String, Integer> gameBest = new java.util.HashMap<>();
     public java.util.Map<String, Integer> iconColors = new java.util.HashMap<>();
     public int cosPhone, cosHat, cosBack, cosAura, cosKill;
