@@ -28,6 +28,8 @@ public final class VoiceCall {
     private static long pendingSince;
     private static UUID callGroup;
     private static UUID callPeer;
+    /** The voice group and password of this call, so new people in a group call can be sent there too. */
+    private static String groupInvite;
 
     public static boolean installed() {
         return FabricLoader.getInstance().isModLoaded("voicechat");
@@ -111,8 +113,10 @@ public final class VoiceCall {
         if (!ready()) { ClientPhone.Call c = ClientPhone.call; if (c != null) BuiltinVoice.start(peer, c.name); return; }
         try {
             UUID group = UUID.fromString(id);
+            if (group.equals(callGroup)) return;
             sendToServer.invoke(null, joinGroup.newInstance(group, password));
             callGroup = group;
+            groupInvite = id + " " + password;
             status = "Voice on";
         } catch (Throwable t) {
             status = "Voice failed to connect";
@@ -132,9 +136,10 @@ public final class VoiceCall {
         BuiltinVoice.tick();
         ClientPhone.Call call = ClientPhone.call;
         // No Simple Voice Chat? Use Pocket Phone's own voice instead.
-        if (call != null && "ACTIVE".equals(call.state) && Settings.get().callVoice && !ready() && !BuiltinVoice.active(call.peer))
-            BuiltinVoice.start(call.peer, call.name);
-        boolean active = call != null && "ACTIVE".equals(call.state) && call.peer.equals(callPeer);
+        if (call != null && "ACTIVE".equals(call.state) && Settings.get().callVoice && !ready())
+            for (java.util.Map.Entry<UUID, String> m : call.members().entrySet())
+                if (!BuiltinVoice.active(m.getKey())) BuiltinVoice.start(m.getKey(), m.getValue());
+        boolean active = call != null && "ACTIVE".equals(call.state) && (call.has(callPeer) || callGroup != null && !call.others.isEmpty());
         if (!active) {
             if (callGroup != null || pendingName != null) leave();
             return;
@@ -144,7 +149,8 @@ public final class VoiceCall {
                 Object g = currentGroup();
                 if (g != null && pendingName.equals(groupName.invoke(g))) {
                     callGroup = (UUID) groupId.invoke(g);
-                    ClientPhone.sendVoiceInvite(call, callGroup + " " + pendingPassword);
+                    groupInvite = callGroup + " " + pendingPassword;
+                    ClientPhone.sendVoiceInvite(call, groupInvite);
                     pendingName = null;
                     status = "Voice on";
                 } else if (System.currentTimeMillis() - pendingSince > 8000) {
@@ -156,6 +162,13 @@ public final class VoiceCall {
                 status = "Voice failed to start";
             }
         }
+    }
+
+    /** Group call: someone new joined, send them to our Simple Voice Chat group if we have one. */
+    public static void forward(String name) {
+        ClientPhone.Call c = ClientPhone.call;
+        if (c == null || groupInvite == null || callGroup == null) return;
+        ClientPhone.whisperTo(name, "[Phone*voice] " + groupInvite);
     }
 
     private static void leave() {
@@ -172,6 +185,7 @@ public final class VoiceCall {
         pendingName = null;
         pendingPassword = null;
         callPeer = null;
+        groupInvite = null;
         status = "";
     }
 

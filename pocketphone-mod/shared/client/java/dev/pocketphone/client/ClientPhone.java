@@ -60,7 +60,33 @@ public final class ClientPhone {
         public UUID peer;
         public String name;
         public long startedLocal;
+        /** Extra people in a group call (up to 3 others in total), in the order they joined. */
+        public final Map<UUID, String> others = new LinkedHashMap<>();
+        /** People we invited into this call who haven't answered yet. */
+        public final Map<UUID, Long> inviting = new HashMap<>();
+
+        public boolean has(UUID u) {
+            return u != null && (u.equals(peer) || others.containsKey(u));
+        }
+
+        public int size() { return 1 + others.size(); }
+
+        /** Everyone else in the call: the first person, then the rest. */
+        public Map<UUID, String> members() {
+            Map<UUID, String> m = new LinkedHashMap<>();
+            m.put(peer, name);
+            m.putAll(others);
+            return m;
+        }
+
+        public String title() {
+            if (others.isEmpty()) return name;
+            return name + " + " + others.size() + (others.size() == 1 ? " other" : " others");
+        }
     }
+
+    public static final int MAX_CALL = 4;
+    private static final boolean DEBUG_GROUP = Boolean.getBoolean("pocketphone.debugGroup");
 
     private static final String TAG = "[Phone";
     private static final Pattern BODY = Pattern.compile("\\[Phone(?:\\*([a-z]+\\??))?]\\s?(.*)", Pattern.DOTALL);
@@ -154,8 +180,14 @@ public final class ClientPhone {
         }
         long now = System.currentTimeMillis();
         if (call != null) {
+            for (UUID u : new ArrayList<>(call.others.keySet()))
+                if ((nh == null || nh.getPlayerListEntry(u) == null) && !DEBUG_GROUP) memberLeft(u, "went offline");
+            call.inviting.values().removeIf(t -> now - t > RING_TIMEOUT_MS);
+        }
+        if (call != null) {
             boolean peerOnline = nh != null && nh.getPlayerListEntry(call.peer) != null;
-            if (!peerOnline) endCall("went offline", false);
+            if (!peerOnline && "ACTIVE".equals(call.state) && !call.others.isEmpty()) memberLeft(call.peer, "went offline");
+            else if (!peerOnline) endCall("went offline", false);
             else if ("OUTGOING".equals(call.state) && now - call.startedLocal > RING_TIMEOUT_MS) {
                 whisper(call.name, "end", "ended the call");
                 endCall("didn't answer", false);
@@ -223,6 +255,7 @@ public final class ClientPhone {
             case "call_accept" -> {
                 if (call == null || !"INCOMING".equals(call.state)) return;
                 whisper(call.name, "accept", "answered the call");
+                for (String n : call.others.values()) whisper(n, "gjoin", "joined the group call");
                 call.state = "ACTIVE";
                 call.startedLocal = System.currentTimeMillis();
                 ding(1.6f);
@@ -234,8 +267,23 @@ public final class ClientPhone {
             }
             case "call_end" -> {
                 if (call == null) return;
-                whisper(call.name, "end", "ended the call");
+                for (String n : call.members().values()) whisper(n, "end", "left the call");
                 call = null;
+            }
+            case "call_add" -> {
+                Friend f = friend(UUID.fromString(a));
+                if (call == null || !"ACTIVE".equals(call.state) || f == null) return;
+                if (!f.online) { toast("error", "Phone", f.name + " is offline."); return; }
+                if (call.has(f.uuid)) return;
+                if (call.size() + call.inviting.size() + 1 >= MAX_CALL) { toast("error", "Phone", "Group calls fit " + MAX_CALL + " people."); return; }
+                StringBuilder list = new StringBuilder();
+                for (Map.Entry<UUID, String> m : call.members().entrySet()) {
+                    if (list.length() > 0) list.append(',');
+                    list.append(m.getKey()).append(':').append(m.getValue());
+                }
+                call.inviting.put(f.uuid, System.currentTimeMillis());
+                whisperRaw(f.name, TAG + "*gcall] " + list);
+                toast("call", "Group call", "Calling " + f.name + "…");
             }
             case "profile" -> {
                 Friend f = friend(UUID.fromString(a));
@@ -405,7 +453,36 @@ public final class ClientPhone {
                 lastActivity = System.currentTimeMillis();
                 toast("call", "Incoming call", name + " is calling you");
             }
+            case "gcall" -> {
+                if (call != null) { whisper(name, "busy", "is busy on another call"); return; }
+                if (friend(from) == null) becomeFriends(from, name);
+                call = newCall("INCOMING", from, name);
+                for (String part : text.trim().split(",")) {
+                    int c = part.indexOf(':');
+                    if (c <= 0) continue;
+                    try {
+                        UUID u = UUID.fromString(part.substring(0, c));
+                        if (!u.equals(me) && !u.equals(from) && call.others.size() < MAX_CALL - 2) call.others.put(u, part.substring(c + 1));
+                    } catch (IllegalArgumentException ignored) {}
+                }
+                lastActivity = System.currentTimeMillis();
+                toast("call", "Group call", name + " is adding you to a call" + (call.others.isEmpty() ? "" : " with " + String.join(", ", call.others.values())));
+            }
+            case "gjoin" -> {
+                if (call == null || !"ACTIVE".equals(call.state) || call.has(from) || call.size() >= MAX_CALL) return;
+                call.others.put(from, name);
+                call.inviting.remove(from);
+                toast("call", "Group call", name + " joined the call.");
+                ding(1.6f);
+            }
             case "accept" -> {
+                if (call != null && "ACTIVE".equals(call.state) && call.inviting.remove(from) != null) {
+                    if (!call.has(from)) call.others.put(from, name);
+                    toast("call", "Group call", name + " joined the call.");
+                    ding(1.6f);
+                    VoiceCall.forward(name);
+                    return;
+                }
                 if (call != null && call.peer.equals(from) && "OUTGOING".equals(call.state)) {
                     call.state = "ACTIVE";
                     call.startedLocal = System.currentTimeMillis();
@@ -414,7 +491,7 @@ public final class ClientPhone {
                 }
             }
             case "voice" -> {
-                if (call == null || !call.peer.equals(from) || !"ACTIVE".equals(call.state)) return;
+                if (call == null || !call.has(from) || !"ACTIVE".equals(call.state)) return;
                 String[] p = text.trim().split("\\s+");
                 if (p.length >= 2) VoiceCall.join(from, p[0], p[1]);
             }
@@ -494,9 +571,18 @@ public final class ClientPhone {
             case "locno" -> {
                 if (waypoints.remove(from) != null) toast("location", "Location", name + " isn't sharing their location.");
             }
-            case "decline" -> { if (call != null && call.peer.equals(from)) endCall("declined", true); }
-            case "end" -> { if (call != null && call.peer.equals(from)) endCall("hung up", true); }
-            case "busy" -> { if (call != null && call.peer.equals(from)) endCall("is busy", true); }
+            case "decline", "busy" -> {
+                if (call != null && call.inviting.remove(from) != null) {
+                    toast("call", "Group call", name + ("busy".equals(code) ? " is busy." : " declined."));
+                    return;
+                }
+                if (call != null && call.peer.equals(from)) endCall("busy".equals(code) ? "is busy" : "declined", true);
+            }
+            case "end" -> {
+                if (call == null || !call.has(from)) return;
+                if ("ACTIVE".equals(call.state) && !call.others.isEmpty()) memberLeft(from, "left");
+                else endCall("hung up", true);
+            }
             default -> {}
         }
     }
@@ -551,6 +637,24 @@ public final class ClientPhone {
         c.name = name;
         c.startedLocal = System.currentTimeMillis();
         return c;
+    }
+
+    /** Someone left a group call; the call goes on with the rest. */
+    private static void memberLeft(UUID who, String why) {
+        if (call == null) return;
+        String n;
+        if (who.equals(call.peer)) {
+            if (call.others.isEmpty()) { endCall(why, true); return; }
+            n = call.name;
+            Map.Entry<UUID, String> next = call.others.entrySet().iterator().next();
+            call.others.remove(next.getKey());
+            call.peer = next.getKey();
+            call.name = next.getValue();
+        } else {
+            n = call.others.remove(who);
+            if (n == null) return;
+        }
+        toast("call_end", "Group call", n + " " + why + ".");
     }
 
     private static void endCall(String why, boolean byPeer) {

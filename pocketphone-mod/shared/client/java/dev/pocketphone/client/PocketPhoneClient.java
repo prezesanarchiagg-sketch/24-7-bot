@@ -155,6 +155,10 @@ public class PocketPhoneClient implements ClientModInitializer {
             ClientPhone.Call c = new ClientPhone.Call();
             c.state = "ACTIVE"; c.peer = mc.player.getUuid(); c.name = mc.player.getName().getString();
             c.startedLocal = System.currentTimeMillis();
+            if (Boolean.getBoolean("pocketphone.debugGroup")) {
+                c.others.put(java.util.UUID.fromString("069a79f4-44e9-4726-a5be-fca90e38aaf5"), "Notch");
+                c.others.put(java.util.UUID.fromString("853c80ef-3c37-49fd-aa49-938b674adae6"), "jeb_");
+            }
             ClientPhone.call = c;
             mc.setScreen(new PhoneScreen(PhoneScreen.App.CALL));
             if (Boolean.getBoolean("pocketphone.debugHold") && mc.getServer() != null) {
@@ -180,6 +184,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         ReplayBuffer.tick(mc);
         ClipClient.tick();
         VoiceCall.tick();
+        ScreenShare.tick(mc);
         PhoneHold.tick(mc);
         Cosmetics.tick(mc);
         Suggestions.tick(mc);

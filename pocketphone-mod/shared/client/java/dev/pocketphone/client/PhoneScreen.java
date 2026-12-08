@@ -1301,26 +1301,68 @@ public class PhoneScreen extends VersionScreen {
         PlayerEntity peer = client().world == null ? null : client().world.getPlayerByUuid(call.peer);
         if ("ACTIVE".equals(call.state)) {
             int vTop = sy + 13, vBottom = bottom - 30;
+            UUID sharer = ScreenShare.anyShowing();
             boolean peerTalking = VoiceCall.talking(call.peer);
-            vlog(ctx, call.peer, sx, vTop, sx + sw, vBottom, peerTalking, call.peer);
-            // Your own selfie camera in the corner
-            int bw = sw / 3, bh = (int) (bw * 1.35f);
-            int bx = sx + sw - bw - 5, by = vBottom - bh - 4;
-            Gfx.roundRect(ctx, bx - 1, by - 1, bx + bw + 1, by + bh + 1, 4, ClientPhone.me != null && VoiceCall.talking(ClientPhone.me) ? GREEN : 0xFFFFFFFF);
-            if (ClientPhone.me != null) vlog(ctx, ClientPhone.me, bx, by, bx + bw, by + bh, false, ClientPhone.me);
+            if (sharer != null) {
+                // Someone is sharing their screen: show it big, people in a strip under it
+                int shH = Math.min(vBottom - vTop - 30, sw * 9 / 16 + 10);
+                ScreenShare.draw(ctx, sharer, sx, vTop + 22, sw, shH);
+                String who = sharer.equals(call.peer) ? call.name : call.others.getOrDefault(sharer, "?");
+                small(ctx, "▣ " + who + "'s screen", sx + 4, vTop + 24, 0xFFFFFFFF, 0.55f, false);
+                List<UUID> ppl = new ArrayList<>(call.members().keySet());
+                if (ClientPhone.me != null) ppl.add(ClientPhone.me);
+                int stripY = vTop + 24 + shH, hsz = Math.min(18, vBottom - stripY - 2);
+                for (int i = 0; i < ppl.size() && hsz > 6; i++) {
+                    int hx = sx + sw / 2 - ppl.size() * (hsz + 4) / 2 + i * (hsz + 4);
+                    if (VoiceCall.talking(ppl.get(i))) Gfx.roundRect(ctx, hx - 1, stripY - 1, hx + hsz + 1, stripY + hsz + 1, 3, GREEN);
+                    Gfx.head(ctx, ppl.get(i), hx, stripY, hsz);
+                }
+            } else if (call.others.isEmpty()) {
+                vlog(ctx, call.peer, sx, vTop, sx + sw, vBottom, peerTalking, call.peer);
+                // Your own selfie camera in the corner
+                int bw = sw / 3, bh = (int) (bw * 1.35f);
+                int bx = sx + sw - bw - 5, by = vBottom - bh - 4;
+                Gfx.roundRect(ctx, bx - 1, by - 1, bx + bw + 1, by + bh + 1, 4, ClientPhone.me != null && VoiceCall.talking(ClientPhone.me) ? GREEN : 0xFFFFFFFF);
+                if (ClientPhone.me != null) vlog(ctx, ClientPhone.me, bx, by, bx + bw, by + bh, false, ClientPhone.me);
+            } else {
+                // Group call: everyone in a 2×2 grid
+                List<Map.Entry<UUID, String>> ppl = new ArrayList<>(call.members().entrySet());
+                if (ClientPhone.me != null) ppl.add(Map.entry(ClientPhone.me, "You"));
+                int gy = vTop + 22, gh = vBottom - gy, cw = sw / 2, ch = gh / 2;
+                for (int i = 0; i < ppl.size(); i++) {
+                    int x1 = sx + (i % 2) * cw, y1 = gy + (i / 2) * ch;
+                    UUID u = ppl.get(i).getKey();
+                    boolean t = VoiceCall.talking(u);
+                    vlog(ctx, u, x1 + 1, y1 + 1, x1 + cw - 1, y1 + ch - 1, t, u);
+                    if (t) {
+                        ctx.fill(x1, y1, x1 + cw, y1 + 1, GREEN); ctx.fill(x1, y1 + ch - 1, x1 + cw, y1 + ch, GREEN);
+                        ctx.fill(x1, y1, x1 + 1, y1 + ch, GREEN); ctx.fill(x1 + cw - 1, y1, x1 + cw, y1 + ch, GREEN);
+                    }
+                    ctx.fill(x1 + 1, y1 + ch - 10, x1 + cw - 1, y1 + ch - 1, 0x88000000);
+                    small(ctx, ppl.get(i).getValue(), x1 + cw / 2, y1 + ch - 9, 0xFFFFFFFF, 0.55f, true);
+                }
+            }
             ctx.fill(sx, top - 1, sx + sw, top + 22, 0x66000000);
-            small(ctx, call.name, cx, top + 2, 0xFFFFFFFF, 0.9f, true);
-            small(ctx, duration(System.currentTimeMillis() - call.startedLocal), cx, top + 12, 0xFFD0D0D0, 0.7f, true);
+            small(ctx, call.title(), cx, top + 2, 0xFFFFFFFF, 0.9f, true);
+            small(ctx, duration(System.currentTimeMillis() - call.startedLocal) + (call.inviting.isEmpty() ? "" : " · calling " + call.inviting.size() + "…"),
+                    cx, top + 12, 0xFFD0D0D0, 0.7f, true);
             String voice = VoiceCall.text();
             boolean on = voice.startsWith("Voice on");
             ctx.fill(sx, vBottom, sx + sw, bottom, 0xFF0B0F12);
-            small(ctx, (on ? "🎤 " : "") + voice + (on && peerTalking ? " · talking" : ""), cx, vBottom + 3, on ? GREEN : 0xFFB0B0B8, 0.6f, true);
+            small(ctx, (on ? "🎤 " : "") + voice + (on && peerTalking && call.others.isEmpty() ? " · talking" : "") + (ScreenShare.sharing ? " · sharing" : ""),
+                    cx, vBottom + 3, on ? GREEN : 0xFFB0B0B8, 0.6f, true);
             int by2 = bottom - 13;
-            roundIcon(ctx, cx - 28, by2, 9, 0x66FFFFFF, "✉", () -> openChat(call.peer));
-            roundIcon(ctx, cx, by2, 9, RED, "☎", () -> ClientPhone.send("call_end", ""));
-            roundIcon(ctx, cx + 28, by2, 9, 0x66FFFFFF, "⌖", () -> ClientPhone.send("locate", call.peer.toString()));
-            if (BuiltinVoice.active(call.peer))
-                roundIcon(ctx, cx - 56, by2, 9, BuiltinVoice.muted ? RED : 0x66FFFFFF, BuiltinVoice.muted ? "🔇" : "🎤", () -> BuiltinVoice.muted = !BuiltinVoice.muted);
+            boolean builtin = BuiltinVoice.active(call.peer);
+            roundIcon(ctx, cx - 44, by2, 9, 0x66FFFFFF, "✉", () -> openChat(call.peer));
+            roundIcon(ctx, cx, by2, 9, RED, "☎", () -> { ScreenShare.sharing = false; ClientPhone.send("call_end", ""); });
+            roundIcon(ctx, cx + 22, by2, 9, call.size() + call.inviting.size() + 1 < ClientPhone.MAX_CALL ? 0x66FFFFFF : 0x33FFFFFF, "+", () -> callPicker = !callPicker);
+            if (builtin) {
+                roundIcon(ctx, cx - 22, by2, 9, BuiltinVoice.muted ? RED : 0x66FFFFFF, BuiltinVoice.muted ? "🔇" : "🎤", () -> BuiltinVoice.muted = !BuiltinVoice.muted);
+                roundIcon(ctx, cx + 44, by2, 9, ScreenShare.sharing ? GREEN : 0x66FFFFFF, "▣", ScreenShare::toggle);
+            } else {
+                roundIcon(ctx, cx + 44, by2, 9, 0x66FFFFFF, "⌖", () -> ClientPhone.send("locate", call.peer.toString()));
+            }
+            if (callPicker) drawCallPicker(ctx, call);
             return;
         }
         int hs = Math.min(sw - 50, 56);
@@ -1338,6 +1380,28 @@ public class PhoneScreen extends VersionScreen {
         } else {
             small(ctx, "Calling" + dots, cx, top + 48 + hs, 0xFFB0B0B8, 0.75f, true);
             roundIcon(ctx, cx, bottom - 26, 13, RED, "☎", () -> ClientPhone.send("call_end", ""));
+        }
+    }
+
+    private boolean callPicker;
+
+    /** "Add person" sheet in a call: online friends who aren't in it yet. */
+    private void drawCallPicker(DrawContext ctx, ClientPhone.Call call) {
+        List<ClientPhone.Friend> can = new ArrayList<>();
+        for (ClientPhone.Friend f : sortedFriends()) if (f.online && !call.has(f.uuid) && !call.inviting.containsKey(f.uuid)) can.add(f);
+        int rows = Math.max(1, Math.min(5, can.size()));
+        int h = 26 + rows * 18, y0 = bottom - 30 - h;
+        Gfx.roundRect(ctx, sx + 6, y0, sx + sw - 6, bottom - 32, 6, 0xF0202024);
+        small(ctx, "Add to call (" + (call.size() + 1) + "/" + ClientPhone.MAX_CALL + ")", sx + sw / 2, y0 + 5, 0xFFFFFFFF, 0.7f, true);
+        buttons.add(new Btn(sx + 6, y0, sw - 12, h, () -> {}));
+        if (can.isEmpty()) { small(ctx, "No other friends online", sx + sw / 2, y0 + 20, 0xFFB0B0B8, 0.6f, true); return; }
+        for (int i = 0; i < rows; i++) {
+            ClientPhone.Friend f = can.get(i);
+            int ry = y0 + 18 + i * 18;
+            Gfx.head(ctx, f.uuid, sx + 12, ry + 2, 12);
+            small(ctx, f.name, sx + 28, ry + 5, 0xFFFFFFFF, 0.65f, false);
+            UUID id = f.uuid;
+            pill(ctx, sx + sw - 40, ry + 2, 30, "Add", 0xFF30B050, () -> { ClientPhone.send("call_add", id.toString()); callPicker = false; });
         }
     }
 

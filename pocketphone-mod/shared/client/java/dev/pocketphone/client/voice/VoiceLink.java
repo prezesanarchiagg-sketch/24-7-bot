@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  */
 public final class VoiceLink implements AutoCloseable {
     public static final int RATE = 16000, FRAME = 320;
-    private static final byte HELLO = 1, AUDIO = 2, BYE = 3;
+    private static final byte HELLO = 1, AUDIO = 2, BYE = 3, VIDEO = 4;
     private static final String[][] STUN = {{"stun.l.google.com", "19302"}, {"stun.cloudflare.com", "3478"}, {"stun1.l.google.com", "19302"}};
 
     private final DatagramSocket socket;
@@ -42,6 +42,8 @@ public final class VoiceLink implements AutoCloseable {
     private volatile boolean closed;
     private volatile long lastHeard, lastAudio;
     private final Consumer<short[]> onAudio;
+    /** Pieces of a shared screen from the friend. */
+    public volatile Consumer<byte[]> onVideo;
     private Thread receiver, puncher;
 
     public VoiceLink(Consumer<short[]> onAudio) throws IOException, GeneralSecurityException {
@@ -144,6 +146,16 @@ public final class VoiceLink implements AutoCloseable {
         }
     }
 
+    /** Sends one piece of a shared-screen picture (keep it under ~1.2 kB). */
+    public void sendVideo(byte[] chunk) {
+        InetSocketAddress p = peer;
+        if (p == null || key == null) return;
+        try {
+            send(VIDEO, chunk, p);
+        } catch (Exception ignored) {
+        }
+    }
+
     private synchronized void send(byte type, byte[] payload, InetSocketAddress to) throws Exception {
         long n = ++sendCounter;
         byte[] nonce = ByteBuffer.allocate(12).put(myPrefix).putLong(n).array();
@@ -179,6 +191,9 @@ public final class VoiceLink implements AutoCloseable {
                 if (type == AUDIO) {
                     lastAudio = lastHeard;
                     onAudio.accept(Adpcm.decode(payload));
+                } else if (type == VIDEO) {
+                    Consumer<byte[]> v = onVideo;
+                    if (v != null) v.accept(payload);
                 } else if (type == BYE) {
                     lastHeard = 0;
                 }
