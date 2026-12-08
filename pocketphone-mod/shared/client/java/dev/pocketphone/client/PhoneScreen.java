@@ -1526,6 +1526,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("head", "SOUND", null, null, null));
         r.add(new Row("step", "Volume", Math.round(st.volume * 100) + "%", () -> { st.volume -= 0.1f; save.run(); ClientPhone.notifySound(1.2f); }, () -> { st.volume += 0.1f; save.run(); ClientPhone.notifySound(1.2f); }));
         r.add(new Row("cycle", "Ringtone", Settings.SOUND_NAMES.get(st.ringtone), () -> { st.ringtone++; save.run(); Compat.sound(Settings.SOUNDS.get(st.ringtone).value(), 1f, st.volume); }, null));
+        r.add(new Row("cycle", "Custom ringtone", st.useCustomTune ? "On" : "Make one", () -> openMini(Apps.RINGTONE), null));
         r.add(new Row("cycle", "Notification sound", Settings.SOUND_NAMES.get(st.notifySound), () -> { st.notifySound++; save.run(); ClientPhone.notifySound(1.2f); }, null));
         r.add(toggleRow("Click sounds", st.keyClicks, () -> st.keyClicks = !st.keyClicks));
         r.add(toggleRow("Do not disturb", st.doNotDisturb, () -> st.doNotDisturb = !st.doNotDisturb));
@@ -1545,6 +1546,12 @@ public class PhoneScreen extends VersionScreen {
 
         r.add(new Row("head", "PROFILE & PRIVACY", null, null, null));
         r.add(new Row("text", "Status", st.status, () -> startTyping("status"), null));
+        r.add(new Row("cycle", "Quick status", "pick", () -> {
+            int i = STATUS_PRESETS.indexOf(st.status);
+            st.status = STATUS_PRESETS.get((i + 1) % STATUS_PRESETS.size());
+            fields.remove("status");
+            save.run();
+        }, null));
         r.add(new Row("text", "Bio", st.bio, () -> startTyping("bio"), null));
         r.add(new Row("info", "Alert key: " + PocketPhoneClient.alertKey.getBoundKeyLocalizedText().getString() + " sends your coords to online friends", null, null, null));
         r.add(toggleRow("Share location", st.shareLocation, () -> st.shareLocation = !st.shareLocation));
@@ -1567,13 +1574,16 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
 
         r.add(new Row("head", "ABOUT", null, null, null));
-        r.add(new Row("info", "Pocket Phone 1.7.0", null, null, null));
+        r.add(new Row("info", "Pocket Phone 1.8.0", null, null, null));
         r.add(new Row("action", confirmReset ? "Click again to reset everything" : "Reset all settings", null, () -> {
             if (confirmReset) { Settings.reset(); confirmReset = false; ClientPhone.toast("info", "Settings", "Everything is back to default."); }
             else confirmReset = true;
         }, null));
         return r;
     }
+
+    static final List<String> STATUS_PRESETS = List.of("Playing", "⛏ Mining", "⚒ Building", "⚑ Exploring", "⚔ PvP", "♒ Fishing",
+            "✿ Farming", "☕ AFK", "⛔ Busy, text me", "♪ Chilling", "☾ Going to sleep soon");
 
     private Row toggleRow(String label, boolean on, Runnable flip) {
         return new Row("toggle", label, on ? "on" : "off", () -> { flip.run(); Settings.get().save(); }, null);

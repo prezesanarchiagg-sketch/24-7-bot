@@ -786,6 +786,7 @@ public final class ClientPhone {
     public static void ring() {
         Settings st = Settings.get();
         if (st.doNotDisturb || !st.channel("call").sound) return;
+        if (RingtoneApp.ringCustom()) return;
         Compat.sound(Settings.SOUNDS.get(st.ringtone).value(), 1.0f, st.volume);
     }
 

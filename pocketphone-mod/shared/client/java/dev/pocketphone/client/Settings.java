@@ -53,6 +53,9 @@ public final class Settings {
     public boolean tellFriendsDeath = true;
     public boolean showPlaces = true;
     public String badges = "";
+    public String customTune = "7,-1,9,-1,11,9,7,-1,4,-1,7,-1,11,-1,-1,-1";
+    public int tuneInstrument = 0;
+    public boolean useCustomTune = false;
     public java.util.Map<String, Integer> gameBest = new java.util.HashMap<>();
     public java.util.Map<String, Integer> iconColors = new java.util.HashMap<>();
     public int cosPhone, cosHat, cosBack, cosAura, cosKill;
@@ -131,6 +134,7 @@ public final class Settings {
         if (s.handle == null) s.handle = "";
         if (s.tikiBio == null) s.tikiBio = "";
         if (s.gameBest == null) s.gameBest = new java.util.HashMap<>();
+        if (s.customTune == null) s.customTune = "";
         if (s.badges == null) s.badges = "";
         if (s.iconColors == null) s.iconColors = new java.util.HashMap<>();
         s.clamp();

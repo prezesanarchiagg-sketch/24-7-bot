@@ -174,6 +174,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         Places.tick(mc);
         Badges.tick(mc);
         MusicApp.tick(mc);
+        RingtoneApp.tick(mc);
         MapStore.tick(mc);
 
         ClientPhone.Call call = ClientPhone.call;

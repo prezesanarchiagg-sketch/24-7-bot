@@ -18,6 +18,7 @@ public final class Apps {
     public static final PlacesApp DEATHS = new PlacesApp(true);
     public static final GroupsApp GROUPS = new GroupsApp();
     public static final GamesApp GAMES = new GamesApp();
+    public static final RingtoneApp RINGTONE = new RingtoneApp();
 
     public static final List<Entry> ALL = List.of(
             new Entry("Groups", "☷", 0xFF0A84FF, GROUPS, Groups::unread),
@@ -28,6 +29,7 @@ public final class Apps {
             new Entry("Homes", "⌂", 0xFF34C759, PLACES, () -> Places.unseenShared),
             new Entry("Deaths", "☠", 0xFF5E5E66, DEATHS, NONE),
             new Entry("Games", "▶", 0xFF7C4DFF, GAMES, NONE),
+            new Entry("Ringtones", "♬", 0xFF8D6E63, RINGTONE, NONE),
             new Entry("Stats", "★", 0xFF5856D6, STATS, NONE));
 
     private Apps() {}
