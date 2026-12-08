@@ -58,7 +58,7 @@
 |  __/ (_) | (__|   &lt;  __/ |_  |  __/| | | | (_) | | | |  __/
 |_|   \___/ \___|_|\_\___|\__| |_|   |_| |_|\___/|_| |_|\___|
 </pre>
-<div class="bar"><span>v1.4.0 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
+<div class="bar"><span>v1.5.0 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
 
 <section class="term">
   <h2>[ BOOT ]</h2>
@@ -72,12 +72,12 @@
     <table>
       <tr><th>file</th><th>minecraft</th><th>loader</th><th></th></tr>
       <tr>
-        <td>pocketphone-1.4.0+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.4.0+fabric-1.21.11.jar" href="#">GET</a></td>
+        <td>pocketphone-1.5.0+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.5.0+fabric-1.21.11.jar" href="#">GET</a></td>
       </tr>
       <tr>
-        <td>pocketphone-1.4.0+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.4.0+fabric-1.21.1.jar" href="#">GET</a></td>
+        <td>pocketphone-1.5.0+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.5.0+fabric-1.21.1.jar" href="#">GET</a></td>
       </tr>
       <tr class="mute">
         <td>forge / neoforge / quilt</td><td>—</td><td>—</td>
@@ -107,8 +107,8 @@
     </ol>
     <p><span class="ok">[CLIENT-SIDE]</span> Works on any server, even vanilla. Messages, friends, calls and
       location go through normal <code>/msg</code> whispers, so <b>both</b> players need the mod.</p>
-    <p><span class="warn">[OPTIONAL SERVER]</span> Put the same jar on the server to turn on Tikitakis clip sharing.
-      Everything else works without it.</p>
+    <p><span class="ok">[NO SERVER MOD NEEDED]</span> Everything works on any server, Tikitakis too: clips upload to a free file host and the link goes to your friends.
+      Optional: put the same jar on the server and clips and the 3D map are shared through the server with everyone.</p>
   </div>
 </section>
 
@@ -159,7 +159,7 @@
   <div class="body">
     <details><summary>Do I need to craft the phone?</summary><p>No. There's no item or recipe anymore; the phone is always with you.</p></details>
     <details><summary>My friend can't see my messages</summary><p>They need the mod too, and the server must allow <code>/msg</code>. Players without the mod just see normal whispers that start with <code>[Phone]</code>.</p></details>
-    <details><summary>Tikitakis says "server needs the mod"</summary><p>Clip videos are too big for chat, so sharing needs the mod on the server. Your clips are still saved on your phone.</p></details>
+    <details><summary>How does Tikitakis work without a server mod?</summary><p>When you post, the clip is uploaded to <b>Litterbox</b> (litterbox.catbox.moe, free, no account), which deletes it after 3 days. Your friends get the link in a phone message and their phone plays it. Friends who were offline get your latest clips when they open Tikitakis. If the server has Pocket Phone, clips go through the server instead and nothing is uploaded to the internet.</p></details>
     <details><summary>Can people see my coordinates?</summary><p>Only friends, only when they ask, and only if <i>Share location</i> / <i>Show coordinates</i> is on in Settings → Profile &amp; Privacy.</p></details>
     <details><summary>How do I share my map?</summary><p>If the server has Pocket Phone, it happens automatically: everyone sees the whole map. If not, open Map, press <b>Export map</b> and send the <code>.ppmap</code> file (it's in <code>.minecraft/pocketphone-maps</code>). Your friend drags it onto the Minecraft window while the phone is open, or puts it in <code>pocketphone-maps/paste-here</code> and presses <b>Paste map</b>.</p></details>
     <details><summary>How do we talk in calls?</summary><p>Install <a href="https://modrinth.com/plugin/simple-voice-chat">Simple Voice Chat</a> (it has to be on the server too, that's how voice works in Minecraft). When a call connects, Pocket Phone puts you both in a private voice group, and takes you out when you hang up.</p></details>
@@ -181,8 +181,8 @@
     a.href = (local ? "downloads/" : RAW) + a.dataset.file;
     a.target = "_blank"; a.rel = "noopener";
   });
-  document.getElementById("raw11").href = RAW + "pocketphone-1.4.0+fabric-1.21.11.jar";
-  document.getElementById("raw1").href = RAW + "pocketphone-1.4.0+fabric-1.21.1.jar";
+  document.getElementById("raw11").href = RAW + "pocketphone-1.5.0+fabric-1.21.11.jar";
+  document.getElementById("raw1").href = RAW + "pocketphone-1.5.0+fabric-1.21.1.jar";
 
   // Clock
   const clock = document.getElementById("clock");
@@ -191,12 +191,12 @@
   // Boot log
   const lines = [
     ["[ OK ] ", "loading fabric loader"],
-    ["[ OK ] ", "mounting pocketphone-1.4.0.jar"],
+    ["[ OK ] ", "mounting pocketphone-1.5.0.jar"],
     ["[ OK ] ", "recipe.phone ............ removed"],
     ["[ OK ] ", "side phone ............... drag · scale · auto-hide"],
     ["[ OK ] ", "messages / friends / calls via /msg"],
     ["[ OK ] ", "waypoints ............... friends who share location"],
-    ["[WARN] ", "tikitakis sharing needs the mod on the server"],
+    ["[ OK ] ", "tikitakis ............... works on any server"],
     ["[ OK ] ", "replay buffer armed ..... press F8"],
     ["[ OK ] ", "voice link .............. simple voice chat"],
     ["[ OK ] ", "sos beacon .............. press K"],
