@@ -32,11 +32,12 @@ public final class StatsApp extends MiniApp {
                 ui.big(b.glyph(), ui.x + 16, ry + 9, got ? 0xFFFFFFFF : ui.sub(), 0.9f, true);
                 ui.text(b.name() + (got ? "  ✔" : ""), ui.x + 30, ry + 4, got ? ui.text() : ui.sub(), 0.8f);
                 ui.text(b.how(), ui.x + 30, ry + 13, ui.sub(), 0.6f);
-                int bw = ui.w - 70;
+                int bw = ui.w - 42;
                 if (!got) {
                     ui.fill(ui.x + 30, ry + 21, ui.x + 30 + bw, ry + 23, ui.line());
                     ui.fill(ui.x + 30, ry + 21, ui.x + 30 + (int) (bw * v / (double) b.goal()), ry + 23, b.color());
-                    ui.text(String.format(Locale.ROOT, "%,d/%,d", v, b.goal()), ui.x + 34 + bw, ry + 19, ui.sub(), 0.5f);
+                    String prog = shortNum(v) + "/" + shortNum(b.goal());
+                    ui.text(prog, ui.x + ui.w - 10 - (int) (ui.width(prog) * 0.5f), ry + 14, ui.sub(), 0.5f);
                 }
                 String unlock = Cosmetics.unlockText(b.code());
                 if (unlock != null) ui.text("🎁", ui.x + ui.w - 16, ry + 4, got ? 0xFFFFB300 : ui.sub(), 0.7f);
@@ -68,6 +69,12 @@ public final class StatsApp extends MiniApp {
         }
         ui.unclip();
         ui.maxScroll(ry - start - (ui.bottom - listTop));
+    }
+
+    static String shortNum(long v) {
+        if (v >= 10_000) return (v / 1000) + "k";
+        if (v >= 1000) return String.format(Locale.ROOT, "%.1fk", v / 1000.0);
+        return Long.toString(v);
     }
 
     static String hours(long ticks) {

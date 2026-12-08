@@ -56,7 +56,7 @@ public final class NetherCalcApp extends MiniApp {
         ui.header("Nether travel");
         int x0 = ui.x + 6, w = ui.w - 12;
         int y = ui.top + 16;
-        ui.tabs(new String[]{"Overworld → Nether", "Nether → Overworld"}, mode, y, mode == 0 ? 0xFFB71C1C : 0xFF34C759, i -> { mode = i; marked = null; });
+        ui.tabs(new String[]{"To Nether", "To Overworld"}, mode, y, mode == 0 ? 0xFFB71C1C : 0xFF34C759, i -> { mode = i; marked = null; });
         y += 18;
 
         // input card

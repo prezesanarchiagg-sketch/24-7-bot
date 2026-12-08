@@ -208,7 +208,7 @@ public final class GroupsApp extends MiniApp {
                 ui.text("⚑ " + ui.trim(p.name, 90) + "  " + p.x + " " + p.y + " " + p.z, ui.x + 8, ry + 2, ui.text(), 0.65f);
                 ry += 10;
             }
-            if (!any) { ui.text("Share one from Homes → ➦", ui.x + 8, ry + 2, ui.sub(), 0.62f); ry += 10; }
+            if (!any) { ui.text("Share one from Homes → →", ui.x + 8, ry + 2, ui.sub(), 0.62f); ry += 10; }
             ry += 4;
         }
         ry = ui.section("ADD A FRIEND", ry);

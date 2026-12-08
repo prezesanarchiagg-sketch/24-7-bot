@@ -87,7 +87,7 @@ public final class PlacesApp extends MiniApp {
             String glyph = switch (p.kind) { case "death" -> "☠ "; case "portal" -> "◈ "; case "shared" -> "⌂ "; case "clan" -> "⚑ "; default -> ""; };
             ui.text(ui.trim(glyph + p.name, (int) ((w - 70) / 0.8f)), x0 + 10, ry + 4, ui.text(), 0.8f);
             String where = p.x + " " + p.y + " " + p.z + " · " + p.dim.replace("the_", "").replace('_', ' ');
-            ui.text(ui.trim(where, (int) ((w - 70) / 0.6f)), x0 + 10, ry + 14, ui.sub(), 0.6f);
+            ui.text(ui.trim(where, (int) ((w - 36) / 0.6f)), x0 + 10, ry + 14, ui.sub(), 0.6f);
             String extra;
             if (mc.player != null && p.dim.equals(dim)) {
                 double d = Math.sqrt(mc.player.squaredDistanceTo(p.x + 0.5, p.y, p.z + 0.5));
@@ -98,15 +98,15 @@ public final class PlacesApp extends MiniApp {
                 extra = "Nether: " + Math.floorDiv(p.x, 8) + " " + Math.floorDiv(p.z, 8);
             } else extra = "In another dimension";
             if (!p.from.isEmpty()) extra = "from " + p.from + " · " + extra;
-            ui.text(ui.trim(extra, (int) ((w - 70) / 0.58f)), x0 + 10, ry + 23, p.dim.equals(dim) ? 0xFF30A14E : ui.sub(), 0.58f);
+            ui.text(ui.trim(extra, (int) ((w - 36) / 0.58f)), x0 + 10, ry + 23, p.dim.equals(dim) ? 0xFF30A14E : ui.sub(), 0.58f);
             if (vis) {
                 // buttons: show marker, share, more (rename/colour), delete
                 int bx = x0 + w - 13;
                 ui.circle(bx, ry + 9, 6, p.show ? 0xFF34C759 : ui.line());
-                ui.center("👁", bx, ry + 6, 0xFFFFFFFF, 0.6f);
+                ui.center("◎", bx, ry + 6, 0xFFFFFFFF, 0.6f);
                 ui.button(bx - 7, ry + 2, 14, 14, () -> { p.show = !p.show; Places.save(); });
                 ui.circle(bx - 15, ry + 9, 6, 0xFF0A84FF);
-                ui.center("➦", bx - 15, ry + 6, 0xFFFFFFFF, 0.6f);
+                ui.center("→", bx - 15, ry + 6, 0xFFFFFFFF, 0.6f);
                 ui.button(bx - 22, ry + 2, 14, 14, () -> { sharing = p; ui.resetScroll(); });
                 ui.circle(bx - 30, ry + 9, 6, 0xFFFF3B30);
                 ui.center("✖", bx - 30, ry + 6, 0xFFFFFFFF, 0.6f);
@@ -143,7 +143,7 @@ public final class PlacesApp extends MiniApp {
             any = true;
             ui.row(f.uuid, f.name, "Gets a marker to this place", y);
             String n = f.name;
-            y = ui.rowButton(y, 0, "➦", 0xFF0A84FF, () -> {
+            y = ui.rowButton(y, 0, "→", 0xFF0A84FF, () -> {
                 Places.share(p, n);
                 ClientPhone.toast("location", "Shared", p.name + " → " + n);
             });

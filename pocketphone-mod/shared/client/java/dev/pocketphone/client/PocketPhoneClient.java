@@ -86,6 +86,31 @@ public class PocketPhoneClient implements ClientModInitializer {
         while (clipKey.wasPressed()) ClipClient.saveLastSeconds();
         while (alertKey.wasPressed()) ClientPhone.sendAlert();
 
+        String debugApps = System.getProperty("pocketphone.debugApps");
+        if (debugApps != null && mc.player != null) {
+            // Developer preview only: opens each app in turn (screenshots are taken from outside).
+            int t = ++debugTicks;
+            if (t == 150) {
+                Places.addHere("Base", "home");
+                NotesApp.Note n = new NotesApp.Note();
+                n.title = "Shopping";
+                for (String s : new String[]{"Iron x32", "Redstone", "Glass panes"}) { NotesApp.Item it = new NotesApp.Item(); it.text = s; n.items.add(it); }
+                n.items.get(0).done = true;
+                NotesApp.notes().add(n);
+                mc.setScreen(new PhoneScreen(PhoneScreen.App.HOME));
+            }
+            java.util.List<String> labels = new java.util.ArrayList<>();
+            for (Apps.Entry e : Apps.ALL) labels.add(e.label());
+            int k = (t - 250) / 80;
+            if (t >= 250 && (t - 250) % 80 == 0 && k <= labels.size() && mc.currentScreen instanceof PhoneScreen ps) {
+                if (k == labels.size()) ps.debugOpenHome(1);
+                else {
+                    String want = debugApps.isBlank() || debugApps.equals("all") ? labels.get(k) : debugApps;
+                    for (Apps.Entry e : Apps.ALL) if (e.label().equalsIgnoreCase(want)) ps.debugOpen(e.app());
+                }
+                PocketPhone.LOG.info("DEBUGAPP {}", k < labels.size() ? labels.get(k) : "home2");
+            }
+        }
         String debugCos = System.getProperty("pocketphone.debugCos");
         if (debugCos != null && mc.player != null) {
             // Developer preview only: wear cosmetics, show the app, then look at yourself from the front.

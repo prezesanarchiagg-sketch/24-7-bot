@@ -424,6 +424,9 @@ public class PhoneScreen extends VersionScreen {
 
     // ------------------------------------------------------------------ mini apps
 
+    void debugOpen(MiniApp m) { openMini(m); }
+    void debugOpenHome(int page) { homePage = page; open(App.HOME); }
+
     void openMini(MiniApp m) {
         if (mini != null && mini != m && app == App.EXTRA) mini.closed();
         mini = m;
