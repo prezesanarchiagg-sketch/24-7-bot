@@ -461,6 +461,7 @@ public class PhoneScreen extends VersionScreen {
         public void round(int x1, int y1, int x2, int y2, int r, int color) { Gfx.roundRect(ctx, x1, y1, x2, y2, r, color); }
         public void circle(int cx, int cy, int r, int color) { Gfx.fillCircle(ctx, cx, cy, r, color); }
         public void head(java.util.UUID id, int x, int y, int size) { Gfx.head(ctx, id, x, y, size); }
+        public void image(net.minecraft.util.Identifier id, int x, int y, int w, int h, int texW, int texH) { Compat.texture(ctx, id, x, y, w, h, texW, texH); }
         public void pill(int x, int y, int w, String label, int color, Runnable action) { PhoneScreen.this.pill(ctx, x, y, w, label, color, action); }
         public void button(int x, int y, int w, int h, Runnable action) { buttons.add(new Btn(x, y, w, h, action)); }
         public void input(String name, int x, int y, int w, String placeholder) { drawInput(ctx, "m:" + name, x, y, w, placeholder); }

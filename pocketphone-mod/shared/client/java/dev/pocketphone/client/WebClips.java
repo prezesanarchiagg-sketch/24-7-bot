@@ -95,10 +95,12 @@ public final class WebClips {
         }));
     }
 
-    private static String uploadLitterbox(byte[] data) throws Exception {
+    private static String uploadLitterbox(byte[] data) throws Exception { return uploadLitterbox(data, "72h"); }
+
+    static String uploadLitterbox(byte[] data, String time) throws Exception {
         Map<String, String> fields = new LinkedHashMap<>();
         fields.put("reqtype", "fileupload");
-        fields.put("time", "72h");
+        fields.put("time", time);
         String body = post("https://litterbox.catbox.moe/resources/internals/api.php", fields, "fileToUpload", data);
         body = body.trim();
         if (!body.startsWith("https://")) throw new IllegalStateException("Litterbox said: " + body);

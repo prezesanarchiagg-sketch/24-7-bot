@@ -425,6 +425,8 @@ public final class ClientPhone {
             case "home" -> { if (friend(from) != null) Places.onShared(name, text, "shared"); }
             case "died" -> { if (friend(from) != null) Places.onFriendDied(name, text); }
             case "ginv", "g", "gleave", "gplace" -> Groups.onWhisper(from, name, code, text);
+            case "story", "story?" -> Stories.onWhisper(from, name, code, text);
+            case "trade", "tradeok", "tradedel" -> Trades.onWhisper(from, name, code, text);
             case "cam" -> {
                 if (call == null || !call.peer.equals(from) || !"ACTIVE".equals(call.state)) return;
                 String[] p = text.trim().split("\\s+");

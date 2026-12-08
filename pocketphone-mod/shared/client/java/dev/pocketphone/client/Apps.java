@@ -20,8 +20,12 @@ public final class Apps {
     public static final GamesApp GAMES = new GamesApp();
     public static final RingtoneApp RINGTONE = new RingtoneApp();
     public static final ThemeApp THEMES = new ThemeApp();
+    public static final StoriesApp STORIES = new StoriesApp();
+    public static final TradeApp TRADE = new TradeApp();
 
     public static final List<Entry> ALL = List.of(
+            new Entry("Stories", "◎", 0xFFFF2D55, STORIES, Stories::unseen),
+            new Entry("Trade", "⇆", 0xFF00A86B, TRADE, Trades::unseen),
             new Entry("Groups", "☷", 0xFF0A84FF, GROUPS, Groups::unread),
             new Entry("Nether", "⇄", 0xFFB71C1C, NETHER, NONE),
             new Entry("Weather", "☀", 0xFF29B6F6, WEATHER, NONE),
