@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pocket Phone // Minecraft mod</title>
+<meta name="claude:search" content="Download page for Pocket Phone, a client-side Fabric mod that puts a phone on your Minecraft screen for texting, calls, friend waypoints and short gameplay clips. Styled like a green hacker terminal with matrix rain, a boot log and a download table for Minecraft 1.21.11 and 1.21.1.">
 <meta name="description" content="Pocket Phone: a phone on your Minecraft screen. Text friends, call them, share location, post Tikitakis clips. Client-side Fabric mod for 1.21.11 and 1.21.1.">
 <style>
   :root { --g:#33ff66; --dim:#1d8f3c; --bg:#050805; --amber:#ffb000; --red:#ff4d4d; --cyan:#4dd8ff; }
@@ -171,7 +172,7 @@
   const local = location.protocol.startsWith("http") && !location.hostname.endsWith("claude.ai");
   document.querySelectorAll("a[data-file]").forEach(a => {
     a.href = (local ? "downloads/" : RAW) + a.dataset.file;
-    a.setAttribute("download", a.dataset.file);
+    a.target = "_blank"; a.rel = "noopener";
   });
   document.getElementById("raw11").href = RAW + "pocketphone-1.2.0+fabric-1.21.11.jar";
   document.getElementById("raw1").href = RAW + "pocketphone-1.2.0+fabric-1.21.1.jar";
