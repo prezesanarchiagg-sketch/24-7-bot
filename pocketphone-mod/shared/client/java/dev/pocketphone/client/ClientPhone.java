@@ -63,7 +63,7 @@ public final class ClientPhone {
     }
 
     private static final String TAG = "[Phone";
-    private static final Pattern BODY = Pattern.compile("\\[Phone(?:\\*([a-z]+))?]\\s?(.*)", Pattern.DOTALL);
+    private static final Pattern BODY = Pattern.compile("\\[Phone(?:\\*([a-z]+\\??))?]\\s?(.*)", Pattern.DOTALL);
     private static final int MAX_MESSAGES = 200;
     private static final long RING_TIMEOUT_MS = 30_000;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -403,6 +403,9 @@ public final class ClientPhone {
                 String[] p = text.trim().split("\\s+");
                 if (p.length >= 2) VoiceCall.join(from, p[0], p[1]);
             }
+            case "tiki" -> { if (friend(from) != null) WebClips.onAnnounce(from, name, text); }
+            case "tiki?" -> { if (friend(from) != null) WebClips.onAsk(name); }
+            case "tikidel" -> WebClips.onDelete(from, text);
             case "prof?" -> {
                 if (friend(from) != null) whisperRaw(name, "[Phone*prof] " + profileString());
             }
@@ -491,6 +494,11 @@ public final class ClientPhone {
 
     private static void whisper(String name, String code, String human) {
         whisperRaw(name, "[Phone*" + code + "] " + human);
+    }
+
+    /** Sends a raw phone whisper (used by other parts of the phone). */
+    static void whisperTo(String name, String body) {
+        whisperRaw(name, body);
     }
 
     private static void whisperRaw(String name, String body) {

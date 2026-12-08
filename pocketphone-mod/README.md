@@ -10,7 +10,7 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - Friend location waypoints
 - 3D explored map: records terrain as you walk, grey where you haven't been, shared through the server or as .ppmap files
 - Camera and photos
-- **Tikitakis**: press F8 to save the last N seconds as a clip, add a title and text, and post it (sharing needs the mod on the server)
+- **Tikitakis**: press F8 to save the last N seconds as a clip, add a title and text, and post it (works on any server: uploads to litterbox.catbox.moe for 3 days and sends friends the link; goes through the server instead if it has the mod)
 - Settings for size, position, wallpaper, dark mode, sounds, ringtone, do not disturb, per-channel pop-ups and sounds, privacy, and clip length, fps and quality
 
 Keys: **P** opens the phone, **O** toggles the side phone, **F8** saves a clip, **K** sends an alert.

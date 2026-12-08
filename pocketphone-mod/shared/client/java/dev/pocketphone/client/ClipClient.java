@@ -35,6 +35,9 @@ public final class ClipClient {
         public long time;
         public int views, likes;
         public boolean liked;
+        /** Set for clips shared through the web (no server mod): where to download it. */
+        public String url;
+        public long postId;
     }
 
     /** A decoded clip ready to play, with its own texture. */
@@ -97,16 +100,53 @@ public final class ClipClient {
     private static boolean draftsLoaded;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    /** True when the server has Pocket Phone installed, so clips can be shared. */
+    /** Clips can always be shared: through the server if it has Pocket Phone, otherwise through the web. */
     public static boolean canShare() {
+        return MinecraftClient.getInstance().getNetworkHandler() != null;
+    }
+
+    /** True when the server has Pocket Phone, so clips go through the server instead of the web. */
+    public static boolean serverMode() {
         return MinecraftClient.getInstance().getNetworkHandler() != null && ClientPlayNetworking.canSend(ClipPayloads.Upload.ID);
+    }
+
+    private static int webSeen = -1;
+
+    /** Builds the feed from clips friends sent through the web. */
+    private static void refreshWebFeed() {
+        WebClips.load();
+        List<FeedClip> list = new ArrayList<>();
+        for (WebClips.Post p : WebClips.posts) {
+            FeedClip c = new FeedClip();
+            c.postId = p.id;
+            c.id = p.id ^ ((long) (p.author == null ? 0 : p.author.hashCode()) << 20);
+            c.author = p.author == null ? new UUID(0, 0) : p.author;
+            c.name = p.name;
+            c.handle = p.handle;
+            c.title = p.title == null ? "" : p.title;
+            c.text = p.text == null ? "" : p.text;
+            c.time = p.time;
+            c.liked = p.liked;
+            c.likes = p.liked ? 1 : 0;
+            c.url = p.url;
+            list.add(c);
+        }
+        feed = list;
+        feedLoaded = true;
+    }
+
+    private static FeedClip find(long id) {
+        for (FeedClip c : feed) if (c.id == id) return c;
+        return null;
     }
 
     public static void onJoin() {
         loadDrafts();
         feed = new ArrayList<>();
         feedLoaded = false;
-        if (canShare()) action("list", 0);
+        webSeen = -1;
+        if (serverMode()) action("list", 0);
+        else refreshWebFeed();
     }
 
     public static void reset() {
@@ -120,16 +160,28 @@ public final class ClipClient {
     }
 
     public static void tick() {
+        if (!serverMode() && MinecraftClient.getInstance().getNetworkHandler() != null && webSeen != WebClips.posts.hashCode()) {
+            webSeen = WebClips.posts.hashCode();
+            refreshWebFeed();
+        }
         // Send a few upload pieces per tick so the connection isn't flooded.
         for (int i = 0; i < 4 && !outbox.isEmpty(); i++) ClientPlayNetworking.send(outbox.poll());
     }
 
     public static float uploadProgress() {
+        if (WebClips.uploading) return 0.5f;
         return outboxTotal == 0 || outbox.isEmpty() ? -1 : 1f - outbox.size() / (float) outboxTotal;
     }
 
     public static void action(String type, long id) {
-        if (canShare()) ClientPlayNetworking.send(new ClipPayloads.Action(type, id));
+        if (serverMode()) { ClientPlayNetworking.send(new ClipPayloads.Action(type, id)); return; }
+        FeedClip c = find(id);
+        switch (type) {
+            case "list" -> { WebClips.askFriends(); refreshWebFeed(); }
+            case "like" -> { if (c != null) { WebClips.like(c.postId); refreshWebFeed(); } }
+            case "delete" -> { if (c != null) { WebClips.delete(c.postId); refreshWebFeed(); } }
+            default -> {}
+        }
     }
 
     // ------------------------------------------------------------------ saving clips (F8)
@@ -166,7 +218,15 @@ public final class ClipClient {
     }
 
     public static void upload(Draft d) {
-        if (!canShare()) { ClientPhone.toast("error", "Tikitakis", "This server doesn't have Pocket Phone, so clips can't be shared here."); return; }
+        if (!canShare()) { ClientPhone.toast("error", "Tikitakis", "Join a world or server to post clips."); return; }
+        if (!serverMode()) {
+            try {
+                WebClips.upload(d, Files.readAllBytes(dir().resolve(d.id + ".ppc")));
+            } catch (Exception e) {
+                ClientPhone.toast("error", "Tikitakis", "Couldn't read that clip.");
+            }
+            return;
+        }
         if (!outbox.isEmpty()) { ClientPhone.toast("error", "Tikitakis", "Wait for the current upload to finish."); return; }
         try {
             byte[] data = Files.readAllBytes(dir().resolve(d.id + ".ppc"));
@@ -251,7 +311,16 @@ public final class ClipClient {
     public static Video feedVideo(long id) {
         String key = "s" + id;
         Video v = videos.get(key);
-        if (v == null && loading.add(key)) action("get", id);
+        if (v == null && loading.add(key)) {
+            FeedClip c = find(id);
+            if (c != null && c.url != null) {
+                WebClips.download(c.url).thenAccept(data -> {
+                    if (data != null) decodeInto(key, data);
+                    else MinecraftClient.getInstance().execute(() -> loading.remove(key));
+                });
+            } else if (serverMode()) action("get", id);
+            else loading.remove(key);
+        }
         return v;
     }
 

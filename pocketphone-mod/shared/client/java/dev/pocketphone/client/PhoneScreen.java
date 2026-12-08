@@ -439,7 +439,7 @@ public class PhoneScreen extends VersionScreen {
         Gfx.roundRect(ctx, sx + 6, cy, sx + sw - 6, cy + 32, 8, 0x66FFFFFF);
         long online = ClientPhone.friends.stream().filter(f -> f.online).count();
         small(ctx, ClientPhone.synced ? ClientPhone.friends.size() + " friends · " + online + " online" : "Join a world to use the phone", sx + sw / 2, cy + 5, 0xFFFFFFFF, 0.7f, true);
-        small(ctx, ClipClient.canShare() ? ClipClient.feed.size() + " Tikitakis clips on this server" : "Tikitakis sharing: server needs the mod", sx + sw / 2, cy + 14, 0xFFF0F0F0, 0.65f, true);
+        small(ctx, ClipClient.feed.size() + (ClipClient.serverMode() ? " Tikitakis clips on this server" : " Tikitakis clips from friends"), sx + sw / 2, cy + 14, 0xFFF0F0F0, 0.65f, true);
         String clipKey = PocketPhoneClient.clipKey.getBoundKeyLocalizedText().getString();
         small(ctx, ReplayBuffer.recording() ? "● " + clipKey + " saves the last " + Settings.get().clipSeconds + "s" : "Clip recording is off", sx + sw / 2, cy + 23, 0xFFFFE0E0, 0.65f, true);
     }
@@ -1061,7 +1061,7 @@ public class PhoneScreen extends VersionScreen {
         }
         List<ClipClient.FeedClip> feed = ClipClient.feed;
         if (feed.isEmpty()) {
-            small(ctx, ClipClient.feedLoaded ? "No clips yet" : "Loading…", sx + sw / 2, vy + 40, 0xFFFFFFFF, 0.9f, true);
+            small(ctx, !ClipClient.feedLoaded ? "Loading…" : ClipClient.serverMode() ? "No clips yet" : "No clips from friends yet", sx + sw / 2, vy + 40, 0xFFFFFFFF, 0.9f, true);
             String k = PocketPhoneClient.clipKey.getBoundKeyLocalizedText().getString();
             small(ctx, "Press " + k + " in game to save the last " + Settings.get().clipSeconds + "s,", sx + sw / 2, vy + 54, 0xFFB0B0B8, 0.65f, true);
             small(ctx, "then post it from My clips.", sx + sw / 2, vy + 62, 0xFFB0B0B8, 0.65f, true);
@@ -1086,8 +1086,10 @@ public class PhoneScreen extends VersionScreen {
         small(ctx, Integer.toString(c.likes), ax, ay + 10, 0xFFFFFFFF, 0.6f, true);
         buttons.add(new Btn(ax - 9, ay - 2, 18, 18, () -> ClipClient.action("like", c.id)));
         ay += 22;
-        ctx.drawCenteredTextWithShadow(textRenderer, "◉", ax, ay, 0xFFFFFFFF);
-        small(ctx, Integer.toString(c.views), ax, ay + 10, 0xFFFFFFFF, 0.6f, true);
+        if (c.url == null) {
+            ctx.drawCenteredTextWithShadow(textRenderer, "◉", ax, ay, 0xFFFFFFFF);
+            small(ctx, Integer.toString(c.views), ax, ay + 10, 0xFFFFFFFF, 0.6f, true);
+        }
         if (ClientPhone.me != null && c.author.equals(ClientPhone.me)) {
             ay += 22;
             ctx.drawCenteredTextWithShadow(textRenderer, "✖", ax, ay, RED);
@@ -1174,7 +1176,10 @@ public class PhoneScreen extends VersionScreen {
             ClipClient.upload(editing);
             open(App.TIKI_CLIPS);
         });
-        if (!can) small(ctx, "This server needs Pocket Phone to share clips.", sx + sw / 2, y + 19, 0xFFB0B0B8, 0.6f, true);
+        if (!ClipClient.serverMode()) {
+            small(ctx, "Sent to your friends · uploads to litterbox.catbox.moe", sx + sw / 2, y + 18, 0xFFB0B0B8, 0.55f, true);
+            small(ctx, "(public link, deleted after 3 days)", sx + sw / 2, y + 24, 0xFFB0B0B8, 0.55f, true);
+        }
         y += 30;
         pill(ctx, sx + 4, y, sw - 8, "Delete clip", 0xFF3A3A3C, () -> { ClipClient.deleteDraft(editing); open(App.TIKI_CLIPS); });
     }
@@ -1285,7 +1290,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
 
         r.add(new Row("head", "ABOUT", null, null, null));
-        r.add(new Row("info", "Pocket Phone 1.4.0", null, null, null));
+        r.add(new Row("info", "Pocket Phone 1.5.0", null, null, null));
         r.add(new Row("action", confirmReset ? "Click again to reset everything" : "Reset all settings", null, () -> {
             if (confirmReset) { Settings.reset(); confirmReset = false; ClientPhone.toast("info", "Settings", "Everything is back to default."); }
             else confirmReset = true;
