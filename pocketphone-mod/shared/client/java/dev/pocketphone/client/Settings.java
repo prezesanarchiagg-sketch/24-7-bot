@@ -57,6 +57,8 @@ public final class Settings {
     public int tuneInstrument = 0;
     public boolean useCustomTune = false;
     public boolean customWall = false;
+    public java.util.List<String> browserBookmarks = new java.util.ArrayList<>();
+    public java.util.List<String> browserHistory = new java.util.ArrayList<>();
     public int wallTop, wallBottom;
     public java.util.Map<String, Integer> gameBest = new java.util.HashMap<>();
     public java.util.Map<String, Integer> iconColors = new java.util.HashMap<>();
@@ -140,6 +142,8 @@ public final class Settings {
         if (s.gameBest == null) s.gameBest = new java.util.HashMap<>();
         if (s.customTune == null) s.customTune = "";
         if (s.tikiFollow == null) s.tikiFollow = new java.util.ArrayList<>();
+        if (s.browserBookmarks == null) s.browserBookmarks = new java.util.ArrayList<>();
+        if (s.browserHistory == null) s.browserHistory = new java.util.ArrayList<>();
         if (s.badges == null) s.badges = "";
         if (s.iconColors == null) s.iconColors = new java.util.HashMap<>();
         s.clamp();

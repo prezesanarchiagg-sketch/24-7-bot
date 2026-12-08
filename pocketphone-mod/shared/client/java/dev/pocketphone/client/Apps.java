@@ -22,8 +22,10 @@ public final class Apps {
     public static final ThemeApp THEMES = new ThemeApp();
     public static final StoriesApp STORIES = new StoriesApp();
     public static final TradeApp TRADE = new TradeApp();
+    public static final BrowserApp BROWSER = new BrowserApp();
 
     public static final List<Entry> ALL = List.of(
+            new Entry("Browser", "◍", 0xFF0A84FF, BROWSER, NONE),
             new Entry("Stories", "◎", 0xFFFF2D55, STORIES, Stories::unseen),
             new Entry("Trade", "⇆", 0xFF00A86B, TRADE, Trades::unseen),
             new Entry("Groups", "☷", 0xFF0A84FF, GROUPS, Groups::unread),
