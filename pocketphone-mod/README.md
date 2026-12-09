@@ -6,16 +6,20 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - Messages and friends
 - Vlog-style video calls (friend's skin holding the phone, with the 3D skin layer) showing the land behind them
 - Built-in voice in calls, peer to peer and encrypted, no other mod needed (uses Simple Voice Chat instead when the server has it)
-- Cosmetics app: animated 3D hats, wings, jetpack, auras, kill effects and phone designs that other Pocket Phone players see
+- Cosmetics app: animated 3D hats, wings, jetpack, auras, kill effects and phone designs that other Pocket Phone players see, with glowing and moving parts and particles
 - Friend suggestions (mutual friends, players with the mod, players near you)
 - Group calls (up to 4 people) and screen sharing in calls (with the built-in voice)
 - Browser: paste a link or search. With the free [Rinku](https://modrinth.com/mod/rinku) mod installed, real websites and films play inside the phone or full screen; without it, films open in your computer's browser and simple pages are read on the phone. Bookmarks and history
-- 30 join intros (meteor fall, wake up, glitch boot, falling anvil/bed, lightning, orbit, warp and more) with camera moves and their own sounds; pick one or Random in Settings, skip by jumping or moving
-- Swarm app (1.21.11): control the SwarmBots mod's bots from the phone when it's installed (launch/stop, status, orders, presets, waypoints)
+- Intros app: 30 join intros as flying 3D camera shots with real blocks and particles (a bed you wake up in, a lightning rod in a storm, a portal behind you…). Preview, star favourites, choose when they play. On servers they play before you join, so nobody can hit you, and they stop if you get hurt
+- Tablet and laptop modes (Settings → Device)
+- Visuals app: 30 client-side visuals with styles (coords, compass, FPS graph, clock, speed, keystrokes, armor, target info, tints, cinema bars, hit markers, fireflies, footprints, mob spawn spots, chunk borders, shooting stars and more)
+- Builder app: load .schem / .litematic / .nbt schematics, see a ghost outline, move and turn it, check materials, then build by auto-placing from your hotbar, instantly with commands (singleplayer/op) or with SwarmBots
+- Add friends who are offline: requests and messages are sent when they join
+- Swarm app (1.21.11): control SwarmBots bots from the phone (launch/stop, status, orders, presets, waypoints). SwarmBots by albuz (MIT licence) is included in the 1.21.11 jar
 - Smooth UI: gliding scroll, sliding app and home-page transitions, hover and press highlights
 - Nether travel calculator: type Overworld coords, get the exact Nether spot (and back)
 - Weather, Notes (checklists), Music (discs and soundtrack), Homes and portals, Deaths (last 10, friends get told), Stats and badges
-- Games: Slither Byte, Buzz Dash and Ore Merge
+- Games: Slither Byte, Buzz Dash, Ore Merge, TNT Sweeper, Ore Breaker and Creeper Whack
 - Ringtone maker, theme editor, group chats and clans (with clan waypoints), 24 h stories, trade offers
 - Emotes (B), pets, trails, capes, more hats and wings, phone stickers; some unlock with badges
 - Tikitakis: comments, reposts, Following feed, game sounds in clips
