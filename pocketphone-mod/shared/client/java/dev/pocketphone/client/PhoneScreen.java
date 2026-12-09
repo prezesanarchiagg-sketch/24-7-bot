@@ -917,6 +917,14 @@ public class PhoneScreen extends VersionScreen {
             y = section(ctx, "SENT", y);
             for (ClientPhone.Person p : ClientPhone.outgoing) { row(ctx, p.uuid(), p.name(), "Waiting…", y); y += 22; }
         }
+        if (!ClientPhone.waitingAdds.isEmpty()) {
+            y = section(ctx, "SENDS WHEN THEY JOIN", y);
+            for (String w : ClientPhone.waitingAdds) {
+                row(ctx, UUID.nameUUIDFromBytes(("OfflinePlayer:" + w).getBytes(java.nio.charset.StandardCharsets.UTF_8)), w, "Offline · request goes out when they're online", y);
+                rowButton(ctx, y, 0, "✕", RED, () -> { ClientPhone.waitingAdds.remove(w); });
+                y += 22;
+            }
+        }
         Suggestions.askFriends();
         List<Suggestions.Suggestion> sugg = Suggestions.list();
         if (!sugg.isEmpty()) {

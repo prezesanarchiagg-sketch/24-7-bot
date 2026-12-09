@@ -43,6 +43,8 @@ public final class ClientPhone {
         /** What they share about themselves (asked for when you open their profile). */
         public Map<String, String> profile = new HashMap<>();
         public long profileTime;
+        /** Texts written while they were offline; sent when they come online. */
+        public final List<String> queued = new ArrayList<>();
         public long lastTime() { return msgs.isEmpty() ? 0 : msgs.get(msgs.size() - 1).time(); }
     }
 
@@ -99,6 +101,9 @@ public final class ClientPhone {
     public static List<Friend> friends = new ArrayList<>();
     public static List<Person> requests = new ArrayList<>();
     public static List<Person> outgoing = new ArrayList<>();
+    /** Friend requests to players who were offline; sent as soon as they join. */
+    public static List<String> waitingAdds = new ArrayList<>();
+    private static int offlineCheck;
     public static List<Post> posts = new ArrayList<>();
     public static Call call;
     public static final List<Toast> toasts = new ArrayList<>();
@@ -145,6 +150,7 @@ public final class ClientPhone {
         friends = new ArrayList<>();
         requests = new ArrayList<>();
         outgoing = new ArrayList<>();
+        waitingAdds = new ArrayList<>();
         posts = new ArrayList<>();
         call = null;
         toasts.clear();
@@ -176,7 +182,19 @@ public final class ClientPhone {
                 String n = profileName(e);
                 if (n != null && !n.equals(f.name)) { f.name = n; dirty = true; }
             }
+            if (on && !f.online && !f.queued.isEmpty()) {
+                // they just came online: deliver what you wrote while they were away
+                for (String q : f.queued) whisperRaw(f.name, "[Phone] " + q);
+                toast("info", "Delivered", f.queued.size() + (f.queued.size() == 1 ? " text" : " texts") + " sent to " + f.name + ".");
+                f.queued.clear();
+                dirty = true;
+            }
             f.online = on;
+        }
+        if (++offlineCheck % 40 == 0 && !waitingAdds.isEmpty()) {
+            for (String w : new ArrayList<>(waitingAdds)) {
+                if (findOnline(w) != null) { waitingAdds.remove(w); dirty = true; addFriend(w); }
+            }
         }
         long now = System.currentTimeMillis();
         if (call != null) {
@@ -236,7 +254,13 @@ public final class ClientPhone {
                 Friend f = friend(UUID.fromString(a));
                 String text = clean(b);
                 if (f == null || text.isEmpty()) return;
-                if (!f.online) { toast("error", "Not delivered", f.name + " is offline. Texts only reach players who are online."); return; }
+                if (!f.online) {
+                    f.queued.add(text);
+                    addMsg(f, new Msg(true, text, System.currentTimeMillis()));
+                    dirty = true;
+                    toast("info", "Waiting", f.name + " is offline. Your text is sent when they join.");
+                    return;
+                }
                 int max = 256 - ("msg " + f.name + " [Phone] ").length();
                 for (int i = 0; i < text.length(); i += max) {
                     String part = text.substring(i, Math.min(text.length(), i + max));
@@ -358,7 +382,14 @@ public final class ClientPhone {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (name.isEmpty()) return;
         PlayerListEntry e = findOnline(name);
-        if (e == null) { toast("error", "Friends", "No player called '" + name + "' is online right now."); return; }
+        if (e == null) {
+            if (!name.matches("[A-Za-z0-9_]{3,16}")) { toast("error", "Friends", "'" + name + "' isn't a Minecraft name."); return; }
+            for (Friend f : friends) if (f.name.equalsIgnoreCase(name)) { toast("info", "Friends", f.name + " is already your friend."); return; }
+            if (waitingAdds.stream().noneMatch(w -> w.equalsIgnoreCase(name))) waitingAdds.add(name);
+            dirty = true;
+            toast("info", "Friends", name + " is offline. The request is sent as soon as they join.");
+            return;
+        }
         UUID u = e.getProfile() == null ? null : profileId(e);
         String n = profileName(e);
         if (u == null || n == null) return;
@@ -934,8 +965,10 @@ public final class ClientPhone {
                     JsonObject m = mm.getAsJsonObject();
                     f.msgs.add(new Msg(m.get("mine").getAsBoolean(), m.get("text").getAsString(), m.get("time").getAsLong()));
                 }
+                if (o.has("queued")) for (JsonElement q : o.getAsJsonArray("queued")) f.queued.add(q.getAsString());
                 friends.add(f);
             }
+            if (root.has("waiting")) for (JsonElement w : root.getAsJsonArray("waiting")) waitingAdds.add(w.getAsString());
             requests.addAll(people(root.getAsJsonArray("requests")));
             outgoing.addAll(people(root.getAsJsonArray("outgoing")));
         } catch (Exception e) {
@@ -970,11 +1003,17 @@ public final class ClientPhone {
                 ms.add(mo);
             }
             o.add("messages", ms);
+            JsonArray qs = new JsonArray();
+            for (String q : f.queued) qs.add(q);
+            o.add("queued", qs);
             fs.add(o);
         }
         root.add("friends", fs);
         root.add("requests", peopleJson(requests));
         root.add("outgoing", peopleJson(outgoing));
+        JsonArray wa = new JsonArray();
+        for (String w : waitingAdds) wa.add(w);
+        root.add("waiting", wa);
         try {
             Files.createDirectories(serverFile().getParent());
             Files.writeString(serverFile(), GSON.toJson(root), StandardCharsets.UTF_8);

@@ -80,6 +80,15 @@ public final class Settings {
     public boolean introOn = true;
     public int introPick = -1;
     public float introVolume = 0.8f;
+    /** Servers: play the intro before connecting, so nobody can hit you while it plays. */
+    public boolean introBeforeJoin = true;
+    /** Stop the intro the moment you take damage. */
+    public boolean introStopHurt = true;
+    /** Also play an intro when you respawn / go through a portal. */
+    public boolean introOnRespawn = false;
+    public boolean introOnPortal = false;
+    /** Random picks only from these (names); empty = all of them. */
+    public java.util.List<String> introFavs = new java.util.ArrayList<>();
     public boolean clipSounds = true;
     public java.util.List<String> tikiFollow = new java.util.ArrayList<>();
 
@@ -166,6 +175,7 @@ public final class Settings {
         clipFps = Math.max(5, Math.min(20, clipFps));
         introPick = Math.max(-1, Math.min(29, introPick));
         introVolume = Math.max(0f, Math.min(1f, introVolume));
+        if (introFavs == null) introFavs = new java.util.ArrayList<>();
         clipQuality = Math.floorMod(clipQuality, QUALITY.length);
         if (anchorX != -1) anchorX = clamp(anchorX, 0f, 1f);
         anchorY = clamp(anchorY, 0f, 1f);

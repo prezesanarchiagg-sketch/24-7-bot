@@ -81,9 +81,16 @@ public final class IntroPlayer {
     public static void stop() {
         for (Faller f : fallers) Compat.removeFake(f.e);
         fallers.clear();
-        for (Entity e : temp) Compat.removeFake(e);
+        for (Entity e : temp) {
+            // placed blocks (beds, ice, portal...) break apart instead of just vanishing
+            if (e instanceof net.minecraft.entity.FallingBlockEntity fb && playing != null) {
+                try { particles(new BlockStateParticleEffect(ParticleTypes.BLOCK, fb.getBlockState()), new Vec3d(fb.getX(), fb.getY() + 0.5, fb.getZ()), 14, 0.9, 0.15); } catch (Throwable ignored) {}
+            }
+            Compat.removeFake(e);
+        }
         temp.clear();
         tempLife.clear();
+        try { clearGhosts(playing != null); } catch (Throwable t) { ghosts.clear(); }
         playing = null;
     }
 
@@ -96,13 +103,15 @@ public final class IntroPlayer {
             waitTicks = -1;
             Settings st = Settings.get();
             Integer forced = Integer.getInteger("pocketphone.debugIntro"); // developer test only
-            play(forced != null ? forced : st.introPick < 0 ? R.nextInt(Intro.ALL.size()) : st.introPick);
+            play(forced != null ? forced : pick());
             dev.pocketphone.PocketPhone.LOG.info("INTRO start {}", playing == null ? "-" : playing.name);
             return;
         }
         if (playing == null) return;
         if (mc.player == null || mc.world == null) { stop(); return; }
         float t = time();
+        // got hurt: get out of the intro right away so you can fight back
+        if (skipAt < 0 && Settings.get().introStopHurt && mc.player.hurtTime > 0) skipAt = Math.max(0, Math.min(t, playing.len - BLEND));
         // skip: jump, attack, use or start walking
         if (skipAt < 0 && t > 0.6f && (mc.options.jumpKey.isPressed() || mc.options.attackKey.isPressed() || mc.options.useKey.isPressed()
                 || mc.options.forwardKey.isPressed() || mc.options.backKey.isPressed() || mc.options.leftKey.isPressed() || mc.options.rightKey.isPressed())) {
@@ -245,7 +254,91 @@ public final class IntroPlayer {
 
     static double groundAt(double x, double z) {
         MinecraftClient mc = MinecraftClient.getInstance();
+        // close to you: the floor you stand on (so caves and trees don't put things on the roof)
+        if (Math.abs(x - mc.player.getX()) < 5 && Math.abs(z - mc.player.getZ()) < 5 && mc.player.isOnGround()) return Math.floor(mc.player.getY() + 0.01);
         return mc.world.getTopY(Heightmap.Type.MOTION_BLOCKING, MathHelper.floor(x), MathHelper.floor(z));
+    }
+
+    /** Puts a block (only you see it) on the ground near you, plus up blocks; it stays until the intro ends. */
+    static Entity place(BlockState state, double fwd, double up, double side) {
+        Vec3d p = at(fwd, 0, side);
+        double x = Math.floor(p.x) + 0.5, z = Math.floor(p.z) + 0.5;
+        Entity e = Compat.fakeFallingBlock(state, x, groundAt(x, z) + up, z);
+        if (e != null) { temp.add(e); tempLife.add(100000); }
+        return e;
+    }
+
+    /** A bed on the floor near you, along the way you face. */
+    static void bed(net.minecraft.block.Block color, double fwd, double side) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        net.minecraft.util.math.Direction d = mc.player.getHorizontalFacing();
+        BlockState foot = color.getDefaultState().with(net.minecraft.block.BedBlock.FACING, d).with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.FOOT);
+        BlockState head = foot.with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.HEAD);
+        Vec3d p = at(fwd, 0, side);
+        double x = Math.floor(p.x) + 0.5, z = Math.floor(p.z) + 0.5, y = groundAt(x, z);
+        net.minecraft.util.math.BlockPos fp = net.minecraft.util.math.BlockPos.ofFloored(x, y + 0.01, z);
+        // beds are drawn like chests, so they have to be real (client-only) blocks; put back when the intro ends
+        if (ghost(fp, foot)) ghost(fp.offset(d), head);
+    }
+
+    /** Client-only blocks the intro put in the world, and what was there before. */
+    private static final java.util.Map<net.minecraft.util.math.BlockPos, BlockState> ghosts = new java.util.LinkedHashMap<>();
+
+    static boolean ghost(net.minecraft.util.math.BlockPos pos, BlockState state) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world == null || ghosts.containsKey(pos)) return false;
+        BlockState old = mc.world.getBlockState(pos);
+        if (!old.isAir() && !old.isReplaceable()) return false;
+        if (mc.player.getBoundingBox().intersects(new net.minecraft.util.math.Box(pos))) return false;
+        ghosts.put(pos.toImmutable(), old);
+        mc.world.setBlockState(pos, state, 2);
+        return true;
+    }
+
+    private static void clearGhosts(boolean poof) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world != null) for (var e : ghosts.entrySet()) {
+            if (poof) particles(new BlockStateParticleEffect(ParticleTypes.BLOCK, mc.world.getBlockState(e.getKey())), Vec3d.ofCenter(e.getKey()), 12, 0.9, 0.15);
+            mc.world.setBlockState(e.getKey(), e.getValue(), 2);
+        }
+        ghosts.clear();
+    }
+
+    /** A portal frame standing behind you (back blocks), 4 wide and 5 tall, filled with inner. */
+    static void portalFrame(net.minecraft.block.Block frame, BlockState inner, int back) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        net.minecraft.util.math.Direction d = mc.player.getHorizontalFacing(), r = d.rotateYClockwise();
+        net.minecraft.util.math.BlockPos base = mc.player.getBlockPos().offset(d.getOpposite(), back);
+        double y0 = groundAt(base.getX() + 0.5, base.getZ() + 0.5);
+        if (inner.contains(net.minecraft.block.NetherPortalBlock.AXIS)) inner = inner.with(net.minecraft.block.NetherPortalBlock.AXIS, r.getAxis());
+        for (int i = -2; i <= 1; i++) for (int j = 0; j < 5; j++) {
+            boolean edge = i == -2 || i == 1 || j == 0 || j == 4;
+            net.minecraft.util.math.BlockPos p = base.offset(r, i);
+            Entity e = Compat.fakeFallingBlock(edge ? frame.getDefaultState() : inner, p.getX() + 0.5, y0 + j, p.getZ() + 0.5);
+            if (e != null) { temp.add(e); tempLife.add(100000); }
+        }
+    }
+
+    /** A random intro (only your favourites if you starred some). */
+    static int pick() {
+        Settings st = Settings.get();
+        if (st.introPick >= 0) return st.introPick;
+        List<Integer> favs = new ArrayList<>();
+        for (int i = 0; i < Intro.ALL.size(); i++) if (st.introFavs.contains(Intro.ALL.get(i).name)) favs.add(i);
+        return favs.isEmpty() ? R.nextInt(Intro.ALL.size()) : favs.get(R.nextInt(favs.size()));
+    }
+
+    /** Removes placed blocks early (e.g. ice shattering), with block bits flying. */
+    static void breakPlaced() {
+        clearGhosts(true);
+        for (int i = temp.size() - 1; i >= 0; i--) {
+            if (temp.get(i) instanceof net.minecraft.entity.FallingBlockEntity fb) {
+                particles(new BlockStateParticleEffect(ParticleTypes.BLOCK, fb.getBlockState()), new Vec3d(fb.getX(), fb.getY() + 0.5, fb.getZ()), 25, 1, 0.3);
+                Compat.removeFake(fb);
+                temp.remove(i);
+                tempLife.remove(i);
+            }
+        }
     }
 
     static void particles(ParticleEffect p, Vec3d c, int n, double spread, double speed) {

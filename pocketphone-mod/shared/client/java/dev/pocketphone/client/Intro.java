@@ -364,6 +364,12 @@ final class Intro {
         return this;
     }
 
+    /** Repeats r every step seconds between t0 and t1 (rain, sparks, smoke...). */
+    private Intro every(float t0, float t1, float step, Runnable r) {
+        for (float t = t0; t < t1; t += step) on(t, r);
+        return this;
+    }
+
     private Intro boom(float t, float strength) {
         return on(t, () -> {
             Vec3d p = IntroPlayer.at(0, 0.3, 0);
@@ -383,44 +389,55 @@ final class Intro {
     static Intro add(Intro i) { ALL.add(i.done()); return i; }
 
     static {
-        // 1 Meteor: you fall from space, burning, and crash into the ground
-        add(new Intro("Meteor", "Fall from the sky in flames and crash down", 8.5f, keys(
+        // 1 Meteor: you fall from space, burning, and crash into the ground leaving a burning crater
+        add(new Intro("Meteor", "Fall from the sky in flames and crash into a burning crater", 8.5f, keys(
                 k(0, 0, 160, 0, 0, 88, 0, 1.4f), k(2.5f, 0, 80, 0, 120, 85, 40, 1.5f), k(4.6f, 0, 3, 0, 300, 80, 90, 1.6f),
-                k(4.8f, 0, -0.9, 0, 320, 20, 85, 1.1f), k(6.2f, 0.2, -1.1, 0.3, 330, -15, 75, 1f), k(7.4f, 0, -0.6, 0, 360, -5, 20, 1f), eyes(8.5f)))
+                k(4.8f, 0, -0.9, 0, 320, 20, 85, 1.1f), look(6.2f, 4, 2.5, 3, 10, 1f), look(7.2f, 2, 1.2, 1.5, 0, 1f), eyes(8.5f)))
                 .on(0, () -> { IntroPlayer.own("fall", 1f, 1f); IntroPlayer.own("whoosh", 0.7f, 0.8f); })
                 .trailFrom(0, 4.6f, 158, 2, true)
                 .on(4.7f, () -> {
                     Vec3d p = IntroPlayer.at(0, 0.2, 0);
                     IntroPlayer.particles(ParticleTypes.EXPLOSION_EMITTER, p, 2, 1, 0);
-                    IntroPlayer.ring(ParticleTypes.FLAME, p, 50, 1.2, 0.45);
+                    IntroPlayer.ring(ParticleTypes.FLAME, p, 60, 1.2, 0.45);
                     IntroPlayer.ring(ParticleTypes.LARGE_SMOKE, p, 40, 2, 0.25);
-                    IntroPlayer.particles(ParticleTypes.LAVA, p, 25, 3, 0.5);
+                    IntroPlayer.particles(ParticleTypes.LAVA, p, 35, 3, 0.5);
                     IntroPlayer.own("impact", 0.9f, 1f);
                     IntroPlayer.sound("entity.generic.explode", 0.6f, 1f);
                     IntroPlayer.kick(2.2f);
+                    // the crater: glowing magma, blackstone and fire around you
+                    double[][] c = {{1.5, 0}, {-1.5, 0}, {0, 1.5}, {0, -1.5}, {1.5, 1.5}, {-1.5, -1.5}, {1.5, -1.5}, {-1.5, 1.5}};
+                    for (int i = 0; i < c.length; i++) IntroPlayer.place(b(i % 3 == 0 ? Blocks.MAGMA_BLOCK : Blocks.BLACKSTONE), c[i][0], -0.85, c[i][1]);
+                    for (int i = 0; i < 4; i++) IntroPlayer.place(b(Blocks.FIRE), c[i * 2][0] * 1.7, 0, c[i * 2][1] * 1.7);
                 })
+                .every(4.8f, 8f, 0.25f, () -> IntroPlayer.particles(ParticleTypes.SMOKE, IntroPlayer.at(0, 0.3, 0), 6, 3, 0.05))
                 .on(5.4f, () -> IntroPlayer.own("heartbeat", 1f, 0.9f))
                 .on(6.4f, () -> IntroPlayer.own("heartbeat", 0.95f, 0.7f))
                 .fx(0, 0.7f, fadeFrom(0x000000)).fx(0.5f, 4.7f, tint(0xFF6A00, 0.35f)).fx(3.5f, 4.7f, vignette(0xFF3300, 0.8f))
-                .fx(4.65f, 5.6f, flash(0xFFFFFF)).fx(4.6f, 5.3f, glitch(1f)).fx(5.3f, 8.2f, eyelids(2))
+                .fx(4.65f, 5.6f, flash(0xFFFFFF)).fx(4.6f, 5.3f, glitch(1f)).fx(4.8f, 8.5f, vignette(0x401000, 0.5f))
                 .shake(t -> t < 4.7f ? (t / 4.7f) * (t / 4.7f) * 1.1f : 0));
 
-        // 2 Wake up: lying on the floor, eyes slowly open
-        add(new Intro("Wake Up", "Open your eyes lying on the ground", 7f, keys(
-                k(0, 0, -1.25, 0, 30, -60, 80, 0.9f), k(3, 0, -1.2, 0, 20, -45, 75, 0.95f), k(4.6f, 0, -0.9, 0, 10, -10, 40, 1f), eyes(7)))
-                .on(0.2f, () -> IntroPlayer.own("wake", 1f, 0.9f)).on(0.8f, () -> IntroPlayer.own("heartbeat", 0.9f, 0.6f))
-                .on(2.4f, () -> IntroPlayer.own("heartbeat", 0.95f, 0.5f))
-                .fx(0, 6.6f, eyelids(3)).fx(0, 7f, vignette(0x000000, 0.6f)));
+        // 2 Wake up: fly down from above onto your bed, then wake up in it
+        add(new Intro("Wake Up", "Fly down onto your bed and wake up", 8f, keys(
+                k(0, 1.5, 10, 0, 0, 89, 0, 1.1f), k(2.6f, 1.5, 4, 0, 160, 89, 0, 1.05f), k(4.2f, 1.6, -0.95, 0, 180, -70, 80, 0.9f),
+                k(5.6f, 1.4, -0.9, 0, 180, -50, 75, 0.95f), k(6.6f, 0.8, -0.4, 0, 90, -10, 30, 1f), eyes(8)))
+                .on(0, () -> IntroPlayer.bed(Blocks.RED_BED, 1.5, 0))
+                .on(0.2f, () -> IntroPlayer.own("wake", 1f, 0.9f))
+                .on(0.4f, () -> IntroPlayer.particles(ParticleTypes.END_ROD, IntroPlayer.at(1.5, 1.2, 0), 10, 2, 0.01))
+                .on(4.2f, () -> IntroPlayer.sound("block.wool.place", 0.8f, 0.8f))
+                .on(4.6f, () -> IntroPlayer.own("heartbeat", 0.9f, 0.6f)).on(5.8f, () -> IntroPlayer.own("heartbeat", 0.95f, 0.5f))
+                .fx(0, 1f, fadeFrom(0x000000)).fx(0, 4.3f, tint(0x223366, 0.35f)).fx(4.2f, 7.4f, eyelids(3)).fx(4, 8f, vignette(0x000000, 0.6f))
+                .fx(1, 3.8f, title("zzz", null, 0xCCDDFF)));
 
-        // 3 Glitch boot: the phone OS boots you into the world
-        add(new Intro("Glitch Boot", "Your world boots up like a glitchy computer", 7f, keys(
-                k(0, -2, 1, 0, 0, 10, 0, 1.3f), k(4.5f, -0.6, 0.2, 0, 0, 5, 0, 1.05f), eyes(7)))
+        // 3 Glitch boot: the phone OS boots you into the world while the camera circles you
+        add(new Intro("Glitch Boot", "Your world boots up like a glitchy computer", 7.5f, keys(
+                look(0, 9, 6, 6, 0, 1.2f), look(2, -6, 4, 7, 0, 1.1f), look(3.6f, -5, 2, -3, 0, 1f), look(5, 2, 1, -1.5, 0, 1f), eyes(7.5f)))
                 .on(0, () -> IntroPlayer.own("static", 1f, 0.6f)).on(0.3f, () -> IntroPlayer.own("glitch2", 1f, 0.8f))
                 .on(1.0f, () -> IntroPlayer.own("beep", 1f, 0.6f)).on(2.9f, () -> IntroPlayer.own("boot", 1f, 0.9f))
-                .on(3.6f, () -> IntroPlayer.own("glitch1", 1.2f, 0.7f))
-                .fx(0, 3.6f, hold(0x000000)).fx(0, 3.4f, terminal("POCKET OS v1.8  ...  booting", "> linking to {server}", "> loading player {name}",
-                        "> rendering terrain ............ OK", "> WAKE UP")).fx(0, 3.8f, noise(0.12f)).fx(3.5f, 4.6f, glitch(1f))
-                .fx(3.5f, 4.2f, flash(0xFFFFFF)).fx(3.5f, 6.8f, scanlines(0.25f)));
+                .on(3.6f, () -> { IntroPlayer.own("glitch1", 1.2f, 0.7f); IntroPlayer.ring(ParticleTypes.ELECTRIC_SPARK, IntroPlayer.at(0, 1, 0), 40, 0.8, 0.3); })
+                .every(0, 3.6f, 0.4f, () -> IntroPlayer.particles(ParticleTypes.GLOW, IntroPlayer.at(0, 1, 0), 4, 2.5, 0.05))
+                .fx(0, 3.6f, tint(0x000000, 0.85f)).fx(0, 3.4f, terminal("POCKET OS v1.10  ...  booting", "> linking to {server}", "> loading player {name}",
+                        "> rendering terrain ............ OK", "> WAKE UP")).fx(0, 3.8f, noise(0.1f)).fx(3.5f, 4.6f, glitch(1f))
+                .fx(3.5f, 4.2f, flash(0xFFFFFF)).fx(3.5f, 7.2f, scanlines(0.25f)));
 
         // 4 Anvil strike: an anvil smashes down right next to you
         add(new Intro("Anvil Strike", "An anvil crashes down beside you", 6.5f, keys(
@@ -429,13 +446,29 @@ final class Intro {
                 .on(0.5f, () -> IntroPlayer.drop(b(Blocks.ANVIL), 1.5, 1.5, 40, 0.4, IntroPlayer.thud(b(Blocks.ANVIL), "block.anvil.land", 1.6f)))
                 .fx(0, 0.6f, fadeFrom(0x000000)).fx(0, 6.5f, letterbox()));
 
-        // 5 Lightning: the sky splits and you arrive with the bolt
-        add(new Intro("Thunderstrike", "Arrive with a bolt of lightning", 6.5f, keys(
-                look(0, 8, 4, 0, 0, 1.05f), look(2, 6, 2, 2, 0, 1f), look(3.8f, 3.5, 1.2, 1.5, 0, 1f), eyes(6.5f)))
-                .on(0.4f, () -> IntroPlayer.sound("entity.lightning_bolt.thunder", 0.8f, 0.6f))
-                .on(1.6f, () -> { IntroPlayer.lightning(0, 0); IntroPlayer.sound("entity.lightning_bolt.impact", 1f, 1f); IntroPlayer.kick(1.4f); })
-                .on(1.7f, () -> IntroPlayer.ring(ParticleTypes.ELECTRIC_SPARK, IntroPlayer.at(0, 0.3, 0), 40, 0.6, 0.5))
-                .fx(0, 1.6f, tint(0x0A0A30, 0.5f)).fx(1.6f, 2.3f, flash(0xE8F0FF)).fx(1.6f, 2.0f, glitch(0.6f)));
+        // 5 Lightning: a storm rolls in, bolts hit around you and the last one strikes where you stand
+        add(new Intro("Thunderstrike", "A storm: bolts all around, then one strikes you", 7.5f, keys(
+                k(0, 0, 40, -10, 0, 60, 0, 1.1f), look(1.4f, 10, 7, 4, 0, 1.05f), look(3, 5, 2.5, 3, 0, 1f), look(4.6f, 3, 1.2, 1.5, 0, 1f), eyes(7.5f)))
+                .on(0.2f, () -> IntroPlayer.sound("entity.lightning_bolt.thunder", 0.8f, 0.6f))
+                .on(0, () -> IntroPlayer.place(b(Blocks.LIGHTNING_ROD), 1.5, 0, 1.5))
+                .every(0, 3f, 0.1f, () -> IntroPlayer.particles(ParticleTypes.FALLING_WATER, IntroPlayer.at(0, 8, 0), 25, 16, 0))
+                .on(0.8f, () -> { IntroPlayer.lightning(9, -6); IntroPlayer.sound("entity.lightning_bolt.thunder", 1.2f, 0.5f); })
+                .on(1.5f, () -> { IntroPlayer.lightning(-7, 8); IntroPlayer.sound("entity.lightning_bolt.impact", 1.1f, 0.6f); })
+                .on(2.2f, () -> { IntroPlayer.lightning(5, 7); IntroPlayer.sound("entity.lightning_bolt.thunder", 0.9f, 0.6f); })
+                .on(3.1f, () -> { IntroPlayer.lightning(0, 0); IntroPlayer.lightning(1.5, 1.5); IntroPlayer.sound("entity.lightning_bolt.impact", 1f, 1f); IntroPlayer.kick(1.6f); })
+                .on(3.15f, () -> {
+                    Vec3d p = IntroPlayer.at(0, 0.3, 0);
+                    IntroPlayer.ring(ParticleTypes.ELECTRIC_SPARK, p, 60, 0.8, 0.6);
+                    IntroPlayer.ring(ParticleTypes.ELECTRIC_SPARK, p.add(0, 1, 0), 40, 0.5, 0.4);
+                    IntroPlayer.particles(ParticleTypes.ELECTRIC_SPARK, IntroPlayer.at(0, 3, 0), 80, 1, 1.2);
+                    IntroPlayer.ring(ParticleTypes.LARGE_SMOKE, p, 30, 1.6, 0.12);
+                    IntroPlayer.particles(ParticleTypes.WAX_OFF, IntroPlayer.at(1.5, 1, 1.5), 30, 1, 0.4);
+                    IntroPlayer.place(b(Blocks.FIRE), 1, 0, -1);
+                    IntroPlayer.place(b(Blocks.FIRE), -1, 0, 1);
+                })
+                .every(3.2f, 6.5f, 0.15f, () -> IntroPlayer.particles(ParticleTypes.ELECTRIC_SPARK, IntroPlayer.at(0, 1, 0), 3, 1.2, 0.2))
+                .fx(0, 3.1f, tint(0x0A0A30, 0.55f)).fx(0.8f, 1.0f, flash(0xE8F0FF)).fx(1.5f, 1.7f, flash(0xE8F0FF)).fx(2.2f, 2.4f, flash(0xE8F0FF))
+                .fx(3.1f, 3.9f, flash(0xE8F0FF)).fx(3.1f, 3.6f, glitch(0.7f)));
 
         // 6 Orbit reveal: a slow cinematic circle with your name
         add(new Intro("Orbit Reveal", "A cinematic circle around you with your name", 7.5f, orbit(9, 3, 5, 1.2, 0.75f, 0.95f))
@@ -449,23 +482,29 @@ final class Intro {
                 .on(3.8f, () -> IntroPlayer.own("whoosh", 1.3f, 0.8f)).on(4.3f, () -> IntroPlayer.own("glitch3", 1f, 0.6f))
                 .fx(0, 0.5f, fadeFrom(0x000000)).fx(0, 4.4f, reticle("TARGET LOCKED")).fx(0, 4.5f, scanlines(0.2f)).fx(4.2f, 4.6f, glitch(0.7f)));
 
-        // 8 Ender warp: teleport in through purple static
-        add(new Intro("Ender Warp", "Teleport in like an enderman", 6f, keys(
-                k(0, 0, 0, 0, 0, 0, 25, 1.6f), k(1.5f, 0, 0, 0, 0, 0, -20, 1.3f), k(3, 0, 0, 0, 0, 0, 8, 1.1f), eyes(6)))
-                .on(0, () -> IntroPlayer.own("warp", 1f, 0.9f)).on(0.8f, () -> IntroPlayer.sound("entity.enderman.teleport", 0.8f, 0.9f))
-                .on(2.6f, () -> IntroPlayer.sound("entity.enderman.teleport", 1.1f, 1f))
-                .on(0.1f, () -> IntroPlayer.particles(ParticleTypes.PORTAL, IntroPlayer.at(0.6, 1.5, 0), 120, 3, 1.5))
-                .on(2.6f, () -> IntroPlayer.particles(ParticleTypes.REVERSE_PORTAL, IntroPlayer.at(0, 1, 0), 120, 2, 0.6))
-                .fx(0, 3f, tint(0x7A00FF, 0.55f)).fx(0, 2.8f, glitch(0.8f)).fx(2.6f, 3.2f, flash(0xD9B3FF)));
+        // 8 Ender warp: the camera teleports closer and closer to you in purple jumps
+        add(new Intro("Ender Warp", "The camera warps towards you like an enderman", 6.5f, keys(
+                look(0, -14, 3, 6, 0, 1.2f), look(0.6f, -14, 3, 6.4, 5, 1.2f), look(0.7f, -9, 2, -5, -5, 1.1f), look(1.3f, -9, 2, -5.4, 0, 1.1f),
+                look(1.4f, -5, 2.5, 3, 8, 1.05f), look(2f, -5, 2.5, 3.3, 0, 1.05f), look(2.1f, -2.5, 1.2, -1.5, -6, 1f), look(3.2f, -1.6, 0.8, -0.8, 0, 1f), eyes(6.5f)))
+                .on(0, () -> IntroPlayer.own("warp", 1f, 0.9f))
+                .on(0.65f, () -> { IntroPlayer.sound("entity.enderman.teleport", 0.8f, 0.9f); IntroPlayer.particles(ParticleTypes.PORTAL, IntroPlayer.at(-14, 4.5, 6), 60, 1.5, 1); })
+                .on(1.35f, () -> { IntroPlayer.sound("entity.enderman.teleport", 0.95f, 0.9f); IntroPlayer.particles(ParticleTypes.PORTAL, IntroPlayer.at(-9, 3.5, -5), 60, 1.5, 1); })
+                .on(2.05f, () -> { IntroPlayer.sound("entity.enderman.teleport", 1.1f, 1f); IntroPlayer.particles(ParticleTypes.PORTAL, IntroPlayer.at(-5, 4, 3), 60, 1.5, 1); })
+                .on(2.2f, () -> IntroPlayer.particles(ParticleTypes.REVERSE_PORTAL, IntroPlayer.at(0, 1, 0), 140, 2, 0.6))
+                .every(0, 3f, 0.2f, () -> IntroPlayer.particles(ParticleTypes.PORTAL, IntroPlayer.at(0, 1, 0), 10, 1.2, 0.8))
+                .fx(0, 3f, tint(0x7A00FF, 0.4f)).fx(0.6f, 0.8f, glitch(0.9f)).fx(1.3f, 1.5f, glitch(0.9f)).fx(2f, 2.2f, glitch(0.9f))
+                .fx(2.1f, 2.6f, flash(0xD9B3FF)));
 
-        // 9 Nether rift: dizzy red portal arrival
-        add(new Intro("Nether Rift", "Stumble out of a burning portal", 6.5f, (t, len) ->
-                new Shot(0, 0, 0, (float) Math.sin(t * 2.3) * 25 * Math.max(0, 1 - t / 4.5f), (float) Math.sin(t * 1.7) * 15 * Math.max(0, 1 - t / 4.5f),
-                        (float) Math.sin(t * 1.3) * 30 * Math.max(0, 1 - t / 4.5f), 1.4f - 0.08f * Math.min(t, 5), false, false))
+        // 9 Nether rift: a burning portal stands behind you and the camera flies out of it
+        add(new Intro("Nether Rift", "Fly out of a nether portal behind you", 7f, keys(
+                look(0, -5.5, 1.5, 0, 0, 1.3f), look(1.2f, -4, 1.4, 0, 15, 1.2f), look(2.6f, -1.5, 2.5, 3, -10, 1.05f), look(4, 3, 1.5, 2, 0, 1f), eyes(7)))
+                .on(0, () -> IntroPlayer.portalFrame(Blocks.OBSIDIAN, b(Blocks.NETHER_PORTAL), 3))
                 .on(0, () -> IntroPlayer.sound("block.portal.travel", 1.4f, 0.35f)).on(0.2f, () -> IntroPlayer.own("warp", 0.7f, 0.8f))
-                .on(0.5f, () -> IntroPlayer.ring(ParticleTypes.FLAME, IntroPlayer.at(0, 0.2, 0), 40, 1.6, 0.05))
-                .on(1.5f, () -> IntroPlayer.particles(ParticleTypes.LAVA, IntroPlayer.at(1, 0.5, 0), 20, 3, 0.4))
-                .fx(0, 4.5f, tint(0xFF2200, 0.45f)).fx(0, 5, vignette(0x550000, 0.9f)).fx(0, 1, glitch(0.6f)));
+                .on(1.2f, () -> IntroPlayer.sound("block.portal.trigger", 1.2f, 0.6f))
+                .every(0, 6f, 0.15f, () -> IntroPlayer.particles(ParticleTypes.PORTAL, IntroPlayer.at(-3, 2, 0), 12, 2.5, 0.6))
+                .on(1.5f, () -> { IntroPlayer.ring(ParticleTypes.FLAME, IntroPlayer.at(0, 0.2, 0), 40, 1.6, 0.05); IntroPlayer.particles(ParticleTypes.LAVA, IntroPlayer.at(-2, 0.5, 0), 20, 3, 0.4); })
+                .on(1.5f, () -> { IntroPlayer.place(b(Blocks.NETHERRACK), 1.5, -0.9, 1); IntroPlayer.place(b(Blocks.FIRE), 1.5, 0.1, 1); IntroPlayer.place(b(Blocks.NETHERRACK), -1, -0.9, -1.5); })
+                .fx(0, 4.5f, tint(0xFF2200, 0.3f)).fx(0, 5, vignette(0x550000, 0.8f)).fx(1.1f, 1.6f, glitch(0.6f)));
 
         // 10 Drone flyby: fast low pass then swing behind you
         add(new Intro("Drone Flyby", "A drone races past and settles behind you", 6.5f, keys(
@@ -507,14 +546,15 @@ final class Intro {
                 .on(2.4f, () -> IntroPlayer.particles(ParticleTypes.FALLING_OBSIDIAN_TEAR, IntroPlayer.at(-2, 2, 0), 30, 2, 0))
                 .fx(0, 0.6f, fadeFrom(0x000000)).fx(0, 7, vignette(0x200030, 0.7f)));
 
-        // 15 Beacon beam: light pours down from the sky
-        add(new Intro("Beacon", "A beam of light brings you down", 7f, keys(
-                k(0, 0, 0, 0, 0, -88, 0, 1.1f), k(2.8f, 0, 0, 0, 0, -70, 0, 1.05f), k(4.2f, 0, 0, 0, 0, -10, 0, 1f), eyes(7)))
+        // 15 Beacon beam: ride down a beam of light onto a beacon next to you
+        add(new Intro("Beacon", "Ride a beacon beam down from the sky", 7.5f, keys(
+                k(0, 3, 70, 0, 0, 89, 0, 1.1f), k(2.6f, 3, 25, 0, 240, 85, 0, 1.05f), look(4.2f, 5, 2.5, 3, 0, 1f), look(5.4f, 2.5, 1.2, 1.5, 0, 1f), eyes(7.5f)))
+                .on(0, () -> { for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) IntroPlayer.place(b(Blocks.IRON_BLOCK), 3 + dx, 0, dz); IntroPlayer.place(b(Blocks.BEACON), 3, 1, 0); })
                 .on(0.1f, () -> IntroPlayer.sound("block.beacon.activate", 1f, 1f)).on(2, () -> IntroPlayer.sound("block.beacon.power_select", 1f, 0.8f))
-                .on(0.1f, () -> { for (int i = 0; i < 60; i++) { double y = i * 1.5; net.minecraft.util.math.Vec3d p = IntroPlayer.at(0, y, 0);
-                    dev.pocketphone.compat.Compat.particle(ParticleTypes.END_ROD, p.x, p.y, p.z, 0, -0.3, 0); } })
-                .on(1.2f, () -> IntroPlayer.ring(ParticleTypes.END_ROD, IntroPlayer.at(0, 0.2, 0), 30, 1, 0.1))
-                .fx(0, 1.2f, fadeFrom(0xFFFFFF)).fx(0, 4.5f, tint(0xBFE9FF, 0.3f)));
+                .every(0, 7f, 0.1f, () -> { for (int i = 0; i < 12; i++) { Vec3d p = IntroPlayer.at(3, 2 + R.nextDouble() * 80, 0);
+                    dev.pocketphone.compat.Compat.particle(ParticleTypes.END_ROD, p.x + (R.nextDouble() - 0.5) * 0.4, p.y, p.z + (R.nextDouble() - 0.5) * 0.4, 0, -0.4, 0); } })
+                .on(3.8f, () -> IntroPlayer.ring(ParticleTypes.END_ROD, IntroPlayer.at(3, 2.2, 0), 40, 1.2, 0.15))
+                .fx(0, 1.2f, fadeFrom(0xFFFFFF)).fx(0, 4.5f, tint(0xBFE9FF, 0.25f)));
 
         // 16 Skyfall spiral
         add(new Intro("Skyfall", "Spiral down from the clouds", 7.5f, spiral(110, 25, 2.5f, 25f))
@@ -535,12 +575,14 @@ final class Intro {
                 .fx(0, 0.25f, flash(0xFFFFFF)).fx(0.9f, 1.15f, flash(0xFFFFFF)).fx(1.8f, 2.05f, flash(0xFFFFFF)).fx(2.7f, 2.95f, flash(0xFFFFFF))
                 .fx(3.6f, 3.85f, flash(0xFFFFFF)).fx(0, 4.5f, camcorder("PHOTO", 0xFFFFFF)));
 
-        // 18 Code rain
-        add(new Intro("Code Rain", "Green code falls until the world appears", 7f, keys(
-                k(0, -1, 0.5, 0, 0, 0, 0, 1.25f), k(4, -0.3, 0.1, 0, 0, 0, 0, 1.05f), eyes(7)))
+        // 18 Code rain: green code falls while the camera spins around you, then the world loads in
+        add(new Intro("Code Rain", "Green code falls until the world appears", 7.5f, keys(
+                look(0, 12, 8, 0, 0, 1.2f), look(2, 0, 9, 10, 0, 1.15f), look(3.6f, -6, 3, 3, 0, 1.05f), look(5, -2, 1, 0.5, 0, 1f), eyes(7.5f)))
                 .on(0, () -> IntroPlayer.own("static", 0.8f, 0.5f)).on(0.5f, () -> IntroPlayer.own("glitch2", 0.8f, 0.6f))
                 .on(3.4f, () -> IntroPlayer.own("boot", 0.8f, 0.8f)).on(3.4f, () -> IntroPlayer.own("glitch1", 1f, 0.7f))
-                .fx(0, 3.6f, hold(0x000000)).fx(0, 5, codeRain()).fx(3.3f, 4.2f, glitch(1f)).fx(3.4f, 3.9f, flash(0x33FF66)));
+                .every(0, 3.5f, 0.2f, () -> IntroPlayer.particles(ParticleTypes.HAPPY_VILLAGER, IntroPlayer.at(0, 3, 0), 8, 5, 0))
+                .on(3.4f, () -> IntroPlayer.particles(ParticleTypes.COMPOSTER, IntroPlayer.at(0, 1, 0), 60, 2.5, 0.3))
+                .fx(0, 3.6f, tint(0x000800, 0.8f)).fx(0, 5, codeRain()).fx(3.3f, 4.2f, glitch(1f)).fx(3.4f, 3.9f, flash(0x33FF66)));
 
         // 19 Rewind
         add(new Intro("Rewind", "VHS rewind back into your body", 6.5f, keys(
@@ -549,12 +591,14 @@ final class Intro {
                 .on(4, () -> IntroPlayer.own("glitch3", 1f, 0.8f))
                 .fx(0, 4.4f, vhs("◀◀ REWIND")).fx(0, 4.5f, tint(0x223355, 0.25f)).fx(4, 4.5f, glitch(0.9f)).fx(4.1f, 4.4f, noise(0.3f)));
 
-        // 20 Heartbeat
-        add(new Intro("Heartbeat", "Your heart pounds as the world comes back", 6.5f, keys(
-                k(0, 0, -0.3, 0, 0, 30, 10, 0.9f), k(3, 0, -0.1, 0, 0, 10, 4, 0.95f), eyes(6.5f)))
+        // 20 Heartbeat: the camera circles close around you in time with your heart
+        add(new Intro("Heartbeat", "Your heart pounds as the camera circles you", 7f, orbit(2.6, 1.8, 1.2, 0.4, 1.1f, 0.9f))
                 .on(0.3f, () -> IntroPlayer.own("heartbeat", 0.9f, 1f)).on(1.4f, () -> IntroPlayer.own("heartbeat", 0.95f, 1f))
                 .on(2.5f, () -> IntroPlayer.own("heartbeat", 1f, 0.9f)).on(3.5f, () -> IntroPlayer.own("heartbeat", 1.05f, 0.7f))
-                .fx(0, 6, pulse(0x990000, 1.1f, 0.9f)).fx(0, 5.8f, eyelids(2)));
+                .on(0.3f, () -> IntroPlayer.particles(ParticleTypes.HEART, IntroPlayer.at(0, 2.2, 0), 3, 0.6, 0))
+                .on(1.4f, () -> IntroPlayer.particles(ParticleTypes.HEART, IntroPlayer.at(0, 2.2, 0), 4, 0.8, 0))
+                .on(2.5f, () -> IntroPlayer.particles(ParticleTypes.DAMAGE_INDICATOR, IntroPlayer.at(0, 1.4, 0), 8, 0.8, 0.1))
+                .fx(0, 6.5f, pulse(0x990000, 1.1f, 0.9f)).fx(0, 0.8f, fadeFrom(0x000000)));
 
         // 21 Sculk: the deep dark screams you awake
         add(new Intro("Deep Dark", "A shrieker wakes you in the dark", 7f, keys(
@@ -564,15 +608,16 @@ final class Intro {
                 .on(0.3f, () -> IntroPlayer.ring(ParticleTypes.SCULK_CHARGE_POP, IntroPlayer.at(0, 0.1, 0), 30, 1.2, 0.05))
                 .fx(0, 1.2f, hold(0x000000)).fx(1.2f, 2.5f, fadeFrom(0x000000)).fx(0, 6.8f, vignette(0x001018, 1f)).fx(0, 0.8f, glitch(0.5f)));
 
-        // 22 Totem revive
-        add(new Intro("Totem Revive", "A totem pulls you back to life", 6.5f, keys(
-                k(0, 0, -0.8, 0, 0, -20, 30, 1f), k(2, 0, -0.4, 0, 0, -5, 10, 1f), eyes(6.5f)))
+        // 22 Totem revive: the camera spins around you as a totem pulls you back to life
+        add(new Intro("Totem Revive", "A totem pulls you back to life", 7f, keys(
+                look(0, 0.5, 4, 0.5, 0, 1.1f), look(1.5f, 3, 1.5, 2, 0, 1f), look(3, -2, 1.5, 3, 0, 1f), look(4.4f, -2, 1, -1.5, 0, 1f), eyes(7)))
                 .on(0.3f, () -> {
                     MinecraftClient mc = MinecraftClient.getInstance();
                     mc.gameRenderer.showFloatingItem(new ItemStack(Items.TOTEM_OF_UNDYING));
                     IntroPlayer.sound("item.totem.use", 1f, 1f);
                 })
-                .on(0.4f, () -> IntroPlayer.particles(ParticleTypes.TOTEM_OF_UNDYING, IntroPlayer.at(0, 1.2, 0), 80, 1.5, 0.8))
+                .every(0.4f, 4f, 0.2f, () -> IntroPlayer.particles(ParticleTypes.TOTEM_OF_UNDYING, IntroPlayer.at(0, 1.2, 0), 25, 1.5, 0.6))
+                .on(0.4f, () -> IntroPlayer.ring(ParticleTypes.HAPPY_VILLAGER, IntroPlayer.at(0, 0.2, 0), 30, 1, 0.05))
                 .fx(0, 0.4f, hold(0x000000)).fx(0.3f, 1.3f, flash(0xFFE680)));
 
         // 23 Elytra dive
@@ -605,22 +650,27 @@ final class Intro {
                 }))
                 .fx(0, 0.5f, fadeFrom(0x000000)).fx(2, 3, flash(0xFF8A00)).fx(0, 7, vignette(0x401000, 0.6f)));
 
-        // 26 Ice shatter
-        add(new Intro("Frozen", "You thaw out of a block of ice", 6.5f, keys(
-                k(0, 0, 0, 0, 0, 0, 0, 1.15f), k(2.4f, 0, 0, 0, 0, 0, 0, 1.12f), k(2.6f, 0, 0, 0, 3, 2, 4, 1.05f), eyes(6.5f)))
+        // 26 Ice shatter: you're frozen in a block of ice, the camera circles, then it shatters
+        add(new Intro("Frozen", "You're frozen in ice until it shatters", 7f, keys(
+                look(0, 4, 1.5, 2, 0, 1.05f), look(2.4f, -2, 2, 3.5, 0, 1f), look(2.7f, -1.8, 1.6, 3, 4, 1.02f), look(4, 2, 1, 1, 0, 1f), eyes(7)))
+                .on(0, () -> { IntroPlayer.place(b(Blocks.PACKED_ICE), 0, 0, 0); IntroPlayer.place(b(Blocks.PACKED_ICE), 0, 1, 0); IntroPlayer.place(b(Blocks.SNOW_BLOCK), 1, 0, 1); IntroPlayer.place(b(Blocks.SNOW_BLOCK), -1, 0, -1); })
+                .every(0, 2.4f, 0.15f, () -> IntroPlayer.particles(ParticleTypes.SNOWFLAKE, IntroPlayer.at(0, 3, 0), 10, 5, 0.02))
                 .on(0.2f, () -> IntroPlayer.sound("block.glass.break", 0.5f, 0.4f)).on(1.4f, () -> IntroPlayer.sound("block.glass.break", 0.7f, 0.6f))
-                .on(2.4f, () -> { IntroPlayer.sound("block.glass.break", 1f, 1f); IntroPlayer.own("glitch3", 1.4f, 0.4f); IntroPlayer.kick(0.6f); })
-                .on(2.4f, () -> IntroPlayer.particles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, b(Blocks.PACKED_ICE)), IntroPlayer.at(0.5, 1.5, 0), 60, 1.5, 0.3))
-                .on(2.4f, () -> IntroPlayer.particles(ParticleTypes.SNOWFLAKE, IntroPlayer.at(0.5, 1.5, 0), 40, 2, 0.2))
-                .fx(0, 2.4f, tint(0xBFE8FF, 0.6f)).fx(0, 2.6f, frost()).fx(2.4f, 2.9f, flash(0xFFFFFF)));
+                .on(2.4f, () -> { IntroPlayer.breakPlaced(); IntroPlayer.sound("block.glass.break", 1f, 1f); IntroPlayer.own("glitch3", 1.4f, 0.4f); IntroPlayer.kick(0.8f); })
+                .on(2.4f, () -> IntroPlayer.particles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, b(Blocks.PACKED_ICE)), IntroPlayer.at(0, 1, 0), 80, 1.5, 0.4))
+                .on(2.4f, () -> IntroPlayer.particles(ParticleTypes.SNOWFLAKE, IntroPlayer.at(0, 1.5, 0), 60, 2.5, 0.3))
+                .fx(0, 2.4f, tint(0xBFE8FF, 0.35f)).fx(0, 2.6f, frost()).fx(2.4f, 2.9f, flash(0xFFFFFF)));
 
-        // 27 Dream: you float down from the clouds and wake up
-        add(new Intro("Dream", "Float down from the clouds and wake up", 8f, keys(
-                k(0, 0, 60, 0, 0, 60, 0, 1.2f), k(4, 0, 6, 0, 40, 40, 5, 1.1f), k(5.5f, 0, -1.2, 0, 50, -40, 70, 0.95f), k(6.8f, 0, -0.8, 0, 20, -10, 30, 1f), eyes(8)))
+        // 27 Dream: float down from the clouds and land in your bed
+        add(new Intro("Dream", "Float down from the clouds into your bed", 8.5f, keys(
+                k(0, 1.5, 60, 0, 0, 70, 0, 1.2f), k(4, 1.5, 6, 0, 120, 60, 5, 1.1f), k(5.5f, 1.6, -0.95, 0, 180, -60, 75, 0.95f),
+                k(6.9f, 0.8, -0.5, 0, 90, -10, 30, 1f), eyes(8.5f)))
+                .on(0, () -> IntroPlayer.bed(Blocks.PINK_BED, 1.5, 0))
                 .on(0, () -> IntroPlayer.own("wake", 0.85f, 0.9f)).on(5.3f, () -> IntroPlayer.sound("block.wool.place", 0.8f, 0.8f))
-                .on(0.3f, () -> IntroPlayer.particles(ParticleTypes.CLOUD, IntroPlayer.at(0, 50, 0), 40, 8, 0.05))
-                .fx(0, 2, fadeFrom(0xFFFFFF)).fx(0, 5.3f, tint(0xFFE9F5, 0.3f)).fx(4.9f, 5.5f, fadeTo(0xFFFFFF)).fx(5.5f, 7.8f, eyelids(1))
-                .fx(6, 7.6f, title("Good morning", "{name}", 0xFFFFFF)));
+                .on(0.3f, () -> IntroPlayer.particles(ParticleTypes.CLOUD, IntroPlayer.at(1.5, 50, 0), 50, 10, 0.05))
+                .every(0.5f, 5.5f, 0.3f, () -> IntroPlayer.particles(ParticleTypes.END_ROD, IntroPlayer.at(1.5, 3 + R.nextDouble() * 20, 0), 3, 4, 0.02))
+                .fx(0, 2, fadeFrom(0xFFFFFF)).fx(0, 5.3f, tint(0xFFE9F5, 0.3f)).fx(4.9f, 5.5f, fadeTo(0xFFFFFF)).fx(5.5f, 8.3f, eyelids(1))
+                .fx(6.4f, 8f, title("Good morning", "{name}", 0xFFFFFF)));
 
         // 28 Static TV: switch channels into the game
         add(new Intro("Channel Surf", "Flip through TV static into the game", 6f, keys(
@@ -630,12 +680,14 @@ final class Intro {
                 .fx(0, 0.5f, noise(0.9f)).fx(0.95f, 1.2f, noise(0.9f)).fx(1.95f, 2.2f, noise(0.9f)).fx(2.95f, 3.3f, noise(0.9f))
                 .fx(0, 4.2f, scanlines(0.3f)).fx(0, 4, vhs("CH 0" + (1 + R.nextInt(9)))));
 
-        // 29 Bass drop: black, rising tension, BOOM
-        add(new Intro("Bass Drop", "Tension builds... then the drop hits", 6.5f, keys(
-                k(0, -6, 1, 0, 0, 5, 0, 1.2f), k(2.5f, -5, 0.8, 0, 0, 5, 0, 1.25f), k(2.7f, -1, 0.3, 0, 0, 2, 0, 0.8f), k(3.6f, -0.3, 0.1, 0, 0, 0, 0, 1f), eyes(6.5f)))
+        // 29 Bass drop: a slow dark circle while the riser builds... then the drop slams the camera in
+        add(new Intro("Bass Drop", "Tension builds... then the drop hits", 7f, keys(
+                look(0, 10, 4, 0, 0, 1.2f), look(1.3f, 0, 4.5, 10, 0, 1.25f), look(2.5f, -10, 4, 0, 0, 1.3f), look(2.75f, -1.5, 0.6, 0, 0, 0.8f),
+                look(3.8f, -1, 0.4, 0.5, 0, 1f), eyes(7)))
                 .on(0, () -> IntroPlayer.own("riser", 1f, 1f)).on(2.6f, () -> { IntroPlayer.own("bassdrop", 1f, 1f); IntroPlayer.kick(1.8f); })
-                .on(2.6f, () -> IntroPlayer.ring(ParticleTypes.SONIC_BOOM, IntroPlayer.at(0, 1, 0), 1, 0, 0))
-                .fx(0, 2.6f, hold(0x000000)).fx(0, 2.6f, pulse(0x6600FF, 0.5f, 0.6f)).fx(2.6f, 3.3f, flash(0xFFFFFF)).fx(2.6f, 3.4f, glitch(1f)));
+                .on(2.6f, () -> { IntroPlayer.ring(ParticleTypes.SONIC_BOOM, IntroPlayer.at(0, 1, 0), 1, 0, 0); IntroPlayer.ring(ParticleTypes.NOTE, IntroPlayer.at(0, 1, 0), 24, 1.5, 0.3); })
+                .every(0, 2.6f, 0.5f, () -> IntroPlayer.ring(ParticleTypes.NOTE, IntroPlayer.at(0, 0.3, 0), 12, 2.5, 0))
+                .fx(0, 2.6f, tint(0x000000, 0.7f)).fx(0, 2.6f, pulse(0x6600FF, 0.5f, 0.6f)).fx(2.6f, 3.3f, flash(0xFFFFFF)).fx(2.6f, 3.4f, glitch(1f)));
 
         // 30 End gateway: rise up through a beam of the void
         add(new Intro("Void Gate", "Rise out of the void through an end gateway", 7f, keys(
