@@ -236,7 +236,7 @@ public class PocketPhoneClient implements ClientModInitializer {
             }
             if (debugTicks == 400) {
                 mc.setScreen(null);
-                mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
+                mc.options.setPerspective(System.getProperty("pocketphone.debugCosBack") != null ? net.minecraft.client.option.Perspective.THIRD_PERSON_BACK : net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
             }
             if (debugTicks == 430 && System.getProperty("pocketphone.debugEmote") != null) Emotes.start(Integer.getInteger("pocketphone.debugEmote"));
             if (debugTicks == 520) Cosmetics.preview(Cosmetics.KILLS.get(Settings.get().cosKill).id());

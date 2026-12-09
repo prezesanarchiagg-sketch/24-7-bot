@@ -30,7 +30,16 @@ public final class CosmeticRender {
                 int gold = 0xFFFFC83D, dark = 0xFFD89A1C, light = 0xFFFFE082;
                 solid.box(-4.6f, -10f, -4.6f, 4.6f, -8f, -4.1f, gold).box(-4.6f, -10f, 4.1f, 4.6f, -8f, 4.6f, gold)
                         .box(-4.6f, -10f, -4.1f, -4.1f, -8f, 4.1f, gold).box(4.1f, -10f, -4.1f, 4.6f, -8f, 4.1f, gold)
-                        .box(-4.7f, -8.4f, -4.7f, 4.7f, -8f, 4.7f, light);
+                        .box(-4.8f, -8.5f, -4.8f, 4.8f, -8f, 4.8f, light)          // bottom rim sticks out
+                        .box(-4.75f, -10.3f, -4.75f, 4.75f, -9.9f, 4.75f, light)   // top rim
+                        .box(-4.1f, -11.2f, -4.1f, 4.1f, -8.1f, 4.1f, 0xFF8E1330)  // red velvet cap inside
+                        .box(-2.6f, -12f, -2.6f, 2.6f, -11.2f, 2.6f, 0xFFA3173A)
+                        .box(-0.5f, -13.4f, -0.5f, 0.5f, -12f, 0.5f, dark).box(-1.2f, -12.9f, -0.35f, 1.2f, -12.5f, 0.35f, dark); // little cross
+                // engraved dots around the band
+                for (int i = 0; i < 4; i++) {
+                    float p = -3f + i * 2f;
+                    solid.box(p - 0.25f, -9.1f, -4.72f, p + 0.25f, -8.7f, -4.6f, dark).box(p - 0.25f, -9.1f, 4.6f, p + 0.25f, -8.7f, 4.72f, dark);
+                }
                 for (int i = -1; i <= 1; i++) {
                     float p = i * 3.4f, hgt = i == 0 ? 13.2f : 12f;
                     solid.box(p - 0.6f, -hgt, -4.6f, p + 0.6f, -10f, -4.1f, dark).box(p - 0.6f, -hgt, 4.1f, p + 0.6f, -10f, 4.6f, dark)
@@ -102,16 +111,26 @@ public final class CosmeticRender {
                 }
             }
             case "headphones" -> {
-                int band = 0xFF2B2B30;
+                int band = 0xFF4A4560, metal = 0xFFB0B4C0, cup = 0xFF3A3550, pad = 0xFF5E5878;
                 solid.box(-4.6f, -8.9f, -0.6f, 4.6f, -8.2f, 0.6f, band)
-                        .box(-5.1f, -8.9f, -0.6f, -4.4f, -4f, 0.6f, band).box(4.4f, -8.9f, -0.6f, 5.1f, -4f, 0.6f, band)
-                        .box(-5.8f, -5.2f, -1.9f, -4.1f, -1.4f, 1.9f, 0xFF18181C).box(4.1f, -5.2f, -1.9f, 5.8f, -1.4f, 1.9f, 0xFF18181C);
+                        .box(-3.2f, -9.3f, -0.8f, 3.2f, -8.8f, 0.8f, pad)        // cushion on top
+                        .box(-5.1f, -8.9f, -0.5f, -4.4f, -5.4f, 0.5f, metal).box(4.4f, -8.9f, -0.5f, 5.1f, -5.4f, 0.5f, metal)
+                        .box(-5.0f, -5.4f, -2.1f, -4.3f, -1.2f, 2.1f, pad).box(4.3f, -5.4f, -2.1f, 5.0f, -1.2f, 2.1f, pad)   // ear cushions
+                        .box(-6.1f, -5.6f, -2.0f, -5.0f, -1.0f, 2.0f, cup).box(5.0f, -5.6f, -2.0f, 6.1f, -1.0f, 2.0f, cup)
+                        .box(-6.3f, -4.9f, -1.3f, -6.0f, -1.7f, 1.3f, metal).box(6.0f, -4.9f, -1.3f, 6.3f, -1.7f, 1.3f, metal);
+                // glowing ring around each cup
+                for (int sd = -1; sd <= 1; sd += 2) {
+                    float x0 = sd > 0 ? 6.1f : -6.35f, x1 = sd > 0 ? 6.35f : -6.1f;
+                    int rc = hue(t * 0.3 + (sd > 0 ? 0 : 0.5), 0xFF);
+                    glow.box(x0, -5.6f, -2.0f, x1, -5.3f, 2.0f, rc).box(x0, -1.3f, -2.0f, x1, -1.0f, 2.0f, rc)
+                            .box(x0, -5.3f, -2.0f, x1, -1.3f, -1.7f, rc).box(x0, -5.3f, 1.7f, x1, -1.3f, 2.0f, rc);
+                }
                 // equalizer bars on each cup, jumping to a beat
                 for (int s = -1; s <= 1; s += 2) {
                     for (int b = 0; b < 4; b++) {
-                        float hgt = (float) (0.6 + 2.6 * Math.abs(Math.sin(t * (5 + b * 1.7) + b * 2 + s)));
+                        float hgt = (float) (0.5 + 2.4 * Math.abs(Math.sin(t * (5 + b * 1.7) + b * 2 + s)));
                         float z0 = -1.4f + b * 0.75f;
-                        glow.box(s > 0 ? 5.8f : -6.05f, -1.8f - hgt, z0, s > 0 ? 6.05f : -5.8f, -1.8f, z0 + 0.5f, hue(t * 0.25 + b * 0.12, 0xFF));
+                        glow.box(s > 0 ? 6.3f : -6.5f, -1.8f - hgt * 0.9f, z0 * 0.8f, s > 0 ? 6.5f : -6.3f, -1.8f, z0 * 0.8f + 0.4f, hue(t * 0.25 + b * 0.12, 0xFF));
                     }
                 }
                 glow.box(-4.6f, -9.0f, -0.65f, 4.6f, -8.85f, 0.65f, hue(t * 0.25 + 0.5, 0xC0));
@@ -218,8 +237,8 @@ public final class CosmeticRender {
                         glow.box(Math.min(bx, bx + s * 0.3f), 0, 0.75f, Math.max(bx, bx + s * 0.3f), 6 + k * 2, 0.85f, alpha(0xFF1744, 0.35f + 0.65f * beat));
                     }
                     glow.cube(s * 13f, -1.6f, 0.4f, 0.8f, alpha(0xFF6E40, (float) (0.6 + 0.4 * Math.sin(t * 5))));
-                    glow.quad(0, 0, 0.35f, s * 13f, -0.7f, 0.35f, s * 12.5f, 13f, 0.35f, 0, 8f, 0.35f, 0x707A1020);
-                    solid.quad(0, 0, 0.4f, s * 13f, -0.7f, 0.4f, s * 12.5f, 13f, 0.4f, 0, 8f, 0.4f, 0xCC5A0E18);
+                    glow.quad(0, 0, 0.35f, s * 13f, -0.7f, 0.35f, s * 12.5f, 13f, 0.35f, 0, 8f, 0.35f, 0x10300008, alpha(0xFF1744, 0.25f + 0.2f * (float) Math.sin(t * 3)));
+                    solid.quad(0, 0, 0.4f, s * 13f, -0.7f, 0.4f, s * 12.5f, 13f, 0.4f, 0, 8f, 0.4f, 0xEE1A0208, 0xD08E1A2A);
                     solid.pop();
                     glow.pop();
                 }
@@ -229,8 +248,8 @@ public final class CosmeticRender {
                 for (int s = -1; s <= 1; s += 2) {
                     glow.push().move(s * 0.8f, 4f, 2.3f).rotY(s * (-10 + flap));
                     int c1 = hue(t * 0.15 + (s > 0 ? 0 : 0.5), 0xC8), c2 = hue(t * 0.15 + 0.3, 0xC8);
-                    glow.quad(0, 0, 0, s * 9f, -7f, 0, s * 12f, -2f, 0, s * 3f, 2f, 0, c1);
-                    glow.quad(0, 1f, 0, s * 3f, 2f, 0, s * 8f, 8f, 0, s * 2f, 9f, 0, c2);
+                    glow.quad(0, 0, 0, s * 9f, -7f, 0, s * 12f, -2f, 0, s * 3f, 2f, 0, Mesh.tone(c1, 0.55f), hue(t * 0.15 + (s > 0 ? 0.12 : 0.62), 0xD8));
+                    glow.quad(0, 1f, 0, s * 3f, 2f, 0, s * 8f, 8f, 0, s * 2f, 9f, 0, Mesh.tone(c2, 0.55f), hue(t * 0.15 + 0.45, 0xD8));
                     // bright eye spots on the wings
                     glow.cube(s * 7f, -3f, -0.1f, 1.3f, 0xF0FFFFFF).cube(s * 7f, -3f, -0.2f, 0.7f, 0xFF212121).cube(s * 4.5f, 5f, -0.1f, 0.9f, 0xF0FFFFFF);
                     glow.pop();
@@ -266,7 +285,7 @@ public final class CosmeticRender {
                         solid.box(Math.min(bx, bx + sd * 0.6f), -2.6f, 0.1f, Math.max(bx, bx + sd * 0.6f), -1.4f, 0.7f, 0xFFE0E0C0);
                         glow.box(Math.min(bx, bx + sd * 0.4f), 1f, 0.82f, Math.max(bx, bx + sd * 0.4f), 6 + k * 2f, 0.9f, alpha(0x76FF03, (float) (0.3 + 0.3 * Math.sin(t * 2 + k))));
                     }
-                    solid.quad(0, 0, 0.45f, sd * 16f, -0.7f, 0.45f, sd * 15f, 16f, 0.45f, 0, 10f, 0.45f, 0xE02E7D32);
+                    solid.quad(0, 0, 0.45f, sd * 16f, -0.7f, 0.45f, sd * 15f, 16f, 0.45f, 0, 10f, 0.45f, 0xF0103A14, 0xD07CB342);
                     solid.pop();
                     glow.pop();
                 }
@@ -275,8 +294,8 @@ public final class CosmeticRender {
                 float flap = (float) (Math.abs(Math.sin(t * 7)) * 40);
                 for (int sd = -1; sd <= 1; sd += 2) {
                     glow.push().move(sd * 0.8f, 3f, 2.3f).rotY(sd * (-15 + flap));
-                    glow.quad(0, 0, 0, sd * 7f, -9f, 0, sd * 10f, -6f, 0, sd * 3f, 1f, 0, 0x7080DEEA);
-                    glow.quad(0, 1f, 0, sd * 3f, 2f, 0, sd * 6f, 9f, 0, sd * 1f, 8f, 0, 0x70F48FB1);
+                    glow.quad(0, 0, 0, sd * 7f, -9f, 0, sd * 10f, -6f, 0, sd * 3f, 1f, 0, 0xA026C6DA, 0x30FFFFFF);
+                    glow.quad(0, 1f, 0, sd * 3f, 2f, 0, sd * 6f, 9f, 0, sd * 1f, 8f, 0, 0xA0EC407A, 0x30FFFFFF);
                     float tw = (float) (0.5 + 0.5 * Math.sin(t * 9 + sd));
                     glow.cube(sd * 6f, -6f, 0.2f, 0.6f, alpha(0xFFFFFF, tw));
                     glow.cube(sd * 3.5f, 5f, 0.2f, 0.5f, alpha(0xFFF59D, 1 - tw));
@@ -320,7 +339,11 @@ public final class CosmeticRender {
                 int col = capeColor(cape, c, r, t);
                 boolean glowing = (col >>> 24) == 0xFE;
                 float x = -5 + c * pw;
-                (glowing ? glow : solid).box(x, r, ripple, x + pw, r + 1, ripple + 0.8f, col | 0xFF000000);
+                // soft cloth folds and a darker hem give the cape depth
+                float fold = 0.86f + 0.16f * (float) Math.sin(c * 1.3 + r * 0.15 + t * 1.5) - r * 0.008f;
+                if (!glowing) col = Mesh.tone(col, fold);
+                float bulge = (float) Math.sin(c * 1.3 + r * 0.15 + t * 1.5) * 0.25f;
+                (glowing ? glow : solid).box(x, r, ripple + bulge, x + pw, r + 1, ripple + bulge + 0.8f, col | 0xFF000000);
             }
         }
         solid.pop();
@@ -369,6 +392,8 @@ public final class CosmeticRender {
                         .push().move(0, -1, 3).rotX(-35 + (float) Math.sin(t * 4) * 15).box(-1.2f, -1.2f, 0, 1.2f, 1.2f, 5, 0xFFFF8A3D).box(-1, -1, 5, 1, 1, 6.5f, 0xFFFFFFFF).pop()
                         .box(-0.4f, -3.4f, -7.6f, 0.4f, -2.8f, -7.4f, 0xFF000000);
                 solid.box(-1.5f, -5f, -6.05f, -0.7f, -4.2f, -5.9f, 0xFF000000).box(0.7f, -5f, -6.05f, 1.5f, -4.2f, -5.9f, 0xFF000000);
+                glow.box(-1.3f, -4.95f, -6.1f, -1.0f, -4.65f, -6.05f, 0xFFFFFFFF).box(0.9f, -4.95f, -6.1f, 1.2f, -4.65f, -6.05f, 0xFFFFFFFF);
+                solid.box(-2.6f, -2.2f, -3.05f, 2.6f, -1.2f, 3.05f, 0xFFE0702A); // darker back stripe
             }
             case "slime" -> {
                 float sq = (float) Math.abs(Math.sin(t * 3)) * 0.8f;
@@ -379,6 +404,8 @@ public final class CosmeticRender {
             case "bee" -> {
                 solid.box(-2, -2, -3, 2, 2, 3, 0xFFFFC107).box(-2.05f, -2.05f, -1, 2.05f, 2.05f, 0, 0xFF3E2723).box(-2.05f, -2.05f, 1.2f, 2.05f, 2.05f, 2.2f, 0xFF3E2723)
                         .box(-1.4f, -1, -3.1f, -0.6f, 0, -3f, 0xFF000000).box(0.6f, -1, -3.1f, 1.4f, 0, -3f, 0xFF000000).box(-0.3f, -0.3f, 3, 0.3f, 0.3f, 4, 0xFF3E2723);
+                glow.box(-1.25f, -0.95f, -3.15f, -1.0f, -0.7f, -3.1f, 0xFFFFFFFF).box(0.75f, -0.95f, -3.15f, 1.0f, -0.7f, -3.1f, 0xFFFFFFFF);
+                solid.box(-0.4f, -2.8f, -2.4f, -0.2f, -2f, -2.2f, 0xFF3E2723).box(0.2f, -2.8f, -2.4f, 0.4f, -2f, -2.2f, 0xFF3E2723); // antennae
                 float w = (float) Math.sin(t * 40) * 30;
                 for (int sd = -1; sd <= 1; sd += 2) glow.push().move(sd * 1f, -2, 0).rotZ(sd * (20 + w)).quad(0, 0, -1, sd * 4f, -1, -1, sd * 4f, -1, 1.5f, 0, 0, 1.5f, 0x90E3F2FD).pop();
             }

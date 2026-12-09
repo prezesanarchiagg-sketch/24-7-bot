@@ -40,25 +40,41 @@ public final class Mesh {
     }
 
     private void face(float[] a, float[] b, float[] c, float[] d, int argb, float nx, float ny, float nz) {
-        vert(a[0], a[1], a[2], argb, nx, ny, nz);
-        vert(b[0], b[1], b[2], argb, nx, ny, nz);
-        vert(c[0], c[1], c[2], argb, nx, ny, nz);
-        vert(d[0], d[1], d[2], argb, nx, ny, nz);
+        face(a, b, c, d, argb, argb, argb, argb, nx, ny, nz);
     }
 
-    /** A box between two corners. Sides are shaded a little so it reads as 3D even when glowing. */
+    private void face(float[] a, float[] b, float[] c, float[] d, int ca, int cb, int cc, int cd, float nx, float ny, float nz) {
+        vert(a[0], a[1], a[2], ca, nx, ny, nz);
+        vert(b[0], b[1], b[2], cb, nx, ny, nz);
+        vert(c[0], c[1], c[2], cc, nx, ny, nz);
+        vert(d[0], d[1], d[2], cd, nx, ny, nz);
+    }
+
+    /**
+     * A box between two corners. Shaded like it's lit from above and a little from the left: a bright top, sides
+     * that fade from light at the top to a cool shadow at the bottom, and a dark underside. This gives depth even
+     * to glowing parts.
+     */
     public Mesh box(float x1, float y1, float z1, float x2, float y2, float z2, int argb) {
-        int side = shade(argb, 0.82f), bottom = shade(argb, 0.68f);
         float[] a = {x1, y1, z1}, b = {x2, y1, z1}, c = {x2, y2, z1}, d = {x1, y2, z1};
         float[] e = {x1, y1, z2}, f = {x2, y1, z2}, g = {x2, y2, z2}, h = {x1, y2, z2};
-        // model space: -y is up
-        face(a, b, f, e, argb, 0, -1, 0);   // top
-        face(h, g, c, d, bottom, 0, 1, 0);  // bottom
-        face(d, c, b, a, side, 0, 0, -1);   // front
-        face(e, f, g, h, side, 0, 0, 1);    // back
-        face(a, e, h, d, shade(argb, 0.9f), -1, 0, 0);
-        face(b, c, g, f, shade(argb, 0.9f), 1, 0, 0);
+        int top = tone(argb, 1.12f), bottom = tone(argb, 0.5f);
+        // model space: -y is up, so y1 is the top edge of the side faces
+        face(a, b, f, e, top, tone(argb, 1.06f), tone(argb, 1.0f), tone(argb, 1.08f), 0, -1, 0);
+        face(h, g, c, d, bottom, 0, 1, 0);
+        side(d, c, b, a, argb, 0.86f, 0, 0, -1);   // front
+        side(e, f, g, h, argb, 0.74f, 0, 0, 1);    // back
+        side(a, e, h, d, argb, 0.97f, -1, 0, 0);   // left: towards the light
+        side(b, c, g, f, argb, 0.78f, 1, 0, 0);    // right
         return this;
+    }
+
+    /** A side face whose colour runs from lit (top edge) to shadow (bottom edge). */
+    private void side(float[] p, float[] q, float[] r, float[] s, int argb, float base, float nx, float ny, float nz) {
+        float lo = Math.min(Math.min(p[1], q[1]), Math.min(r[1], s[1])), hi = Math.max(Math.max(p[1], q[1]), Math.max(r[1], s[1]));
+        float span = Math.max(0.001f, hi - lo);
+        face(p, q, r, s, tone(argb, base * (1.1f - 0.38f * (p[1] - lo) / span)), tone(argb, base * (1.1f - 0.38f * (q[1] - lo) / span)),
+                tone(argb, base * (1.1f - 0.38f * (r[1] - lo) / span)), tone(argb, base * (1.1f - 0.38f * (s[1] - lo) / span)), nx, ny, nz);
     }
 
     /** A box centred on (x, y, z). */
@@ -67,19 +83,50 @@ public final class Mesh {
         return box(x - h, y - h, z - h, x + h, y + h, z + h, argb);
     }
 
-    /** A flat four-corner shape (seen from both sides). */
+    /** A flat four-corner shape (seen from both sides). The first corner is the root: a little darker. */
     public Mesh quad(float x1, float y1, float z1, float x2, float y2, float z2,
                      float x3, float y3, float z3, float x4, float y4, float z4, int argb) {
-        face(new float[]{x1, y1, z1}, new float[]{x2, y2, z2}, new float[]{x3, y3, z3}, new float[]{x4, y4, z4}, argb, 0, 0, -1);
+        return quad(x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4, tone(argb, 0.7f), argb);
+    }
+
+    /** A flat shape that fades from the root colour (first corner) to the tip colour (the far corners). */
+    public Mesh quad(float x1, float y1, float z1, float x2, float y2, float z2,
+                     float x3, float y3, float z3, float x4, float y4, float z4, int root, int tip) {
+        int mid = mix(root, tip, 0.55f);
+        face(new float[]{x1, y1, z1}, new float[]{x2, y2, z2}, new float[]{x3, y3, z3}, new float[]{x4, y4, z4}, root, mid, tip, mid, 0, 0, -1);
         return this;
     }
 
-    static int shade(int argb, float f) {
-        int r = Math.min(255, Math.round(((argb >> 16) & 255) * f));
-        int g = Math.min(255, Math.round(((argb >> 8) & 255) * f));
-        int b = Math.min(255, Math.round((argb & 255) * f));
-        return (argb & 0xFF000000) | r << 16 | g << 8 | b;
+    static int shade(int argb, float f) { return tone(argb, f); }
+
+    /**
+     * Lighter or darker without going muddy: shadows lean cool and keep their colour, highlights lean warm and
+     * towards white.
+     */
+    static int tone(int argb, float f) {
+        int r = (argb >> 16) & 255, g = (argb >> 8) & 255, b = argb & 255;
+        if (f >= 1) {
+            float k = Math.min(1, (f - 1) * 1.6f);
+            r = Math.round(r + (255 - r) * k);
+            g = Math.round(g + (248 - g) * k * 0.92f);
+            b = Math.round(b + (230 - b) * k * 0.8f);
+        } else {
+            r = Math.round(r * f);
+            g = Math.round(g * (f * 0.96f + 0.02f));
+            b = Math.round(b * Math.min(1, f + 0.12f) + 6 * (1 - f));
+        }
+        return (argb & 0xFF000000) | clamp(r) << 16 | clamp(g) << 8 | clamp(b);
     }
+
+    static int mix(int c1, int c2, float t) {
+        int a = Math.round(((c1 >>> 24) & 255) * (1 - t) + ((c2 >>> 24) & 255) * t);
+        int r = Math.round(((c1 >> 16) & 255) * (1 - t) + ((c2 >> 16) & 255) * t);
+        int g = Math.round(((c1 >> 8) & 255) * (1 - t) + ((c2 >> 8) & 255) * t);
+        int b = Math.round((c1 & 255) * (1 - t) + (c2 & 255) * t);
+        return a << 24 | r << 16 | g << 8 | b;
+    }
+
+    private static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
 
     /** Sends the boxes to the game, placed by entry. */
     public void emit(MatrixStack.Entry entry, VertexConsumer vc, int light, int overlay) {

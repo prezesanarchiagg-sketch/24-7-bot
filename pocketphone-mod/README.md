@@ -6,7 +6,7 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - Messages and friends
 - Vlog-style video calls (friend's skin holding the phone, with the 3D skin layer) showing the land behind them
 - Built-in voice in calls, peer to peer and encrypted, no other mod needed (uses Simple Voice Chat instead when the server has it)
-- Cosmetics app: animated 3D hats, wings, jetpack, auras, kill effects and phone designs that other Pocket Phone players see, with glowing and moving parts and particles
+- Cosmetics app: animated 3D hats, wings, jetpack, auras, kill effects and phone designs that other Pocket Phone players see, with glowing and moving parts, particles, and shaded colours for depth (gradient wings, cloth folds)
 - Friend suggestions (mutual friends, players with the mod, players near you)
 - Group calls (up to 4 people) and screen sharing in calls (with the built-in voice)
 - Browser: paste a link or search. With the free [Rinku](https://modrinth.com/mod/rinku) mod installed, real websites and films play inside the phone or full screen; without it, films open in your computer's browser and simple pages are read on the phone. Bookmarks and history
