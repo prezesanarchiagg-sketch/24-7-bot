@@ -232,6 +232,29 @@ public final class Compat {
         return e;
     }
 
+    /** Any entity only you can see (toys). It doesn't move by itself: the caller moves it every tick. */
+    public static <T extends net.minecraft.entity.Entity> T fakeEntity(net.minecraft.entity.EntityType<T> type, double x, double y, double z) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world == null) return null;
+        T e = type.create(mc.world, net.minecraft.entity.SpawnReason.LOAD);
+        if (e == null) return null;
+        return addFake(e, x, y, z);
+    }
+
+    /** Adds an entity you built yourself (items, TNT) as a client-only fake. */
+    public static <T extends net.minecraft.entity.Entity> T addFake(T e, double x, double y, double z) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world == null) return null;
+        e.setPosition(x, y, z);
+        e.setNoGravity(true);
+        e.setSilent(true);
+        e.setVelocity(0, 0, 0);
+        if (e instanceof net.minecraft.entity.mob.MobEntity m) m.setAiDisabled(true);
+        e.setId(--fakeId);
+        mc.world.addEntity(e);
+        return e;
+    }
+
     public static void removeFake(net.minecraft.entity.Entity e) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (e != null && mc.world != null) mc.world.removeEntity(e.getId(), net.minecraft.entity.Entity.RemovalReason.DISCARDED);

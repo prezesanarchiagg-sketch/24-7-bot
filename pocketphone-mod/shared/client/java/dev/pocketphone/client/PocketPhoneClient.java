@@ -18,7 +18,7 @@ import net.minecraft.sound.SoundEvents;
 import org.lwjgl.glfw.GLFW;
 
 public class PocketPhoneClient implements ClientModInitializer {
-    public static KeyBinding openKey, pinKey, clipKey, alertKey, emoteKey;
+    public static KeyBinding openKey, pinKey, clipKey, alertKey, emoteKey, toyKey;
 
     private static int captureTicks = -1;
     private static boolean hudWasHidden;
@@ -35,6 +35,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         clipKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.clip", GLFW.GLFW_KEY_F8));
         alertKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.alert", GLFW.GLFW_KEY_K));
         emoteKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.emote", GLFW.GLFW_KEY_B));
+        toyKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.toy", GLFW.GLFW_KEY_G));
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(() -> {
             ClientPhone.onJoin(client);
@@ -162,6 +163,32 @@ public class PocketPhoneClient implements ClientModInitializer {
                 PocketPhone.LOG.info("DEBUGAPP games");
             }
         }
+        if (System.getProperty("pocketphone.debugToys") != null && mc.player != null) {
+            // Developer preview only: the Toys app, then every toy once.
+            int t = ++debugTicks;
+            if (t == 150) { PhoneScreen ps = new PhoneScreen(PhoneScreen.App.HOME); mc.setScreen(ps); ps.debugOpen(Apps.TOYS); Settings.get().toy = 1; }
+            if (t == 175) PocketPhone.LOG.info("DEBUGAPP toys");
+            if (t == 260) {
+                mc.setScreen(null);
+                if (mc.getServer() != null) {
+                    java.util.UUID id = mc.player.getUuid();
+                    mc.getServer().execute(() -> {
+                        var sp = mc.getServer().getPlayerManager().getPlayer(id);
+                        if (sp == null) return;
+                        sp.getAbilities().allowFlying = true;
+                        sp.getAbilities().flying = true;
+                        sp.sendAbilitiesUpdate();
+                        sp.requestTeleport(sp.getX(), sp.getY() + 14, sp.getZ());
+                    });
+                }
+            }
+            if (t == 290) { mc.player.setPitch(28); mc.player.setYaw(mc.player.getYaw() + 180); }
+            int k = (t - 300) / 40;
+            if (t >= 300 && k < Toys.ALL.size()) {
+                if ((t - 300) % 40 == 0) Toys.debugFire(k);
+                if ((t - 300) % 40 == 14) PocketPhone.LOG.info("DEBUGAPP toy{}_{}", k < 10 ? "0" + k : k, Toys.ALL.get(k).id());
+            }
+        }
         String debugBuild = System.getProperty("pocketphone.debugBuilder");
         if (debugBuild != null && mc.player != null) {
             // Developer test only: open a schematic, build it with commands, then show the app.
@@ -252,6 +279,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         DebugDuo.tick(mc);
         IntroPlayer.tick(mc);
         Visuals.tick(mc);
+        Toys.tick(mc);
         Builder.tick(mc);
         PhoneHold.tick(mc);
         Cosmetics.tick(mc);

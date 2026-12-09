@@ -61,6 +61,8 @@ public final class Settings {
     public java.util.List<String> browserHistory = new java.util.ArrayList<>();
     public int wallTop, wallBottom;
     public java.util.Map<String, Integer> gameBest = new java.util.HashMap<>();
+    public int toy = -1;                // selected toy in the Toys app, -1 = none
+    public boolean toyHud = true;
     public java.util.Map<String, Integer> visuals = new java.util.LinkedHashMap<>();
     public java.util.Map<String, Integer> iconColors = new java.util.HashMap<>();
     public int cosPhone, cosHat, cosBack, cosAura, cosKill, cosPet, cosTrail, cosCape, cosSticker;

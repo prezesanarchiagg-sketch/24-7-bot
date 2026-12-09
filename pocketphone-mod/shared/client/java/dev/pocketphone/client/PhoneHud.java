@@ -43,6 +43,7 @@ public final class PhoneHud {
         Settings st = Settings.get();
 
         Visuals.hud(ctx, mc, w, h);
+        Toys.hud(ctx, mc, w, h);
         drawWaypoints(ctx, tr, mc, w, h);
         Places.drawMarkers(ctx, tr, mc, w, h);
 

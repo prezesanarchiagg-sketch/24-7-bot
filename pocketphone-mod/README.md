@@ -11,6 +11,7 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - Group calls (up to 4 people) and screen sharing in calls (with the built-in voice)
 - Browser: paste a link or search. With the free [Rinku](https://modrinth.com/mod/rinku) mod installed, real websites and films play inside the phone or full screen; without it, films open in your computer's browser and simple pages are read on the phone. Bookmarks and history
 - Intros app: 30 join intros as flying 3D camera shots with real blocks and particles (a bed you wake up in, a lightning rod in a storm, a portal behind you…). Preview, star favourites, choose when they play. On servers they play before you join, so nobody can hit you, and they stop if you get hurt
+- Toys app: 32 client-side toys you fire with G (Sheep Launcher, TNT Launcher, Chicken Cannon, Pig Rocket, Cow Catapult, Creeper Bomb, Anvil Drop, Lightning Wand, Snowball Minigun, Meteor Staff, Rainbow Laser, Diamond Rain, Black Hole, Bee Swarm, Parrot Party, Golem Drop and more). Only you see them; they break nothing
 - Tablet and laptop modes (Settings → Device)
 - Visuals app: 30 client-side visuals with styles (coords, compass, FPS graph, clock, speed, keystrokes, armor, target info, tints, cinema bars, hit markers, fireflies, footprints, mob spawn spots, chunk borders, shooting stars and more)
 - Builder app: load .schem / .litematic / .nbt schematics, see a ghost outline, move and turn it, check materials, then build by auto-placing from your hotbar, instantly with commands (singleplayer/op) or with SwarmBots
@@ -33,7 +34,7 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - **Tikitakis**: press F8 to save the last N seconds as a clip, add a title and text, and post it (works on any server: uploads to litterbox.catbox.moe for 3 days and sends friends the link; goes through the server instead if it has the mod)
 - Settings for size, position, wallpaper, dark mode, sounds, ringtone, do not disturb, per-channel pop-ups and sounds, privacy, and clip length, fps and quality
 
-Keys: **P** opens the phone, **O** toggles the side phone, **F8** saves a clip, **K** sends an alert, **B** opens the emote wheel.
+Keys: **P** opens the phone, **O** toggles the side phone, **F8** saves a clip, **K** sends an alert, **B** opens the emote wheel, **G** uses your toy.
 
 ## Layout
 - `shared/main`, `shared/client`: code shared by both versions
