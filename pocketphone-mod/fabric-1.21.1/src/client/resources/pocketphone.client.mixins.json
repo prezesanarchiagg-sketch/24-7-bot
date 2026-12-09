@@ -12,6 +12,8 @@
     "IntroFovMixin",
     "IntroHudMixin",
     "IntroHandMixin",
+    "PreJoinMixin",
+    "PanoramaAccess",
     "FallingBlockAccess"
   ],
   "injectors": {

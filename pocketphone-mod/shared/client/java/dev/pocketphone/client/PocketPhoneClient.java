@@ -64,7 +64,7 @@ public class PocketPhoneClient implements ClientModInitializer {
             Emotes.reset();
             ReplayBuffer.clear();
             BehindView.clear();
-            IntroPlayer.stop();
+            IntroPlayer.disconnected();
         }));
         ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signed, sender, params, time) -> ClientPhone.onChatMessage(message));
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || ClientPhone.onChatMessage(message));

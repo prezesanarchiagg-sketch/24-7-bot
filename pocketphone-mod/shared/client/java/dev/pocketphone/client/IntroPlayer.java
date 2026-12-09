@@ -61,8 +61,34 @@ public final class IntroPlayer {
     /** Called when you join a world: the intro starts once the world is showing. */
     public static void onJoin() {
         Settings st = Settings.get();
+        if (skipNextJoin) { skipNextJoin = false; return; } // it already played before connecting
         if (!st.introOn) return;
         waitTicks = 0;
+    }
+
+    /** Set when the intro played on the "before joining" screen. */
+    public static boolean skipNextJoin;
+    private static Object lastWorld, lastPlayer;
+    private static boolean wasDead;
+
+    public static void disconnected() {
+        stop();
+        lastWorld = lastPlayer = null;
+        waitTicks = -1;
+    }
+
+    /** Respawns and portal trips can play an intro too. */
+    private static void watchTriggers(MinecraftClient mc) {
+        Settings st = Settings.get();
+        if (mc.world != lastWorld) {
+            if (lastWorld != null && mc.world != null && st.introOn && st.introOnPortal && playing == null) waitTicks = 0;
+            lastWorld = mc.world;
+        }
+        if (mc.player != lastPlayer) {
+            if (lastPlayer != null && mc.player != null && wasDead && st.introOn && st.introOnRespawn && playing == null) waitTicks = 0;
+            lastPlayer = mc.player;
+        }
+        wasDead = mc.player != null && mc.player.isDead();
     }
 
     public static void play(int index) {
@@ -95,6 +121,7 @@ public final class IntroPlayer {
     }
 
     public static void tick(MinecraftClient mc) {
+        watchTriggers(mc);
         if (waitTicks >= 0) {
             // wait until the world is on screen (loading screens gone, ground under you)
             if (mc.player == null || mc.world == null) { waitTicks = -1; return; }

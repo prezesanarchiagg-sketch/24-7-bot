@@ -236,4 +236,13 @@ public final class Compat {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (e != null && mc.world != null) mc.world.removeEntity(e.getId(), net.minecraft.entity.Entity.RemovalReason.DISCARDED);
     }
+    /** Draws the title-screen panorama with the camera turned to pitch/yaw. */
+    public static void panorama(DrawContext ctx, float pitch, float yaw) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        try {
+            ((dev.pocketphone.compat.mixin.PanoramaAccess) mc.gameRenderer.getRotatingPanoramaRenderer()).pocketphone$cubeMap().draw(mc, pitch, yaw);
+        } catch (Throwable t) {
+            ctx.fillGradient(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), 0xFF101830, 0xFF000000);
+        }
+    }
 }

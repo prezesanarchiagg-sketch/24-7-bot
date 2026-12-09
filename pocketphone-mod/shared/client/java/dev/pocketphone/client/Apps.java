@@ -24,9 +24,11 @@ public final class Apps {
     public static final TradeApp TRADE = new TradeApp();
     public static final BrowserApp BROWSER = new BrowserApp();
     public static final SwarmApp SWARM = new SwarmApp();
+    public static final IntrosApp INTROS = new IntrosApp();
 
     public static final List<Entry> ALL = withSwarm(
             new Entry("Browser", "◍", 0xFF0A84FF, BROWSER, NONE),
+            new Entry("Intros", "☄", 0xFFFF2D55, INTROS, NONE),
             new Entry("Stories", "◎", 0xFFFF2D55, STORIES, Stories::unseen),
             new Entry("Trade", "⇆", 0xFF00A86B, TRADE, Trades::unseen),
             new Entry("Groups", "☷", 0xFF0A84FF, GROUPS, Groups::unread),

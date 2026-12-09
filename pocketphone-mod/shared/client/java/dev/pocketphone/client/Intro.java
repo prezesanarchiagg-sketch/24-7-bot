@@ -342,11 +342,12 @@ final class Intro {
 
     static String playerName() {
         MinecraftClient mc = MinecraftClient.getInstance();
-        return mc.player == null ? "" : mc.player.getName().getString();
+        return mc.player == null ? mc.getSession().getUsername() : mc.player.getName().getString();
     }
 
     static String serverName() {
         MinecraftClient mc = MinecraftClient.getInstance();
+        if (PreJoin.server != null) return PreJoin.server;
         if (mc.getCurrentServerEntry() != null) return mc.getCurrentServerEntry().name;
         return mc.isInSingleplayer() ? "Singleplayer" : "Minecraft";
     }
