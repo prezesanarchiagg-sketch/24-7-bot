@@ -26,11 +26,13 @@ public final class Apps {
     public static final SwarmApp SWARM = new SwarmApp();
     public static final IntrosApp INTROS = new IntrosApp();
     public static final BuilderApp BUILDER = new BuilderApp();
+    public static final VisualsApp VISUALS = new VisualsApp();
 
     public static final List<Entry> ALL = withSwarm(
             new Entry("Browser", "◍", 0xFF0A84FF, BROWSER, NONE),
             new Entry("Intros", "☄", 0xFFFF2D55, INTROS, NONE),
             new Entry("Builder", "▦", 0xFF00B894, BUILDER, NONE),
+            new Entry("Visuals", "✦", 0xFFAF52DE, VISUALS, NONE),
             new Entry("Stories", "◎", 0xFFFF2D55, STORIES, Stories::unseen),
             new Entry("Trade", "⇆", 0xFF00A86B, TRADE, Trades::unseen),
             new Entry("Groups", "☷", 0xFF0A84FF, GROUPS, Groups::unread),

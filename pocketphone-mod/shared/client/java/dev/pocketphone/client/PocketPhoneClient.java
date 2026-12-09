@@ -136,6 +136,32 @@ public class PocketPhoneClient implements ClientModInitializer {
                 PocketPhone.LOG.info("DEBUGPERF saved clip frame {}x{}", fw, fh);
             }
         }
+        String debugVis = System.getProperty("pocketphone.debugVisuals");
+        if (debugVis != null && mc.player != null) {
+            // Developer preview only: turn on some visuals, show the app and the HUD, then the new games.
+            int t = ++debugTicks;
+            if (t == 150) {
+                for (String id : new String[]{"coords", "compass", "fps", "clock", "speed", "keys", "armor", "days", "biome", "hotbar", "crosshair", "edge", "steps", "fireflies", "chunks"})
+                    Settings.get().visuals.put(id, id.equals("fps") ? 2 : 1);
+                mc.setScreen(new PhoneScreen(PhoneScreen.App.HOME));
+            }
+            if (t == 170 && mc.currentScreen instanceof PhoneScreen ps) { ps.debugOpen(Apps.VISUALS); PocketPhone.LOG.info("DEBUGAPP visuals"); }
+            if (t == 260) { mc.setScreen(null); PocketPhone.LOG.info("DEBUGAPP hud"); }
+            for (int g = 3; g <= 5; g++) if (t == 360 + (g - 3) * 120) {
+                PhoneScreen ps = new PhoneScreen(PhoneScreen.App.HOME);
+                mc.setScreen(ps);
+                ps.debugOpen(Apps.GAMES);
+                Apps.GAMES.debugStart(g);
+                PocketPhone.LOG.info("DEBUGAPP game{}", g);
+            }
+            if (t == 320) {
+                PhoneScreen ps = new PhoneScreen(PhoneScreen.App.HOME);
+                mc.setScreen(ps);
+                ps.debugOpen(Apps.GAMES);
+                Apps.GAMES.debugStart(-1);
+                PocketPhone.LOG.info("DEBUGAPP games");
+            }
+        }
         String debugBuild = System.getProperty("pocketphone.debugBuilder");
         if (debugBuild != null && mc.player != null) {
             // Developer test only: open a schematic, build it with commands, then show the app.
@@ -225,6 +251,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         ScreenShare.tick(mc);
         DebugDuo.tick(mc);
         IntroPlayer.tick(mc);
+        Visuals.tick(mc);
         Builder.tick(mc);
         PhoneHold.tick(mc);
         Cosmetics.tick(mc);

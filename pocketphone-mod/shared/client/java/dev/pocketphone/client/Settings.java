@@ -61,6 +61,7 @@ public final class Settings {
     public java.util.List<String> browserHistory = new java.util.ArrayList<>();
     public int wallTop, wallBottom;
     public java.util.Map<String, Integer> gameBest = new java.util.HashMap<>();
+    public java.util.Map<String, Integer> visuals = new java.util.LinkedHashMap<>();
     public java.util.Map<String, Integer> iconColors = new java.util.HashMap<>();
     public int cosPhone, cosHat, cosBack, cosAura, cosKill, cosPet, cosTrail, cosCape, cosSticker;
     public boolean shareCoords = true;
@@ -155,6 +156,7 @@ public final class Settings {
         if (s.handle == null) s.handle = "";
         if (s.tikiBio == null) s.tikiBio = "";
         if (s.gameBest == null) s.gameBest = new java.util.HashMap<>();
+        if (s.visuals == null) s.visuals = new java.util.LinkedHashMap<>();
         if (s.customTune == null) s.customTune = "";
         if (s.tikiFollow == null) s.tikiFollow = new java.util.ArrayList<>();
         if (s.browserBookmarks == null) s.browserBookmarks = new java.util.ArrayList<>();

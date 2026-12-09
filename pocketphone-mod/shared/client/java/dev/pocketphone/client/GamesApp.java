@@ -7,7 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/** Three small games: Slither Byte (snake), Buzz Dash (fly the bee through the cactus) and Ore Merge (slide and merge ores). */
+/**
+ * Small games: Slither Byte (snake), Buzz Dash (fly the bee through the cactus), Ore Merge (slide and merge ores),
+ * TNT Sweeper (find the safe blocks), Ore Breaker (bounce a ball into ore bricks) and Creeper Whack (bonk them before they blow).
+ */
 public final class GamesApp extends MiniApp {
     private static final int UP = 0, RIGHT = 1, DOWN = 2, LEFT = 3;
     private final Random rnd = new Random();
@@ -34,12 +37,18 @@ public final class GamesApp extends MiniApp {
         } else Compat.sound(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), 0.6f, 0.6f);
     }
 
+    /** Developer preview only. */
+    void debugStart(int g) { if (g < 0) { game = -1; return; } start(g); if (g == 3) sweepTap(4, 4); }
+
     private void start(int g) {
         game = g; over = false; paused = false; score = 0; acc = 0; last = System.currentTimeMillis();
         switch (g) {
             case 0 -> snakeReset();
             case 1 -> beeReset();
             case 2 -> mergeReset();
+            case 3 -> sweepReset();
+            case 4 -> breakReset();
+            case 5 -> whackReset();
             default -> {}
         }
     }
@@ -68,6 +77,8 @@ public final class GamesApp extends MiniApp {
             case 0 -> { if (d >= 0) snakeTurn(d); }
             case 1 -> { if (key == 32 || d == UP) beeFlap(); }
             case 2 -> { if (d >= 0) mergeMove(d); }
+            case 3 -> { if (key == 70) flagMode = !flagMode; } // F
+            case 4 -> { if (d == LEFT) padGoal -= 0.12; else if (d == RIGHT) padGoal += 0.12; else if (key == 32) ballGo = true; padGoal = Math.max(0.1, Math.min(0.9, padGoal)); }
             default -> {}
         }
         return true;
@@ -79,12 +90,15 @@ public final class GamesApp extends MiniApp {
         if (over) { start(game); return false; }
         paused = false;
         if (game == 1) { beeFlap(); return false; }
+        if (game == 3 || game == 5) return false;
+        if (game == 4) { ballGo = true; padTo(x); return true; }
         dragX = x; dragY = y; dragging = true;
         return true;
     }
 
     @Override
     public void mouseDrag(PhoneScreen.Ui ui, double x, double y) {
+        if (game == 4) { padTo(x); return; }
         if (!dragging) return;
         double dx = x - dragX, dy = y - dragY;
         if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
@@ -100,7 +114,7 @@ public final class GamesApp extends MiniApp {
     @Override
     public void draw(PhoneScreen.Ui ui) {
         if (game < 0) { drawMenu(ui); return; }
-        String[] names = {"Slither Byte", "Buzz Dash", "Ore Merge"};
+        String[] names = {"Slither Byte", "Buzz Dash", "Ore Merge", "TNT Sweeper", "Ore Breaker", "Creeper Whack"};
         ui.header(names[game], () -> { game = -1; });
         ui.text("Score " + score + "   Best " + Math.max(best(game), over ? score : 0), ui.x + 6, ui.top + 14, 0xAAFFFFFF, 0.65f);
         long now = System.currentTimeMillis();
@@ -112,16 +126,22 @@ public final class GamesApp extends MiniApp {
             case 0 -> { while (acc >= snakeStep()) { acc -= snakeStep(); snakeTick(); if (over) break; } drawSnake(ui, gx, gy, gw, gh); }
             case 1 -> { if (!over && !paused) beeTick(dt); acc = 0; drawBee(ui, gx, gy, gw, gh); }
             case 2 -> { acc = 0; drawMerge(ui, gx, gy, gw, gh); }
+            case 3 -> { acc = 0; drawSweep(ui, gx, gy, gw, gh); }
+            case 4 -> { if (!over && !paused) breakTick(dt); acc = 0; drawBreak(ui, gx, gy, gw, gh); }
+            case 5 -> { if (!over && !paused) whackTick(dt); acc = 0; drawWhack(ui, gx, gy, gw, gh); }
             default -> {}
         }
         String help = switch (game) {
             case 0 -> "Arrows/WASD or swipe · P pause";
             case 1 -> "Space or click to fly";
+            case 3 -> flagMode ? "Flag mode: tap to mark TNT · F" : "Tap to dig · F or ⚑ to flag";
+            case 4 -> "Drag or ←/→ to move · Space to launch";
+            case 5 -> "Tap creepers before they flash!";
             default -> "Arrows/WASD or swipe to slide";
         };
         ui.center(help, ui.x + ui.w / 2, ui.bottom - 14, 0x88FFFFFF, 0.6f);
         if (paused && !over) overlay(ui, gx, gy, gw, gh, "Paused", "Press any key");
-        if (over) overlay(ui, gx, gy, gw, gh, game == 2 && mergeWon ? "Netherite!" : "Game over", "Score " + score + (score >= best(game) && score > 0 ? " · new best!" : "") + " · Space / click");
+        if (over) overlay(ui, gx, gy, gw, gh, game == 2 && mergeWon ? "Netherite!" : game == 3 && sweepWon ? "All clear!" : game == 4 && bricksLeft() == 0 ? "Cleared!" : "Game over", "Score " + score + (score >= best(game) && score > 0 ? " · new best!" : "") + " · Space / click");
     }
 
     private void overlay(PhoneScreen.Ui ui, int x, int y, int w, int h, String title, String sub) {
@@ -136,20 +156,27 @@ public final class GamesApp extends MiniApp {
         String[][] g = {
                 {"Slither Byte", "Eat apples, grow long, don't bite yourself", "≈"},
                 {"Buzz Dash", "Fly the bee between the cactus walls", "✿"},
-                {"Ore Merge", "Slide ores together: coal → … → netherite", "◆"}};
-        int[] colors = {0xFF34C759, 0xFFFFC107, 0xFF00BCD4};
-        int y = ui.top + 18;
+                {"Ore Merge", "Slide ores together: coal → … → netherite", "◆"},
+                {"TNT Sweeper", "Dig every safe block, don't touch the TNT", "✹"},
+                {"Ore Breaker", "Bounce the ball and smash the ore bricks", "▦"},
+                {"Creeper Whack", "Bonk creepers before they blow up", "☻"}};
+        int[] colors = {0xFF34C759, 0xFFFFC107, 0xFF00BCD4, 0xFFE53935, 0xFF7C4DFF, 0xFF4CAF50};
+        int listTop = ui.top + 16;
+        ui.clip(ui.x, listTop, ui.x + ui.w, ui.bottom);
+        int y = listTop + 2 - ui.scroll(), start = y;
         for (int i = 0; i < g.length; i++) {
-            ui.round(ui.x + 5, y, ui.x + ui.w - 5, y + 44, 8, 0x33FFFFFF);
-            ui.round(ui.x + 10, y + 6, ui.x + 42, y + 38, 7, colors[i]);
-            ui.big(g[i][2], ui.x + 26, y + 15, 0xFFFFFFFF, 1.6f, true);
-            ui.text(g[i][0], ui.x + 48, y + 8, 0xFFFFFFFF, 0.9f);
-            ui.text(ui.trim(g[i][1], (int) ((ui.w - 58) / 0.58f)), ui.x + 48, y + 20, 0xAAFFFFFF, 0.58f);
-            ui.text("Best: " + best(i), ui.x + 48, y + 30, colors[i], 0.62f);
+            ui.round(ui.x + 5, y, ui.x + ui.w - 5, y + 38, 8, 0x33FFFFFF);
+            ui.round(ui.x + 10, y + 5, ui.x + 38, y + 33, 7, colors[i]);
+            ui.big(g[i][2], ui.x + 24, y + 13, 0xFFFFFFFF, 1.4f, true);
+            ui.text(g[i][0] + (i >= 3 ? "  §bNEW" : ""), ui.x + 44, y + 6, 0xFFFFFFFF, 0.85f);
+            ui.text(ui.trim(g[i][1], (int) ((ui.w - 54) / 0.55f)), ui.x + 44, y + 17, 0xAAFFFFFF, 0.55f);
+            ui.text("Best: " + best(i), ui.x + 44, y + 27, colors[i], 0.6f);
             int k = i;
-            ui.button(ui.x + 5, y, ui.w - 10, 44, () -> start(k));
-            y += 50;
+            ui.button(ui.x + 5, y, ui.w - 10, 38, () -> start(k));
+            y += 42;
         }
+        ui.unclip();
+        ui.maxScroll(y - start - (ui.bottom - listTop));
     }
 
     // ------------------------------------------------------------------ Slither Byte
@@ -352,5 +379,236 @@ public final class GamesApp extends MiniApp {
         int m = 0;
         for (int[] r : grid) for (int v : r) m = Math.max(m, v);
         return Math.max(0, m - 1);
+    }
+
+    // ------------------------------------------------------------------ TNT Sweeper
+
+    private static final int SW = 9, MINES = 11;
+    private final boolean[][] mine = new boolean[SW][SW], open = new boolean[SW][SW], flag = new boolean[SW][SW];
+    private boolean sweepFirst, sweepWon, flagMode;
+
+    private void sweepReset() {
+        for (int i = 0; i < SW; i++) for (int j = 0; j < SW; j++) { mine[i][j] = open[i][j] = flag[i][j] = false; }
+        sweepFirst = true; sweepWon = false; flagMode = false;
+    }
+
+    private int around(int x, int y) {
+        int n = 0;
+        for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) {
+            int a = x + dx, b = y + dy;
+            if (a >= 0 && b >= 0 && a < SW && b < SW && mine[a][b]) n++;
+        }
+        return n;
+    }
+
+    private void sweepTap(int x, int y) {
+        if (over || open[x][y]) return;
+        if (flagMode) { flag[x][y] = !flag[x][y]; Compat.sound(SoundEvents.BLOCK_WOOL_PLACE, 1.4f, 0.4f); return; }
+        if (flag[x][y]) return;
+        if (sweepFirst) {
+            // the first dig is always safe, and so are its neighbours
+            sweepFirst = false;
+            int placed = 0;
+            while (placed < MINES) {
+                int a = rnd.nextInt(SW), b = rnd.nextInt(SW);
+                if (mine[a][b] || (Math.abs(a - x) <= 1 && Math.abs(b - y) <= 1)) continue;
+                mine[a][b] = true; placed++;
+            }
+        }
+        if (mine[x][y]) {
+            for (int i = 0; i < SW; i++) for (int j = 0; j < SW; j++) if (mine[i][j]) open[i][j] = true;
+            Compat.sound(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1f, 0.5f);
+            finish();
+            return;
+        }
+        flood(x, y);
+        Compat.sound(SoundEvents.BLOCK_GRAVEL_BREAK, 1.2f, 0.4f);
+        int left = 0;
+        for (int i = 0; i < SW; i++) for (int j = 0; j < SW; j++) if (!open[i][j] && !mine[i][j]) left++;
+        if (left == 0) { sweepWon = true; score += 50; finish(); }
+    }
+
+    private void flood(int x, int y) {
+        if (x < 0 || y < 0 || x >= SW || y >= SW || open[x][y] || mine[x][y]) return;
+        open[x][y] = true; flag[x][y] = false; score++;
+        if (around(x, y) == 0) for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) if (dx != 0 || dy != 0) flood(x + dx, y + dy);
+    }
+
+    private void drawSweep(PhoneScreen.Ui ui, int x, int y, int w, int h) {
+        int cell = Math.min(w, h - 18) / SW, bw = cell * SW;
+        int ox = x + (w - bw) / 2, oy = y + 2;
+        int[] numCol = {0, 0xFF42A5F5, 0xFF66BB6A, 0xFFEF5350, 0xFF7E57C2, 0xFFFF7043, 0xFF26C6DA, 0xFFFFFFFF, 0xFFBDBDBD};
+        for (int i = 0; i < SW; i++) for (int j = 0; j < SW; j++) {
+            int cx = ox + i * cell, cy = oy + j * cell;
+            if (open[i][j]) {
+                ui.fill(cx, cy, cx + cell, cy + cell, (i + j) % 2 == 0 ? 0xFF8D6E63 : 0xFF795548);
+                if (mine[i][j]) {
+                    ui.fill(cx + 2, cy + 2, cx + cell - 2, cy + cell - 2, 0xFFD32F2F);
+                    ui.fill(cx + 2, cy + cell / 2 - 1, cx + cell - 2, cy + cell / 2 + 1, 0xFFFFFFFF);
+                } else {
+                    int n = around(i, j);
+                    if (n > 0) ui.big(Integer.toString(n), cx + cell / 2f, cy + cell / 2f - 3, numCol[n], 0.8f, true);
+                }
+            } else {
+                ui.fill(cx, cy, cx + cell, cy + cell, (i + j) % 2 == 0 ? 0xFF66BB6A : 0xFF4CAF50);
+                ui.fill(cx, cy, cx + cell, cy + 1, 0xFF81C784);
+                if (flag[i][j]) ui.big("⚑", cx + cell / 2f, cy + cell / 2f - 3, 0xFFFF1744, 0.8f, true);
+                int a = i, b = j;
+                ui.button(cx, cy, cell, cell, () -> sweepTap(a, b));
+            }
+        }
+        int fy = oy + bw + 4;
+        int flags = 0;
+        for (boolean[] r : flag) for (boolean f : r) if (f) flags++;
+        ui.text("TNT left: " + (MINES - flags), ox, fy + 3, 0xFFFFFFFF, 0.6f);
+        ui.pill(ox + bw - 60, fy, 60, flagMode ? "⚑ Flagging" : "⚒ Digging", flagMode ? 0xFFFF1744 : 0xFF8D6E63, () -> flagMode = !flagMode);
+    }
+
+    // ------------------------------------------------------------------ Ore Breaker
+
+    private static final int BR_COLS = 8, BR_ROWS = 5;
+    private final int[][] bricks = new int[BR_COLS][BR_ROWS];
+    private double padX, padGoal, ballX, ballY, ballVX, ballVY;
+    private boolean ballGo;
+    private int lives, level;
+    private static final int[] ORE = {0, 0xFF424242, 0xFFE0A070, 0xFFFFD54F, 0xFF4FC3F7, 0xFF66BB6A};
+
+    private void breakReset() { lives = 3; level = 0; fillBricks(); }
+
+    private void fillBricks() {
+        for (int i = 0; i < BR_COLS; i++) for (int j = 0; j < BR_ROWS; j++) bricks[i][j] = Math.min(5, BR_ROWS - j + level / 2);
+        level++;
+        padX = padGoal = 0.5;
+        serve();
+    }
+
+    private void serve() { ballGo = false; ballX = padX; ballY = 0.86; ballVX = 0.35 * (rnd.nextBoolean() ? 1 : -1); ballVY = -(0.6 + level * 0.06); }
+
+    private int bricksLeft() { int n = 0; for (int[] c : bricks) for (int b : c) if (b > 0) n++; return n; }
+
+    private double lastW = 1, lastX0;
+
+    private void padTo(double mx) { padGoal = Math.max(0.1, Math.min(0.9, (mx - lastX0) / lastW)); }
+
+    private void breakTick(double dt) {
+        padX += (padGoal - padX) * Math.min(1, dt * 14);
+        if (!ballGo) { ballX = padX; return; }
+        ballX += ballVX * dt; ballY += ballVY * dt;
+        if (ballX < 0.02) { ballX = 0.02; ballVX = Math.abs(ballVX); }
+        if (ballX > 0.98) { ballX = 0.98; ballVX = -Math.abs(ballVX); }
+        if (ballY < 0.02) { ballY = 0.02; ballVY = Math.abs(ballVY); }
+        // paddle
+        if (ballVY > 0 && ballY > 0.88 && ballY < 0.92 && Math.abs(ballX - padX) < 0.11) {
+            ballVY = -Math.abs(ballVY);
+            ballVX = (ballX - padX) * 6;
+            Compat.sound(SoundEvents.BLOCK_NOTE_BLOCK_HAT.value(), 1.6f, 0.4f);
+        }
+        if (ballY > 1) {
+            lives--;
+            Compat.sound(SoundEvents.BLOCK_GLASS_BREAK, 1f, 0.5f);
+            if (lives <= 0) finish(); else serve();
+            return;
+        }
+        // bricks fill the top 40% of the board
+        int bx = (int) (ballX * BR_COLS), by = (int) ((ballY - 0.06) / 0.34 * BR_ROWS);
+        if (ballY > 0.06 && by >= 0 && by < BR_ROWS && bx >= 0 && bx < BR_COLS && bricks[bx][by] > 0) {
+            bricks[bx][by]--;
+            score += bricks[bx][by] == 0 ? 3 : 1;
+            ballVY = -ballVY;
+            Compat.sound(bricks[bx][by] == 0 ? SoundEvents.BLOCK_STONE_BREAK : SoundEvents.BLOCK_STONE_HIT, 1.2f, 0.5f);
+            if (bricksLeft() == 0) { score += 20; fillBricks(); }
+        }
+    }
+
+    private void drawBreak(PhoneScreen.Ui ui, int x, int y, int w, int h) {
+        lastW = w; lastX0 = x;
+        ui.gradient(x, y, x + w, y + h, 0xFF263238, 0xFF101418);
+        float cw = w / (float) BR_COLS, rh = h * 0.34f / BR_ROWS;
+        for (int i = 0; i < BR_COLS; i++) for (int j = 0; j < BR_ROWS; j++) {
+            int b = bricks[i][j];
+            if (b <= 0) continue;
+            int x1 = x + (int) (i * cw) + 1, y1 = y + (int) (h * 0.06f + j * rh) + 1, x2 = x + (int) ((i + 1) * cw) - 1, y2 = y + (int) (h * 0.06f + (j + 1) * rh) - 1;
+            ui.fill(x1, y1, x2, y2, 0xFF757575);
+            ui.fill(x1 + 2, y1 + 2, x1 + 4, y1 + 4, ORE[b]);
+            ui.fill(x2 - 5, y2 - 4, x2 - 3, y2 - 2, ORE[b]);
+            ui.fill(x1 + (x2 - x1) / 2, y1 + (y2 - y1) / 2 - 1, x1 + (x2 - x1) / 2 + 2, y1 + (y2 - y1) / 2 + 1, ORE[b]);
+        }
+        int px = x + (int) (padX * w), py = y + (int) (0.9 * h);
+        int half = (int) (0.11 * w);
+        ui.fill(px - half, py, px + half, py + 4, 0xFF8D6E63);
+        ui.fill(px - half, py, px + half, py + 1, 0xFFBCAAA4);
+        ui.circle(x + (int) (ballX * w), y + (int) (ballY * h), 2, 0xFFFFFFFF);
+        ui.text("♥".repeat(Math.max(0, lives)) + "  Lv " + level, x + 3, y + h - 9, 0xFFFF5252, 0.6f);
+        if (!ballGo && !over) ui.center("Click or Space to launch", x + w / 2, y + (int) (h * 0.65), 0xCCFFFFFF, 0.6f);
+    }
+
+    // ------------------------------------------------------------------ Creeper Whack
+
+    private final double[] up = new double[9];     // >0: how long the creeper has been up
+    private final boolean[] bonked = new boolean[9];
+    private double whackTime, spawnIn;
+    private int whackLives;
+
+    private void whackReset() { java.util.Arrays.fill(up, 0); java.util.Arrays.fill(bonked, false); whackTime = 45; spawnIn = 0.6; whackLives = 3; }
+
+    private double fuse() { return Math.max(0.9, 2.2 - score * 0.04); }
+
+    private void whackTick(double dt) {
+        whackTime -= dt;
+        if (whackTime <= 0) { finish(); return; }
+        spawnIn -= dt;
+        if (spawnIn <= 0) {
+            spawnIn = Math.max(0.3, 0.9 - score * 0.015) * (0.6 + rnd.nextDouble() * 0.8);
+            int h = rnd.nextInt(9);
+            if (up[h] == 0) { up[h] = 0.001; bonked[h] = false; }
+        }
+        for (int i = 0; i < 9; i++) {
+            if (up[i] == 0) continue;
+            up[i] += dt;
+            if (bonked[i] && up[i] > 0.25) up[i] = 0;
+            else if (!bonked[i] && up[i] > fuse()) {
+                up[i] = 0;
+                whackLives--;
+                Compat.sound(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.3f, 0.4f);
+                if (whackLives <= 0) { finish(); return; }
+            }
+        }
+    }
+
+    private void whack(int i) {
+        if (over || up[i] == 0 || bonked[i]) return;
+        bonked[i] = true; up[i] = 0.001;
+        score++;
+        Compat.sound(SoundEvents.ENTITY_CREEPER_HURT, 1.3f, 0.5f);
+    }
+
+    private void drawWhack(PhoneScreen.Ui ui, int x, int y, int w, int h) {
+        ui.gradient(x, y, x + w, y + h, 0xFF7CB342, 0xFF33691E);
+        int size = Math.min(w, h - 16) / 3;
+        int ox = x + (w - size * 3) / 2, oy = y + 14;
+        ui.text("⏱ " + (int) Math.ceil(whackTime) + "s", x + 4, y + 3, 0xFFFFFFFF, 0.65f);
+        ui.text("♥".repeat(Math.max(0, whackLives)), x + w - 24, y + 3, 0xFFFF5252, 0.65f);
+        for (int i = 0; i < 9; i++) {
+            int cx = ox + (i % 3) * size + size / 2, cy = oy + (i / 3) * size + size / 2;
+            ui.fill(cx - size / 3, cy + size / 6, cx + size / 3, cy + size / 4 + 2, 0xFF3E2723);
+            if (up[i] > 0) {
+                double t = up[i];
+                double rise = bonked[i] ? Math.max(0, 1 - t * 4) : Math.min(1, t * 6);
+                int hh = (int) (size * 0.5 * rise);
+                int top = cy + size / 6 - hh;
+                boolean flash = !bonked[i] && t > fuse() * 0.6 && ((int) (t * 12)) % 2 == 0;
+                int c = flash ? 0xFFFFFFFF : bonked[i] ? 0xFF9E9E9E : 0xFF4CAF50;
+                int hw = size / 5;
+                ui.fill(cx - hw, top, cx + hw, cy + size / 6, c);
+                if (hh > 6) {
+                    int e = 0xFF1B1B1B;
+                    ui.fill(cx - hw + 2, top + 3, cx - 1, top + 6, e);
+                    ui.fill(cx + 1, top + 3, cx + hw - 2, top + 6, e);
+                    ui.fill(cx - 2, top + 6, cx + 2, top + 10, e);
+                }
+                if (!bonked[i]) { int k = i; ui.button(cx - size / 3, cy - size / 2, size * 2 / 3, size * 2 / 3 + 4, () -> whack(k)); }
+                else ui.big("✸", cx, top - 6, 0xFFFFEB3B, 0.9f, true);
+            }
+        }
     }
 }
