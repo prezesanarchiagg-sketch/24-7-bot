@@ -10,6 +10,9 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - Friend suggestions (mutual friends, players with the mod, players near you)
 - Group calls (up to 4 people) and screen sharing in calls (with the built-in voice)
 - Browser: paste a link or search. With the free [Rinku](https://modrinth.com/mod/rinku) mod installed, real websites and films play inside the phone or full screen; without it, films open in your computer's browser and simple pages are read on the phone. Bookmarks and history
+- 30 join intros (meteor fall, wake up, glitch boot, falling anvil/bed, lightning, orbit, warp and more) with camera moves and their own sounds; pick one or Random in Settings, skip by jumping or moving
+- Swarm app (1.21.11): control the SwarmBots mod's bots from the phone when it's installed (launch/stop, status, orders, presets, waypoints)
+- Smooth UI: gliding scroll, sliding app and home-page transitions, hover and press highlights
 - Nether travel calculator: type Overworld coords, get the exact Nether spot (and back)
 - Weather, Notes (checklists), Music (discs and soundtrack), Homes and portals, Deaths (last 10, friends get told), Stats and badges
 - Games: Slither Byte, Buzz Dash and Ore Merge

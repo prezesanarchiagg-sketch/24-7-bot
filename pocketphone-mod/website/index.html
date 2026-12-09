@@ -58,7 +58,7 @@
 |  __/ (_) | (__|   &lt;  __/ |_  |  __/| | | | (_) | | | |  __/
 |_|   \___/ \___|_|\_\___|\__| |_|   |_| |_|\___/|_| |_|\___|
 </pre>
-<div class="bar"><span>v1.8.1 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
+<div class="bar"><span>v1.9.0 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
 
 <section class="term">
   <h2>[ BOOT ]</h2>
@@ -72,12 +72,12 @@
     <table>
       <tr><th>file</th><th>minecraft</th><th>loader</th><th></th></tr>
       <tr>
-        <td>pocketphone-1.8.1+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.8.1+fabric-1.21.11.jar" href="#">GET</a></td>
+        <td>pocketphone-1.9.0+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.9.0+fabric-1.21.11.jar" href="#">GET</a></td>
       </tr>
       <tr>
-        <td>pocketphone-1.8.1+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.8.1+fabric-1.21.1.jar" href="#">GET</a></td>
+        <td>pocketphone-1.9.0+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.9.0+fabric-1.21.1.jar" href="#">GET</a></td>
       </tr>
       <tr class="mute">
         <td>forge / neoforge / quilt</td><td>—</td><td>—</td>
@@ -131,6 +131,9 @@
         <li><b>Phone designs</b>. Classic, Arctic, Gold, Rose, Ocean, Neon (colour cycling), Creeper and Galaxy (twinkling). Changes the phone on your screen and the one in your hand.</li>
         <li><b>Browser</b>. Paste a link or type a search. Add the free <a href="https://modrinth.com/mod/rinku">Rinku</a> mod and real websites and films play right inside the phone, or full screen with <i>⤢ Full</i>. Without it, films open in your computer's browser and simple pages are shown as text. Bookmarks and history.</li>
         <li><b>Nether travel calculator</b>. Type your Overworld coords and get the exact spot to build the Nether portal (and the other way). One tap marks it on screen.</li>
+        <li><b>Join intros</b>. 30 cinematic intros when you join a world: fall from the sky as a meteor, wake up on the floor, glitch boot, an anvil or a bed crashing down, lightning, orbit shots, warps and more, with camera moves and their own sounds. Pick one or Random in Settings, or turn them off. Jump or move to skip.</li>
+        <li><b>Swarm app</b> (1.21.11). With the SwarmBots mod installed, launch and stop your bots, see their health and jobs, and send orders (follow, come here, fight, gear up, chop, farm, fish) or run presets from the phone.</li>
+        <li><b>Smoother phone</b>. Gliding scroll, apps and home pages slide in, buttons light up under the mouse and flash when pressed. Faster too: the map and clip recorder no longer cause lag spikes.</li>
         <li><b>Group calls &amp; screen sharing</b>. Add up to 3 friends to a call and share what you see, about twice a second, over the encrypted built-in voice link.</li>
         <li><b>New apps</b>. Weather (night timer, moon, phantoms), Notes, Music, Homes &amp; portals, Deaths, Stats &amp; badges, Ringtone maker, Theme editor, Groups &amp; clans, Stories (24 h), Trade.</li>
         <li><b>Games</b>. Slither Byte, Buzz Dash and Ore Merge, with high scores.</li>
@@ -198,8 +201,8 @@
     a.href = (local ? "downloads/" : RAW) + a.dataset.file;
     a.target = "_blank"; a.rel = "noopener";
   });
-  document.getElementById("raw11").href = RAW + "pocketphone-1.8.1+fabric-1.21.11.jar";
-  document.getElementById("raw1").href = RAW + "pocketphone-1.8.1+fabric-1.21.1.jar";
+  document.getElementById("raw11").href = RAW + "pocketphone-1.9.0+fabric-1.21.11.jar";
+  document.getElementById("raw1").href = RAW + "pocketphone-1.9.0+fabric-1.21.1.jar";
 
   // Clock
   const clock = document.getElementById("clock");
@@ -208,7 +211,7 @@
   // Boot log
   const lines = [
     ["[ OK ] ", "loading fabric loader"],
-    ["[ OK ] ", "mounting pocketphone-1.8.1.jar"],
+    ["[ OK ] ", "mounting pocketphone-1.9.0.jar"],
     ["[ OK ] ", "recipe.phone ............ removed"],
     ["[ OK ] ", "side phone ............... drag · scale · auto-hide"],
     ["[ OK ] ", "messages / friends / calls via /msg"],

@@ -22,7 +22,8 @@
     ]
   },
   "suggests": {
-    "rinku": "*"
+    "rinku": "*",
+    "swarmbots": "*"
   },
   "depends": {
     "fabricloader": ">=0.17.0",

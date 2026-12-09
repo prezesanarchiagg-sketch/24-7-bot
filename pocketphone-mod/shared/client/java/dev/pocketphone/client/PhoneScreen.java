@@ -57,6 +57,15 @@ public class PhoneScreen extends VersionScreen {
     private final Set<Long> viewed = new HashSet<>();
     private final List<Btn> buttons = new ArrayList<>();
     private double scroll;
+    /** Smooth scrolling: the wheel moves the goal, scroll glides after it. */
+    private double scrollGoal, scrollSeen;
+    private long lastFrame;
+    /** Direction of the last app switch (1 = deeper, -1 = back home) and when the home page changed. */
+    private int appDir = 1, pageDir;
+    private long pageAt;
+    /** The button last pressed, for a short press flash. */
+    private Btn pressed;
+    private long pressedAt;
     private int maxScroll;
     private UUID confirmRemove;
     private boolean confirmReset;
@@ -118,9 +127,24 @@ public class PhoneScreen extends VersionScreen {
         appAt = 0;
     }
 
+    /** Home page change: icons glide in from the side, each column a little later. */
+    private int homeSlide(int col) {
+        if (!Settings.get().animations || pageDir == 0) return 0;
+        float t = Gfx.ease((System.currentTimeMillis() - pageAt - col * 18) / 240f);
+        return (int) ((1 - t) * 40 * pageDir);
+    }
+
     // ------------------------------------------------------------------ app switching
 
+    private void setHomePage(int p) {
+        if (p == homePage) return;
+        pageDir = p > homePage ? 1 : -1;
+        pageAt = System.currentTimeMillis();
+        homePage = p;
+    }
+
     private void open(App next) {
+        appDir = next == App.HOME ? -1 : 1;
         enterApp(next);
         appAt = System.currentTimeMillis();
     }
@@ -236,6 +260,13 @@ public class PhoneScreen extends VersionScreen {
 
         int lx = (int) ((mouseX - ox) / s), ly = (int) ((mouseY - oy) / s);
         clip(ctx, sx, sy, sx + sw, sy + sh);
+        glideScroll(now, st.animations);
+        // Switching apps: the new one slides in a little and fades up
+        float slide = st.animations && appAt > 0 && app != App.CAMERA ? 1 - Gfx.ease((now - appAt) / 220f) : 0;
+        if (slide > 0) {
+            Compat.push(ctx);
+            Compat.translate(ctx, slide * 22 * appDir, 0);
+        }
         switch (app) {
             case HOME -> drawHome(ctx);
             case MESSAGES -> drawMessages(ctx);
@@ -259,10 +290,12 @@ public class PhoneScreen extends VersionScreen {
                 if (mini != null) mini.draw(ui);
             }
         }
-        // Quick fade when switching apps
-        if (st.animations && appAt > 0 && now - appAt < 160 && app != App.CAMERA) {
+        if (slide > 0) {
+            Compat.pop(ctx);
             int base = app == App.HOME ? wp[0] : (app == App.CALL || app == App.TIKI ? 0xFF000000 : BG);
-            ctx.fill(sx, sy, sx + sw, sy + sh, Gfx.alpha(base, 1 - (now - appAt) / 160f));
+            ctx.fill(sx, sy, sx + sw, sy + sh, Gfx.alpha(base, slide * 0.85f));
+        } else if (st.animations) {
+            drawTouch(ctx, lx, ly, now);
         }
         drawStatusBar(ctx);
         ctx.disableScissor();
@@ -278,6 +311,37 @@ public class PhoneScreen extends VersionScreen {
         float hy = oy + PH * s + 3;
         if (hy + 6 > height) hy = oy - 8;
         Gfx.text(ctx, hint, ox + PW * s / 2, hy, 0xFFDDDDDD, 0.6f, true, true);
+    }
+
+    /** Scroll glides after the wheel instead of jumping 14 pixels at a time. */
+    private void glideScroll(long now, boolean animate) {
+        float dt = lastFrame == 0 ? 0.016f : Math.min(0.1f, (now - lastFrame) / 1000f);
+        lastFrame = now;
+        if (scroll != scrollSeen) scrollGoal = scroll; // something else set it (new app, new tab...)
+        scrollGoal = Math.max(0, Math.min(maxScroll, scrollGoal));
+        if (!animate || Math.abs(scrollGoal - scroll) < 0.3) scroll = scrollGoal;
+        else scroll += (scrollGoal - scroll) * (1 - Math.exp(-dt * 16));
+        scrollSeen = scroll;
+    }
+
+    /** A soft highlight under the mouse and a quick flash on the button you pressed. */
+    private void drawTouch(DrawContext ctx, int lx, int ly, long now) {
+        boolean darkBg = app == App.HOME || app == App.CALL || app == App.TIKI || app == App.TIKI_EDIT || app == App.CAMERA
+                || (app == App.EXTRA && mini != null && mini.dark()) || Settings.get().darkMode;
+        int tint = darkBg ? 0xFFFFFF : 0x000000;
+        if (pressed != null && now - pressedAt < 220) {
+            float a = 1 - (now - pressedAt) / 220f;
+            Gfx.roundRect(ctx, pressed.x(), pressed.y(), pressed.x() + pressed.w(), pressed.y() + pressed.h(), Math.min(7, Math.min(pressed.w(), pressed.h()) / 2),
+                    ((int) (a * 0x30) << 24) | tint);
+        }
+        if (lx < sx || ly < sy || lx >= sx + sw || ly >= sy + sh) return;
+        for (int i = buttons.size() - 1; i >= 0; i--) {
+            Btn b = buttons.get(i);
+            if (b.action() == null || !Gfx.inside(lx, ly, b.x(), b.y(), b.w(), b.h())) continue;
+            if (b.w() * b.h() > sw * sh / 3) return; // huge invisible areas: no highlight
+            Gfx.roundRect(ctx, b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), Math.min(7, Math.min(b.w(), b.h()) / 2), (darkBg ? 0x16000000 : 0x0D000000) | tint);
+            return;
+        }
     }
 
     private void clip(DrawContext ctx, int x1, int y1, int x2, int y2) {
@@ -684,7 +748,7 @@ public class PhoneScreen extends VersionScreen {
         for (int i = homePage * perPage; i < Math.min(icons.size(), (homePage + 1) * perPage); i++) {
             Icon ic = icons.get(i);
             int k = i - homePage * perPage;
-            int x = sx + gap + (k % cols) * (size + gap), y = y0 + (k / cols) * (size + 20);
+            int x = sx + gap + (k % cols) * (size + gap) + homeSlide(k % cols), y = y0 + (k / cols) * (size + 20);
             Gfx.roundRect(ctx, x, y, x + size, y + size, 7, App.EXTRA == ic.app() ? ic.color() : Theme.iconColor(ic.label(), ic.color()));
             if (ic.app() == App.TIKI) {
                 Gfx.text(ctx, "♪", x + size / 2f + 1, y + size / 2f - 5, 0xFF25F4EE, 1.4f, true, false);
@@ -706,11 +770,11 @@ public class PhoneScreen extends VersionScreen {
             int dx = sx + sw / 2 + (p - (pages - 1) / 2f > 0 ? 1 : -1) * 0 + (int) ((p - (pages - 1) / 2f) * 9);
             Gfx.fillCircle(ctx, dx, dy, 2, p == homePage ? 0xFFFFFFFF : 0x66FFFFFF);
             int pp = p;
-            buttons.add(new Btn(dx - 4, dy - 4, 8, 8, () -> homePage = pp));
+            buttons.add(new Btn(dx - 4, dy - 4, 8, 8, () -> setHomePage(pp)));
         }
         if (pages > 1) {
-            if (homePage > 0) { small(ctx, "‹", sx + 4, dy - 4, 0xFFFFFFFF, 1f); buttons.add(new Btn(sx, dy - 8, 14, 14, () -> homePage--)); }
-            if (homePage < pages - 1) { small(ctx, "›", sx + sw - 8, dy - 4, 0xFFFFFFFF, 1f); buttons.add(new Btn(sx + sw - 14, dy - 8, 14, 14, () -> homePage++)); }
+            if (homePage > 0) { small(ctx, "‹", sx + 4, dy - 4, 0xFFFFFFFF, 1f); buttons.add(new Btn(sx, dy - 8, 14, 14, () -> setHomePage(homePage - 1))); }
+            if (homePage < pages - 1) { small(ctx, "›", sx + sw - 8, dy - 4, 0xFFFFFFFF, 1f); buttons.add(new Btn(sx + sw - 14, dy - 8, 14, 14, () -> setHomePage(homePage + 1))); }
         }
 
         int cy = bottom - 40;
@@ -1877,7 +1941,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
 
         r.add(new Row("head", "ABOUT", null, null, null));
-        r.add(new Row("info", "Pocket Phone 1.8.1", null, null, null));
+        r.add(new Row("info", "Pocket Phone 1.9.0", null, null, null));
         r.add(new Row("action", confirmReset ? "Click again to reset everything" : "Reset all settings", null, () -> {
             if (confirmReset) { Settings.reset(); confirmReset = false; ClientPhone.toast("info", "Settings", "Everything is back to default."); }
             else confirmReset = true;
@@ -2115,6 +2179,8 @@ public class PhoneScreen extends VersionScreen {
                     boolean keepTyping = typing != null && "chat".equals(typing);
                     if (typing != null && !keepTyping) submitQuiet();
                     if (Settings.get().keyClicks) Compat.sound(net.minecraft.sound.SoundEvents.UI_BUTTON_CLICK.value(), 1.6f, 0.25f * Settings.get().volume);
+                    pressed = b;
+                    pressedAt = System.currentTimeMillis();
                     b.action().run();
                     ClientPhone.lastActivity = System.currentTimeMillis();
                     return true;
@@ -2211,7 +2277,7 @@ public class PhoneScreen extends VersionScreen {
             return true;
         }
         if (app == App.HOME) {
-            homePage += vertical < 0 ? 1 : -1;
+            setHomePage(homePage + (vertical < 0 ? 1 : -1));
             return true;
         }
         if (app == App.EXTRA && mini != null && mini.wheel(ui, vertical)) return true;
@@ -2219,7 +2285,9 @@ public class PhoneScreen extends VersionScreen {
             zoomMap(vertical > 0 ? 1 : -1);
             return true;
         }
-        scroll = Math.max(0, Math.min(maxScroll, scroll + (app == App.CHAT ? vertical : -vertical) * 14));
+        scrollGoal = Math.max(0, Math.min(maxScroll, scrollGoal + (app == App.CHAT ? vertical : -vertical) * 18));
+        if (!Settings.get().animations) scroll = scrollGoal;
+        scrollSeen = scroll;
         return true;
     }
 
