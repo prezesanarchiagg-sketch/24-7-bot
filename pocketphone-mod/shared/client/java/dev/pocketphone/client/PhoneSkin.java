@@ -14,7 +14,68 @@ public final class PhoneSkin {
      * @param edgeOverride colour for the outline (e.g. blue while dragging), or 0 for the design's own
      * @param alpha body opacity, 0..255
      */
+    /** The open device: phone, tablet or laptop (see {@link PhoneLayout#device}). */
     public static void draw(DrawContext ctx, int design, int PW, int PH, int edgeOverride, int alpha) {
+        if (PhoneLayout.device == 2) { drawLaptop(ctx, design, PW, PH, edgeOverride, alpha); return; }
+        drawPhone(ctx, design, PW, PH, edgeOverride, alpha);
+        if (PhoneLayout.device == 1) {
+            // tablet: front camera on the long edge
+            Gfx.fillCircle(ctx, PW / 2, 6, 2, 0xFF1A1A22);
+        }
+    }
+
+    /** A laptop: the lid with the screen, a hinge, and the keyboard deck with a trackpad. */
+    private static void drawLaptop(DrawContext ctx, int design, int PW, int PH, int edgeOverride, int alpha) {
+        int lid = PhoneLayout.SY + PhoneLayout.SH + 12;
+        int[] c = colors(design, edgeOverride);
+        int edge = c[0], body = (alpha << 24) | (c[1] & 0xFFFFFF);
+        Gfx.roundRect(ctx, -1, -1, PW + 1, lid + 1, 10, edge);
+        Gfx.roundRect(ctx, 0, 0, PW, lid, 9, body);
+        Gfx.fillCircle(ctx, PW / 2, 6, 1, 0xFF2A2A33);
+        // hinge
+        ctx.fill(30, lid, PW - 30, lid + 3, 0xFF2A2A30);
+        // deck: a trapezoid made of rows that get wider towards you
+        int deckTop = lid + 3, deckH = PH - deckTop;
+        int deck = darker(edge, 0.85f) | 0xFF000000;
+        for (int i = 0; i < deckH; i++) {
+            int inset = (int) (24 - 24f * i / Math.max(1, deckH));
+            ctx.fill(inset, deckTop + i, PW - inset, deckTop + i + 1, i == deckH - 1 ? darker(edge, 0.6f) : deck);
+        }
+        // keys
+        int keyTop = deckTop + 3, rows = 3, kw = 11, gap = 2;
+        for (int r = 0; r < rows; r++) {
+            int inset = (int) (24 - 24f * (r * 6 + 3) / Math.max(1, deckH)) + 14;
+            int y = keyTop + r * 6;
+            for (int x = inset; x + kw < PW - inset; x += kw + gap) ctx.fill(x, y, x + kw, y + 4, 0xFF1A1A1E);
+        }
+        // trackpad
+        Gfx.roundRect(ctx, PW / 2 - 30, deckTop + 22, PW / 2 + 30, PH - 3, 3, darker(edge, 0.95f) | 0xFF000000);
+        ctx.fill(PW / 2 - 29, deckTop + 22, PW / 2 + 29, deckTop + 23, 0x30FFFFFF);
+    }
+
+    private static int darker(int argb, float k) {
+        int r = (int) (((argb >> 16) & 0xFF) * k), g = (int) (((argb >> 8) & 0xFF) * k), b = (int) ((argb & 0xFF) * k);
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+
+    private static int[] colors(int design, int edgeOverride) {
+        double t = System.currentTimeMillis() / 1000.0;
+        int edge, body;
+        switch (Cosmetics.PHONES.get(Math.max(0, Math.min(Cosmetics.PHONES.size() - 1, design))).id()) {
+            case "arctic" -> { edge = 0xFFC8C8D0; body = 0xFFF2F2F5; }
+            case "gold" -> { edge = 0xFFB8860B; body = 0xFFE6B84A; }
+            case "rose" -> { edge = 0xFFD98A9F; body = 0xFFF4B6C6; }
+            case "ocean" -> { edge = 0xFF0B3D6B; body = 0xFF1565C0; }
+            case "neon" -> { edge = hue(t * 0.25); body = 0xFF111114; }
+            case "creeper" -> { edge = 0xFF1B5E20; body = 0xFF4CAF50; }
+            case "galaxy" -> { edge = 0xFF4A2A7A; body = 0xFF140A2A; }
+            default -> { edge = 0xFF9A9AA2; body = 0xFF0E0E10; }
+        }
+        if (edgeOverride != 0) edge = edgeOverride;
+        return new int[]{edge, body};
+    }
+
+    public static void drawPhone(DrawContext ctx, int design, int PW, int PH, int edgeOverride, int alpha) {
         double t = System.currentTimeMillis() / 1000.0;
         int edge, body;
         switch (Cosmetics.PHONES.get(Math.max(0, Math.min(Cosmetics.PHONES.size() - 1, design))).id()) {

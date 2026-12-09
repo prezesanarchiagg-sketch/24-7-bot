@@ -96,8 +96,8 @@ public final class PhoneHud {
 
     private static void drawSidePhone(DrawContext ctx, TextRenderer tr, MinecraftClient mc, int w, int h, long now, Settings st) {
         float s = PhoneLayout.sideScale(w, h);
-        float[] c = PhoneLayout.centre(w, h, s);
-        float pw = PhoneLayout.PW * s;
+        float[] c = PhoneLayout.centre(w, h, s, PhoneLayout.SIDE_W, PhoneLayout.SIDE_H);
+        float pw = PhoneLayout.SIDE_W * s;
         boolean right = c[0] > w / 2f;
         float slide = Gfx.ease(hide) * (right ? (w - c[0] + pw / 2 + 4) : -(c[0] + pw / 2 + 4));
         float bump = st.animations ? Math.max(0, 1 - (now - bumpAt) / 350f) : 0;
@@ -112,16 +112,16 @@ public final class PhoneHud {
         Compat.translate(ctx, c[0] + slide + shake + sway, c[1] + bob);
         if (st.animations) Compat.rotate(ctx, shake * 1.2f + sway * 0.8f);
         Compat.scale(ctx, k, k);
-        Compat.translate(ctx, -PhoneLayout.PW / 2f, -PhoneLayout.PH / 2f);
+        Compat.translate(ctx, -PhoneLayout.SIDE_W / 2f, -PhoneLayout.SIDE_H / 2f);
         drawLockScreen(ctx, tr, mc, now, st, s);
         Compat.pop(ctx);
     }
 
     /** The side phone's screen, drawn in local phone coordinates. */
     private static void drawLockScreen(DrawContext ctx, TextRenderer tr, MinecraftClient mc, long now, Settings st, float s) {
-        int PW = PhoneLayout.PW, PH = PhoneLayout.PH;
+        int PW = PhoneLayout.SIDE_W, PH = PhoneLayout.SIDE_H;
         float tf = Math.max(1f, 0.8f / s); // keep text readable on a small phone
-        PhoneSkin.draw(ctx, Settings.get().cosPhone, PW, PH, 0, 0xF0);
+        PhoneSkin.drawPhone(ctx, Settings.get().cosPhone, PW, PH, 0, 0xF0);
         int[] wp = Theme.wallpaper();
         ctx.fillGradient(5, 5, PW - 5, PH - 5, Gfx.alpha(wp[0], 0.92f), Gfx.alpha(wp[1], 0.92f));
         ctx.fill(PW / 2 - 16, 7, PW / 2 + 16, 14, 0xFF000000);

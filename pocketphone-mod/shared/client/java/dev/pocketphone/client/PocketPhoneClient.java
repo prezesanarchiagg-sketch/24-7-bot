@@ -136,6 +136,21 @@ public class PocketPhoneClient implements ClientModInitializer {
                 PocketPhone.LOG.info("DEBUGPERF saved clip frame {}x{}", fw, fh);
             }
         }
+        String debugBuild = System.getProperty("pocketphone.debugBuilder");
+        if (debugBuild != null && mc.player != null) {
+            // Developer test only: open a schematic, build it with commands, then show the app.
+            int t = ++debugTicks;
+            if (t == 60 && mc.getServer() != null) {
+                var server = mc.getServer();
+                server.execute(() -> { server.getPlayerManager().setCheatsAllowed(true); server.getPlayerManager().getPlayerList().forEach(server.getPlayerManager()::sendCommandTree); });
+            }
+            if (t == 120) {
+                try { Builder.open(Schem.folder().resolve(debugBuild)); Builder.mode = Builder.COMMANDS; } catch (Exception e) { PocketPhone.LOG.warn("DEBUGBUILD", e); }
+                PocketPhone.LOG.info("DEBUGBUILD open {} blocks={}", debugBuild, Builder.total);
+            }
+            if (t == 260) PocketPhone.LOG.info("DEBUGBUILD built done={} of {}", Builder.done, Builder.total);
+            if (t == 300) { PhoneScreen ps = new PhoneScreen(PhoneScreen.App.HOME); mc.setScreen(ps); ps.debugOpen(Apps.BUILDER); PocketPhone.LOG.info("DEBUGBUILD app"); }
+        }
         String debugWeb = System.getProperty("pocketphone.debugWeb");
         if (debugWeb != null && mc.player != null) {
             // Developer test only: open a page in the Browser app, then full screen.
@@ -210,6 +225,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         ScreenShare.tick(mc);
         DebugDuo.tick(mc);
         IntroPlayer.tick(mc);
+        Builder.tick(mc);
         PhoneHold.tick(mc);
         Cosmetics.tick(mc);
         Suggestions.tick(mc);

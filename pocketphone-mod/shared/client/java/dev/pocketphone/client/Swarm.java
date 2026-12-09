@@ -243,6 +243,23 @@ final class Swarm {
         return r == null ? "" : r.toString();
     }
 
+    /** Copies a schematic into SwarmBots' folder and has the bots build it in front of you. */
+    static String buildSchematic(java.nio.file.Path file) {
+        if (!installed()) return "SwarmBots isn't installed.";
+        if (DEBUG) return "Bots are building " + file.getFileName();
+        try {
+            Object dir = call("controller.SwarmActions", "schematicsDir", NONE);
+            if (!(dir instanceof java.nio.file.Path d)) return "Couldn't reach SwarmBots.";
+            java.nio.file.Files.createDirectories(d);
+            java.nio.file.Path target = d.resolve(file.getFileName().toString());
+            if (!target.equals(file)) java.nio.file.Files.copy(file, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Object r = call("controller.SwarmActions", "buildSchematic", new Class<?>[]{String.class}, file.getFileName().toString());
+            return r == null ? "Couldn't start the build." : r.toString();
+        } catch (Exception e) {
+            return "Couldn't copy the schematic: " + e.getMessage();
+        }
+    }
+
     /** Opens SwarmBots' own full menu (returns to the phone when closed). */
     static void openFullMenu() {
         MinecraftClient mc = MinecraftClient.getInstance();

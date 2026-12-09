@@ -78,6 +78,8 @@ public final class Settings {
     public boolean recordClips = true;
     /** Join intros: on/off, which one (-1 = a random one each time) and how loud. */
     public boolean introOn = true;
+    /** 0 phone, 1 tablet, 2 laptop. */
+    public int device = 0;
     public int introPick = -1;
     public float introVolume = 0.8f;
     /** Servers: play the intro before connecting, so nobody can hit you while it plays. */
@@ -174,6 +176,7 @@ public final class Settings {
         clipSeconds = Math.max(5, Math.min(30, clipSeconds));
         clipFps = Math.max(5, Math.min(20, clipFps));
         introPick = Math.max(-1, Math.min(29, introPick));
+        device = Math.max(0, Math.min(2, device));
         introVolume = Math.max(0f, Math.min(1f, introVolume));
         if (introFavs == null) introFavs = new java.util.ArrayList<>();
         clipQuality = Math.floorMod(clipQuality, QUALITY.length);

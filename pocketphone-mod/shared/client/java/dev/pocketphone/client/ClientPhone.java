@@ -410,6 +410,8 @@ public final class ClientPhone {
 
     /** Called for every chat and system message. Returns false to hide it from chat. */
     public static boolean onChatMessage(Text message) {
+        // the Builder's /setblock replies would flood the chat
+        if (Builder.busyWithCommands() && message.getContent() instanceof TranslatableTextContent bt && bt.getKey().startsWith("commands.setblock.")) return false;
         if (!synced) return true;
         String full = message.getString();
         int idx = full.indexOf(TAG);

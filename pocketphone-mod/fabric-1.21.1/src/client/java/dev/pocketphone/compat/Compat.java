@@ -245,4 +245,6 @@ public final class Compat {
             ctx.fillGradient(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), 0xFF101830, 0xFF000000);
         }
     }
+    public static int selectedSlot(net.minecraft.entity.player.PlayerEntity p) { return p.getInventory().selectedSlot; }
+    public static void selectSlot(net.minecraft.entity.player.PlayerEntity p, int slot) { p.getInventory().selectedSlot = slot; }
 }

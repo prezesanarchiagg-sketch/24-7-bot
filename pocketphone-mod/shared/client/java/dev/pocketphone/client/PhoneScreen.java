@@ -35,8 +35,20 @@ import java.util.*;
 public class PhoneScreen extends VersionScreen {
     public enum App { HOME, MESSAGES, CHAT, FRIENDS, PROFILE, CALLS, CALL, CAMERA, POST, FEED, TIKI, TIKI_CLIPS, TIKI_EDIT, TIKI_ME, MAP, SETTINGS, COSMETICS, EXTRA }
 
-    private static final int PW = PhoneLayout.PW, PH = PhoneLayout.PH;
-    static final int sx = 5, sy = 5, sw = PW - 10, sh = PH - 10, top = sy + 14, bottom = sy + sh - 10;
+    private static int PW = PhoneLayout.PW, PH = PhoneLayout.PH;
+    static int sx = 5, sy = 5, sw = PW - 10, sh = PH - 10, top = sy + 14, bottom = sy + sh - 10;
+
+    /** Phone, tablet or laptop: sizes come from {@link PhoneLayout#apply}. */
+    private static final Integer DEBUG_DEVICE = Integer.getInteger("pocketphone.debugDevice"); // developer test only
+
+    static void applyDevice() {
+        PhoneLayout.apply(DEBUG_DEVICE != null ? DEBUG_DEVICE : Settings.get().device);
+        PW = PhoneLayout.PW; PH = PhoneLayout.PH;
+        sx = PhoneLayout.SX; sy = PhoneLayout.SY; sw = PhoneLayout.SW; sh = PhoneLayout.SH;
+        top = sy + 14; bottom = sy + sh - 10;
+    }
+
+    static { applyDevice(); }
     private static final int BLUE = 0xFF0A84FF, GREEN = 0xFF34C759, RED = 0xFFFF3B30, PINK = 0xFFFF2D55, AMBER = 0xFFFFB300;
     private int BG, CARD, TEXT, SUB, LINE, BUBBLE, HEADER;
 
@@ -217,6 +229,8 @@ public class PhoneScreen extends VersionScreen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         Settings st = Settings.get();
+        applyDevice();
+        ui.x = sx; ui.y = sy; ui.w = sw; ui.h = sh; ui.top = top; ui.bottom = bottom;
         theme();
         long now = System.currentTimeMillis();
         if (app == App.CALL && ClientPhone.call == null && lastCallSeen + 2500 < now) open(App.HOME);
@@ -501,7 +515,7 @@ public class PhoneScreen extends VersionScreen {
     /** Drawing kit for apps in their own files ({@link MiniApp}). Coordinates are phone pixels. */
     public final class Ui {
         public DrawContext ctx;
-        public final int x = sx, y = sy, w = sw, h = sh, top = PhoneScreen.top, bottom = PhoneScreen.bottom;
+        public int x = sx, y = sy, w = sw, h = sh, top = PhoneScreen.top, bottom = PhoneScreen.bottom;
         public static final int BLUE = PhoneScreen.BLUE, GREEN = PhoneScreen.GREEN, RED = PhoneScreen.RED, PINK = PhoneScreen.PINK, AMBER = PhoneScreen.AMBER;
 
         public int bg() { return BG; }
@@ -741,10 +755,12 @@ public class PhoneScreen extends VersionScreen {
                 new Icon("Settings", "⚙", 0xFF8E8E93, App.SETTINGS, 0, null),
                 new Icon("Cosmetics", "✦", 0xFFE040FB, App.COSMETICS, 0, null)));
         for (Apps.Entry e : Apps.ALL) icons.add(new Icon(e.label(), e.glyph(), Theme.iconColor(e.label(), e.color()), App.EXTRA, e.badge().getAsInt(), e.app()));
-        int perPage = 12, pages = (icons.size() + perPage - 1) / perPage;
+        // bigger screens (tablet, laptop) fit more icons per page
+        int size = 26, y0 = top + 42;
+        int cols = Math.max(4, Math.min(10, (sw - 8) / 36)), rows = Math.max(3, Math.min(6, (bottom - 48 - y0) / (size + 20)));
+        int perPage = cols * rows, pages = (icons.size() + perPage - 1) / perPage;
         homePage = Math.max(0, Math.min(pages - 1, homePage));
-        int cols = 4, size = 26, gap = (sw - cols * size) / (cols + 1);
-        int y0 = top + 42;
+        int gap = (sw - cols * size) / (cols + 1);
         for (int i = homePage * perPage; i < Math.min(icons.size(), (homePage + 1) * perPage); i++) {
             Icon ic = icons.get(i);
             int k = i - homePage * perPage;
@@ -765,7 +781,7 @@ public class PhoneScreen extends VersionScreen {
             buttons.add(new Btn(x - 2, y - 2, size + 4, size + 14, () -> { if (m != null) openMini(m); else open(target); }));
         }
         // page dots (scroll or click to switch)
-        int dy = y0 + 3 * (size + 20) - 2;
+        int dy = y0 + rows * (size + 20) - 2;
         for (int p = 0; p < pages; p++) {
             int dx = sx + sw / 2 + (p - (pages - 1) / 2f > 0 ? 1 : -1) * 0 + (int) ((p - (pages - 1) / 2f) * 9);
             Gfx.fillCircle(ctx, dx, dy, 2, p == homePage ? 0xFFFFFFFF : 0x66FFFFFF);
@@ -1338,7 +1354,17 @@ public class PhoneScreen extends VersionScreen {
 
     @Override
     protected void onFiles(List<Path> paths) {
-        importMaps(paths);
+        // schematics go to the Builder app's folder
+        List<Path> rest = new ArrayList<>();
+        int n = 0;
+        for (Path p : paths) {
+            if (Schem.isSchematic(p) && !p.getFileName().toString().endsWith(".ppmap")) {
+                try { java.nio.file.Files.copy(p, Schem.folder().resolve(p.getFileName().toString()), java.nio.file.StandardCopyOption.REPLACE_EXISTING); n++; }
+                catch (Exception e) { ClientPhone.toast("error", "Builder", "Couldn't copy " + p.getFileName()); }
+            } else rest.add(p);
+        }
+        if (n > 0) { ClientPhone.toast("info", "Builder", n + (n == 1 ? " schematic" : " schematics") + " added. Open the Builder app."); openMini(Apps.BUILDER); }
+        if (!rest.isEmpty()) importMaps(rest);
     }
 
     // ------------------------------------------------------------------ CALLS
@@ -1923,6 +1949,10 @@ public class PhoneScreen extends VersionScreen {
         r.add(toggleRow("Show playtime", st.sharePlaytime, () -> st.sharePlaytime = !st.sharePlaytime));
         r.add(toggleRow("Show server", st.shareServer, () -> st.shareServer = !st.shareServer));
 
+        r.add(new Row("head", "DEVICE", null, null, null));
+        r.add(new Row("step", "Device", PhoneLayout.DEVICES[st.device],
+                () -> { st.device = (st.device + 2) % 3; save.run(); applyDevice(); },
+                () -> { st.device = (st.device + 1) % 3; save.run(); applyDevice(); }));
         r.add(new Row("head", "JOIN INTRO", null, null, null));
         r.add(toggleRow("Play an intro when I join", st.introOn, () -> st.introOn = !st.introOn));
         r.add(new Row("step", "Intro", st.introPick < 0 ? "Random" : Intro.ALL.get(st.introPick).name,
