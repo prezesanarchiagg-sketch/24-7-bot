@@ -111,6 +111,51 @@ public final class CosmeticFx {
         }
     }
 
+    /** Small particles that come off hats; fewer when it's your own head in first person. */
+    static void headParticles(MinecraftClient mc, PlayerEntity p, String hat) {
+        if (p == mc.player && mc.options.getPerspective() == Perspective.FIRST_PERSON) return;
+        double yaw = Math.toRadians(p.getHeadYaw());
+        double x = p.getX(), y = p.getEyeY() + 0.45, z = p.getZ();
+        double a = R.nextDouble() * Math.PI * 2, rx = Math.cos(a), rz = Math.sin(a);
+        switch (hat) {
+            case "crown" -> { if (R.nextFloat() < 0.12f) Compat.particle(ParticleTypes.WAX_ON, x + rx * 0.3, y + 0.15, z + rz * 0.3, 0, 0, 0); }
+            case "halo" -> { if (R.nextFloat() < 0.15f) Compat.particle(ParticleTypes.END_ROD, x + rx * 0.33, y + 0.3, z + rz * 0.33, 0, -0.01, 0); }
+            case "horns" -> {
+                if (R.nextFloat() < 0.1f) {
+                    int s = R.nextBoolean() ? 1 : -1;
+                    double hx = x + Math.cos(yaw) * 0.36 * s, hz = z + Math.sin(yaw) * 0.36 * s;
+                    Compat.particle(R.nextFloat() < 0.5f ? ParticleTypes.SMALL_FLAME : ParticleTypes.SMOKE, hx, y + 0.5, hz, 0, 0.01, 0);
+                }
+            }
+            case "headphones" -> { if (R.nextFloat() < 0.04f) Compat.particle(ParticleTypes.NOTE, x + rx * 0.4, y + 0.1, z + rz * 0.4, R.nextFloat(), 0, 0); }
+            case "witch" -> { if (R.nextFloat() < 0.1f) Compat.particle(ParticleTypes.WITCH, x + rx * 0.45, y, z + rz * 0.45, 0, 0, 0); }
+            case "flowers" -> { if (R.nextFloat() < 0.08f) Compat.particle(ParticleTypes.SPORE_BLOSSOM_AIR, x + rx * 0.3, y + 0.1, z + rz * 0.3, 0, 0, 0); }
+            case "party" -> { if (R.nextFloat() < 0.08f) Compat.particle(Compat.dust(hue(R.nextFloat()), 0.8f), x + rx * 0.3, y + 0.5, z + rz * 0.3, 0, 0, 0); }
+            case "viking" -> { if (R.nextFloat() < 0.05f) Compat.particle(ParticleTypes.ELECTRIC_SPARK, x + rx * 0.3, y, z + rz * 0.3, 0, 0, 0); }
+            default -> {}
+        }
+    }
+
+    /** Feathers, embers and glitter coming off wings. */
+    static void backParticles(MinecraftClient mc, PlayerEntity p, String back) {
+        if (p == mc.player && mc.options.getPerspective() == Perspective.FIRST_PERSON) return;
+        double yaw = Math.toRadians(p.getBodyYaw());
+        double bx = Math.sin(yaw) * 0.35, bz = -Math.cos(yaw) * 0.35;
+        double sx = Math.cos(yaw), sz = Math.sin(yaw);
+        double span = (R.nextDouble() * 2 - 1) * 0.8;
+        double x = p.getX() + bx + sx * span, y = p.getY() + 1.1 + R.nextDouble() * 0.7, z = p.getZ() + bz + sz * span;
+        switch (back) {
+            case "angel" -> { if (R.nextFloat() < 0.06f) Compat.particle(ParticleTypes.WHITE_ASH, x, y, z, 0, -0.02, 0); if (R.nextFloat() < 0.05f) Compat.particle(ParticleTypes.END_ROD, x, y, z, 0, -0.01, 0); }
+            case "demon" -> { if (R.nextFloat() < 0.1f) Compat.particle(ParticleTypes.SOUL_FIRE_FLAME, x, y, z, 0, 0.01, 0); if (R.nextFloat() < 0.04f) Compat.particle(ParticleTypes.SMOKE, x, y, z, 0, 0.02, 0); }
+            case "butterfly" -> { if (R.nextFloat() < 0.12f) Compat.particle(Compat.dust(hue(R.nextFloat()), 0.6f), x, y, z, 0, 0, 0); }
+            case "dragon" -> { if (R.nextFloat() < 0.07f) Compat.particle(ParticleTypes.SMOKE, x, y, z, 0, 0.02, 0); if (R.nextFloat() < 0.03f) Compat.particle(ParticleTypes.SMALL_FLAME, x, y, z, 0, 0.01, 0); }
+            case "fairy" -> { if (R.nextFloat() < 0.2f) Compat.particle(Compat.dust(R.nextBoolean() ? 0xB2EBF2 : 0xF8BBD0, 0.5f), x, y, z, 0, 0, 0); }
+            case "phoenix" -> { if (R.nextFloat() < 0.2f) Compat.particle(ParticleTypes.FLAME, x, y, z, 0, 0.02, 0); if (R.nextFloat() < 0.03f) Compat.particle(ParticleTypes.LAVA, x, y, z, 0, 0, 0); }
+            case "jetpack" -> { if (R.nextFloat() < 0.03f) Compat.particle(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0, 0); }
+            default -> {}
+        }
+    }
+
     static void jetpackParticles(MinecraftClient mc, PlayerEntity p) {
         if (p == mc.player && mc.options.getPerspective() == Perspective.FIRST_PERSON) return;
         boolean flying = !p.isOnGround();

@@ -274,7 +274,10 @@ public final class Cosmetics {
             if (p.isInvisible() || p.isSpectator() || p.squaredDistanceTo(mc.player) > 48 * 48) continue;
             Look l = of(p.getUuid());
             if (l.aura() > 0) CosmeticFx.auraParticles(mc, p, AURAS.get(l.aura()).id());
-            if (BACKS.get(l.back()).id().equals("jetpack")) CosmeticFx.jetpackParticles(mc, p);
+            String backId = BACKS.get(l.back()).id();
+            if (backId.equals("jetpack")) CosmeticFx.jetpackParticles(mc, p);
+            if (l.back() > 0) CosmeticFx.backParticles(mc, p, backId);
+            if (l.hat() > 0) CosmeticFx.headParticles(mc, p, HATS.get(l.hat()).id());
             if (l.trail() > 0) CosmeticFx.trail(mc, p, TRAILS.get(l.trail()).id());
         }
         checkKills(mc, now);
