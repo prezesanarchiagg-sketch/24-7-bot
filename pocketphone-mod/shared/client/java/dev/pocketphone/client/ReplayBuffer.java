@@ -31,7 +31,7 @@ public final class ReplayBuffer {
         nextCapture = now + 1000 / fps;
         busy = true;
         int tw = w, th = h, max = st.clipSeconds * fps;
-        Compat.capture(img -> {
+        Compat.captureSmall(tw * 2, th * 2, img -> {
             try (img) {
                 int sw = img.getWidth(), sh = img.getHeight();
                 short[] f = new short[tw * th];
@@ -58,6 +58,11 @@ public final class ReplayBuffer {
         times.clear();
         busy = false;
     }
+
+    /** Developer test only: the newest frame and its size. */
+    static short[] lastFrame() { return frames.peekLast(); }
+    static int frameW() { return w; }
+    static int frameH() { return h; }
 
     public static float seconds() {
         return fps == 0 ? 0 : frames.size() / (float) fps;

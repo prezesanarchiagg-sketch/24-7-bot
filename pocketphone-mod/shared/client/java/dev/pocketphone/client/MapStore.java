@@ -227,7 +227,8 @@ public final class MapStore {
     }
 
     private static Map<Long, Tile> load(String dim) {
-        Map<Long, Tile> map = new HashMap<>();
+        flush(); // a save from a moment ago may still be writing this file
+        Map<Long, Tile> map = new java.util.concurrent.ConcurrentHashMap<>();
         Path f = dir().resolve(dim + ".ppm");
         if (Files.exists(f)) {
             try {
@@ -239,19 +240,36 @@ public final class MapStore {
         return map;
     }
 
+    private static final java.util.concurrent.ExecutorService SAVER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "Pocket Phone map saver");
+        t.setDaemon(true);
+        return t;
+    });
+
+    /** Saves changed maps. Packing and writing happen on a background thread so the game doesn't stutter. */
     public static void saveAll() {
         if (loadedServer == null || dirty.isEmpty()) return;
-        try {
-            Files.createDirectories(dir());
-            for (String dim : dirty) {
-                Path tmp = dir().resolve(dim + ".ppm.tmp");
-                Files.write(tmp, MapTiles.encode(dims.getOrDefault(dim, Map.of()).values()));
-                Files.move(tmp, dir().resolve(dim + ".ppm"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Path dir = dir();
+        Map<String, List<Tile>> snap = new HashMap<>();
+        for (String dim : dirty) snap.put(dim, new ArrayList<>(dims.getOrDefault(dim, Map.of()).values()));
+        dirty.clear();
+        SAVER.execute(() -> {
+            try {
+                Files.createDirectories(dir);
+                for (Map.Entry<String, List<Tile>> e : snap.entrySet()) {
+                    Path tmp = dir.resolve(e.getKey() + ".ppm.tmp");
+                    Files.write(tmp, MapTiles.encode(e.getValue()));
+                    Files.move(tmp, dir.resolve(e.getKey() + ".ppm"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            } catch (IOException ex) {
+                PocketPhone.LOG.warn("Couldn't save the map", ex);
             }
-            dirty.clear();
-        } catch (IOException e) {
-            PocketPhone.LOG.warn("Couldn't save the map", e);
-        }
+        });
+    }
+
+    /** Waits for any save in progress (when leaving a server). */
+    public static void flush() {
+        try { SAVER.submit(() -> {}).get(10, java.util.concurrent.TimeUnit.SECONDS); } catch (Exception ignored) {}
     }
 
     public static Path exportDir() {

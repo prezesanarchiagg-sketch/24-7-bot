@@ -121,6 +121,19 @@ public class PocketPhoneClient implements ClientModInitializer {
                 PocketPhone.LOG.info("DEBUGAPP {}", k < labels.size() ? labels.get(k) : "home2");
             }
         }
+        if (System.getProperty("pocketphone.debugPerf") != null && mc.player != null) {
+            // Developer test only: FPS in the log, and one recorded clip frame saved as a picture.
+            int t = ++debugTicks;
+            if (t % 100 == 0) PocketPhone.LOG.info("DEBUGPERF t={} fps={} clipSeconds={}", t, mc.getCurrentFps(), ReplayBuffer.seconds());
+            if (t == 600 && ReplayBuffer.lastFrame() != null) {
+                short[] f = ReplayBuffer.lastFrame();
+                int fw = ReplayBuffer.frameW(), fh = ReplayBuffer.frameH();
+                java.awt.image.BufferedImage bi = new java.awt.image.BufferedImage(fw, fh, java.awt.image.BufferedImage.TYPE_INT_RGB);
+                for (int y = 0; y < fh; y++) for (int x = 0; x < fw; x++) bi.setRGB(x, y, ClipCodec.argb(f[y * fw + x]));
+                try { javax.imageio.ImageIO.write(bi, "png", mc.runDirectory.toPath().resolve("debug-clipframe.png").toFile()); } catch (Exception ignored) {}
+                PocketPhone.LOG.info("DEBUGPERF saved clip frame {}x{}", fw, fh);
+            }
+        }
         String debugWeb = System.getProperty("pocketphone.debugWeb");
         if (debugWeb != null && mc.player != null) {
             // Developer test only: open a page in the Browser app, then full screen.

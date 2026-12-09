@@ -36,6 +36,8 @@ public final class BehindView {
         int w, h;
         int[] buf;
         long lastDraw;
+        volatile int[] ready;
+        volatile boolean busy;
         View(Identifier id) { this.id = id; }
     }
 
@@ -73,21 +75,42 @@ public final class BehindView {
             v.h = h;
             v.tex = Compat.texture(w, h);
             mc.getTextureManager().registerTexture(v.id, v.tex);
-            v.buf = new int[w * h];
             v.lastDraw = 0;
         }
         long now = System.currentTimeMillis();
-        if (now - v.lastDraw > 180) {
-            v.lastDraw = now;
-            draw(v, cam, MapStore.tiles(cam.dim()));
+        int[] ready = v.ready;
+        if (ready != null && ready.length == w * h) {
+            v.ready = null;
             NativeImage img = v.tex.getImage();
             if (img != null) {
-                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) Compat.setArgb(img, x, y, v.buf[y * w + x]);
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) Compat.setArgb(img, x, y, ready[y * w + x]);
                 v.tex.upload();
             }
         }
+        if (now - v.lastDraw > 180 && !v.busy) {
+            // Drawn on a background thread so calls don't make the game stutter.
+            v.lastDraw = now;
+            v.busy = true;
+            View job = new View(v.id);
+            job.w = w;
+            job.h = h;
+            job.buf = new int[w * h];
+            Map<Long, Tile> tiles = MapStore.tiles(cam.dim());
+            WORKER.execute(() -> {
+                try { draw(job, cam, tiles); v.ready = job.buf; }
+                catch (Throwable t) { PocketPhone.LOG.debug("Pocket Phone: call scenery failed", t); }
+                finally { v.busy = false; }
+            });
+        }
         return v.id;
     }
+
+    private static final java.util.concurrent.ExecutorService WORKER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "Pocket Phone call scenery");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        return t;
+    });
 
     public static int width(UUID who) { View v = views.get(who); return v == null ? 1 : v.w; }
     public static int height(UUID who) { View v = views.get(who); return v == null ? 1 : v.h; }

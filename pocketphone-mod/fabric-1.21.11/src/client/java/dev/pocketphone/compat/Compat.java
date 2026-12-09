@@ -63,6 +63,35 @@ public final class Compat {
         ScreenshotRecorder.takeScreenshot(MinecraftClient.getInstance().getFramebuffer(), consumer);
     }
 
+    private static net.minecraft.client.gl.SimpleFramebuffer small;
+
+    /**
+     * A small picture of the screen. The game's GPU shrinks the frame first, so only a few kilobytes are copied
+     * back (copying the whole screen many times a second used to halve the FPS).
+     */
+    public static void captureSmall(int w, int h, Consumer<NativeImage> consumer) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        net.minecraft.client.gl.Framebuffer main = mc.getFramebuffer();
+        try {
+            if (small == null || small.textureWidth != w || small.textureHeight != h) {
+                if (small != null) small.delete();
+                small = new net.minecraft.client.gl.SimpleFramebuffer("Pocket Phone capture", w, h, false);
+            }
+            try (com.mojang.blaze3d.systems.RenderPass pass = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder()
+                    .createRenderPass(() -> "Pocket Phone capture", small.getColorAttachmentView(), java.util.OptionalInt.empty())) {
+                pass.setPipeline(RenderPipelines.TRACY_BLIT);
+                com.mojang.blaze3d.systems.RenderSystem.bindDefaultUniforms(pass);
+                pass.bindTexture("InSampler", main.getColorAttachmentView(),
+                        com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().get(com.mojang.blaze3d.textures.FilterMode.LINEAR));
+                pass.draw(0, 3);
+            }
+            ScreenshotRecorder.takeScreenshot(small, consumer);
+        } catch (Throwable t) {
+            PocketPhone.LOG.debug("Pocket Phone: small capture failed, using a full one", t);
+            capture(consumer);
+        }
+    }
+
     public static String name(GameProfile p) { return p.name(); }
     public static UUID id(GameProfile p) { return p.id(); }
 

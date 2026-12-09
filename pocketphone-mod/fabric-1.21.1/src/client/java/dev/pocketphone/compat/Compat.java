@@ -1,6 +1,7 @@
 package dev.pocketphone.compat;
 
 import com.mojang.authlib.GameProfile;
+import dev.pocketphone.PocketPhone;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.PlayerSkinDrawer;
@@ -59,6 +60,35 @@ public final class Compat {
     /** Grabs the game's screen. The consumer must close the image. */
     public static void capture(Consumer<NativeImage> consumer) {
         consumer.accept(ScreenshotRecorder.takeScreenshot(MinecraftClient.getInstance().getFramebuffer()));
+    }
+
+    private static net.minecraft.client.gl.SimpleFramebuffer small;
+
+    /**
+     * A small picture of the screen. The GPU shrinks the frame first, so only a few kilobytes are read back
+     * (reading the whole screen many times a second used to halve the FPS).
+     */
+    public static void captureSmall(int w, int h, Consumer<NativeImage> consumer) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        net.minecraft.client.gl.Framebuffer main = mc.getFramebuffer();
+        NativeImage img;
+        try {
+            if (small == null || small.textureWidth != w || small.textureHeight != h) {
+                if (small != null) small.delete();
+                small = new net.minecraft.client.gl.SimpleFramebuffer(w, h, false, MinecraftClient.IS_SYSTEM_MAC);
+                small.setTexFilter(org.lwjgl.opengl.GL11.GL_LINEAR);
+            }
+            small.beginWrite(true);
+            main.draw(w, h, true);
+            img = ScreenshotRecorder.takeScreenshot(small);
+        } catch (Throwable t) {
+            main.beginWrite(true);
+            PocketPhone.LOG.debug("Pocket Phone: small capture failed, using a full one", t);
+            capture(consumer);
+            return;
+        }
+        main.beginWrite(true);
+        consumer.accept(img);
     }
 
     public static String name(GameProfile p) { return p.getName(); }

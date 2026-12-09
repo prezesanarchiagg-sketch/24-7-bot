@@ -63,7 +63,7 @@ public final class ScreenShare {
         if (!sharing || busy || now < next || mc.world == null) return;
         next = now + EVERY_MS;
         busy = true;
-        Compat.capture(img -> {
+        Compat.captureSmall(W * 2, H * 2, img -> {
             try (img) {
                 int sw = img.getWidth(), sh = img.getHeight();
                 byte[] raw = new byte[W * H * 2];
