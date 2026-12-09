@@ -5,6 +5,14 @@
 | 1.21.11 | Fabric | [pocketphone-1.11.1+fabric-1.21.11.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.11.1+fabric-1.21.11.jar) |
 | 1.21.1 | Fabric | [pocketphone-1.11.1+fabric-1.21.1.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.11.1+fabric-1.21.1.jar) |
 
+**Also needed (Fabric):**
+
+| What | Minecraft | Link |
+|---|---|---|
+| Fabric Installer (Loader) | all | [fabricmc.net/use/installer](https://fabricmc.net/use/installer/) |
+| Fabric API | 1.21.11 | [Fabric API for 1.21.11](https://modrinth.com/mod/fabric-api/versions?g=1.21.11&l=fabric) |
+| Fabric API | 1.21.1 | [Fabric API for 1.21.1](https://modrinth.com/mod/fabric-api/versions?g=1.21.1&l=fabric) |
+
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api/versions) for your Minecraft version.
 2. Put the Pocket Phone jar in `.minecraft/mods`.
 3. Optional: add [Rinku](https://modrinth.com/mod/rinku) (same Minecraft version) to see websites and films inside the phone's Browser app.
