@@ -203,4 +203,37 @@ public final class Compat {
         ctx.disableScissor();
         e.bodyYaw = by; e.prevBodyYaw = py; e.setYaw(ey); e.prevYaw = pey; e.setPitch(pitch); e.prevPitch = ppitch; e.headYaw = hy; e.prevHeadYaw = phy;
     }
+
+    // ------------------------------------------------------------------ join intros
+
+    private static int fakeId = -900_000;
+
+    /** A falling block only you can see (for join intros). */
+    public static net.minecraft.entity.Entity fakeFallingBlock(net.minecraft.block.BlockState state, double x, double y, double z) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world == null) return null;
+        net.minecraft.entity.FallingBlockEntity e = dev.pocketphone.compat.mixin.FallingBlockAccess.pocketphone$create(mc.world, x, y, z, state);
+        e.setNoGravity(true);
+        e.setVelocity(0, 0, 0);
+        e.setId(--fakeId);
+        mc.world.addEntity(e);
+        return e;
+    }
+
+    /** A lightning bolt only you can see. */
+    public static net.minecraft.entity.Entity fakeLightning(double x, double y, double z) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world == null) return null;
+        net.minecraft.entity.LightningEntity e = new net.minecraft.entity.LightningEntity(net.minecraft.entity.EntityType.LIGHTNING_BOLT, mc.world);
+        e.setPosition(x, y, z);
+        e.setCosmetic(true);
+        e.setId(--fakeId);
+        mc.world.addEntity(e);
+        return e;
+    }
+
+    public static void removeFake(net.minecraft.entity.Entity e) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (e != null && mc.world != null) mc.world.removeEntity(e.getId(), net.minecraft.entity.Entity.RemovalReason.DISCARDED);
+    }
 }

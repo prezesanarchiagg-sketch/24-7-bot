@@ -203,4 +203,37 @@ public final class Compat {
         org.joml.Quaternionf rot = new org.joml.Quaternionf().rotateZ((float) Math.PI).mul(cam);
         ctx.addEntity(st, size, new org.joml.Vector3f(0, st.height / 2 + yOff, 0), rot, cam, x1, y1, x2, y2);
     }
+
+    // ------------------------------------------------------------------ join intros
+
+    private static int fakeId = -900_000;
+
+    /** A falling block only you can see (for join intros). */
+    public static net.minecraft.entity.Entity fakeFallingBlock(net.minecraft.block.BlockState state, double x, double y, double z) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world == null) return null;
+        net.minecraft.entity.FallingBlockEntity e = dev.pocketphone.compat.mixin.FallingBlockAccess.pocketphone$create(mc.world, x, y, z, state);
+        e.setNoGravity(true);
+        e.setVelocity(0, 0, 0);
+        e.setId(--fakeId);
+        mc.world.addEntity(e);
+        return e;
+    }
+
+    /** A lightning bolt only you can see. */
+    public static net.minecraft.entity.Entity fakeLightning(double x, double y, double z) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.world == null) return null;
+        net.minecraft.entity.LightningEntity e = new net.minecraft.entity.LightningEntity(net.minecraft.entity.EntityType.LIGHTNING_BOLT, mc.world);
+        e.setPosition(x, y, z);
+        e.setCosmetic(true);
+        e.setId(--fakeId);
+        mc.world.addEntity(e);
+        return e;
+    }
+
+    public static void removeFake(net.minecraft.entity.Entity e) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (e != null && mc.world != null) mc.world.removeEntity(e.getId(), net.minecraft.entity.Entity.RemovalReason.DISCARDED);
+    }
 }

@@ -1,0 +1,77 @@
+{
+  "intro.bassdrop": {
+    "sounds": [
+      "pocketphone:intro/bassdrop"
+    ]
+  },
+  "intro.beep": {
+    "sounds": [
+      "pocketphone:intro/beep"
+    ]
+  },
+  "intro.boot": {
+    "sounds": [
+      "pocketphone:intro/boot"
+    ]
+  },
+  "intro.fall": {
+    "sounds": [
+      "pocketphone:intro/fall"
+    ]
+  },
+  "intro.glitch1": {
+    "sounds": [
+      "pocketphone:intro/glitch1"
+    ]
+  },
+  "intro.glitch2": {
+    "sounds": [
+      "pocketphone:intro/glitch2"
+    ]
+  },
+  "intro.glitch3": {
+    "sounds": [
+      "pocketphone:intro/glitch3"
+    ]
+  },
+  "intro.heartbeat": {
+    "sounds": [
+      "pocketphone:intro/heartbeat"
+    ]
+  },
+  "intro.impact": {
+    "sounds": [
+      "pocketphone:intro/impact"
+    ]
+  },
+  "intro.riser": {
+    "sounds": [
+      "pocketphone:intro/riser"
+    ]
+  },
+  "intro.shutter": {
+    "sounds": [
+      "pocketphone:intro/shutter"
+    ]
+  },
+  "intro.static": {
+    "sounds": [
+      "pocketphone:intro/static"
+    ]
+  },
+  "intro.wake": {
+    "sounds": [
+      "pocketphone:intro/wake"
+    ]
+  },
+  "intro.warp": {
+    "sounds": [
+      "pocketphone:intro/warp"
+    ]
+  },
+  "intro.whoosh": {
+    "sounds": [
+      "pocketphone:intro/whoosh"
+    ]
+  }
+}

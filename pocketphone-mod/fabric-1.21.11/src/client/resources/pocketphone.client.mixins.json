@@ -6,7 +6,12 @@
   "client": [
     "PlayerEntityRendererMixin",
     "PlayerEntityModelMixin",
-    "SoundManagerMixin"
+    "SoundManagerMixin",
+    "IntroCameraMixin",
+    "IntroFovMixin",
+    "IntroHudMixin",
+    "IntroHandMixin",
+    "FallingBlockAccess"
   ],
   "injectors": {
     "defaultRequire": 1

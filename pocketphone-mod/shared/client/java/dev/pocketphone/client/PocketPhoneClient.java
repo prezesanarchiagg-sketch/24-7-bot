@@ -48,6 +48,7 @@ public class PocketPhoneClient implements ClientModInitializer {
             Trades.reset();
             MapExtras.reset();
             Emotes.reset();
+            IntroPlayer.onJoin();
         }));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             ClientPhone.reset();
@@ -63,6 +64,7 @@ public class PocketPhoneClient implements ClientModInitializer {
             Emotes.reset();
             ReplayBuffer.clear();
             BehindView.clear();
+            IntroPlayer.stop();
         }));
         ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signed, sender, params, time) -> ClientPhone.onChatMessage(message));
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || ClientPhone.onChatMessage(message));
@@ -207,6 +209,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         VoiceCall.tick();
         ScreenShare.tick(mc);
         DebugDuo.tick(mc);
+        IntroPlayer.tick(mc);
         PhoneHold.tick(mc);
         Cosmetics.tick(mc);
         Suggestions.tick(mc);

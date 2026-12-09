@@ -76,6 +76,10 @@ public final class Settings {
     public int clipFps = 10;
     public int clipQuality = 1;
     public boolean recordClips = true;
+    /** Join intros: on/off, which one (-1 = a random one each time) and how loud. */
+    public boolean introOn = true;
+    public int introPick = -1;
+    public float introVolume = 0.8f;
     public boolean clipSounds = true;
     public java.util.List<String> tikiFollow = new java.util.ArrayList<>();
 
@@ -160,6 +164,8 @@ public final class Settings {
         wallpaper = Math.floorMod(wallpaper, WALLPAPERS.length);
         clipSeconds = Math.max(5, Math.min(30, clipSeconds));
         clipFps = Math.max(5, Math.min(20, clipFps));
+        introPick = Math.max(-1, Math.min(29, introPick));
+        introVolume = Math.max(0f, Math.min(1f, introVolume));
         clipQuality = Math.floorMod(clipQuality, QUALITY.length);
         if (anchorX != -1) anchorX = clamp(anchorX, 0f, 1f);
         anchorY = clamp(anchorY, 0f, 1f);

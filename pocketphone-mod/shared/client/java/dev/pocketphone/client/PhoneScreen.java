@@ -1851,6 +1851,19 @@ public class PhoneScreen extends VersionScreen {
         r.add(toggleRow("Show playtime", st.sharePlaytime, () -> st.sharePlaytime = !st.sharePlaytime));
         r.add(toggleRow("Show server", st.shareServer, () -> st.shareServer = !st.shareServer));
 
+        r.add(new Row("head", "JOIN INTRO", null, null, null));
+        r.add(toggleRow("Play an intro when I join", st.introOn, () -> st.introOn = !st.introOn));
+        r.add(new Row("step", "Intro", st.introPick < 0 ? "Random" : Intro.ALL.get(st.introPick).name,
+                () -> { st.introPick = st.introPick <= -1 ? Intro.ALL.size() - 1 : st.introPick - 1; save.run(); },
+                () -> { st.introPick = st.introPick >= Intro.ALL.size() - 1 ? -1 : st.introPick + 1; save.run(); }));
+        if (st.introPick >= 0) r.add(new Row("info", Intro.ALL.get(st.introPick).about, null, null, null));
+        r.add(new Row("step", "Intro volume", Math.round(st.introVolume * 100) + "%", () -> { st.introVolume -= 0.1f; save.run(); }, () -> { st.introVolume += 0.1f; save.run(); }));
+        r.add(new Row("cycle", "Watch it now", "▶", () -> {
+            int pick = st.introPick < 0 ? IntroPlayer.R.nextInt(Intro.ALL.size()) : st.introPick;
+            client().setScreen(null);
+            IntroPlayer.play(pick);
+        }, null));
+
         r.add(new Row("head", "MAP", null, null, null));
         r.add(toggleRow("Record the map as I explore", st.recordMap, () -> st.recordMap = !st.recordMap));
         r.add(toggleRow("Share my map with the server", st.shareMap, () -> st.shareMap = !st.shareMap));
