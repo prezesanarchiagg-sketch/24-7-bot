@@ -8,7 +8,7 @@ public final class CalcApp extends MiniApp {
     private String last = "";
 
     private static final String[][] KEYS = {
-            {"C", "(", ")", "÷"}, {"7", "8", "9", "×"}, {"4", "5", "6", "−"}, {"1", "2", "3", "+"}, {"0", ".", "⌫", "="}};
+            {"C", "(", ")", "÷"}, {"7", "8", "9", "×"}, {"4", "5", "6", "−"}, {"1", "2", "3", "+"}, {"0", ".", "DEL", "="}};
 
     @Override
     public void draw(PhoneScreen.Ui ui) {
@@ -47,7 +47,7 @@ public final class CalcApp extends MiniApp {
     private void press(String k) {
         switch (k) {
             case "C" -> { expr = ""; last = ""; }
-            case "⌫" -> { if (!expr.isEmpty()) expr = expr.substring(0, expr.length() - 1); }
+            case "DEL" -> { if (!expr.isEmpty()) expr = expr.substring(0, expr.length() - 1); }
             case "=" -> {
                 Double v = eval(expr);
                 if (v == null) { last = "Error"; return; }
@@ -63,7 +63,7 @@ public final class CalcApp extends MiniApp {
         if (key >= 48 && key <= 57) { press(String.valueOf((char) key)); return true; }
         return switch (key) {
             case 257, 335 -> { press("="); yield true; }
-            case 259 -> { press("⌫"); yield true; }
+            case 259 -> { press("DEL"); yield true; }
             case 46, 330 -> { press("."); yield true; }
             case 334 -> { press("+"); yield true; }
             case 333, 45 -> { press("−"); yield true; }

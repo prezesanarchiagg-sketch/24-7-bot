@@ -39,7 +39,7 @@ public final class StacksApp extends MiniApp {
         }
         y += 2;
         int bw = (x1 - x0 - 9) / 4;
-        String[] ls = {"1 stack", "1 box", "1 chest", "Clear"};
+        String[] ls = {"Stack", "Box", "Chest", "Clear"};
         long[] vs = {stackSize, box, chest, 0};
         for (int i = 0; i < 4; i++) {
             long v = vs[i];
