@@ -1,0 +1,20 @@
+{
+  "name": "alien-cat",
+  "version": "1.0.0",
+  "description": "A desktop AI buddy (a glowing green alien cat) that chats, reads screenshots, builds 3D models and can drive your computer.",
+  "main": "src/main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check src/main.js && node --check src/agent.js && node --check src/preload.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@nut-tree-fork/nut-js": "^4.2.6",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}
