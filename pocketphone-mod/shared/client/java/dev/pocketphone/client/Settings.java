@@ -29,6 +29,7 @@ public final class Settings {
     public boolean walkBob = true;
     public boolean petFollow = true;
     public boolean trailRibbon = true;
+    public java.util.List<String> todos = new java.util.ArrayList<>();
     public boolean darkMode = false;
     public int wallpaper = 0;
     public boolean clock24 = true;
@@ -161,6 +162,7 @@ public final class Settings {
         if (s.tikiBio == null) s.tikiBio = "";
         if (s.gameBest == null) s.gameBest = new java.util.HashMap<>();
         if (s.visuals == null) s.visuals = new java.util.LinkedHashMap<>();
+        if (s.todos == null) s.todos = new java.util.ArrayList<>();
         if (s.customTune == null) s.customTune = "";
         if (s.tikiFollow == null) s.tikiFollow = new java.util.ArrayList<>();
         if (s.browserBookmarks == null) s.browserBookmarks = new java.util.ArrayList<>();

@@ -318,6 +318,9 @@ public class PocketPhoneClient implements ClientModInitializer {
         Visuals.tick(mc);
         Toys.tick(mc);
         Companion.tick(mc);
+        PreJoin.tick(mc);
+        ClockApp.tick();
+        ServerApp.tick(mc);
         Builder.tick(mc);
         PhoneHold.tick(mc);
         Cosmetics.tick(mc);

@@ -27,7 +27,7 @@ public final class IntrosApp extends MiniApp {
         int x0 = ui.x + 4, x1 = ui.x + ui.w - 4;
         if (tab == 2) {
             ry = toggle(ui, ry, "Play an intro when I join", st.introOn, () -> { st.introOn = !st.introOn; save.run(); });
-            ry = toggle(ui, ry, "Servers: play before joining", st.introBeforeJoin, () -> { st.introBeforeJoin = !st.introBeforeJoin; save.run(); });
+            ry = toggle(ui, ry, "Servers: play while connecting", st.introBeforeJoin, () -> { st.introBeforeJoin = !st.introBeforeJoin; save.run(); });
             ui.text("Nobody can hit you while it plays.", x0 + 6, ry - 3, ui.sub(), 0.55f);
             ry += 6;
             ry = toggle(ui, ry, "Stop when I get hurt", st.introStopHurt, () -> { st.introStopHurt = !st.introStopHurt; save.run(); });

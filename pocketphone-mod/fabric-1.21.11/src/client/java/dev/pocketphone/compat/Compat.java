@@ -307,4 +307,9 @@ public final class Compat {
         net.minecraft.nbt.NbtCompound nbt = c.copyNbt();
         return nbt.getString("pocketphone_toy", "");
     }
+
+    /** True while a key is held down (works on any screen). */
+    public static boolean keyDown(int glfwKey) {
+        return org.lwjgl.glfw.GLFW.glfwGetKey(MinecraftClient.getInstance().getWindow().getHandle(), glfwKey) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+    }
 }

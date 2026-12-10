@@ -754,6 +754,14 @@ public class PhoneScreen extends VersionScreen {
     /** The Minecraft item shown on each app's icon. */
     private static final java.util.Map<String, net.minecraft.item.Item> ICON_ITEMS = java.util.Map.ofEntries(
             java.util.Map.entry("Messages", net.minecraft.item.Items.WRITABLE_BOOK),
+            java.util.Map.entry("Calculator", net.minecraft.item.Items.COMPARATOR),
+            java.util.Map.entry("Clock", net.minecraft.item.Items.CLOCK),
+            java.util.Map.entry("Compass", net.minecraft.item.Items.COMPASS),
+            java.util.Map.entry("Dice", net.minecraft.item.Items.BONE),
+            java.util.Map.entry("XP", net.minecraft.item.Items.EXPERIENCE_BOTTLE),
+            java.util.Map.entry("To-do", net.minecraft.item.Items.PAPER),
+            java.util.Map.entry("Server", net.minecraft.item.Items.COMMAND_BLOCK),
+            java.util.Map.entry("Stacks", net.minecraft.item.Items.CHEST),
             java.util.Map.entry("Phone", net.minecraft.item.Items.BELL),
             java.util.Map.entry("Friends", net.minecraft.item.Items.PLAYER_HEAD),
             java.util.Map.entry("Camera", net.minecraft.item.Items.SPYGLASS),
@@ -2045,7 +2053,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
 
         r.add(new Row("head", "ABOUT", null, null, null));
-        r.add(new Row("info", "Pocket Phone 1.13.0", null, null, null));
+        r.add(new Row("info", "Pocket Phone 1.14.0", null, null, null));
         r.add(new Row("action", confirmReset ? "Click again to reset everything" : "Reset all settings", null, () -> {
             if (confirmReset) { Settings.reset(); confirmReset = false; ClientPhone.toast("info", "Settings", "Everything is back to default."); }
             else confirmReset = true;

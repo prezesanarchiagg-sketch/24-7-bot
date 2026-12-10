@@ -58,7 +58,7 @@
 |  __/ (_) | (__|   &lt;  __/ |_  |  __/| | | | (_) | | | |  __/
 |_|   \___/ \___|_|\_\___|\__| |_|   |_| |_|\___/|_| |_|\___|
 </pre>
-<div class="bar"><span>v1.13.0 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
+<div class="bar"><span>v1.14.0 // FABRIC // CLIENT-SIDE</span><span>MC 1.21.11 + 1.21.1</span><span id="clock">--:--:--</span></div>
 
 <section class="term">
   <h2>[ BOOT ]</h2>
@@ -72,12 +72,12 @@
     <table>
       <tr><th>file</th><th>minecraft</th><th>loader</th><th></th></tr>
       <tr>
-        <td>pocketphone-1.13.0+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.13.0+fabric-1.21.11.jar" href="#">GET</a></td>
+        <td>pocketphone-1.14.0+fabric-1.21.11.jar</td><td>1.21.11</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.14.0+fabric-1.21.11.jar" href="#">GET</a></td>
       </tr>
       <tr>
-        <td>pocketphone-1.13.0+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
-        <td><a class="btn" data-file="pocketphone-1.13.0+fabric-1.21.1.jar" href="#">GET</a></td>
+        <td>pocketphone-1.14.0+fabric-1.21.1.jar</td><td>1.21.1</td><td>Fabric</td>
+        <td><a class="btn" data-file="pocketphone-1.14.0+fabric-1.21.1.jar" href="#">GET</a></td>
       </tr>
       <tr><td colspan="4" class="mute">— also needed: Fabric —</td></tr>
       <tr>
@@ -131,7 +131,8 @@
   <div class="body grid">
     <div>
       <ul class="feat">
-        <li><b>NEW in 1.13.0: Pets follow you, trails glow behind you, toys are items</b>. Your pet now walks after you on the ground (flying pets hover behind you), trots to keep up and turns to look at you when you stop. Trails leave a glowing ribbon on the ground behind you. In the Toys app tap <i>Get item</i>: the toy goes into your hotbar (singleplayer or creative), hold it and right-click to shoot. No real blocks are placed. Both can be switched off in Settings.</li>
+        <li><b>NEW in 1.14.0: Intro while you connect + 8 new apps</b>. When you join a server the intro now plays while the game connects, in a random 3D scene (day, sunset, night, ocean, nether or end). When the server is ready, the mod holds the last step of joining until the intro ends, so you are not in the world yet and nobody can see or hit you; press Space to skip. New apps: Calculator (with stacks and shulkers under the answer), Clock (Minecraft day clock, stopwatch, a timer that rings with the phone closed), Compass (turns with you, coordinates, chunk, biome, light level, Nether coordinates), Dice (dice, coin flip, random number), XP (points, level goals for enchanting and anvils), To-do list, Server (ping, TPS, who's online) and Stacks (items to stacks, shulker boxes and chests).</li>
+        <li><b>NEW in 1.13: Pets follow you, trails glow behind you, toys are items</b>. Your pet now walks after you on the ground (flying pets hover behind you), trots to keep up and turns to look at you when you stop. Trails leave a glowing ribbon on the ground behind you. In the Toys app tap <i>Get item</i>: the toy goes into your hotbar (singleplayer or creative), hold it and right-click to shoot. No real blocks are placed. Both can be switched off in Settings.</li>
         <li><b>NEW in 1.12: Deeper cosmetics</b>. Every hat, wing, pet and cape is now shaded with light from above, cool shadows and warm highlights, gradient wings, a velvet-lined crown, padded headphones with glowing rings, and capes with moving cloth folds.</li>
         <li><b>NEW in 1.11: Toys app</b>. 32 toys only you can see: Sheep Launcher, TNT Launcher, Chicken Cannon, Pig Rocket, Cow Catapult, Creeper Bomb, Anvil Drop, Firework Gun, Lightning Wand, Snowball Minigun, Egg Blaster, Slime Bouncer, Meteor Staff, Confetti Popper, Rainbow Laser, Diamond Rain, Cake Thrower, Pumpkin Bomb, Party Horn, Black Hole, Pearl Fountain, Fish Cannon, Bee Swarm, Frog Launcher, Axolotl Toss, Parrot Party, Golem Drop, Skull Blaster, Bouncy Ball, Gold Fountain, Totem Pop and Fireball. Pick one, press <kbd>G</kbd>. They break nothing and hurt nobody.</li>
         <li><b>Tablet &amp; laptop</b>. Settings → Device turns the phone into a big tablet or a laptop with a keyboard and trackpad. More apps fit on each page.</li>
@@ -227,8 +228,8 @@
     a.href = (local ? "downloads/" : RAW) + a.dataset.file;
     a.target = "_blank"; a.rel = "noopener";
   });
-  document.getElementById("raw11").href = RAW + "pocketphone-1.13.0+fabric-1.21.11.jar";
-  document.getElementById("raw1").href = RAW + "pocketphone-1.13.0+fabric-1.21.1.jar";
+  document.getElementById("raw11").href = RAW + "pocketphone-1.14.0+fabric-1.21.11.jar";
+  document.getElementById("raw1").href = RAW + "pocketphone-1.14.0+fabric-1.21.1.jar";
 
   // Clock
   const clock = document.getElementById("clock");
@@ -237,7 +238,7 @@
   // Boot log
   const lines = [
     ["[ OK ] ", "loading fabric loader"],
-    ["[ OK ] ", "mounting pocketphone-1.13.0.jar"],
+    ["[ OK ] ", "mounting pocketphone-1.14.0.jar"],
     ["[ OK ] ", "recipe.phone ............ removed"],
     ["[ OK ] ", "side phone ............... drag · scale · auto-hide"],
     ["[ OK ] ", "messages / friends / calls via /msg"],

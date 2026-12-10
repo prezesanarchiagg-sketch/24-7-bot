@@ -28,6 +28,14 @@ public final class Apps {
     public static final BuilderApp BUILDER = new BuilderApp();
     public static final VisualsApp VISUALS = new VisualsApp();
     public static final ToysApp TOYS = new ToysApp();
+    public static final CalcApp CALC = new CalcApp();
+    public static final ClockApp CLOCK = new ClockApp();
+    public static final CompassApp COMPASS = new CompassApp();
+    public static final DiceApp DICE = new DiceApp();
+    public static final XpApp XP = new XpApp();
+    public static final TodoApp TODO = new TodoApp();
+    public static final ServerApp SERVER = new ServerApp();
+    public static final StacksApp STACKS = new StacksApp();
 
     public static final List<Entry> ALL = withSwarm(
             new Entry("Browser", "◍", 0xFF0A84FF, BROWSER, NONE),
@@ -47,7 +55,15 @@ public final class Apps {
             new Entry("Games", "▶", 0xFF7C4DFF, GAMES, NONE),
             new Entry("Ringtones", "♬", 0xFF8D6E63, RINGTONE, NONE),
             new Entry("Themes", "◐", 0xFF00C7BE, THEMES, NONE),
-            new Entry("Stats", "★", 0xFF5856D6, STATS, NONE));
+            new Entry("Stats", "★", 0xFF5856D6, STATS, NONE),
+            new Entry("Calculator", "±", 0xFFFF9F0A, CALC, NONE),
+            new Entry("Clock", "◷", 0xFF1C1C1E, CLOCK, NONE),
+            new Entry("Compass", "✧", 0xFFFF453A, COMPASS, NONE),
+            new Entry("Dice", "⚄", 0xFF34C759, DICE, NONE),
+            new Entry("XP", "✪", 0xFF7CB342, XP, NONE),
+            new Entry("To-do", "☑", 0xFF0A84FF, TODO, NONE),
+            new Entry("Server", "⌬", 0xFF5E5CE6, SERVER, NONE),
+            new Entry("Stacks", "▤", 0xFF8D6E63, STACKS, NONE));
 
     /** The Swarm app only shows up when the SwarmBots mod is installed. */
     private static List<Entry> withSwarm(Entry... entries) {

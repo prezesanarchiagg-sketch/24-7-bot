@@ -13,6 +13,8 @@
     "IntroHudMixin",
     "IntroHandMixin",
     "PreJoinMixin",
+    "JoinHoldMixin",
+    "ConnectIntroMixin",
     "PanoramaAccess",
     "FallingBlockAccess"
   ],
