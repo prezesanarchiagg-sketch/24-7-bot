@@ -134,6 +134,9 @@ public final class PhoneInHand {
         }
     }
 
+    /** True while a menu preview draws a player: the pet sits on the shoulder and no trail is drawn. */
+    public static boolean gui;
+
     private static final Identifier WHITE = PocketPhone.id("textures/misc/white.png");
 
     /** Hats, wings and auras: animated 3D boxes attached to the head, body or feet. */
@@ -148,7 +151,7 @@ public final class PhoneInHand {
             if (p.isInvisible()) return;
             java.util.UUID id = p.getUuid();
             dev.pocketphone.client.Cosmetics.Look look = dev.pocketphone.client.Cosmetics.of(id);
-            if (look.hat() == 0 && look.back() == 0 && look.aura() == 0 && look.pet() == 0 && look.cape() == 0) return;
+            if (look.hat() == 0 && look.back() == 0 && look.aura() == 0 && look.pet() == 0 && look.cape() == 0 && look.trail() == 0) return;
             double t = dev.pocketphone.client.CosmeticRender.time(id);
             PlayerEntityModel<AbstractClientPlayerEntity> model = getContextModel();
             if (look.hat() > 0) {
@@ -170,9 +173,22 @@ public final class PhoneInHand {
                 draw(m, v, light, (a, b) -> dev.pocketphone.client.CosmeticRender.cape(dev.pocketphone.client.Cosmetics.CAPES.get(look.cape()).id(), t, swing, a, b));
                 m.pop();
             }
+            double px = net.minecraft.util.math.MathHelper.lerp(tickDelta, p.lastRenderX, p.getX());
+            double py = net.minecraft.util.math.MathHelper.lerp(tickDelta, p.lastRenderY, p.getY());
+            double pz = net.minecraft.util.math.MathHelper.lerp(tickDelta, p.lastRenderZ, p.getZ());
+            float bodyYaw = net.minecraft.util.math.MathHelper.lerpAngleDegrees(tickDelta, p.prevBodyYaw, p.bodyYaw);
+            dev.pocketphone.client.Settings cst = dev.pocketphone.client.Settings.get();
             if (look.pet() > 0) {
+                String petId = dev.pocketphone.client.Cosmetics.PETS.get(look.pet()).id();
+                float[] at = cst.petFollow && !gui ? dev.pocketphone.client.Companion.pet(id, petId, px, py, pz, bodyYaw) : null;
                 m.push();
-                draw(m, v, light, (a, b) -> dev.pocketphone.client.CosmeticRender.pet(dev.pocketphone.client.Cosmetics.PETS.get(look.pet()).id(), t, a, b));
+                draw(m, v, light, (a, b) -> dev.pocketphone.client.CosmeticRender.pet(petId, t, a, b, at));
+                m.pop();
+            }
+            if (look.trail() > 0 && cst.trailRibbon && !gui) {
+                dev.pocketphone.client.Cosmetics.Item tr = dev.pocketphone.client.Cosmetics.TRAILS.get(look.trail());
+                m.push();
+                draw(m, v, light, (a, b) -> dev.pocketphone.client.Companion.ribbon(id, tr.id(), tr.color(), px, py, pz, bodyYaw, b));
                 m.pop();
             }
             if (look.aura() > 0) {

@@ -104,6 +104,15 @@ public final class Mesh {
         return this;
     }
 
+    /** A flat shape with its own colour at each corner (for fading ribbons). */
+    public Mesh quad4(float x1, float y1, float z1, float x2, float y2, float z2,
+                      float x3, float y3, float z3, float x4, float y4, float z4, int c1, int c2, int c3, int c4) {
+        float[] a = {x1, y1, z1}, b = {x2, y2, z2}, c = {x3, y3, z3}, d = {x4, y4, z4};
+        face(a, b, c, d, c1, c2, c3, c4, 0, 0, -1);
+        face(d, c, b, a, c4, c3, c2, c1, 0, 0, 1);
+        return this;
+    }
+
     static int shade(int argb, float f) { return tone(argb, f); }
 
     /**

@@ -1970,6 +1970,8 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("step", "Hide after", st.autoHideSeconds + "s", () -> { st.autoHideSeconds -= st.autoHideSeconds > 10 ? 5 : 1; save.run(); }, () -> { st.autoHideSeconds += st.autoHideSeconds >= 10 ? 5 : 1; save.run(); }));
         r.add(toggleRow("Animations", st.animations, () -> st.animations = !st.animations));
         r.add(toggleRow("Phone bobs when walking", st.walkBob, () -> st.walkBob = !st.walkBob));
+        r.add(toggleRow("Pets follow you around", st.petFollow, () -> st.petFollow = !st.petFollow));
+        r.add(toggleRow("Glowing trail ribbon", st.trailRibbon, () -> st.trailRibbon = !st.trailRibbon));
         r.add(toggleRow("Dark mode", st.darkMode, () -> st.darkMode = !st.darkMode));
         r.add(new Row("cycle", "Wallpaper", Settings.WALLPAPER_NAMES[st.wallpaper], () -> { st.wallpaper++; save.run(); }, null));
         r.add(toggleRow("24-hour clock", st.clock24, () -> st.clock24 = !st.clock24));
@@ -2043,7 +2045,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
 
         r.add(new Row("head", "ABOUT", null, null, null));
-        r.add(new Row("info", "Pocket Phone 1.12.0", null, null, null));
+        r.add(new Row("info", "Pocket Phone 1.13.0", null, null, null));
         r.add(new Row("action", confirmReset ? "Click again to reset everything" : "Reset all settings", null, () -> {
             if (confirmReset) { Settings.reset(); confirmReset = false; ClientPhone.toast("info", "Settings", "Everything is back to default."); }
             else confirmReset = true;

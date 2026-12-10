@@ -24,6 +24,7 @@ public class PocketPhoneClient implements ClientModInitializer {
     private static boolean hudWasHidden;
     private static Perspective perspectiveAfterCapture;
     private static int ringTicks, debugTicks;
+    private static double[] debugWalk;
     private static final boolean DEBUG_CALL = Boolean.getBoolean("pocketphone.debugCall");
 
     @Override
@@ -36,6 +37,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         alertKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.alert", GLFW.GLFW_KEY_K));
         emoteKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.emote", GLFW.GLFW_KEY_B));
         toyKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.pocketphone.toy", GLFW.GLFW_KEY_G));
+        Toys.init();
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(() -> {
             ClientPhone.onJoin(client);
@@ -168,6 +170,20 @@ public class PocketPhoneClient implements ClientModInitializer {
             int t = ++debugTicks;
             if (t == 150) { PhoneScreen ps = new PhoneScreen(PhoneScreen.App.HOME); mc.setScreen(ps); ps.debugOpen(Apps.TOYS); Settings.get().toy = 1; }
             if (t == 175) PocketPhone.LOG.info("DEBUGAPP toys");
+            if (Boolean.getBoolean("pocketphone.debugToyItem")) {
+                // the toy as an item: right-click it while looking at the ground (no real TNT may be placed)
+                if (t == 190) Toys.giveItem(mc, Toys.ALL.get(1));
+                if (t == 200) { mc.setScreen(null); mc.player.setPitch(75); }
+                if (t == 210) mc.options.useKey.setPressed(true);
+                if (t == 216) mc.options.useKey.setPressed(false);
+                if (t == 214) { PocketPhone.LOG.info("DEBUGAPP item_fire"); PocketPhone.LOG.info("TOYITEM held={} stack={}", Toys.held(mc) == null ? "none" : Toys.held(mc).id(), mc.player.getMainHandStack().getName().getString()); }
+                if (t == 250) {
+                    var hit = mc.crosshairTarget;
+                    String below = hit instanceof net.minecraft.util.hit.BlockHitResult bh ? mc.world.getBlockState(bh.getBlockPos()).toString() + " up=" + mc.world.getBlockState(bh.getBlockPos().up()) : "none";
+                    PocketPhone.LOG.info("TOYITEM after {}", below); PocketPhone.LOG.info("DEBUGAPP item_after");
+                }
+                if (t > 250) debugTicks = 100000;
+            }
             if (t == 260) {
                 mc.setScreen(null);
                 if (mc.getServer() != null) {
@@ -250,6 +266,16 @@ public class PocketPhoneClient implements ClientModInitializer {
                 mc.options.setPerspective(System.getProperty("pocketphone.debugCosBack") != null ? net.minecraft.client.option.Perspective.THIRD_PERSON_BACK : net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
             }
             if (debugTicks == 430 && System.getProperty("pocketphone.debugEmote") != null) Emotes.start(Integer.getInteger("pocketphone.debugEmote"));
+            if (debugTicks > 420 && debugTicks < 640 && Boolean.getBoolean("pocketphone.debugWalk")) {
+                // walk in a slow circle so following pets and trails can be seen
+                if (debugWalk == null) debugWalk = new double[]{mc.player.getX(), mc.player.getY(), mc.player.getZ()};
+                double a = (debugTicks - 420) * 0.035;
+                double nx = debugWalk[0] + Math.sin(a) * 5, nz = debugWalk[2] - Math.cos(a) * 5 + 5;
+                float yaw = (float) Math.toDegrees(Math.atan2(-(nx - mc.player.getX()), nz - mc.player.getZ()));
+                mc.player.setPosition(nx, debugWalk[1], nz);
+                mc.player.setYaw(yaw); mc.player.setHeadYaw(yaw); mc.player.setBodyYaw(yaw);
+                mc.player.setPitch(15);
+            }
             if (debugTicks == 520) Cosmetics.preview(Cosmetics.KILLS.get(Settings.get().cosKill).id());
         }
         if (DEBUG_CALL && mc.player != null && ++debugTicks == 200) {
@@ -291,6 +317,7 @@ public class PocketPhoneClient implements ClientModInitializer {
         IntroPlayer.tick(mc);
         Visuals.tick(mc);
         Toys.tick(mc);
+        Companion.tick(mc);
         Builder.tick(mc);
         PhoneHold.tick(mc);
         Cosmetics.tick(mc);

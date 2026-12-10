@@ -100,6 +100,52 @@ public final class Toys {
 
     private Toys() {}
 
+    private static boolean useDown;
+
+    /** Right-clicks with a toy item fire the toy instead of placing or throwing the real item. */
+    public static void init() {
+        Compat.blockToyUse((p, hand) -> byId(Compat.toyId(p.getStackInHand(hand))) != null);
+    }
+
+    static Toy byId(String id) {
+        if (id == null || id.isEmpty()) return null;
+        for (Toy t : ALL) if (t.id().equals(id)) return t;
+        return null;
+    }
+
+    /** The toy item in your main hand (or off hand), if any. */
+    public static Toy held(MinecraftClient mc) {
+        if (mc.player == null) return null;
+        Toy t = byId(Compat.toyId(mc.player.getMainHandStack()));
+        return t != null ? t : byId(Compat.toyId(mc.player.getOffHandStack()));
+    }
+
+    /** Puts a toy item in your inventory: in singleplayer, or in creative mode on a server. */
+    public static void giveItem(MinecraftClient mc, Toy t) {
+        if (mc.player == null || t == null) return;
+        ItemStack st = Compat.toyStack(t.icon(), t.id(), t.name(), t.about(), t.color());
+        if (mc.getServer() != null) {
+            java.util.UUID id = mc.player.getUuid();
+            mc.getServer().execute(() -> {
+                var sp = mc.getServer().getPlayerManager().getPlayer(id);
+                if (sp != null && !sp.giveItemStack(st.copy())) sp.dropItem(st.copy(), false);
+            });
+            ClientPhone.toast("info", "Toys", t.name() + " is in your inventory. Hold it and right-click!");
+        } else if (mc.player.isCreative() && mc.interactionManager != null) {
+            var inv = mc.player.getInventory();
+            int slot = -1;
+            for (int i = 0; i < 9 && slot < 0; i++) if (inv.getStack(i).isEmpty()) slot = i;
+            for (int i = 9; i < 36 && slot < 0; i++) if (inv.getStack(i).isEmpty()) slot = i;
+            if (slot < 0) { ClientPhone.toast("info", "Toys", "Your inventory is full"); return; }
+            inv.setStack(slot, st);
+            mc.interactionManager.clickCreativeStack(st, slot < 9 ? 36 + slot : slot);
+            ClientPhone.toast("info", "Toys", t.name() + " is in your inventory. Hold it and right-click!");
+        } else {
+            ClientPhone.toast("info", "Toys", "Toy items work in singleplayer or creative. Here, use the "
+                    + PocketPhoneClient.toyKey.getBoundKeyLocalizedText().getString() + " key.");
+        }
+    }
+
     /** Developer preview only. */
     static void debugFire(int i) { ALL.get(i).fire().accept(MinecraftClient.getInstance()); }
 
@@ -127,6 +173,14 @@ public final class Toys {
                 try { t.fire().accept(mc); } catch (RuntimeException e) { PocketPhone.LOG.warn("Toy {} failed", t.id(), e); }
             }
         }
+        // toy items: hold one and right-click (the game never sees the click, see init)
+        Toy h = held(mc);
+        boolean use = mc.options.useKey.isPressed();
+        if (h != null && mc.currentScreen == null && use && (!useDown || h.hold()) && cool == 0) {
+            cool = h.cooldown();
+            try { h.fire().accept(mc); } catch (RuntimeException e) { PocketPhone.LOG.warn("Toy {} failed", h.id(), e); }
+        }
+        useDown = use && mc.currentScreen == null;
         // copies: effects may add new shots or effects while they run
         for (Running r : new ArrayList<>(running)) if (!r.step().tick(r.age()[0]++)) running.remove(r);
         for (Shot s : new ArrayList<>(shots)) {
@@ -749,9 +803,9 @@ public final class Toys {
 
     /** A small label next to the hotbar showing which toy you hold. */
     public static void hud(DrawContext ctx, MinecraftClient mc, int w, int h) {
-        Toy t = current();
+        Toy hand = held(mc), t = hand != null ? hand : current();
         if (t == null || mc.player == null || mc.player.isSpectator() || !Settings.get().toyHud) return;
-        String key = PocketPhoneClient.toyKey.getBoundKeyLocalizedText().getString();
+        String key = hand != null ? mc.options.useKey.getBoundKeyLocalizedText().getString() : PocketPhoneClient.toyKey.getBoundKeyLocalizedText().getString();
         String label = t.name() + "  [" + key + "]";
         int tw = mc.textRenderer.getWidth(label);
         int x = w / 2 + 96, y = h - 20;

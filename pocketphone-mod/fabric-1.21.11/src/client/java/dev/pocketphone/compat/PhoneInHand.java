@@ -38,7 +38,7 @@ public final class PhoneInHand {
 
     private static final class Extra {
         final ItemRenderState belt = new ItemRenderState();
-        boolean hasBelt, onArm, holding;
+        boolean hasBelt, onArm, holding, gui;
         Arm phoneArm = Arm.LEFT;
         Arm side = Arm.LEFT;
         java.util.UUID id;
@@ -73,11 +73,16 @@ public final class PhoneInHand {
         });
     }
 
+    /** Marks a player drawn in a menu preview: the pet sits on the shoulder and no trail is drawn. */
+    public static void markGui(Object s) {
+        if (s instanceof PlayerEntityRenderState ps && extras.get(ps) != null) extras.get(ps).gui = true;
+    }
+
     /** Called after the game filled in what a player is holding for this frame. */
     public static void update(PlayerLikeEntity p, PlayerEntityRenderState s) {
         Extra x = extras.get(s);
         if (x == null) extras.put(s, x = new Extra());
-        x.hasBelt = x.holding = false;
+        x.hasBelt = x.holding = x.gui = false;
         x.id = p.getUuid();
         if (!holding(p) || p.isSpectator() || p.isSleeping()) return;
         x.holding = true;
@@ -164,7 +169,7 @@ public final class PhoneInHand {
             Extra x = extras.get(s);
             if (x == null || x.id == null || s.invisible) return;
             dev.pocketphone.client.Cosmetics.Look look = dev.pocketphone.client.Cosmetics.of(x.id);
-            if (look.hat() == 0 && look.back() == 0 && look.aura() == 0 && look.pet() == 0 && look.cape() == 0) return;
+            if (look.hat() == 0 && look.back() == 0 && look.aura() == 0 && look.pet() == 0 && look.cape() == 0 && look.trail() == 0) return;
             double t = dev.pocketphone.client.CosmeticRender.time(x.id);
             PlayerEntityModel model = getContextModel();
             if (look.hat() > 0) {
@@ -186,9 +191,18 @@ public final class PhoneInHand {
                 draw(m, queue, light, (a, b) -> dev.pocketphone.client.CosmeticRender.cape(dev.pocketphone.client.Cosmetics.CAPES.get(look.cape()).id(), t, swing, a, b));
                 m.pop();
             }
+            dev.pocketphone.client.Settings cst = dev.pocketphone.client.Settings.get();
             if (look.pet() > 0) {
+                String petId = dev.pocketphone.client.Cosmetics.PETS.get(look.pet()).id();
+                float[] at = cst.petFollow && !x.gui ? dev.pocketphone.client.Companion.pet(x.id, petId, s.x, s.y, s.z, s.bodyYaw) : null;
                 m.push();
-                draw(m, queue, light, (a, b) -> dev.pocketphone.client.CosmeticRender.pet(dev.pocketphone.client.Cosmetics.PETS.get(look.pet()).id(), t, a, b));
+                draw(m, queue, light, (a, b) -> dev.pocketphone.client.CosmeticRender.pet(petId, t, a, b, at));
+                m.pop();
+            }
+            if (look.trail() > 0 && cst.trailRibbon && !x.gui) {
+                dev.pocketphone.client.Cosmetics.Item tr = dev.pocketphone.client.Cosmetics.TRAILS.get(look.trail());
+                m.push();
+                draw(m, queue, light, (a, b) -> dev.pocketphone.client.Companion.ribbon(x.id, tr.id(), tr.color(), s.x, s.y, s.z, s.bodyYaw, b));
                 m.pop();
             }
             if (look.aura() > 0) {

@@ -27,6 +27,8 @@ public final class Settings {
     public int autoHideSeconds = 8;
     public boolean animations = true;
     public boolean walkBob = true;
+    public boolean petFollow = true;
+    public boolean trailRibbon = true;
     public boolean darkMode = false;
     public int wallpaper = 0;
     public boolean clock24 = true;

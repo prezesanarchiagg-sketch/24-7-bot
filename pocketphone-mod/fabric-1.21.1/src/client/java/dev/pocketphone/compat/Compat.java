@@ -198,8 +198,13 @@ public final class Compat {
         org.joml.Quaternionf cam = new org.joml.Quaternionf().rotateX((float) Math.toRadians(8));
         org.joml.Quaternionf rot = new org.joml.Quaternionf().rotateZ((float) Math.PI).mul(cam);
         ctx.enableScissor(x1, y1, x2, y2);
-        net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(ctx, (x1 + x2) / 2f, (y1 + y2) / 2f, size,
-                new org.joml.Vector3f(0, e.getHeight() / 2 + yOff, 0), rot, cam, e);
+        PhoneInHand.gui = true;
+        try {
+            net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(ctx, (x1 + x2) / 2f, (y1 + y2) / 2f, size,
+                    new org.joml.Vector3f(0, e.getHeight() / 2 + yOff, 0), rot, cam, e);
+        } finally {
+            PhoneInHand.gui = false;
+        }
         ctx.disableScissor();
         e.bodyYaw = by; e.prevBodyYaw = py; e.setYaw(ey); e.prevYaw = pey; e.setPitch(pitch); e.prevPitch = ppitch; e.headYaw = hy; e.prevHeadYaw = phy;
     }
@@ -270,4 +275,40 @@ public final class Compat {
     }
     public static int selectedSlot(net.minecraft.entity.player.PlayerEntity p) { return p.getInventory().selectedSlot; }
     public static void selectSlot(net.minecraft.entity.player.PlayerEntity p, int slot) { p.getInventory().selectedSlot = slot; }
+
+    // ------------------------------------------------------------------ toy items
+
+    /**
+     * Stops right-clicks from reaching the game (no block placed, nothing thrown, nothing sent to the server) while
+     * {@code block} says the hand holds a toy item. Only on this client.
+     */
+    public static void blockToyUse(java.util.function.BiPredicate<net.minecraft.entity.player.PlayerEntity, net.minecraft.util.Hand> block) {
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((p, w, h) -> w.isClient && block.test(p, h) ? net.minecraft.util.TypedActionResult.fail(p.getStackInHand(h)) : net.minecraft.util.TypedActionResult.pass(p.getStackInHand(h)));
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((p, w, h, hit) -> w.isClient && block.test(p, h) ? net.minecraft.util.ActionResult.FAIL : net.minecraft.util.ActionResult.PASS);
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((p, w, h, e, hit) -> w.isClient && block.test(p, h) ? net.minecraft.util.ActionResult.FAIL : net.minecraft.util.ActionResult.PASS);
+    }
+
+    /** A shiny named item that fires a toy when held. */
+    public static net.minecraft.item.ItemStack toyStack(net.minecraft.item.Item icon, String id, String name, String about, int color) {
+        net.minecraft.item.ItemStack st = new net.minecraft.item.ItemStack(icon);
+        net.minecraft.nbt.NbtCompound nbt = new net.minecraft.nbt.NbtCompound();
+        nbt.putString("pocketphone_toy", id);
+        st.set(net.minecraft.component.DataComponentTypes.CUSTOM_DATA, net.minecraft.component.type.NbtComponent.of(nbt));
+        st.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, net.minecraft.text.Text.literal(name).styled(s -> s.withItalic(false).withColor(color & 0xFFFFFF)));
+        st.set(net.minecraft.component.DataComponentTypes.LORE, new net.minecraft.component.type.LoreComponent(java.util.List.of(
+                net.minecraft.text.Text.literal(about).styled(s -> s.withItalic(false).withColor(0xAAAAAA)),
+                net.minecraft.text.Text.literal("Right-click to use · only you see it").styled(s -> s.withItalic(false).withColor(0xFFD54F)))));
+        st.set(net.minecraft.component.DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
+        st.set(net.minecraft.component.DataComponentTypes.MAX_STACK_SIZE, 1);
+        return st;
+    }
+
+    /** The toy id on a toy item, or "" for any other item. */
+    public static String toyId(net.minecraft.item.ItemStack st) {
+        if (st == null || st.isEmpty()) return "";
+        net.minecraft.component.type.NbtComponent c = st.get(net.minecraft.component.DataComponentTypes.CUSTOM_DATA);
+        if (c == null) return "";
+        net.minecraft.nbt.NbtCompound nbt = c.copyNbt();
+        return nbt.getString("pocketphone_toy");
+    }
 }

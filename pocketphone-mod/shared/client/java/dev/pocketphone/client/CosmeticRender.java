@@ -560,9 +560,23 @@ public final class CosmeticRender {
     // ------------------------------------------------------------------ pet (root space, floats by your shoulder)
 
     public static void pet(String pet, double t, Mesh solid, Mesh glow) {
+        pet(pet, t, solid, glow, null);
+    }
+
+    /**
+     * Draws a pet. With {@code at} null it rides on the shoulder; otherwise {@code at} is {x, y, z, yaw, hop} from
+     * {@link Companion#pet}: where it stands next to the player (model pixels), which way it faces and how high it
+     * hops while walking.
+     */
+    public static void pet(String pet, double t, Mesh solid, Mesh glow, float[] at) {
         float bob = (float) Math.sin(t * 2.5) * 1.2f;
-        solid.push().move(-11, -2 + bob, 3).rotY((float) Math.sin(t * 0.7) * 25).scale(0.8f);
-        glow.push().move(-11, -2 + bob, 3).rotY((float) Math.sin(t * 0.7) * 25).scale(0.8f);
+        float x = -11, y = -2 + bob, z = 3, yaw = (float) Math.sin(t * 0.7) * 25;
+        if (at != null) {
+            x = at[0]; y = at[1] + (Companion.flies(pet) ? bob : -at[4]); z = at[2];
+            yaw = at[3] + (Companion.flies(pet) ? (float) Math.sin(t * 0.7) * 10 : 0);
+        }
+        solid.push().move(x, y, z).rotY(yaw).scale(0.8f);
+        glow.push().move(x, y, z).rotY(yaw).scale(0.8f);
         switch (pet) {
             case "fox" -> {
                 solid.box(-2.5f, -2, -3, 2.5f, 2, 3, 0xFFFF8A3D).box(-2f, 0.5f, -3.1f, 2f, 2f, 2f, 0xFFFFF3E0)
@@ -658,8 +672,8 @@ public final class CosmeticRender {
                         .box(-1.4f, -4.4f, -1.4f, 1.4f, -2.2f, 1.4f, 0xC0FF80AB);
                 for (int i = 0; i < 6; i++) {
                     double a = i * Math.PI / 3;
-                    float x = (float) Math.cos(a) * 2, z = (float) Math.sin(a) * 2, wav = (float) Math.sin(t * 4 + i) * 0.6f;
-                    glow.box(x - 0.2f + wav, -1.5f, z - 0.2f, x + 0.2f + wav, 2.5f + (i % 2), z + 0.2f, 0x90F8BBD0);
+                    float jx = (float) Math.cos(a) * 2, jz = (float) Math.sin(a) * 2, wav = (float) Math.sin(t * 4 + i) * 0.6f;
+                    glow.box(jx - 0.2f + wav, -1.5f, jz - 0.2f, jx + 0.2f + wav, 2.5f + (i % 2), jz + 0.2f, 0x90F8BBD0);
                 }
             }
             case "duck" -> {

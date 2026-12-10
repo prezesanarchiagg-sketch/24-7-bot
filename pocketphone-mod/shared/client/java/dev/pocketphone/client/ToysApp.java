@@ -1,8 +1,9 @@
 package dev.pocketphone.client;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.item.ItemStack;
 
-/** Pick a toy to hold; then press the toy key (G) in game to use it. */
+/** Pick a toy, then press the toy key (G) in game, or get it as an item and right-click with it. */
 public final class ToysApp extends MiniApp {
     @Override
     public void draw(PhoneScreen.Ui ui) {
@@ -21,13 +22,20 @@ public final class ToysApp extends MiniApp {
             int tc = luminance(cur.color()) > 0.6 ? 0xFF000000 : 0xFFFFFFFF;
             ui.text(cur.name(), x0 + 28, ry + 7, tc, 0.8f);
             ui.text("Press " + key + " in game" + (cur.hold() ? " (hold it)" : ""), x0 + 28, ry + 19, tc, 0.58f);
-            ui.button(x0, ry, x1 - x0, 34, () -> { st.toy = -1; st.save(); });
+            ui.button(x0, ry, x1 - x0 - 46, 34, () -> { st.toy = -1; st.save(); });
+            // get it as a real item: hold it in your hand and right-click
+            ui.round(x1 - 44, ry + 6, x1 - 4, ry + 28, 6, 0x50000000);
+            ui.center("Get", x1 - 24, ry + 9, 0xFFFFFFFF, 0.62f);
+            ui.center("item", x1 - 24, ry + 18, 0xFFFFFFFF, 0.62f);
+            ui.button(x1 - 44, ry + 6, 40, 22, () -> Toys.giveItem(MinecraftClient.getInstance(), cur));
         } else {
             ui.text("No toy picked", x0 + 8, ry + 7, ui.text(), 0.8f);
             ui.text("Tap one below, then press " + key + " in game", x0 + 8, ry + 19, ui.sub(), 0.58f);
         }
         ry += 38;
         ui.text("Only you see them. They break nothing.", x0 + 2, ry, ui.sub(), 0.55f);
+        ry += 8;
+        ui.text(ui.trim("Get item, hold it, right-click to shoot", (int) ((x1 - x0 - 4) / 0.55f)), x0 + 2, ry, ui.sub(), 0.55f);
         ry += 9;
         // grid of toys
         int cols = Math.max(2, (x1 - x0) / 66), cw = (x1 - x0) / cols, chH = 40;
