@@ -1,9 +1,9 @@
-# Download Pocket Phone 1.11.1
+# Download Pocket Phone 1.12.0
 
 | Minecraft | Loader | File |
 |---|---|---|
-| 1.21.11 | Fabric | [pocketphone-1.11.1+fabric-1.21.11.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.11.1+fabric-1.21.11.jar) |
-| 1.21.1 | Fabric | [pocketphone-1.11.1+fabric-1.21.1.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.11.1+fabric-1.21.1.jar) |
+| 1.21.11 | Fabric | [pocketphone-1.12.0+fabric-1.21.11.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.12.0+fabric-1.21.11.jar) |
+| 1.21.1 | Fabric | [pocketphone-1.12.0+fabric-1.21.1.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.12.0+fabric-1.21.1.jar) |
 
 **Also needed (Fabric):**
 

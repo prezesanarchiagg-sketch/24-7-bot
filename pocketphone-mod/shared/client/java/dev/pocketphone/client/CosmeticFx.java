@@ -103,6 +103,9 @@ public final class CosmeticFx {
             case "hearts" -> { if (R.nextFloat() < 0.3f) Compat.particle(ParticleTypes.HEART, x + ox, y + 0.3, z + oz, 0, 0, 0); }
             case "bubbles" -> Compat.particle(ParticleTypes.BUBBLE_POP, x + ox, y + 0.15, z + oz, 0, 0.03, 0);
             case "soul" -> Compat.particle(ParticleTypes.SOUL_FIRE_FLAME, x + ox, y + 0.05, z + oz, 0, 0.01, 0);
+            case "glow" -> { if (R.nextFloat() < 0.5f) Compat.particle(ParticleTypes.GLOW, x + ox, y + 0.2, z + oz, 0, 0.02, 0); }
+            case "magic" -> Compat.particle(ParticleTypes.WITCH, x + ox, y + 0.1, z + oz, 0, 0, 0);
+            case "petals" -> { if (R.nextFloat() < 0.6f) Compat.particle(Compat.dust(R.nextBoolean() ? 0xF8BBD0 : 0xF48FB1, 0.8f), x + ox, y + 0.6 + R.nextDouble() * 0.5, z + oz, 0, -0.02, 0); }
             case "rainbow" -> {
                 int rgb = java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 3000) / 3000f, 0.9f, 1f) & 0xFFFFFF;
                 Compat.particle(Compat.dust(rgb, 1.2f), x + ox, y + 0.1, z + oz, 0, 0, 0);
@@ -209,6 +212,29 @@ public final class CosmeticFx {
                 for (int i = 0; i < 70; i++) {
                     Compat.particle(ParticleTypes.TOTEM_OF_UNDYING, x, cy, z, (R.nextDouble() - 0.5) * 0.9, R.nextDouble() * 0.8, (R.nextDouble() - 0.5) * 0.9);
                 }
+            }
+            case "confetti" -> {
+                Compat.soundAt(SoundEvents.ENTITY_FIREWORK_ROCKET_TWINKLE, x, cy, z, 1f, 1.4f);
+                int[] cols = {0xFF5252, 0xFFEB3B, 0x69F0AE, 0x40C4FF, 0xE040FB, 0xFF9800};
+                run((m, age) -> {
+                    for (int i = 0; i < 12; i++)
+                        Compat.particle(Compat.dust(cols[R.nextInt(cols.length)], 1f), x + (R.nextDouble() - 0.5) * 1.5, cy + 1 - age * 0.05 + R.nextDouble(), z + (R.nextDouble() - 0.5) * 1.5, 0, 0, 0);
+                    return age < 16;
+                });
+            }
+            case "ghost" -> {
+                Compat.soundAt(SoundEvents.ENTITY_VEX_AMBIENT, x, cy, z, 1f, 1.2f);
+                run((m, age) -> {
+                    double gy = y + age * 0.1;
+                    for (int i = 0; i < 6; i++) {
+                        double ang = i * Math.PI / 3 + age * 0.2;
+                        Compat.particle(Compat.dust(0xECEFF1, 1.4f), x + Math.cos(ang) * 0.3, gy + 0.6, z + Math.sin(ang) * 0.3, 0, 0, 0);
+                    }
+                    Compat.particle(Compat.dust(0x111111, 0.8f), x - 0.12, gy + 0.8, z, 0, 0, 0);
+                    Compat.particle(Compat.dust(0x111111, 0.8f), x + 0.12, gy + 0.8, z, 0, 0, 0);
+                    if (age % 3 == 0) Compat.particle(ParticleTypes.SOUL, x, gy + 0.3, z, 0, 0.02, 0);
+                    return age < 30;
+                });
             }
             case "ender" -> {
                 Compat.soundAt(SoundEvents.ENTITY_ENDERMAN_TELEPORT, x, cy, z, 1f, 0.6f);

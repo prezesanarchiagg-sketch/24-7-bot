@@ -189,6 +189,17 @@ public class PocketPhoneClient implements ClientModInitializer {
                 if ((t - 300) % 40 == 14) PocketPhone.LOG.info("DEBUGAPP toy{}_{}", k < 10 ? "0" + k : k, Toys.ALL.get(k).id());
             }
         }
+        if (System.getProperty("pocketphone.debugThumbs") != null && mc.player != null) {
+            // Developer preview only: home icons, then the cosmetics with their 3D previews.
+            int t = ++debugTicks;
+            if (t == 150) mc.setScreen(new PhoneScreen(PhoneScreen.App.HOME));
+            if (t == 200) PocketPhone.LOG.info("DEBUGAPP home");
+            int[][] views = {{0, 0}, {0, 200}, {0, 420}, {1, 0}, {2, 0}, {3, 0}, {3, 260}};
+            for (int i = 0; i < views.length; i++) {
+                if (t == 240 + i * 50 && mc.currentScreen instanceof PhoneScreen ps) ps.debugCos(views[i][0], views[i][1]);
+                if (t == 270 + i * 50) PocketPhone.LOG.info("DEBUGAPP cos{}", i);
+            }
+        }
         String debugBuild = System.getProperty("pocketphone.debugBuilder");
         if (debugBuild != null && mc.player != null) {
             // Developer test only: open a schematic, build it with commands, then show the app.

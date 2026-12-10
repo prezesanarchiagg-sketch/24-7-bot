@@ -26,6 +26,13 @@ public final class Mesh {
 
     public boolean isEmpty() { return n == 0; }
 
+    /** Raw vertex data for the item previews: x, y, z, colour, nx, ny, nz per vertex, 4 vertices per face. */
+    float[] data() { return v; }
+
+    int floats() { return n; }
+
+    void clear() { n = 0; }
+
     private final Vector3f tmp = new Vector3f();
 
     private void vert(float x, float y, float z, int argb, float nx, float ny, float nz) {

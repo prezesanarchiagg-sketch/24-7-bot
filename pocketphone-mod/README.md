@@ -6,7 +6,7 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - Messages and friends
 - Vlog-style video calls (friend's skin holding the phone, with the 3D skin layer) showing the land behind them
 - Built-in voice in calls, peer to peer and encrypted, no other mod needed (uses Simple Voice Chat instead when the server has it)
-- Cosmetics app: animated 3D hats, wings, jetpack, auras, kill effects and phone designs that other Pocket Phone players see, with glowing and moving parts, particles, and shaded colours for depth (gradient wings, cloth folds)
+- Cosmetics app (60+ items, each with a spinning 3D preview): animated 3D hats, wings, jetpack, auras, kill effects and phone designs that other Pocket Phone players see, with glowing and moving parts, particles, and shaded colours for depth (gradient wings, cloth folds)
 - Friend suggestions (mutual friends, players with the mod, players near you)
 - Group calls (up to 4 people) and screen sharing in calls (with the built-in voice)
 - Browser: paste a link or search. With the free [Rinku](https://modrinth.com/mod/rinku) mod installed, real websites and films play inside the phone or full screen; without it, films open in your computer's browser and simple pages are read on the phone. Bookmarks and history
@@ -17,6 +17,7 @@ A phone on your Minecraft screen. It's client-side and works on any server throu
 - Builder app: load .schem / .litematic / .nbt schematics, see a ghost outline, move and turn it, check materials, then build by auto-placing from your hotbar, instantly with commands (singleplayer/op) or with SwarmBots
 - Add friends who are offline: requests and messages are sent when they join
 - Swarm app (1.21.11): control SwarmBots bots from the phone (launch/stop, status, orders, presets, waypoints). SwarmBots by albuz (MIT licence) is included in the 1.21.11 jar
+- Glossy app icons with a Minecraft item on each
 - Smooth UI: gliding scroll, sliding app and home-page transitions, hover and press highlights
 - Nether travel calculator: type Overworld coords, get the exact Nether spot (and back)
 - Weather, Notes (checklists), Music (discs and soundtrack), Homes and portals, Deaths (last 10, friends get told), Stats and badges

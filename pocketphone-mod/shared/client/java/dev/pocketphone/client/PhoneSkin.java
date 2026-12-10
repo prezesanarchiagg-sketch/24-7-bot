@@ -58,7 +58,7 @@ public final class PhoneSkin {
         return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
-    private static int[] colors(int design, int edgeOverride) {
+    static int[] colors(int design, int edgeOverride) {
         double t = System.currentTimeMillis() / 1000.0;
         int edge, body;
         switch (Cosmetics.PHONES.get(Math.max(0, Math.min(Cosmetics.PHONES.size() - 1, design))).id()) {

@@ -56,7 +56,15 @@ public final class Cosmetics {
             new Item("party", "Party hat", "With a pom-pom", 0xFFFF4081),
             new Item("witch", "Witch hat", "Bent and pointy", 0xFF4A148C),
             new Item("viking", "Viking helmet", "Earn: Hunter badge", 0xFF9E9E9E, 'h'),
-            new Item("flowers", "Flower crown", "Fresh flowers", 0xFFFFB3D1));
+            new Item("flowers", "Flower crown", "Fresh flowers", 0xFFFFB3D1),
+            new Item("bunny", "Bunny ears", "One of them flops", 0xFFFFA4C4),
+            new Item("astronaut", "Space helmet", "Glass bubble and antenna", 0xFF80D8FF),
+            new Item("chef", "Chef hat", "Big and puffy", 0xFFFAFAFA),
+            new Item("pirate", "Pirate hat", "Skull and bones", 0xFF1E1E22),
+            new Item("wizard", "Wizard hat", "Twinkling stars", 0xFF283593),
+            new Item("santa", "Santa hat", "Ho ho ho", 0xFFD32F2F),
+            new Item("cowboy", "Cowboy hat", "Yeehaw", 0xFF8D5A2B),
+            new Item("frog", "Frog hat", "It blinks at people", 0xFF66BB6A));
     public static final List<Item> BACKS = List.of(
             new Item("none", "None", "Nothing on your back", 0xFF8E8E93),
             new Item("angel", "Angel wings", "White feathers that flap", 0xFFF4F4FF),
@@ -65,7 +73,13 @@ public final class Cosmetics {
             new Item("jetpack", "Jetpack", "With real flames", 0xFF8A8F99),
             new Item("dragon", "Dragon wings", "Big scaly wings", 0xFF2E7D32),
             new Item("fairy", "Fairy wings", "See-through and sparkly", 0xFF80DEEA),
-            new Item("phoenix", "Phoenix wings", "Earn: Slayer badge", 0xFFFF6D00, 'H'));
+            new Item("phoenix", "Phoenix wings", "Earn: Slayer badge", 0xFFFF6D00, 'H'),
+            new Item("bat", "Bat wings", "Purple glowing veins", 0xFF4A2A6A),
+            new Item("mech", "Mech wings", "Metal blades that open", 0xFF00E5FF),
+            new Item("ice", "Ice wings", "Shimmering crystals", 0xFFB3E5FC),
+            new Item("shell", "Turtle shell", "Slow and steady", 0xFF558B2F),
+            new Item("backpack", "Adventure pack", "With a lantern", 0xFF8D6E63),
+            new Item("sword", "Sword on back", "Enchanted glint", 0xFF4DD0E1));
     public static final List<Item> PETS = List.of(
             new Item("none", "None", "No pet", 0xFF8E8E93),
             new Item("fox", "Fox kit", "A tiny orange friend", 0xFFFF8A3D),
@@ -73,7 +87,13 @@ public final class Cosmetics {
             new Item("bee", "Bumble", "Buzzes around you", 0xFFFFC107),
             new Item("ghost", "Ghost", "Spooky but friendly", 0xFFECEFF1),
             new Item("robot", "Robo drone", "Beeps and blinks", 0xFF90A4AE),
-            new Item("dragon", "Baby dragon", "Earn: Diamond hands badge", 0xFF7E57C2, 'd'));
+            new Item("dragon", "Baby dragon", "Earn: Diamond hands badge", 0xFF7E57C2, 'd'),
+            new Item("penguin", "Penguin", "Waddles in the air", 0xFF263238),
+            new Item("axolotl", "Axolotl", "Wiggly pink gills", 0xFFF8A5C2),
+            new Item("cat", "Cat", "Glowing green eyes", 0xFF9E9E9E),
+            new Item("ufo", "Mini UFO", "Spinning lights and a beam", 0xFFB0BEC5),
+            new Item("jelly", "Jellyfish", "Glows and drifts", 0xFFE040FB),
+            new Item("duck", "Duckling", "Bobs along", 0xFFFFEB3B));
     public static final List<Item> TRAILS = List.of(
             new Item("none", "None", "No trail", 0xFF8E8E93),
             new Item("sparkle", "Sparkles", "Glittery footsteps", 0xFFFFF59D),
@@ -82,7 +102,10 @@ public final class Cosmetics {
             new Item("hearts", "Hearts", "Love everywhere", 0xFFFF4F8B),
             new Item("bubbles", "Bubbles", "Pop pop pop", 0xFF4FC3F7),
             new Item("soul", "Soul fire", "Blue flames", 0xFF4DD0E1),
-            new Item("rainbow", "Rainbow", "Earn: Explorer badge", 0xFFFFEB3B, 'e'));
+            new Item("rainbow", "Rainbow", "Earn: Explorer badge", 0xFFFFEB3B, 'e'),
+            new Item("glow", "Glow dust", "Glowing specks", 0xFF64FFDA),
+            new Item("magic", "Magic", "Purple sparkles", 0xFFAB47BC),
+            new Item("petals", "Petals", "Pink petals drift down", 0xFFF8BBD0));
     public static final List<Item> CAPES = List.of(
             new Item("none", "None", "No cape", 0xFF8E8E93),
             new Item("red", "Hero", "Classic red", 0xFFD32F2F),
@@ -91,7 +114,12 @@ public final class Cosmetics {
             new Item("rainbow", "Rainbow", "Colours that flow", 0xFFFFEB3B),
             new Item("ender", "Ender", "Purple sparkles", 0xFF6A1B9A),
             new Item("galaxy", "Galaxy", "Earn: Pilot badge", 0xFF311B92, 'p'),
-            new Item("royal", "Royal", "Earn: Veteran badge", 0xFF7B1FA2, 'V'));
+            new Item("royal", "Royal", "Earn: Veteran badge", 0xFF7B1FA2, 'V'),
+            new Item("ocean", "Ocean", "Waves that roll", 0xFF1E88E5),
+            new Item("checker", "Checkers", "Black and white", 0xFF111111),
+            new Item("lava", "Lava", "Glowing and bubbling", 0xFFFF5722),
+            new Item("forest", "Forest", "Leafy greens", 0xFF388E3C),
+            new Item("sunset", "Sunset", "Orange into purple", 0xFFFFB74D));
     public static final List<Item> STICKERS = List.of(
             new Item("none", "None", "Plain back", 0xFF8E8E93),
             new Item("heart", "Heart", "On the back of your phone", 0xFFE6283C),
@@ -118,7 +146,9 @@ public final class Cosmetics {
             new Item("souls", "Soul swirl", "Their soul spirals away", 0xFF4DD0E1),
             new Item("hearts", "Hearts", "A burst of hearts", 0xFFFF4F8B),
             new Item("totem", "Totem", "Green and gold sparkles", 0xFF9CCC65),
-            new Item("ender", "Ender rift", "Sucked into the void", 0xFF9C27B0));
+            new Item("ender", "Ender rift", "Sucked into the void", 0xFF9C27B0),
+            new Item("confetti", "Confetti", "A party where they fell", 0xFFFF4081),
+            new Item("ghost", "Ghost", "A ghost floats up", 0xFFECEFF1));
 
     /** One player's choices, as list indexes. */
     public record Look(int phone, int hat, int back, int aura, int kill, int pet, int trail, int cape, int sticker) {

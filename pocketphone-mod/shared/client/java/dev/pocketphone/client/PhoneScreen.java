@@ -503,6 +503,7 @@ public class PhoneScreen extends VersionScreen {
     // ------------------------------------------------------------------ mini apps
 
     void debugOpen(MiniApp m) { openMini(m); }
+    void debugCos(int tab, int sc) { open(App.COSMETICS); cosTab = tab; scroll = sc; scrollGoal = sc; }
     void debugOpenHome(int page) { homePage = page; open(App.HOME); }
 
     void openMini(MiniApp m) {
@@ -645,29 +646,29 @@ public class PhoneScreen extends VersionScreen {
         switch (cosTab) {
             case 0 -> {
                 y = cosSection(ctx, y, "HEAD");
-                y = cosGrid(ctx, y, Cosmetics.HATS, st.cosHat, i -> st.cosHat = i);
+                y = cosGrid(ctx, y, Thumbs.Kind.HAT, Cosmetics.HATS, st.cosHat, i -> st.cosHat = i);
                 y = cosSection(ctx, y, "BACK");
-                y = cosGrid(ctx, y, Cosmetics.BACKS, st.cosBack, i -> st.cosBack = i);
+                y = cosGrid(ctx, y, Thumbs.Kind.BACK, Cosmetics.BACKS, st.cosBack, i -> st.cosBack = i);
                 y = cosSection(ctx, y, "CAPE");
-                y = cosGrid(ctx, y, Cosmetics.CAPES, st.cosCape, i -> st.cosCape = i);
+                y = cosGrid(ctx, y, Thumbs.Kind.CAPE, Cosmetics.CAPES, st.cosCape, i -> st.cosCape = i);
             }
             case 1 -> {
                 y = cosSection(ctx, y, "PHONE DESIGN (others see it in your hand)");
-                y = cosGrid(ctx, y, Cosmetics.PHONES, st.cosPhone, i -> st.cosPhone = i);
+                y = cosGrid(ctx, y, Thumbs.Kind.PHONE, Cosmetics.PHONES, st.cosPhone, i -> st.cosPhone = i);
                 y = cosSection(ctx, y, "STICKER ON THE BACK");
-                y = cosGrid(ctx, y, Cosmetics.STICKERS, st.cosSticker, i -> st.cosSticker = i);
+                y = cosGrid(ctx, y, Thumbs.Kind.STICKER, Cosmetics.STICKERS, st.cosSticker, i -> st.cosSticker = i);
             }
             case 2 -> {
                 y = cosSection(ctx, y, "A PET THAT FLOATS NEXT TO YOU");
-                y = cosGrid(ctx, y, Cosmetics.PETS, st.cosPet, i -> st.cosPet = i);
+                y = cosGrid(ctx, y, Thumbs.Kind.PET, Cosmetics.PETS, st.cosPet, i -> st.cosPet = i);
             }
             case 3 -> {
                 y = cosSection(ctx, y, "AURA AROUND YOU");
-                y = cosGrid(ctx, y, Cosmetics.AURAS, st.cosAura, i -> st.cosAura = i);
+                y = cosGrid(ctx, y, Thumbs.Kind.AURA, Cosmetics.AURAS, st.cosAura, i -> st.cosAura = i);
                 y = cosSection(ctx, y, "TRAIL WHEN YOU WALK");
-                y = cosGrid(ctx, y, Cosmetics.TRAILS, st.cosTrail, i -> st.cosTrail = i);
+                y = cosGrid(ctx, y, Thumbs.Kind.TOKEN, Cosmetics.TRAILS, st.cosTrail, i -> st.cosTrail = i);
                 y = cosSection(ctx, y, "WHEN YOU KILL SOMETHING");
-                y = cosGrid(ctx, y, Cosmetics.KILLS, st.cosKill, i -> st.cosKill = i);
+                y = cosGrid(ctx, y, Thumbs.Kind.TOKEN, Cosmetics.KILLS, st.cosKill, i -> st.cosKill = i);
                 if (st.cosKill > 0) {
                     String k = Cosmetics.KILLS.get(st.cosKill).id();
                     pill(ctx, sx + 6, y + 2, sw - 12, "▶ Try kill effect", 0xFFE040FB, () -> Cosmetics.preview(k));
@@ -705,23 +706,35 @@ public class PhoneScreen extends VersionScreen {
         return y + 10;
     }
 
-    private int cosGrid(DrawContext ctx, int y, List<Cosmetics.Item> items, int selected, java.util.function.IntConsumer pick) {
-        int cols = 2, cw = (sw - 10) / cols, ch = 24;
+    private int cosGrid(DrawContext ctx, int y, Thumbs.Kind kind, List<Cosmetics.Item> items, int selected, java.util.function.IntConsumer pick) {
+        int cols = 2, cw = (sw - 10) / cols, ch = 36, ts = 32;
         for (int i = 0; i < items.size(); i++) {
             Cosmetics.Item it = items.get(i);
             int x = sx + 4 + (i % cols) * (cw + 2), yy = y + (i / cols) * (ch + 2);
             boolean on = i == selected;
-            Gfx.roundRect(ctx, x, yy, x + cw, yy + ch, 6, on ? 0xFFE040FB : LINE);
-            Gfx.roundRect(ctx, x + 1, yy + 1, x + cw - 1, yy + ch - 1, 5, CARD);
+            Gfx.roundRect(ctx, x, yy, x + cw, yy + ch, 7, on ? 0xFFE040FB : LINE);
+            Gfx.roundRect(ctx, x + 1, yy + 1, x + cw - 1, yy + ch - 1, 6, CARD);
             int c = it.color();
             if (it.id().equals("neon") || it.id().equals("rainbow"))
                 c = 0xFF000000 | java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 3000) / 3000f, 0.85f, 1f);
             boolean locked = !it.unlocked();
-            Gfx.fillCircle(ctx, x + 9, yy + ch / 2, 5, locked ? LINE : c);
-            if (locked) small(ctx, "🔒", x + 9, yy + ch / 2 - 3, SUB, 0.6f, true);
-            small(ctx, trim(it.name(), (int) ((cw - 22) / 0.7f)), x + 17, yy + 5, locked ? SUB : TEXT, 0.7f);
-            small(ctx, trim(it.desc(), (int) ((cw - 22) / 0.5f)), x + 17, yy + 14, SUB, 0.5f);
-            if (on) small(ctx, "✔", x + cw - 8, yy + 3, 0xFFE040FB, 0.7f);
+            // a little stage behind the 3D preview, tinted with the item's colour
+            int bx = x + 2, by = yy + 2;
+            ctx.fillGradient(bx + 1, by + 1, bx + ts - 1, by + ts - 1, Gfx.alpha(c, 0.10f), Gfx.alpha(c, 0.32f));
+            boolean visible = yy + ch > top && yy < bottom;
+            boolean shown = visible && Thumbs.draw(ctx, kind, it.id(), i, c, bx, by, ts, on);
+            if (!shown && it.id().equals("none")) {
+                Gfx.fillCircle(ctx, bx + ts / 2, by + ts / 2, 7, LINE);
+                small(ctx, "∅", bx + ts / 2, by + ts / 2 - 3, SUB, 0.8f, true);
+            }
+            if (locked) {
+                Gfx.roundRect(ctx, bx, by, bx + ts, by + ts, 5, 0x99000000);
+                small(ctx, "🔒", bx + ts / 2, by + ts / 2 - 3, 0xFFFFFFFF, 0.8f, true);
+            }
+            int tx = x + ts + 5, tw = cw - ts - 8;
+            small(ctx, trim(it.name(), (int) (tw / 0.68f)), tx, yy + 7, locked ? SUB : TEXT, 0.68f);
+            small(ctx, trim(it.desc(), (int) (tw / 0.5f)), tx, yy + 17, SUB, 0.5f);
+            if (on) small(ctx, "✔ wearing", tx, yy + 26, 0xFFE040FB, 0.5f);
             int idx = i;
             buttons.add(new Btn(x, yy, cw, ch, () -> {
                 if (locked) {
@@ -737,6 +750,62 @@ public class PhoneScreen extends VersionScreen {
     }
 
     // ------------------------------------------------------------------ HOME
+
+    /** The Minecraft item shown on each app's icon. */
+    private static final java.util.Map<String, net.minecraft.item.Item> ICON_ITEMS = java.util.Map.ofEntries(
+            java.util.Map.entry("Messages", net.minecraft.item.Items.WRITABLE_BOOK),
+            java.util.Map.entry("Phone", net.minecraft.item.Items.BELL),
+            java.util.Map.entry("Friends", net.minecraft.item.Items.PLAYER_HEAD),
+            java.util.Map.entry("Camera", net.minecraft.item.Items.SPYGLASS),
+            java.util.Map.entry("Photos", net.minecraft.item.Items.PAINTING),
+            java.util.Map.entry("Tikitakis", net.minecraft.item.Items.MUSIC_DISC_CAT),
+            java.util.Map.entry("Map", net.minecraft.item.Items.FILLED_MAP),
+            java.util.Map.entry("Settings", net.minecraft.item.Items.COMPARATOR),
+            java.util.Map.entry("Cosmetics", net.minecraft.item.Items.GOLDEN_HELMET),
+            java.util.Map.entry("Browser", net.minecraft.item.Items.COMPASS),
+            java.util.Map.entry("Intros", net.minecraft.item.Items.FIREWORK_ROCKET),
+            java.util.Map.entry("Builder", net.minecraft.item.Items.BRICKS),
+            java.util.Map.entry("Visuals", net.minecraft.item.Items.GLOW_INK_SAC),
+            java.util.Map.entry("Toys", net.minecraft.item.Items.TNT),
+            java.util.Map.entry("Swarm", net.minecraft.item.Items.ARMOR_STAND),
+            java.util.Map.entry("Stories", net.minecraft.item.Items.CLOCK),
+            java.util.Map.entry("Trade", net.minecraft.item.Items.EMERALD),
+            java.util.Map.entry("Groups", net.minecraft.item.Items.WHITE_BANNER),
+            java.util.Map.entry("Nether", net.minecraft.item.Items.CRYING_OBSIDIAN),
+            java.util.Map.entry("Weather", net.minecraft.item.Items.SUNFLOWER),
+            java.util.Map.entry("Notes", net.minecraft.item.Items.PAPER),
+            java.util.Map.entry("Music", net.minecraft.item.Items.JUKEBOX),
+            java.util.Map.entry("Homes", net.minecraft.item.Items.RED_BED),
+            java.util.Map.entry("Deaths", net.minecraft.item.Items.SKELETON_SKULL),
+            java.util.Map.entry("Games", net.minecraft.item.Items.TARGET),
+            java.util.Map.entry("Ringtones", net.minecraft.item.Items.NOTE_BLOCK),
+            java.util.Map.entry("Themes", net.minecraft.item.Items.BRUSH),
+            java.util.Map.entry("Stats", net.minecraft.item.Items.EXPERIENCE_BOTTLE));
+    private static final java.util.Map<String, net.minecraft.item.ItemStack> ICON_STACKS = new java.util.HashMap<>();
+
+    /** A glossy app icon: soft shadow, colour gradient, shine on top, and a 3D Minecraft item in the middle. */
+    void appIcon(DrawContext ctx, int x, int y, int size, int color, String label, String glyph) {
+        int light = Mesh.tone(color, 1.22f), dark = Mesh.tone(color, 0.7f);
+        Gfx.roundRect(ctx, x, y + 1, x + size, y + size + 1, 7, 0x40000000);              // shadow
+        Gfx.roundRect(ctx, x, y, x + size, y + size, 7, Mesh.mix(light, dark, 0.5f));
+        ctx.fillGradient(x + 3, y + 1, x + size - 3, y + size - 1, light, dark);
+        ctx.fillGradient(x + 1, y + 3, x + 3, y + size - 3, Mesh.mix(light, dark, 0.1f), Mesh.mix(light, dark, 0.9f));
+        ctx.fillGradient(x + size - 3, y + 3, x + size - 1, y + size - 3, Mesh.mix(light, dark, 0.1f), Mesh.mix(light, dark, 0.9f));
+        ctx.fill(x + 4, y + 1, x + size - 4, y + 2, 0x60FFFFFF);                         // top edge shine
+        ctx.fillGradient(x + 3, y + 2, x + size - 3, y + size / 2, 0x30FFFFFF, 0x06FFFFFF); // gloss
+        net.minecraft.item.Item item = ICON_ITEMS.get(label);
+        if (item == null) {
+            Gfx.text(ctx, glyph, x + size / 2f, y + size / 2f - 6, 0xFFFFFFFF, 1.4f, true, true);
+            return;
+        }
+        net.minecraft.item.ItemStack st = ICON_STACKS.computeIfAbsent(label, k -> new net.minecraft.item.ItemStack(item));
+        float sc = size * 0.72f / 16f;
+        Compat.push(ctx);
+        Compat.translate(ctx, x + size / 2f - 8 * sc, y + size / 2f - 8 * sc + 0.5f);
+        Compat.scale(ctx, sc, sc);
+        ctx.drawItem(st, 0, 0);
+        Compat.pop(ctx);
+    }
 
     private void drawHome(DrawContext ctx) {
         LocalDateTime now = LocalDateTime.now();
@@ -765,12 +834,7 @@ public class PhoneScreen extends VersionScreen {
             Icon ic = icons.get(i);
             int k = i - homePage * perPage;
             int x = sx + gap + (k % cols) * (size + gap) + homeSlide(k % cols), y = y0 + (k / cols) * (size + 20);
-            Gfx.roundRect(ctx, x, y, x + size, y + size, 7, App.EXTRA == ic.app() ? ic.color() : Theme.iconColor(ic.label(), ic.color()));
-            if (ic.app() == App.TIKI) {
-                Gfx.text(ctx, "♪", x + size / 2f + 1, y + size / 2f - 5, 0xFF25F4EE, 1.4f, true, false);
-                Gfx.text(ctx, "♪", x + size / 2f - 1, y + size / 2f - 7, PINK, 1.4f, true, false);
-            }
-            Gfx.text(ctx, ic.glyph(), x + size / 2f, y + size / 2f - 6, 0xFFFFFFFF, 1.4f, true, true);
+            appIcon(ctx, x, y, size, App.EXTRA == ic.app() ? ic.color() : Theme.iconColor(ic.label(), ic.color()), ic.label(), ic.glyph());
             small(ctx, ic.label(), x + size / 2, y + size + 3, 0xFFFFFFFF, 0.62f, true);
             if (ic.badge() > 0) {
                 Gfx.fillCircle(ctx, x + size - 1, y + 1, 6, RED);
@@ -1979,7 +2043,7 @@ public class PhoneScreen extends VersionScreen {
         r.add(new Row("cycle", "Quality", Settings.QUALITY_NAMES[st.clipQuality], () -> { st.clipQuality++; save.run(); }, null));
 
         r.add(new Row("head", "ABOUT", null, null, null));
-        r.add(new Row("info", "Pocket Phone 1.11.1", null, null, null));
+        r.add(new Row("info", "Pocket Phone 1.12.0", null, null, null));
         r.add(new Row("action", confirmReset ? "Click again to reset everything" : "Reset all settings", null, () -> {
             if (confirmReset) { Settings.reset(); confirmReset = false; ClientPhone.toast("info", "Settings", "Everything is back to default."); }
             else confirmReset = true;
