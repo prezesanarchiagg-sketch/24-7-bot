@@ -805,11 +805,11 @@ public final class Toys {
     public static void hud(DrawContext ctx, MinecraftClient mc, int w, int h) {
         Toy hand = held(mc), t = hand != null ? hand : current();
         if (t == null || mc.player == null || mc.player.isSpectator() || !Settings.get().toyHud) return;
-        String key = hand != null ? mc.options.useKey.getBoundKeyLocalizedText().getString() : PocketPhoneClient.toyKey.getBoundKeyLocalizedText().getString();
+        String key = hand != null ? "right-click" : PocketPhoneClient.toyKey.getBoundKeyLocalizedText().getString();
         String label = t.name() + "  [" + key + "]";
         int tw = mc.textRenderer.getWidth(label);
         int x = w / 2 + 96, y = h - 20;
-        if (x + tw + 26 > w) { x = w / 2 - 96 - tw - 26; }
+        if (x + tw + 26 > w) { x = Math.max(2, w / 2 - 96 - tw - 26); }
         Gfx.roundRect(ctx, x, y, x + tw + 26, y + 18, 6, 0x90000000);
         ctx.drawItem(new ItemStack(t.icon()), x + 1, y + 1);
         float cd = cool / (float) Math.max(1, t.cooldown());
