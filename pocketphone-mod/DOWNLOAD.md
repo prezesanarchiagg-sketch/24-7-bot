@@ -4,6 +4,8 @@
 |---|---|---|
 | 1.21.11 | Fabric | [pocketphone-1.14.0+fabric-1.21.11.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.14.0+fabric-1.21.11.jar) |
 | 1.21.1 | Fabric | [pocketphone-1.14.0+fabric-1.21.1.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.14.0+fabric-1.21.1.jar) |
+| 1.21.11 | Fabric | [smpkits-1.0.0+fabric-1.21.11.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/smpkits-1.0.0+fabric-1.21.11.jar) (SMP Kits, /kit) |
+| 1.21.1 | Fabric | [smpkits-1.0.0+fabric-1.21.1.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/smpkits-1.0.0+fabric-1.21.1.jar) (SMP Kits, /kit) |
 
 **Also needed (Fabric):**
 
