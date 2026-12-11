@@ -55,6 +55,11 @@ public final class Compat {
         st.set(DataComponentTypes.TRIM, new ArmorTrim(m, p));
     }
 
+    public static void potion(DynamicRegistryManager reg, ItemStack st, String name) {
+        RegistryEntry<net.minecraft.potion.Potion> e = entry(reg, RegistryKeys.POTION, name);
+        st.set(DataComponentTypes.POTION_CONTENTS, new net.minecraft.component.type.PotionContentsComponent(e));
+    }
+
     public static void enchant(DynamicRegistryManager reg, ItemStack st, String name, int level) {
         RegistryEntry<Enchantment> e = entry(reg, RegistryKeys.ENCHANTMENT, name);
         st.addEnchantment(e, level);

@@ -36,6 +36,8 @@ public final class Kits {
     public static final class Item {
         /** Item id, e.g. "netherite_chestplate" or "minecraft:mace". */
         public String item;
+        /** Item to give instead when this game version doesn't have the first one (e.g. "trident" for a spear). */
+        public String alt;
         public int count = 1;
         /** Optional name shown on the item. */
         public String name;
@@ -44,6 +46,8 @@ public final class Kits {
         /** Enchantments with levels, e.g. {"protection": 4, "unbreaking": 3}. */
         public Map<String, Integer> enchants;
         public Shield shield;
+        /** Potion for potion items, e.g. "long_invisibility" or "strong_healing". */
+        public String potion;
         /** Leather armour colour as hex, e.g. "#FF0000". */
         public String dye;
         public boolean unbreakable;
@@ -54,6 +58,8 @@ public final class Kits {
     public static final class Kit {
         public String id;
         public String name;
+        /** Season the kit belongs to, e.g. "Season 1". Used as the top heading in /kit list. */
+        public String season;
         /** Army or group, used to sort the list; empty for single characters. */
         public String army;
         /** Where the look comes from, or what still needs checking. */
@@ -62,6 +68,8 @@ public final class Kits {
     }
 
     static final class FileData {
+        /** Version of the built-in kits this file was made from; older files get the new built-in kits merged in. */
+        int defaultsVersion = 1;
         Settings settings = new Settings();
         List<Kit> kits = new ArrayList<>();
     }
@@ -82,6 +90,17 @@ public final class Kits {
             }
             FileData d = GSON.fromJson(Files.readString(f, StandardCharsets.UTF_8), FileData.class);
             if (d == null) d = new FileData();
+            FileData def = builtIn();
+            if (def != null && d.defaultsVersion < def.defaultsVersion) {
+                // Older built-in kits are swapped for the new ones; kits the server added itself stay, and so do settings.
+                List<Kit> mine = new ArrayList<>();
+                if (d.kits != null) for (Kit k : d.kits) if (k != null && k.id != null && !OLD_DEFAULT_IDS.contains(k.id.toLowerCase()) && find(def.kits, k.id) == null) mine.add(k);
+                d.kits = new ArrayList<>(def.kits);
+                d.kits.addAll(mine);
+                d.defaultsVersion = def.defaultsVersion;
+                Files.writeString(f, GSON.toJson(d), StandardCharsets.UTF_8);
+                SmpKits.LOG.info("Updated the kits file to the new built-in kits ({} of your own kept)", mine.size());
+            }
             if (d.settings == null) d.settings = new Settings();
             if (d.kits == null) d.kits = new ArrayList<>();
             d.kits.removeIf(k -> k == null || k.id == null || k.items == null);
@@ -96,9 +115,27 @@ public final class Kits {
         }
     }
 
+    /** Kit ids that SMP Kits 1.0.0 shipped. */
+    private static final java.util.Set<String> OLD_DEFAULT_IDS = java.util.Set.of("null", "rednull", "nullcommander", "council", "parrotx2");
+
+    private static FileData builtIn() {
+        try (InputStream in = Kits.class.getResourceAsStream("/smpkits/default-kits.json")) {
+            return in == null ? null : GSON.fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), FileData.class);
+        } catch (Exception e) { return null; }
+    }
+
+    private static Kit find(List<Kit> list, String id) {
+        for (Kit k : list) if (k != null && k.id != null && k.id.equalsIgnoreCase(id)) return k;
+        return null;
+    }
+
     public static List<Kit> all() { return data.kits; }
 
     public static Settings settings() { return data.settings; }
+
+    public static String seasonOf(Kit k) { return k.season == null || k.season.isEmpty() ? "Other" : k.season; }
+
+    public static String armyOf(Kit k) { return k.army == null || k.army.isEmpty() ? "Characters" : k.army; }
 
     public static Kit get(String id) {
         for (Kit k : data.kits) if (k.id.equalsIgnoreCase(id)) return k;

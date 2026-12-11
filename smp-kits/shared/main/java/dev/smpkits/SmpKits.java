@@ -53,7 +53,15 @@ public final class SmpKits implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> dispatcher.register(
                 CommandManager.literal("kit")
                         .executes(c -> list(c.getSource()))
-                        .then(CommandManager.literal("list").executes(c -> list(c.getSource())))
+                        .then(CommandManager.literal("list").executes(c -> list(c.getSource()))
+                                .then(CommandManager.argument("filter", StringArgumentType.greedyString())
+                                        .suggests((c, b) -> {
+                                            java.util.Set<String> seen = new java.util.LinkedHashSet<>();
+                                            for (Kits.Kit k : Kits.all()) { seen.add(Kits.seasonOf(k)); seen.add(Kits.armyOf(k)); }
+                                            for (String s : seen) if (s.toLowerCase().startsWith(b.getRemainingLowerCase())) b.suggest(s);
+                                            return b.buildFuture();
+                                        })
+                                        .executes(c -> list(c.getSource(), StringArgumentType.getString(c, "filter")))))
                         .then(CommandManager.literal("reload").requires(Compat::isOp).executes(c -> {
                             Kits.load();
                             c.getSource().sendFeedback(() -> Text.literal("Reloaded " + Kits.all().size() + " kits").formatted(Formatting.GREEN), true);
@@ -69,15 +77,25 @@ public final class SmpKits implements ModInitializer {
                                         .executes(c -> give(c, EntityArgumentType.getPlayers(c, "players"), true))))));
     }
 
-    private static int list(ServerCommandSource src) {
-        src.sendFeedback(() -> Text.literal("Kits (" + Kits.all().size() + "): ").formatted(Formatting.GOLD), false);
-        String army = null;
+    private static int list(ServerCommandSource src) { return list(src, null); }
+
+    /** Lists kits under season and army headings; a filter keeps kits whose season, army, id or name contains it. */
+    private static int list(ServerCommandSource src, String filter) {
+        String f = filter == null ? null : filter.trim().toLowerCase();
+        List<Kits.Kit> shown = new java.util.ArrayList<>();
         for (Kits.Kit k : Kits.all()) {
-            String a = k.army == null || k.army.isEmpty() ? "Characters" : k.army;
-            if (!a.equals(army)) { army = a; String fa = a; src.sendFeedback(() -> Text.literal(" " + fa).formatted(Formatting.YELLOW), false); }
+            if (f == null || f.isEmpty() || (Kits.seasonOf(k) + "|" + Kits.armyOf(k) + "|" + k.id + "|" + k.name).toLowerCase().contains(f)) shown.add(k);
+        }
+        if (shown.isEmpty()) { src.sendError(Text.literal("No kits match \"" + filter + "\"")); return 0; }
+        src.sendFeedback(() -> Text.literal("Kits (" + shown.size() + ")" + (f == null ? " · /kit list <season or army> to narrow it" : "")).formatted(Formatting.GOLD), false);
+        String season = null, army = null;
+        for (Kits.Kit k : shown) {
+            String s = Kits.seasonOf(k), a = Kits.armyOf(k);
+            if (!s.equals(season)) { season = s; army = null; src.sendFeedback(() -> Text.literal("== " + s + " ==").formatted(Formatting.GOLD, Formatting.BOLD), false); }
+            if (!a.equals(army)) { army = a; src.sendFeedback(() -> Text.literal(" " + a).formatted(Formatting.YELLOW), false); }
             src.sendFeedback(() -> Text.literal("  /kit " + k.id).formatted(Formatting.AQUA).append(Text.literal(" · " + k.name).formatted(Formatting.GRAY)), false);
         }
-        return Kits.all().size();
+        return shown.size();
     }
 
     private static int give(CommandContext<ServerCommandSource> c, Collection<ServerPlayerEntity> players, boolean forOthers) {

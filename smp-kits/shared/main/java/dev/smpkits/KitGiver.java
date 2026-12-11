@@ -27,8 +27,14 @@ public final class KitGiver {
             }
             if (st.isEmpty()) { SmpKits.LOG.warn("Kit {}: unknown item {}", kit.id, it.item); continue; }
             EquipmentSlot slot = slot(it.slot);
-            if (slot != null && p.getEquippedStack(slot).isEmpty()) p.equipStack(slot, st);
-            else if (!p.getInventory().insertStack(st)) p.dropItem(st, false);
+            if (slot != null && p.getEquippedStack(slot).isEmpty()) { p.equipStack(slot, st); n++; continue; }
+            // Counts above the item's stack size (16 pearls, 64 arrows...) go in as several stacks.
+            int left = Math.max(1, it.count), max = Math.max(1, st.getMaxCount());
+            while (left > 0) {
+                ItemStack part = st.copyWithCount(Math.min(left, max));
+                left -= part.getCount();
+                if (!p.getInventory().insertStack(part) || !part.isEmpty()) p.dropItem(part, false);
+            }
             n++;
         }
         p.playerScreenHandler.sendContentUpdates();
@@ -37,21 +43,30 @@ public final class KitGiver {
 
     static ItemStack build(ServerPlayerEntity p, Kits.Item it) {
         var reg = Compat.registries(p);
-        ItemStack st = Compat.stack(it.item, Math.max(1, it.count));
+        ItemStack st = Compat.stack(it.item, 1);
+        if (st.isEmpty() && it.alt != null) st = Compat.stack(it.alt, 1);
         if (st.isEmpty()) return st;
+        if (it.count > 1) st.setCount(Math.min(it.count, st.getMaxCount()));
         if (it.name != null && !it.name.isEmpty()) Compat.name(st, it.name);
+        final ItemStack fst = st;
+        // A trim, enchantment or pattern this game version doesn't know is left off; the item is still given.
         if (it.trim != null && it.trim.contains("/")) {
             String[] t = it.trim.split("/", 2);
-            Compat.trim(reg, st, t[0].trim(), t[1].trim());
+            soft(it, "trim " + it.trim, () -> Compat.trim(reg, fst, t[0].trim(), t[1].trim()));
         }
-        if (it.enchants != null) it.enchants.forEach((e, lvl) -> Compat.enchant(reg, st, e, lvl == null ? 1 : lvl));
+        if (it.enchants != null) it.enchants.forEach((e, lvl) -> soft(it, "enchantment " + e, () -> Compat.enchant(reg, fst, e, lvl == null ? 1 : lvl)));
+        if (it.potion != null) soft(it, "potion " + it.potion, () -> Compat.potion(reg, fst, it.potion));
         if (it.shield != null) {
             DyeColor base = it.shield.base == null ? null : Compat.color(it.shield.base, null);
-            Compat.shield(reg, st, base, it.shield.patterns);
+            soft(it, "shield pattern", () -> Compat.shield(reg, fst, base, it.shield.patterns));
         }
         if (it.dye != null && it.dye.startsWith("#")) Compat.dye(st, Integer.parseInt(it.dye.substring(1), 16));
         if (it.unbreakable) Compat.unbreakable(st);
         return st;
+    }
+
+    private static void soft(Kits.Item it, String what, Runnable r) {
+        try { r.run(); } catch (RuntimeException e) { SmpKits.LOG.warn("{}: {} left off ({})", it.item, what, e.getMessage()); }
     }
 
     private static EquipmentSlot slot(String s) {

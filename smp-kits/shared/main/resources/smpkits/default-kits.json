@@ -1,4 +1,5 @@
 {
+  "defaultsVersion": 2,
   "settings": {
     "everyoneCanUse": true,
     "cooldownSeconds": 0,
@@ -6,203 +7,84 @@
   },
   "kits": [
     {
-      "id": "null",
-      "name": "NULL Soldier",
-      "army": "NULL",
-      "note": "Wiki: normal NULL wear netherite armour with flow trim in netherite. Enchantments are normal PvP maxes, not from a source.",
+      "id": "wemmbu",
+      "name": "Wemmbu",
+      "season": "Season 1",
+      "army": "Protagonists",
+      "note": "Wiki: protagonist; two maces Gambit and Crucible, elytra; netherite with raiser and sentry trims in amethyst. Gambit enchants from the wiki (Density V, Fire Aspect II, Mending, Unbreaking III, Wind Burst II). Which piece has which trim is assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
       "items": [
         {
           "item": "netherite_helmet",
-          "trim": "flow/netherite",
-          "enchants": {
-            "protection": 4,
-            "unbreaking": 3,
-            "mending": 1
-          },
-          "slot": "head"
-        },
-        {
-          "item": "netherite_chestplate",
-          "trim": "flow/netherite",
-          "enchants": {
-            "protection": 4,
-            "unbreaking": 3,
-            "mending": 1
-          },
-          "slot": "chest"
-        },
-        {
-          "item": "netherite_leggings",
-          "trim": "flow/netherite",
-          "enchants": {
-            "protection": 4,
-            "unbreaking": 3,
-            "mending": 1
-          },
-          "slot": "legs"
-        },
-        {
-          "item": "netherite_boots",
-          "trim": "flow/netherite",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
             "mending": 1,
-            "feather_falling": 4
+            "respiration": 3
           },
-          "slot": "feet"
-        },
-        {
-          "item": "netherite_sword",
-          "enchants": {
-            "sharpness": 5,
-            "unbreaking": 3,
-            "mending": 1
-          }
-        },
-        {
-          "item": "shield",
-          "slot": "offhand",
-          "enchants": {
-            "unbreaking": 3,
-            "mending": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "rednull",
-      "name": "Red NULL",
-      "army": "NULL",
-      "note": "Middle NULL tier. Trim material redstone is assumed from the name: please check. Enchantments are normal PvP maxes, not from a source.",
-      "items": [
-        {
-          "item": "netherite_helmet",
-          "trim": "flow/redstone",
-          "enchants": {
-            "protection": 4,
-            "unbreaking": 3,
-            "mending": 1
-          },
-          "slot": "head"
+          "slot": "head",
+          "trim": "raiser/amethyst"
         },
         {
           "item": "netherite_chestplate",
-          "trim": "flow/redstone",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
             "mending": 1
           },
-          "slot": "chest"
+          "slot": "chest",
+          "trim": "sentry/amethyst"
         },
         {
           "item": "netherite_leggings",
-          "trim": "flow/redstone",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
             "mending": 1
           },
-          "slot": "legs"
+          "slot": "legs",
+          "trim": "raiser/amethyst"
         },
         {
           "item": "netherite_boots",
-          "trim": "flow/redstone",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
             "mending": 1,
-            "feather_falling": 4
+            "feather_falling": 4,
+            "depth_strider": 3
           },
-          "slot": "feet"
-        },
-        {
-          "item": "netherite_sword",
-          "enchants": {
-            "sharpness": 5,
-            "unbreaking": 3,
-            "mending": 1
-          }
-        },
-        {
-          "item": "shield",
-          "slot": "offhand",
-          "enchants": {
-            "unbreaking": 3,
-            "mending": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "nullcommander",
-      "name": "NULL Commander",
-      "army": "NULL",
-      "note": "Wiki: quartz trims for commanders; quartz ranks get elytra, maces and netherite spears (the spear only exists in 1.21.11). Flow pattern assumed like the other tiers. Enchantments are normal PvP maxes, not from a source.",
-      "items": [
-        {
-          "item": "netherite_helmet",
-          "trim": "flow/quartz",
-          "enchants": {
-            "protection": 4,
-            "unbreaking": 3,
-            "mending": 1
-          },
-          "slot": "head"
-        },
-        {
-          "item": "netherite_chestplate",
-          "trim": "flow/quartz",
-          "enchants": {
-            "protection": 4,
-            "unbreaking": 3,
-            "mending": 1
-          },
-          "slot": "chest"
-        },
-        {
-          "item": "netherite_leggings",
-          "trim": "flow/quartz",
-          "enchants": {
-            "protection": 4,
-            "unbreaking": 3,
-            "mending": 1
-          },
-          "slot": "legs"
-        },
-        {
-          "item": "netherite_boots",
-          "trim": "flow/quartz",
-          "enchants": {
-            "protection": 4,
-            "unbreaking": 3,
-            "mending": 1,
-            "feather_falling": 4
-          },
-          "slot": "feet"
-        },
-        {
-          "item": "netherite_sword",
-          "enchants": {
-            "sharpness": 5,
-            "unbreaking": 3,
-            "mending": 1
-          }
+          "slot": "feet",
+          "trim": "sentry/amethyst"
         },
         {
           "item": "mace",
           "enchants": {
             "density": 5,
-            "wind_burst": 1,
-            "unbreaking": 3
-          }
+            "fire_aspect": 2,
+            "mending": 1,
+            "unbreaking": 3,
+            "wind_burst": 2
+          },
+          "name": "Gambit"
         },
         {
-          "item": "netherite_spear",
+          "item": "mace",
+          "enchants": {
+            "breach": 4,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "name": "Crucible"
+        },
+        {
+          "item": "netherite_sword",
           "enchants": {
             "sharpness": 5,
-            "unbreaking": 3
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
           }
         },
         {
@@ -213,44 +95,199 @@
           }
         },
         {
-          "item": "shield",
-          "slot": "offhand",
-          "enchants": {
-            "unbreaking": 3,
-            "mending": 1
-          }
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 64
         }
       ]
     },
     {
-      "id": "council",
-      "name": "Warriors Council",
-      "army": "Warriors Council",
-      "note": "Wiki: silence armour trims and white shields with a black skull. Trim material not given: netherite assumed. Enchantments are normal PvP maxes, not from a source.",
+      "id": "parrotx2",
+      "name": "ParrotX2",
+      "season": "Season 1",
+      "army": "Protagonists",
+      "note": "Wiki: protagonist; sword, shield, bow and mace; full netherite with sentry trim in gold. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
       "items": [
         {
           "item": "netherite_helmet",
-          "trim": "silence/netherite",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
-            "mending": 1
+            "mending": 1,
+            "respiration": 3
           },
-          "slot": "head"
+          "slot": "head",
+          "trim": "sentry/gold"
         },
         {
           "item": "netherite_chestplate",
-          "trim": "silence/netherite",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
             "mending": 1
           },
-          "slot": "chest"
+          "slot": "chest",
+          "trim": "sentry/gold"
         },
         {
           "item": "netherite_leggings",
-          "trim": "silence/netherite",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "sentry/gold"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "sentry/gold"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "wind_charge",
+          "count": 32
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "spokeishere",
+      "name": "SpokeIsHere",
+      "season": "Season 1",
+      "army": "Protagonists",
+      "note": "Wiki: protagonist; mace, elytra, crossbow; netherite helmet and boots with rib trim (material assumed netherite), chestplate with flow trim in netherite (wiki's 'King in the End' set uses rib and flow). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/netherite"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "flow/netherite"
+        },
+        {
+          "item": "netherite_leggings",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
@@ -260,12 +297,565 @@
         },
         {
           "item": "netherite_boots",
-          "trim": "silence/netherite",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
             "mending": 1,
-            "feather_falling": 4
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "rib/netherite"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "spoke_godset",
+      "name": "SpokeIsHere · Godset",
+      "season": "Season 1",
+      "army": "Protagonists",
+      "note": "Wiki: Spoke's 'Godset' is redstone-trimmed netherite; the page also lists vex, snout, coast and eye trims. Piece-by-piece order is assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "vex/redstone"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/redstone"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "coast/redstone"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "snout/redstone"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "spoke_postmafia",
+      "name": "SpokeIsHere · Post-Mafia",
+      "season": "Season 1",
+      "army": "Protagonists",
+      "note": "Wiki: Spoke's 'Post-Mafia' set uses amethyst, redstone and netherite trim materials. Patterns and pieces are assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "sentry/amethyst"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/redstone"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "sentry/netherite"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "sentry/amethyst"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "manepear",
+      "name": "ManePear",
+      "season": "Season 1",
+      "army": "Assassins",
+      "note": "Wiki: assassin who trained Wemmbu with the mace; Manespear, mace, elytra; empty offhand, no totem and no shield (kept that way). Armour trim not listed: plain netherite assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_spear",
+          "alt": "trident",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "name": "Manespear"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "itzrealme",
+      "name": "ItzRealMe",
+      "season": "Season 1",
+      "army": "Assassins",
+      "note": "Wiki: assassin; mace, fishing rod, sword, shield on the hotbar; untrimmed netherite. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "fishing_rod",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "flowtives",
+      "name": "Flowtives",
+      "season": "Season 1",
+      "army": "Assassins",
+      "note": "Wiki: assassin; sword, axe, shield; full netherite (trim not given, left untrimmed); totem in offhand. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
           },
           "slot": "feet"
         },
@@ -274,12 +864,2047 @@
           "enchants": {
             "sharpness": 5,
             "unbreaking": 3,
-            "mending": 1
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
           }
         },
         {
           "item": "shield",
-          "slot": "offhand",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "swight",
+      "name": "Swight",
+      "season": "Season 1",
+      "army": "Assassins",
+      "note": "Wiki: assassin; axe, sword, shield, bow; untrimmed netherite; totem in offhand. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "eggchan",
+      "name": "Eggchan",
+      "season": "Season 1",
+      "army": "Deuteragonists",
+      "note": "Wiki: deuteragonist; elytra, bow named \"How did you die to me\", sword; netherite with silence trim in netherite. Wemmbu once lent her Crucible (not included). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          },
+          "name": "How did you die to me"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "firework_rocket",
+          "count": 64
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "lomedy",
+      "name": "Lomedy",
+      "season": "Season 1",
+      "army": "Deuteragonists",
+      "note": "Wiki: deuteragonist; two maces and a sword; untrimmed netherite. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "breach": 4,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "mapicc",
+      "name": "Mapicc",
+      "season": "Season 1",
+      "army": "Deuteragonists",
+      "note": "Wiki: deuteragonist; spear, elytra, sword. No armour listed on the wiki: plain netherite assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_spear",
+          "alt": "trident",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "wind_charge",
+          "count": 32
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "jaden_man",
+      "name": "Jaden_MAN",
+      "season": "Season 1",
+      "army": "Tritagonists",
+      "note": "Wiki lists Jaden_MAN as a tritagonist but gives no gear: standard netherite PvP kit, all assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "offhand"
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "reinadrop",
+      "name": "ReinaDrop",
+      "season": "Season 1",
+      "army": "Tritagonists",
+      "note": "Wiki: tritagonist with a trident; fan-wiki snippet mentions snout trims in gold and redstone. Pieces assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "snout/gold"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "snout/redstone"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "snout/gold"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "snout/redstone"
+        },
+        {
+          "item": "trident",
+          "enchants": {
+            "loyalty": 3,
+            "channeling": 1,
+            "impaling": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "trident",
+          "enchants": {
+            "riptide": 3,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "minutetech",
+      "name": "MinuteTech",
+      "season": "Season 1",
+      "army": "Tritagonists",
+      "note": "Wiki lists MinuteTech as a tritagonist but gives no gear: redstone-player kit, all assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_pickaxe",
+          "enchants": {
+            "efficiency": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "fortune": 3
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1
+        },
+        {
+          "item": "redstone",
+          "count": 64
+        },
+        {
+          "item": "piston",
+          "count": 16
+        },
+        {
+          "item": "sticky_piston",
+          "count": 16
+        },
+        {
+          "item": "observer",
+          "count": 16
+        },
+        {
+          "item": "repeater",
+          "count": 16
+        },
+        {
+          "item": "tnt_minecart",
+          "count": 4
+        },
+        {
+          "item": "rail",
+          "count": 32
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "wifies",
+      "name": "Wifies",
+      "season": "Season 1",
+      "army": "Tritagonists",
+      "note": "Wiki lists Wifies as a tritagonist but gives no gear: standard netherite PvP kit, all assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "offhand"
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "mafia_untrimmed",
+      "name": "Mafia · Untrimmed Recruit",
+      "season": "Season 1",
+      "army": "The Invisible Mafia",
+      "note": "Wiki: every Mafia member wears netherite and rank shows as an eye trim on the chestplate; new recruits wear it untrimmed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 32
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "mafia_copper",
+      "name": "Mafia · Copper",
+      "season": "Season 1",
+      "army": "The Invisible Mafia",
+      "note": "Wiki: every Mafia member wears netherite and rank shows as an eye trim on the chestplate; copper is the first rank. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/copper"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 32
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "mafia_iron",
+      "name": "Mafia · Iron",
+      "season": "Season 1",
+      "army": "The Invisible Mafia",
+      "note": "Wiki: every Mafia member wears netherite and rank shows as an eye trim on the chestplate; iron rank. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/iron"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "mafia_gold",
+      "name": "Mafia · Gold",
+      "season": "Season 1",
+      "army": "The Invisible Mafia",
+      "note": "Wiki: every Mafia member wears netherite and rank shows as an eye trim on the chestplate; gold rank. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/gold"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "mafia_diamond",
+      "name": "Mafia · Diamond",
+      "season": "Season 1",
+      "army": "The Invisible Mafia",
+      "note": "Wiki: every Mafia member wears netherite and rank shows as an eye trim on the chestplate; diamond members carry maces, and the rank is only won by a duel. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/diamond"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "clownpierce",
+      "name": "ClownPierce · Mafia Executioner",
+      "season": "Season 1",
+      "army": "The Invisible Mafia",
+      "note": "Wiki: every Mafia member wears netherite and rank shows as an eye trim on the chestplate; ClownPierce holds the netherite rank as executioner (later leader of the Nether Kingdom). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/netherite"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          },
+          "name": "Executioner"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "ferremc",
+      "name": "FerreMC · Mafia Second-in-Command",
+      "season": "Season 1",
+      "army": "The Invisible Mafia",
+      "note": "Wiki: every Mafia member wears netherite and rank shows as an eye trim on the chestplate; FerreMC holds the redstone rank as second-in-command (later second of the Nether Kingdom). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/redstone"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "marlowww",
+      "name": "Marlowww · Tomb Guard",
+      "season": "Season 1",
+      "army": "The Invisible Mafia",
+      "note": "Wiki: every Mafia member wears netherite and rank shows as an eye trim on the chestplate; Marlowww holds the quartz rank as guard of the Mafia Tomb. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/quartz"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "obsidian",
+          "count": 32
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "theobald",
+      "name": "TheobaldTheBird · Mafia Leader",
+      "season": "Season 1",
+      "army": "The Invisible Mafia",
+      "note": "Wiki: Theo leads the Invisible Mafia; bow, crossbow and TNT minecarts; full netherite with sentry trim in gold. Invisibility potions added for the 'Invisible' theme (assumed). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "sentry/gold"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "sentry/gold"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "sentry/gold"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "sentry/gold"
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "tnt_minecart",
+          "count": 6
+        },
+        {
+          "item": "rail",
+          "count": 64
+        },
+        {
+          "item": "flint_and_steel",
+          "count": 1
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "potion",
+          "count": 3,
+          "potion": "long_invisibility"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "flamefrags_mafia",
+      "name": "FlameFrags · Diamond Mafia",
+      "season": "Season 1",
+      "army": "The Invisible Mafia",
+      "note": "Wiki: before Season 2 FlameFrags was a diamond-tier Mafia member; his item page shows an eye-trimmed chestplate. Rest of the set assumed to match the Mafia rule (netherite, eye trim in diamond on the chest). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/diamond"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "council",
+      "name": "Warriors Council Member",
+      "season": "Season 1",
+      "army": "Warriors Council",
+      "note": "Wiki: silence-trimmed netherite and a white shield with a black skull. Group disbanded. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "shield",
           "enchants": {
             "unbreaking": 3,
             "mending": 1
@@ -292,29 +2917,303 @@
                 "black"
               ]
             ]
+          },
+          "slot": "offhand"
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
           }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
         }
       ]
     },
     {
-      "id": "parrotx2",
-      "name": "ParrotX2",
-      "army": "",
-      "note": "FFA wiki: netherite helmet, chestplate, leggings and boots, all with sentry trim in gold. Weapons and shield not checked. Enchantments are normal PvP maxes, not from a source.",
+      "id": "flamefrags",
+      "name": "FlameFrags",
+      "season": "Season 2",
+      "army": "Protagonists",
+      "note": "Wiki: newest protagonist, debuts in Season 2; sword, spear, bow, shield and cobwebs on the hotbar; trims rib, silence, redstone and gold (helmet: redstone trim on netherite per his item page). Pattern/material per piece otherwise assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
       "items": [
         {
           "item": "netherite_helmet",
-          "trim": "sentry/gold",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_chestplate",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
             "mending": 1
           },
+          "slot": "chest",
+          "trim": "silence/gold"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/gold"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "silence/redstone"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_spear",
+          "alt": "trident",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "offhand"
+        },
+        {
+          "item": "cobweb",
+          "count": 32
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "wind_charge",
+          "count": 32
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "flamefrags_thumbnail",
+      "name": "FlameFrags · Thumbnail Set",
+      "season": "Season 2",
+      "army": "Protagonists",
+      "note": "Wiki: his 'Thumbnail Trims' are rib trims on diamond armour. Material of the trim assumed redstone. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "diamond_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "diamond_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "diamond_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "diamond_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "diamond_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          },
+          "name": "Nightrider"
+        },
+        {
+          "item": "netherite_spear",
+          "alt": "trident",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "offhand"
+        },
+        {
+          "item": "cobweb",
+          "count": 32
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "wemmbu_s2",
+      "name": "Wemmbu · Season 2",
+      "season": "Season 2",
+      "army": "Protagonists",
+      "note": "Wiki: in Season 2 Wemmbu stopped wearing his trimmed armour so nobody would rob him, and crafted a new mace from a Heavy Core during the Purge. So: untrimmed netherite plus the new mace. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
           "slot": "head"
         },
         {
           "item": "netherite_chestplate",
-          "trim": "sentry/gold",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
@@ -324,7 +3223,6 @@
         },
         {
           "item": "netherite_leggings",
-          "trim": "sentry/gold",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
@@ -334,12 +3232,1909 @@
         },
         {
           "item": "netherite_boots",
-          "trim": "sentry/gold",
           "enchants": {
             "protection": 4,
             "unbreaking": 3,
             "mending": 1,
-            "feather_falling": 4
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "name": "Heavy Core Mace"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "the_wraith",
+      "name": "The Wraith",
+      "season": "Season 2",
+      "army": "The Wraiths",
+      "note": "Wiki: riptide trident, mace, elytra and TNT minecarts; netherite with rib trim, now emerald (earlier diamond); permanently invisible, so invisibility potions are included. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/emerald"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "rib/emerald"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/emerald"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "rib/emerald"
+        },
+        {
+          "item": "trident",
+          "enchants": {
+            "riptide": 3,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "tnt_minecart",
+          "count": 6
+        },
+        {
+          "item": "rail",
+          "count": 64
+        },
+        {
+          "item": "flint_and_steel",
+          "count": 1
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "potion",
+          "count": 4,
+          "potion": "long_invisibility"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "wraith",
+      "name": "Wraith",
+      "season": "Season 2",
+      "army": "The Wraiths",
+      "note": "Wiki: Wraiths (Season 2+) wear emerald-trimmed armour. Pattern rib assumed from The Wraith's set. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/emerald"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "rib/emerald"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/emerald"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "rib/emerald"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "potion",
+          "count": 2,
+          "potion": "long_invisibility"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "wind_charge",
+          "count": 32
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "wraith_old",
+      "name": "Wraith · Old Diamond Rib",
+      "season": "Season 2",
+      "army": "The Wraiths",
+      "note": "Wiki: Wraiths previously wore diamond rib trims. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/diamond"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "rib/diamond"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/diamond"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "rib/diamond"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "potion",
+          "count": 2,
+          "potion": "long_invisibility"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "wind_charge",
+          "count": 32
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "null",
+      "name": "NULL Hunter",
+      "season": "Season 2",
+      "army": "NULL",
+      "note": "Wiki: ordinary NULL wear netherite with flow trim in netherite; shields have Unbreaking III and Mending (design unknown, plain shield). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "flow/netherite"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "flow/netherite"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "flow/netherite"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "flow/netherite"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "wind_charge",
+          "count": 32
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "null_general",
+      "name": "NULL General",
+      "season": "Season 2",
+      "army": "NULL",
+      "note": "Wiki: NULL Generals wear a redstone flow-trimmed chestplate on netherite (other pieces keep netherite flow). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "flow/netherite"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "flow/redstone"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "flow/netherite"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "flow/netherite"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "wind_charge",
+          "count": 32
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "null_commander",
+      "name": "NULL Commander",
+      "season": "Season 2",
+      "army": "NULL",
+      "note": "Wiki: NULL Commanders wear a quartz flow-trimmed chestplate; quartz ranks get elytra, maces and netherite spears. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "flow/netherite"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "flow/quartz"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "flow/netherite"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "flow/netherite"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_spear",
+          "alt": "trident",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "wind_charge",
+          "count": 32
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "jamatop",
+      "name": "JamatoP",
+      "season": "Season 2",
+      "army": "NULL",
+      "note": "Wiki: NULL General and leader of the PZ empire; sword, axe and shield; emerald-trimmed netherite (pattern flow assumed, as NULL). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "flow/emerald"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "flow/emerald"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "flow/emerald"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "flow/emerald"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "wind_charge",
+          "count": 32
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "nk_entry",
+      "name": "Nether Kingdom · Entry-Level",
+      "season": "Season 2",
+      "army": "Nether Kingdom",
+      "note": "Wiki: Entry-Level members wear redstone-trimmed netherite. Pattern assumed rib (Nether theme). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "shield": {
+            "base": "red",
+            "patterns": [
+              [
+                "flower",
+                "black"
+              ]
+            ]
+          }
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "potion",
+          "count": 3,
+          "potion": "long_fire_resistance"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "nk_silence",
+      "name": "Nether Kingdom · Silence Upgrade",
+      "season": "Season 2",
+      "army": "Nether Kingdom",
+      "note": "Wiki: the Entry-Level set upgrades to a silence armour trim (material kept redstone, assumed). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "silence/redstone"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "silence/redstone"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "silence/redstone"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "silence/redstone"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "potion",
+          "count": 3,
+          "potion": "long_fire_resistance"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "clownpierce_king",
+      "name": "ClownPierce · Nether Kingdom Leader",
+      "season": "Season 2",
+      "army": "Nether Kingdom",
+      "note": "Wiki: ClownPierce leads the Nether Kingdom (after being the Mafia executioner). His Nether Kingdom trims aren't listed: netherite eye kept from the Mafia rank, silence elsewhere (assumed). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/netherite"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          },
+          "name": "Executioner"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "potion",
+          "count": 3,
+          "potion": "long_fire_resistance"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "ferremc_nk",
+      "name": "FerreMC · Nether Kingdom Second",
+      "season": "Season 2",
+      "army": "Nether Kingdom",
+      "note": "Wiki: FerreMC is the Nether Kingdom's second-in-command. Trim kept from his Mafia rank (eye/redstone chestplate), rest redstone rib (assumed). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "eye/redstone"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "potion",
+          "count": 3,
+          "potion": "long_fire_resistance"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "4blaze",
+      "name": "4Blaze · Commander",
+      "season": "Season 2",
+      "army": "Nether Kingdom",
+      "note": "Wiki: Nether Kingdom commander (now dead); gold trim. Pattern assumed rib. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/gold"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "rib/gold"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/gold"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "rib/gold"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "fire_charge",
+          "count": 32
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "potion",
+          "count": 3,
+          "potion": "long_fire_resistance"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "emberrat",
+      "name": "EmberRat · Commander",
+      "season": "Season 2",
+      "army": "Nether Kingdom",
+      "note": "Wiki: Nether Kingdom commander who builds redstone machines; resin trim (resin needs 1.21.4+, so on 1.21.1 the trim is left off). Pattern assumed rib. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/resin"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "rib/resin"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/resin"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "rib/resin"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "redstone",
+          "count": 64
+        },
+        {
+          "item": "piston",
+          "count": 16
+        },
+        {
+          "item": "observer",
+          "count": 16
+        },
+        {
+          "item": "tnt_minecart",
+          "count": 8
+        },
+        {
+          "item": "rail",
+          "count": 32
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "potion",
+          "count": 3,
+          "potion": "long_fire_resistance"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "torrinthetitan",
+      "name": "TorrinTheTitan · Commander",
+      "season": "Season 2",
+      "army": "Nether Kingdom",
+      "note": "Wiki: Nether Kingdom commander whose set mixes redstone and gold trims. Pattern and pieces assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/gold"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/gold"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "potion",
+          "count": 3,
+          "potion": "long_fire_resistance"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "shoebilly",
+      "name": "ShoeBilly",
+      "season": "Season 2",
+      "army": "Nether Kingdom",
+      "note": "Wiki: antagonist and Nether Kingdom commander; mace, spear and elytra. No armour listed: netherite with redstone rib assumed (Nether Kingdom). Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "rib/redstone"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_spear",
+          "alt": "trident",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "potion",
+          "count": 3,
+          "potion": "long_fire_resistance"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "ashswagg",
+      "name": "Ashswagg · Nether Ruler",
+      "season": "Season 2",
+      "army": "Nether Kingdom",
+      "note": "Wiki: antagonist who ruled the Nether; elytra, fishing rod and sword. No armour listed: plain netherite assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
           },
           "slot": "feet"
         },
@@ -348,16 +5143,1199 @@
           "enchants": {
             "sharpness": 5,
             "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "fishing_rod",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "potion",
+          "count": 3,
+          "potion": "long_fire_resistance"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "cobblestone",
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "lettucek",
+      "name": "LettuceK",
+      "season": "Season 2",
+      "army": "Antagonists",
+      "note": "Wiki: antagonist, one of the LAW leaders whose fall ends Season 2; mace, elytra, sword. No armour listed: plain netherite assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "princezam",
+      "name": "PrinceZam",
+      "season": "Season 2",
+      "army": "Antagonists",
+      "note": "Wiki: antagonist; bow, sword, axe. No armour listed: plain netherite assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "bow",
+          "enchants": {
+            "power": 5,
+            "unbreaking": 3,
+            "infinity": 1,
+            "flame": 1,
+            "punch": 2
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "antaggg",
+      "name": "antaggg",
+      "season": "Season 2",
+      "army": "Antagonists",
+      "note": "Wiki: antagonist; crossbow, sword, axe. No armour listed: plain netherite assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "theg0dofwar",
+      "name": "TheG0DofWar",
+      "season": "Season 2",
+      "army": "Antagonists",
+      "note": "Wiki: antagonist; elytra, sword, axe. No armour listed: plain netherite assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "firework_rocket",
+          "count": 32
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "law",
+      "name": "LAW Enforcer",
+      "season": "Season 2",
+      "army": "Antagonists",
+      "note": "Wiki: LAW is led by Morr0w (later Deputy_Ace and LettuceK). No gear found anywhere: this kit is entirely assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "ward/iron"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "ward/iron"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "ward/iron"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "ward/iron"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "crossbow",
+          "enchants": {
+            "quick_charge": 3,
+            "piercing": 4,
+            "unbreaking": 3,
             "mending": 1
           }
         },
         {
           "item": "shield",
-          "slot": "offhand",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "shield": {
+            "base": "blue",
+            "patterns": [
+              [
+                "stripe_center",
+                "white"
+              ]
+            ]
+          },
+          "slot": "offhand"
+        },
+        {
+          "item": "arrow",
+          "count": 64
+        },
+        {
+          "item": "cobweb",
+          "count": 16
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "mist",
+      "name": "Mist Civilization",
+      "season": "Season 2",
+      "army": "Mist Civilization",
+      "note": "Wiki: bolt trim in diamond and quartz on all four pieces (Mist videos 1-2); which material goes where is assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "bolt/diamond"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "bolt/quartz"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "bolt/diamond"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "bolt/quartz"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "trident",
+          "enchants": {
+            "loyalty": 3,
+            "channeling": 1,
+            "impaling": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "shield",
           "enchants": {
             "unbreaking": 3,
             "mending": 1
           }
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "yungyx",
+      "name": "yungyx",
+      "season": "Season 2",
+      "army": "Other characters",
+      "note": "Search result snippets: flow and snout trims in redstone, netherite sword and shield. Season and piece order assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "snout/redstone"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "flow/redstone"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "flow/redstone"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "snout/redstone"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "naparizel",
+      "name": "Naparizel",
+      "season": "Season 2",
+      "army": "Other characters",
+      "note": "Search result snippets: coast, silence and rib trims. Materials, pieces and weapons assumed. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head",
+          "trim": "coast/netherite"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest",
+          "trim": "silence/netherite"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs",
+          "trim": "rib/netherite"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet",
+          "trim": "coast/netherite"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "shield",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 2
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "crystal_pvp",
+      "name": "Crystal PvP",
+      "season": "Every season",
+      "army": "Playstyles",
+      "note": "Not a character: a standard crystal kit for practice duels. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "blast_protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "netherite_pickaxe",
+          "enchants": {
+            "efficiency": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "fortune": 3
+          }
+        },
+        {
+          "item": "end_crystal",
+          "count": 64
+        },
+        {
+          "item": "obsidian",
+          "count": 64
+        },
+        {
+          "item": "respawn_anchor",
+          "count": 8
+        },
+        {
+          "item": "glowstone",
+          "count": 32
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 6
+        },
+        {
+          "item": "experience_bottle",
+          "count": 64
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "mace_pvp",
+      "name": "Mace PvP",
+      "season": "Every season",
+      "army": "Playstyles",
+      "note": "Not a character: mace practice with wind charges, pearls and elytra. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "breach": 4,
+            "wind_burst": 1,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "sweeping_edge": 3,
+            "looting": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "wind_charge",
+          "count": 64
+        },
+        {
+          "item": "firework_rocket",
+          "count": 64
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 1,
+          "slot": "offhand"
+        },
+        {
+          "item": "totem_of_undying",
+          "count": 3
+        },
+        {
+          "item": "ender_pearl",
+          "count": 16
+        },
+        {
+          "item": "golden_apple",
+          "count": 16
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "builder",
+      "name": "Base Builder",
+      "season": "Every season",
+      "army": "Playstyles",
+      "note": "Not a character: tools and blocks to set up a base. Enchantments and utility amounts are normal max-PvP picks (not from a source).",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "respiration": 3
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4,
+            "depth_strider": 3
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_pickaxe",
+          "enchants": {
+            "efficiency": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "fortune": 3
+          }
+        },
+        {
+          "item": "netherite_shovel",
+          "enchants": {
+            "efficiency": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "netherite_axe",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1,
+            "efficiency": 5
+          }
+        },
+        {
+          "item": "stone_bricks",
+          "count": 64
+        },
+        {
+          "item": "oak_planks",
+          "count": 64
+        },
+        {
+          "item": "glass",
+          "count": 64
+        },
+        {
+          "item": "torch",
+          "count": 64
+        },
+        {
+          "item": "chest",
+          "count": 8
+        },
+        {
+          "item": "water_bucket",
+          "count": 1
+        },
+        {
+          "item": "lava_bucket",
+          "count": 1
+        },
+        {
+          "item": "golden_carrot",
+          "count": 64
         }
       ]
     }
