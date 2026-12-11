@@ -24,6 +24,18 @@ public final class Kits {
         public int cooldownSeconds = 0;
         /** Empty the inventory and armour before giving a kit. */
         public boolean clearInventory = false;
+        /** Orbital strike items work (right-click). */
+        public boolean strikesEnabled = true;
+        /** Non-operators may take kits that contain orbital strike items. */
+        public boolean everyoneCanGetStrikes = false;
+        /** Seconds between two strikes from one player. */
+        public int strikeCooldownSeconds = 10;
+        /** A strike item is used up when fired (not in creative). */
+        public boolean strikeItemsUsedUp = true;
+        public int nukeRadius = 24;
+        public int dogCount = 24;
+        public int witherCount = 3;
+        public int chunkEaterLayersPerTick = 4;
     }
 
     public static final class Shield {
@@ -48,6 +60,8 @@ public final class Kits {
         public Shield shield;
         /** Potion for potion items, e.g. "long_invisibility" or "strong_healing". */
         public String potion;
+        /** Orbital strike item: stab, nuke, dog, chunk_eater or wither. */
+        public String strike;
         /** Leather armour colour as hex, e.g. "#FF0000". */
         public String dye;
         public boolean unbreakable;

@@ -10,6 +10,11 @@ import net.minecraft.util.DyeColor;
 public final class KitGiver {
     private KitGiver() {}
 
+    public static boolean hasStrikes(Kits.Kit kit) {
+        for (Kits.Item it : kit.items) if (it.strike != null) return true;
+        return false;
+    }
+
     public static int give(ServerPlayerEntity p, Kits.Kit kit) {
         if (Kits.settings().clearInventory) {
             p.getInventory().clear();
@@ -43,7 +48,12 @@ public final class KitGiver {
 
     static ItemStack build(ServerPlayerEntity p, Kits.Item it) {
         var reg = Compat.registries(p);
-        ItemStack st = Compat.stack(it.item, 1);
+        if (it.strike != null) {
+            Strikes.Type t = Strikes.Type.of(it.strike);
+            if (t == null) throw new IllegalArgumentException("unknown strike " + it.strike);
+            return Strikes.stack(t, Math.max(1, it.count));
+        }
+        ItemStack st = Compat.stack(it.item == null ? "air" : it.item, 1);
         if (st.isEmpty() && it.alt != null) st = Compat.stack(it.alt, 1);
         if (st.isEmpty()) return st;
         if (it.count > 1) st.setCount(Math.min(it.count, st.getMaxCount()));

@@ -2,7 +2,7 @@
 
 A Fabric mod that adds `/kit` with character and army kits: armour with trims and enchantments, weapons, and shields with banner patterns. It runs on the server (or in singleplayer); players don't need it installed.
 
-Downloads: `downloads/smpkits-1.1.0+fabric-1.21.11.jar` and `downloads/smpkits-1.1.0+fabric-1.21.1.jar` (needs Fabric API).
+Downloads: `downloads/smpkits-1.2.0+fabric-1.21.11.jar` and `downloads/smpkits-1.2.0+fabric-1.21.1.jar` (needs Fabric API).
 
 ## Commands
 
@@ -13,6 +13,30 @@ Downloads: `downloads/smpkits-1.1.0+fabric-1.21.11.jar` and `downloads/smpkits-1
 | `/kit <kit>` | everyone (see settings) | gives you the kit; armour goes on if the slot is empty |
 | `/kit <kit> <players>` | operators | gives the kit to other players |
 | `/kit reload` | operators | reads the kits file again |
+
+## Orbital strikes
+
+Five strike items. Right-click one while looking at a block (up to 320 blocks away). A beam of light comes down on the spot for 2 seconds, then:
+
+| Strike | Item | What it does |
+|---|---|---|
+| `stab` | Blaze rod | Drills a TNT shaft straight down to bedrock; water and lava in the shaft are cleared so it keeps going |
+| `nuke` | Heart of the sea | Drops rings of TNT (about 230 by default) from 40 blocks up over the area |
+| `dog` | Bone | Drops 24 wolves tamed to you; they go for the nearest other player |
+| `chunk_eater` | Echo shard | Eats the whole chunk you hit, top to bottom, down to bedrock |
+| `wither` | Nether star | Summons 3 withers |
+
+| Command | What |
+|---|---|
+| `/strike` | lists the strikes |
+| `/strike <type>` | strikes where you look, no item needed |
+| `/strike <type> at <x y z>` | strikes a position (works from the console) |
+| `/strike give <type> [players] [count]` | gives strike items |
+| `/kit orbital` | one of each strike item |
+
+All `/strike` commands are for operators. `/kit orbital` is too, unless `everyoneCanGetStrikes` is on. Anyone holding a strike item can fire it, so only give them to people you trust.
+
+Settings in kits.json: `strikesEnabled` (true), `everyoneCanGetStrikes` (false), `strikeCooldownSeconds` (10), `strikeItemsUsedUp` (true: one item per strike, except in creative), `nukeRadius` (24), `dogCount` (24), `witherCount` (3), `chunkEaterLayersPerTick` (4).
 
 ## Kits file
 
@@ -29,6 +53,7 @@ Downloads: `downloads/smpkits-1.1.0+fabric-1.21.11.jar` and `downloads/smpkits-1
 
 - `trim`: `pattern/material`, e.g. `flow/netherite`, `sentry/gold`, `rib/redstone`
 - `shield.patterns`: banner layers from bottom to top, as `[pattern, colour]` with vanilla names (`skull`, `cross`, `border`, `stripe_top`, `gradient`, `flower`, ...)
+- `strike`: an orbital strike item instead of `item`: `stab`, `nuke`, `dog`, `chunk_eater` or `wither`
 - `potion`: for potion items, e.g. `long_invisibility`, `long_fire_resistance`
 - `alt`: an item to give instead when the game version lacks the first one (spears become tridents on 1.21.1)
 - `count` above the stack size is split into several stacks
@@ -37,9 +62,9 @@ Downloads: `downloads/smpkits-1.1.0+fabric-1.21.11.jar` and `downloads/smpkits-1
 
 Items that don't exist in your Minecraft version are skipped and logged; a trim or enchantment the version lacks (resin trim on 1.21.1) is left off and the item is still given.
 
-Updating from 1.0.0: the old built-in kits in your kits.json are replaced by the new ones; kits you added yourself and your settings are kept.
+Updating from 1.0.0 or 1.1.0: the old built-in kits in your kits.json are replaced by the new ones; kits you added yourself and your settings are kept.
 
-## Built-in kits (57)
+## Built-in kits (58)
 
 Kits for the Unstable SMP's characters and armies, grouped by season. Season 1 (April 2024 – January 2025) ends with the fall of the Invisible Mafia; Season 2 starts February 2025 with FlameFrags as the new protagonist. Every kit has armour, weapons and utility: totems, golden apples, ender pearls, wind charges, fireworks for elytra users, cobwebs, TNT minecarts and rails, arrows, potions, food, water buckets and blocks.
 
@@ -116,3 +141,4 @@ Gear comes from the Unstable SMP fan wikis (unstable-universe-mc.fandom.com and 
 | `/kit crystal_pvp` · Crystal PvP | Playstyles | netherite (untrimmed); sword, pickaxe, end crystal, obsidian, respawn anchor, glowstone, totem of undying, experience bottle, golden apple, ender pearl, golden carrot | Not a character: a standard crystal kit for practice duels. Enchantments and utility amounts are normal max-PvP picks (not from a source). |
 | `/kit mace_pvp` · Mace PvP | Playstyles | netherite (untrimmed); mace, sword, elytra, wind charge, firework rocket, totem of undying, ender pearl, golden apple, golden carrot | Not a character: mace practice with wind charges, pearls and elytra. Enchantments and utility amounts are normal max-PvP picks (not from a source). |
 | `/kit builder` · Base Builder | Playstyles | netherite (untrimmed); pickaxe, shovel, axe, stone bricks, oak planks, glass, torch, chest, water bucket, lava bucket, golden carrot | Not a character: tools and blocks to set up a base. Enchantments and utility amounts are normal max-PvP picks (not from a source). |
+| `/kit orbital` · Orbital Strikes | Orbital strikes | stab, nuke, dog, chunk eater and wither strike items | Not a character. Operators only unless everyoneCanGetStrikes is on. |

@@ -1,5 +1,5 @@
 {
-  "defaultsVersion": 2,
+  "defaultsVersion": 3,
   "settings": {
     "everyoneCanUse": true,
     "cooldownSeconds": 0,
@@ -6336,6 +6336,35 @@
         {
           "item": "golden_carrot",
           "count": 64
+        }
+      ]
+    },
+    {
+      "id": "orbital",
+      "name": "Orbital Strikes",
+      "season": "Every season",
+      "army": "Orbital strikes",
+      "note": "Not a character: one of each orbital strike item (stab, nuke, dog, chunk eater, wither). Right-click to strike where you look. Operators only unless everyoneCanGetStrikes is on.",
+      "items": [
+        {
+          "strike": "stab",
+          "count": 1
+        },
+        {
+          "strike": "nuke",
+          "count": 1
+        },
+        {
+          "strike": "dog",
+          "count": 1
+        },
+        {
+          "strike": "chunk_eater",
+          "count": 1
+        },
+        {
+          "strike": "wither",
+          "count": 1
         }
       ]
     }

@@ -32,6 +32,10 @@ public final class SmpKits implements ModInitializer {
     @Override
     public void onInitialize() {
         Kits.load();
+        Compat.onUse(Strikes::onUse);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Strikes::tick);
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> StrikeCommand.register(dispatcher));
+        if (System.getProperty("smpkits.striketest") != null) StrikeTest.register();
         String test = System.getProperty("smpkits.test");
         if (test != null) {
             // Developer test only: gives each listed kit to the first player and logs what the items carry.
@@ -106,7 +110,11 @@ public final class SmpKits implements ModInitializer {
         if (!forOthers && !Kits.settings().everyoneCanUse && !Compat.isOp(src)) { src.sendError(Text.literal("Only operators can take kits on this server")); return 0; }
         int cd = Kits.settings().cooldownSeconds;
         for (ServerPlayerEntity p : players) {
-            if (!forOthers && cd > 0 && !Compat.isOp(src)) {
+            if (!forOthers && KitGiver.hasStrikes(kit) && !Kits.settings().everyoneCanGetStrikes && !Compat.isOp(src)) {
+            src.sendError(Text.literal("The " + kit.name + " kit has orbital strikes: only operators can take it"));
+            return 0;
+        }
+        if (!forOthers && cd > 0 && !Compat.isOp(src)) {
                 long left = lastUse.getOrDefault(p.getUuid(), 0L) + cd * 1000L - System.currentTimeMillis();
                 if (left > 0) { src.sendError(Text.literal("Wait " + (left / 1000 + 1) + "s before the next kit")); return 0; }
                 lastUse.put(p.getUuid(), System.currentTimeMillis());

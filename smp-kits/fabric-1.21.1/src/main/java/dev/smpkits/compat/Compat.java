@@ -17,6 +17,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.ActionResult;
 import net.minecraft.item.trim.ArmorTrim;
 import net.minecraft.item.trim.ArmorTrimMaterial;
 import net.minecraft.item.trim.ArmorTrimPattern;
@@ -89,5 +90,42 @@ public final class Compat {
 
     public static void unbreakable(ItemStack st) {
         st.set(DataComponentTypes.UNBREAKABLE, new net.minecraft.component.type.UnbreakableComponent(true));
+    }
+
+    public static net.minecraft.server.world.ServerWorld world(ServerPlayerEntity p) { return (net.minecraft.server.world.ServerWorld) p.getWorld(); }
+
+    public static void tag(ItemStack st, String key, String value) {
+        net.minecraft.nbt.NbtCompound n = new net.minecraft.nbt.NbtCompound();
+        n.putString(key, value);
+        st.set(DataComponentTypes.CUSTOM_DATA, net.minecraft.component.type.NbtComponent.of(n));
+    }
+
+    public static String tag(ItemStack st, String key) {
+        if (st == null || st.isEmpty()) return "";
+        net.minecraft.component.type.NbtComponent c = st.get(DataComponentTypes.CUSTOM_DATA);
+        if (c == null) return "";
+        net.minecraft.nbt.NbtCompound n = c.copyNbt();
+        return n.getString(key);
+    }
+
+    public static <T extends net.minecraft.entity.Entity> T create(net.minecraft.entity.EntityType<T> type, net.minecraft.server.world.ServerWorld w) {
+        return type.create(w);
+    }
+
+    public static int surfaceY(net.minecraft.server.world.ServerWorld w, int x, int z) {
+        return w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, x, z);
+    }
+
+    public static void tame(net.minecraft.entity.passive.WolfEntity wolf, ServerPlayerEntity owner) {
+        wolf.setOwner(owner);
+    }
+
+    /** Runs the handler when a player right-clicks with an item on the server; true cancels the normal use. */
+    public static void onUse(java.util.function.BiPredicate<ServerPlayerEntity, ItemStack> handler) {
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, world, hand) -> {
+            ItemStack st = player.getStackInHand(hand);
+            if (player instanceof ServerPlayerEntity sp && handler.test(sp, st)) return net.minecraft.util.TypedActionResult.success(st);
+            return net.minecraft.util.TypedActionResult.pass(st);
+        });
     }
 }
