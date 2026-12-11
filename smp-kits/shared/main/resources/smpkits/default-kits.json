@@ -1,0 +1,365 @@
+{
+  "settings": {
+    "everyoneCanUse": true,
+    "cooldownSeconds": 0,
+    "clearInventory": false
+  },
+  "kits": [
+    {
+      "id": "null",
+      "name": "NULL Soldier",
+      "army": "NULL",
+      "note": "Wiki: normal NULL wear netherite armour with flow trim in netherite. Enchantments are normal PvP maxes, not from a source.",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "trim": "flow/netherite",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "trim": "flow/netherite",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "trim": "flow/netherite",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "trim": "flow/netherite",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "shield",
+          "slot": "offhand",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "rednull",
+      "name": "Red NULL",
+      "army": "NULL",
+      "note": "Middle NULL tier. Trim material redstone is assumed from the name: please check. Enchantments are normal PvP maxes, not from a source.",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "trim": "flow/redstone",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "trim": "flow/redstone",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "trim": "flow/redstone",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "trim": "flow/redstone",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "shield",
+          "slot": "offhand",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "nullcommander",
+      "name": "NULL Commander",
+      "army": "NULL",
+      "note": "Wiki: quartz trims for commanders; quartz ranks get elytra, maces and netherite spears (the spear only exists in 1.21.11). Flow pattern assumed like the other tiers. Enchantments are normal PvP maxes, not from a source.",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "trim": "flow/quartz",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "trim": "flow/quartz",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "trim": "flow/quartz",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "trim": "flow/quartz",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "mace",
+          "enchants": {
+            "density": 5,
+            "wind_burst": 1,
+            "unbreaking": 3
+          }
+        },
+        {
+          "item": "netherite_spear",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3
+          }
+        },
+        {
+          "item": "elytra",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "shield",
+          "slot": "offhand",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "council",
+      "name": "Warriors Council",
+      "army": "Warriors Council",
+      "note": "Wiki: silence armour trims and white shields with a black skull. Trim material not given: netherite assumed. Enchantments are normal PvP maxes, not from a source.",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "trim": "silence/netherite",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "trim": "silence/netherite",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "trim": "silence/netherite",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "trim": "silence/netherite",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "shield",
+          "slot": "offhand",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "shield": {
+            "base": "white",
+            "patterns": [
+              [
+                "skull",
+                "black"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "parrotx2",
+      "name": "ParrotX2",
+      "army": "",
+      "note": "FFA wiki: netherite helmet, chestplate, leggings and boots, all with sentry trim in gold. Weapons and shield not checked. Enchantments are normal PvP maxes, not from a source.",
+      "items": [
+        {
+          "item": "netherite_helmet",
+          "trim": "sentry/gold",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "head"
+        },
+        {
+          "item": "netherite_chestplate",
+          "trim": "sentry/gold",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "chest"
+        },
+        {
+          "item": "netherite_leggings",
+          "trim": "sentry/gold",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1
+          },
+          "slot": "legs"
+        },
+        {
+          "item": "netherite_boots",
+          "trim": "sentry/gold",
+          "enchants": {
+            "protection": 4,
+            "unbreaking": 3,
+            "mending": 1,
+            "feather_falling": 4
+          },
+          "slot": "feet"
+        },
+        {
+          "item": "netherite_sword",
+          "enchants": {
+            "sharpness": 5,
+            "unbreaking": 3,
+            "mending": 1
+          }
+        },
+        {
+          "item": "shield",
+          "slot": "offhand",
+          "enchants": {
+            "unbreaking": 3,
+            "mending": 1
+          }
+        }
+      ]
+    }
+  ]
+}

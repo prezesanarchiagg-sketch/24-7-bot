@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "smpkits",
+  "version": "${version}",
+  "name": "SMP Kits",
+  "description": "Character and army kits with /kit: armor trims, enchantments and banner shields. Server-side; edit the kits in config/smpkits/kits.json.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.smpkits.SmpKits"] },
+  "depends": { "fabricloader": ">=0.16.0", "fabric-api": "*", "minecraft": "~1.21.11" }
+}
