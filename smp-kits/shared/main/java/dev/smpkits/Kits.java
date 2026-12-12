@@ -28,8 +28,6 @@ public final class Kits {
         public boolean strikesEnabled = true;
         /** Non-operators may take kits that contain orbital strike items. */
         public boolean everyoneCanGetStrikes = false;
-        /** Seconds between two strikes from one player. */
-        public int strikeCooldownSeconds = 10;
         /** A strike item is used up when fired (not in creative). */
         public boolean strikeItemsUsedUp = true;
         /** How far away you can aim, in blocks (only loaded chunks can be hit). */
@@ -73,6 +71,8 @@ public final class Kits {
         public String potion;
         /** Orbital strike item: stab, nuke, dog, chunk_eater or wither. */
         public String strike;
+        /** With strike: a shulker box full of 27 of those rods instead of one rod. */
+        public boolean shulker;
         /** Leather armour colour as hex, e.g. "#FF0000". */
         public String dye;
         public boolean unbreakable;

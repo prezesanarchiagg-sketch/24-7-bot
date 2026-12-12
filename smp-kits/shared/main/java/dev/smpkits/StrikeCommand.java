@@ -29,9 +29,43 @@ final class StrikeCommand {
         return b.buildFuture();
     };
 
+    private static final SuggestionProvider<ServerCommandSource> SHULKER = (c, b) -> {
+        for (String g : new String[]{"all", "classic", "custom"}) if (g.startsWith(b.getRemainingLowerCase())) b.suggest(g);
+        for (Strikes.Type t : Strikes.Type.values()) if (t.id.startsWith(b.getRemainingLowerCase())) b.suggest(t.id, Text.literal(t.desc));
+        return b.buildFuture();
+    };
+
+    /** Shulker boxes full of strike rods: one box for a type, or one box per type for classic, custom or all. */
+    static int giveShulkers(ServerCommandSource src, Collection<ServerPlayerEntity> players, String what) {
+        List<Strikes.Type> types = new java.util.ArrayList<>();
+        String w = what.toLowerCase();
+        for (Strikes.Type t : Strikes.Type.values())
+            if (w.equals("all") || (w.equals("classic") && t.classic) || (w.equals("custom") && !t.classic)) types.add(t);
+        if (types.isEmpty()) {
+            Strikes.Type t = Strikes.Type.of(what);
+            if (t == null) { src.sendError(Text.literal("Unknown strike \"" + what + "\": use a strike name, classic, custom or all")); return 0; }
+            types.add(t);
+        }
+        for (ServerPlayerEntity p : players) {
+            for (Strikes.Type t : types) {
+                ItemStack box = Strikes.shulker(t);
+                if (!p.getInventory().insertStack(box) || !box.isEmpty()) p.dropItem(box, false);
+            }
+            p.playerScreenHandler.sendContentUpdates();
+        }
+        int n = types.size();
+        src.sendFeedback(() -> Text.literal("Gave " + n + " shulker box" + (n == 1 ? "" : "es") + " of orbital rods (" + n * 27 + " rods) to " + players.size() + " player(s)").formatted(Formatting.GREEN), true);
+        return n;
+    }
+
     static void register(CommandDispatcher<ServerCommandSource> d) {
         d.register(CommandManager.literal("strike").requires(Compat::isOp)
                 .executes(c -> help(c.getSource()))
+                .then(CommandManager.literal("shulker")
+                        .then(CommandManager.argument("what", StringArgumentType.word()).suggests(SHULKER)
+                                .executes(c -> giveShulkers(c.getSource(), List.of(c.getSource().getPlayerOrThrow()), StringArgumentType.getString(c, "what")))
+                                .then(CommandManager.argument("players", EntityArgumentType.players())
+                                        .executes(c -> giveShulkers(c.getSource(), EntityArgumentType.getPlayers(c, "players"), StringArgumentType.getString(c, "what"))))))
                 .then(CommandManager.literal("give")
                         .then(CommandManager.argument("type", StringArgumentType.word()).suggests(TYPES)
                                 .executes(c -> give(c, List.of(c.getSource().getPlayerOrThrow()), 1))
@@ -50,7 +84,7 @@ final class StrikeCommand {
         src.sendFeedback(() -> Text.literal("Orbital strikes").formatted(Formatting.GOLD, Formatting.BOLD), false);
         for (Strikes.Type t : Strikes.Type.values())
             src.sendFeedback(() -> Text.literal("  " + t.id).formatted(t.color).append(Text.literal(" · " + t.desc).formatted(Formatting.GRAY)), false);
-        src.sendFeedback(() -> Text.literal("/strike <type> · strike where you look\n/strike <type> at <x y z>\n/strike give <type> [players] [count] · strike items (right-click to fire)\n/kit orbital · the 5 classic rods · /kit orbital_custom · the 30 custom rods").formatted(Formatting.YELLOW), false);
+        src.sendFeedback(() -> Text.literal("/strike <type> · strike where you look\n/strike <type> at <x y z>\n/strike give <type> [players] [count] · strike rods (right-click to fire)\n/strike shulker <type|classic|custom|all> [players] · shulker boxes full of rods\n/kit orbital · the 5 classic rods · /kit orbital_custom · the 30 custom rods").formatted(Formatting.YELLOW), false);
         return 1;
     }
 

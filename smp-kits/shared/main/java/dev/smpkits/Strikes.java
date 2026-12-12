@@ -111,7 +111,6 @@ public final class Strikes {
 
     static final String KEY = "smpkits_strike";
     private static final List<Job> jobs = new ArrayList<>();
-    private static final Map<UUID, Long> lastUse = new HashMap<>();
     private static final Random rnd = new Random();
 
     /** A one-use orbital strike fishing rod with its own 3D model (shown when the client has the mod or the resource pack). */
@@ -129,6 +128,35 @@ public final class Strikes {
         return st;
     }
 
+    /** Shulker box colour for each strike's box. */
+    private static String boxColor(Type t) {
+        return switch (t.color) {
+            case RED, DARK_RED -> "red";
+            case GOLD -> "orange";
+            case YELLOW -> "yellow";
+            case AQUA -> "light_blue";
+            case BLUE -> "blue";
+            case DARK_PURPLE -> "purple";
+            case LIGHT_PURPLE -> "magenta";
+            case GREEN -> "lime";
+            case DARK_GREEN -> "green";
+            case WHITE -> "white";
+            case GRAY -> "light_gray";
+            case DARK_GRAY -> "gray";
+            default -> "black";
+        };
+    }
+
+    /** A shulker box filled with 27 rods of one strike. */
+    public static ItemStack shulker(Type t) {
+        List<ItemStack> rods = new ArrayList<>();
+        for (int i = 0; i < 27; i++) rods.add(stack(t, 1));
+        ItemStack box = Compat.stack(t == Type.WITHER ? "black_shulker_box" : boxColor(t) + "_shulker_box", 1);
+        box.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, Text.literal(t.title + " Shulker").formatted(t.color).styled(s -> s.withItalic(false).withBold(true)));
+        box.set(net.minecraft.component.DataComponentTypes.CONTAINER, net.minecraft.component.type.ContainerComponent.fromStacks(rods));
+        return box;
+    }
+
     public static Type typeOf(ItemStack st) { return Type.of(Compat.tag(st, KEY)); }
 
     /** Right-click with an item: a strike rod fires instead of casting. Returns true when it was a strike rod. */
@@ -137,11 +165,8 @@ public final class Strikes {
         if (t == null) return false;
         Kits.Settings s = Kits.settings();
         if (!s.strikesEnabled) { p.sendMessage(Text.literal("Orbital strikes are turned off on this server").formatted(Formatting.RED), true); return true; }
-        long left = lastUse.getOrDefault(p.getUuid(), 0L) + s.strikeCooldownSeconds * 1000L - System.currentTimeMillis();
-        if (left > 0) { p.sendMessage(Text.literal("Orbital cannon reloading: " + (left / 1000 + 1) + "s").formatted(Formatting.RED), true); return true; }
         BlockPos target = aim(p);
         if (target == null) { p.sendMessage(Text.literal("No target: look at a block").formatted(Formatting.RED), true); return true; }
-        lastUse.put(p.getUuid(), System.currentTimeMillis());
         if (s.strikeItemsUsedUp && !p.isCreative()) st.decrement(1);
         launch(Compat.world(p), p, t, target);
         return true;

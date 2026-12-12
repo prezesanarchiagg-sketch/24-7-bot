@@ -51,7 +51,7 @@ public final class KitGiver {
         if (it.strike != null) {
             Strikes.Type t = Strikes.Type.of(it.strike);
             if (t == null) throw new IllegalArgumentException("unknown strike " + it.strike);
-            return Strikes.stack(t, Math.max(1, it.count));
+            return it.shulker ? Strikes.shulker(t) : Strikes.stack(t, Math.max(1, it.count));
         }
         ItemStack st = Compat.stack(it.item == null ? "air" : it.item, 1);
         if (st.isEmpty() && it.alt != null) st = Compat.stack(it.alt, 1);

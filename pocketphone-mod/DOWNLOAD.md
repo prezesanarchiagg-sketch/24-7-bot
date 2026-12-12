@@ -4,8 +4,8 @@
 |---|---|---|
 | 1.21.11 | Fabric | [pocketphone-1.14.0+fabric-1.21.11.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.14.0+fabric-1.21.11.jar) |
 | 1.21.1 | Fabric | [pocketphone-1.14.0+fabric-1.21.1.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/pocketphone-1.14.0+fabric-1.21.1.jar) |
-| 1.21.11 | Fabric | [smpkits-1.4.0+fabric-1.21.11.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/smpkits-1.4.0+fabric-1.21.11.jar) (SMP Kits, /kit) |
-| 1.21.1 | Fabric | [smpkits-1.4.0+fabric-1.21.1.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/smpkits-1.4.0+fabric-1.21.1.jar) (SMP Kits, /kit) |
+| 1.21.11 | Fabric | [smpkits-1.5.0+fabric-1.21.11.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/smpkits-1.5.0+fabric-1.21.11.jar) (SMP Kits, /kit) |
+| 1.21.1 | Fabric | [smpkits-1.5.0+fabric-1.21.1.jar](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/smpkits-1.5.0+fabric-1.21.1.jar) (SMP Kits, /kit) |
 | 1.21.11 | Resource pack | [smpkits-resourcepack-1.21.11.zip](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/smpkits-resourcepack-1.21.11.zip) (3D orbital rods for players without the mod) |
 | 1.21.1 | Resource pack | [smpkits-resourcepack-1.21.1.zip](https://github.com/prezesanarchiagg-sketch/24-7-bot/raw/claude/serene-fermi-fzo7vf/pocketphone-mod/downloads/smpkits-resourcepack-1.21.1.zip) (3D orbital rods for players without the mod) |
 

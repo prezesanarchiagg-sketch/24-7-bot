@@ -2,7 +2,7 @@
 
 A Fabric mod that adds `/kit` with character and army kits: armour with trims and enchantments, weapons, and shields with banner patterns. It runs on the server (or in singleplayer); players don't need it installed.
 
-Downloads: `downloads/smpkits-1.4.0+fabric-1.21.11.jar` and `downloads/smpkits-1.4.0+fabric-1.21.1.jar` (needs Fabric API).
+Downloads: `downloads/smpkits-1.5.0+fabric-1.21.11.jar` and `downloads/smpkits-1.5.0+fabric-1.21.1.jar` (needs Fabric API).
 
 ## Commands
 
@@ -16,7 +16,7 @@ Downloads: `downloads/smpkits-1.4.0+fabric-1.21.11.jar` and `downloads/smpkits-1
 
 ## Orbital strikes
 
-One-use **fishing rods**, like the Unstable SMP's Orbital Strike Cannon. Right-click one and the strike lands on the block you're looking at straight away (up to 512 blocks; the target has to be in a loaded chunk). Every rod has its own 3D model: a fishing rod with the strike hanging from the line (a TNT block for the Nuke, a drill for the Stab, a skull for the Wither Skull Cannon, ...), with shaded, bevelled colours.
+One-use **fishing rods**, like the Unstable SMP's Orbital Strike Cannon. Right-click one and the strike lands (no cooldown: fire as fast as you can click) on the block you're looking at straight away (up to 512 blocks; the target has to be in a loaded chunk). Every rod has its own 3D model: a fishing rod with the strike hanging from the line (a TNT block for the Nuke, a drill for the Stab, a skull for the Wither Skull Cannon, ...), with shaded, bevelled colours.
 
 ![The 35 orbital strike rods](orbital-rods.png)
 
@@ -75,11 +75,14 @@ One-use **fishing rods**, like the Unstable SMP's Orbital Strike Cannon. Right-c
 | `/strike <type>` | strikes where you look, no rod needed |
 | `/strike <type> at <x y z>` | strikes a position (works from the console) |
 | `/strike give <type> [players] [count]` | gives strike rods |
+| `/strike shulker <type> [players]` | a shulker box full of 27 rods of that strike |
+| `/strike shulker classic` / `custom` / `all` | one full shulker box for every classic / custom / strike type (5 / 30 / 35 boxes) |
 | `/kit orbital` / `/kit orbital_custom` | the 5 classic rods / the 30 custom rods |
+| `/kit orbital_shulkers` | 5 shulker boxes, each full of one classic strike |
 
 All `/strike` commands are for operators. The orbital kits are too, unless `everyoneCanGetStrikes` is on. Anyone holding a strike rod can fire it, so only give them to people you trust.
 
-Settings in kits.json: `strikesEnabled` (true), `everyoneCanGetStrikes` (false), `strikeCooldownSeconds` (10), `strikeItemsUsedUp` (true), `strikeRange` (512), `tntPower` (6), `stabTntPerSpot` (10), `witherSkullPower` (3), `witherSkulls` (600), `meteorPower` (24), `nukeRings` (10), `nukeRingGap` (5), `nukeHeight` (80), `dogCount` (30), `chunkEaterLayersPerTick` (8).
+Settings in kits.json: `strikesEnabled` (true), `everyoneCanGetStrikes` (false), `strikeItemsUsedUp` (true), `strikeRange` (512), `tntPower` (6), `stabTntPerSpot` (10), `witherSkullPower` (3), `witherSkulls` (600), `meteorPower` (24), `nukeRings` (10), `nukeRingGap` (5), `nukeHeight` (80), `dogCount` (30), `chunkEaterLayersPerTick` (8).
 
 The biggest shots (Stab, Nuke, Mega Nuke, Bunker Buster) set off hundreds of TNT at once. In testing the server paused for about 0.3 to 1.6 seconds when they went off. Lower `tntPower` or `stabTntPerSpot` if that's too much.
 
@@ -109,7 +112,7 @@ Items that don't exist in your Minecraft version are skipped and logged; a trim 
 
 Updating from an older version: the old built-in kits in your kits.json are replaced by the new ones; kits you added yourself and your settings are kept.
 
-## Built-in kits (59)
+## Built-in kits (60)
 
 Kits for the Unstable SMP's characters and armies, grouped by season. Season 1 (April 2024 – January 2025) ends with the fall of the Invisible Mafia; Season 2 starts February 2025 with FlameFrags as the new protagonist. Every kit has armour, weapons and utility: totems, golden apples, ender pearls, wind charges, fireworks for elytra users, cobwebs, TNT minecarts and rails, arrows, potions, food, water buckets and blocks.
 
@@ -188,3 +191,4 @@ Gear comes from the Unstable SMP fan wikis (unstable-universe-mc.fandom.com and 
 | `/kit builder` · Base Builder | Playstyles | netherite (untrimmed); pickaxe, shovel, axe, stone bricks, oak planks, glass, torch, chest, water bucket, lava bucket, golden carrot | Not a character: tools and blocks to set up a base. Enchantments and utility amounts are normal max-PvP picks (not from a source). |
 | `/kit orbital` · Orbital Strikes | Orbital strikes | Nuke, Stab, Dogs, Chunk Eater and Wither Skull Cannon rods | Not a character. Operators only unless everyoneCanGetStrikes is on. |
 | `/kit orbital_custom` · Custom Orbital Strikes | Orbital strikes | the 30 custom strike rods | Not a character. Operators only unless everyoneCanGetStrikes is on. |
+| `/kit orbital_shulkers` · Orbital Shulkers | Orbital strikes | 5 shulker boxes of 27 rods each: Nuke, Stab, Dogs, Chunk Eater, Wither | Not a character. Operators only unless everyoneCanGetStrikes is on. |

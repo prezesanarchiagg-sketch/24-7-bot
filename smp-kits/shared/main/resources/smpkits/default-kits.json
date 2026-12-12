@@ -1,5 +1,5 @@
 {
-  "defaultsVersion": 5,
+  "defaultsVersion": 6,
   "settings": {
     "everyoneCanUse": true,
     "cooldownSeconds": 0,
@@ -6494,6 +6494,35 @@
         {
           "strike": "ravager",
           "count": 1
+        }
+      ]
+    },
+    {
+      "id": "orbital_shulkers",
+      "name": "Orbital Shulkers",
+      "season": "Every season",
+      "army": "Orbital strikes",
+      "note": "Not a character: five shulker boxes, each full of 27 rods of one classic strike (Nuke, Stab, Dogs, Chunk Eater, Wither Skull Cannon). Operators only unless everyoneCanGetStrikes is on.",
+      "items": [
+        {
+          "strike": "nuke",
+          "shulker": true
+        },
+        {
+          "strike": "stab",
+          "shulker": true
+        },
+        {
+          "strike": "dog",
+          "shulker": true
+        },
+        {
+          "strike": "chunk_eater",
+          "shulker": true
+        },
+        {
+          "strike": "wither",
+          "shulker": true
         }
       ]
     }

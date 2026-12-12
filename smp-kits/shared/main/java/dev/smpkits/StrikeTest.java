@@ -8,6 +8,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
+import java.util.List;
+
 /** Developer test only (-Dsmpkits.striketest): fires every strike near the first player and logs what happened. */
 final class StrikeTest {
     private StrikeTest() {}
@@ -36,6 +38,29 @@ final class StrikeTest {
                 return;
             }
             if ("all".equals(System.getProperty("smpkits.striketest"))) { all(w, p); return; }
+            if ("shulker".equals(System.getProperty("smpkits.striketest"))) {
+                if (ticks == 100) {
+                    // No cooldown: two rods fired straight after each other both go off.
+                    p.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ(), 0, 80);
+                    ItemStack a = Strikes.stack(Strikes.Type.DOG, 1), b = Strikes.stack(Strikes.Type.DOG, 1);
+                    boolean fa = Strikes.onUse(p, a), fb = Strikes.onUse(p, b);
+                    int wolves = w.getEntitiesByType(EntityType.WOLF, e -> e.isTamed()).size();
+                    SmpKits.LOG.info("STRIKESHULKER two rods in a row: used={} {}, tamed wolves now {}", fa, fb, wolves);
+                    StrikeCommand.giveShulkers(p.getCommandSource(), List.of(p), "all");
+                }
+                if (ticks == 140) {
+                    int boxes = 0, rods = 0;
+                    for (int i = 0; i < p.getInventory().size(); i++) {
+                        ItemStack st = p.getInventory().getStack(i);
+                        var c = st.get(net.minecraft.component.DataComponentTypes.CONTAINER);
+                        if (c == null || !st.getItem().toString().contains("shulker")) continue;
+                        boxes++;
+                        for (ItemStack in : c.iterateNonEmpty()) if (Strikes.typeOf(in) != null) rods++;
+                    }
+                    SmpKits.LOG.info("STRIKESHULKER inventory: {} shulker boxes, {} strike rods inside", boxes, rods);
+                }
+                return;
+            }
             if ("wither".equals(System.getProperty("smpkits.striketest"))) {
                 if (ticks == 100) {
                     base = p.getBlockPos();
@@ -50,7 +75,6 @@ final class StrikeTest {
             }
             if (ticks == 100) {
                 base = p.getBlockPos();
-                Kits.settings().strikeCooldownSeconds = 0;
                 // The rod path: look down at the ground and right-click a Stab rod.
                 p.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ(), 0, 80);
                 ItemStack rod = Strikes.stack(Strikes.Type.STAB, 1);
