@@ -1,5 +1,5 @@
 {
-  "defaultsVersion": 4,
+  "defaultsVersion": 5,
   "settings": {
     "everyoneCanUse": true,
     "cooldownSeconds": 0,
@@ -6364,6 +6364,135 @@
         },
         {
           "strike": "wither",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "orbital_custom",
+      "name": "Custom Orbital Strikes",
+      "season": "Every season",
+      "army": "Orbital strikes",
+      "note": "Not a character: the 30 custom orbital strike rods (not from the Unstable SMP). Operators only unless everyoneCanGetStrikes is on.",
+      "items": [
+        {
+          "strike": "square",
+          "count": 1
+        },
+        {
+          "strike": "ring",
+          "count": 1
+        },
+        {
+          "strike": "cross",
+          "count": 1
+        },
+        {
+          "strike": "spiral",
+          "count": 1
+        },
+        {
+          "strike": "carpet",
+          "count": 1
+        },
+        {
+          "strike": "cluster",
+          "count": 1
+        },
+        {
+          "strike": "mega_nuke",
+          "count": 1
+        },
+        {
+          "strike": "bunker_buster",
+          "count": 1
+        },
+        {
+          "strike": "halo",
+          "count": 1
+        },
+        {
+          "strike": "railgun",
+          "count": 1
+        },
+        {
+          "strike": "starfall",
+          "count": 1
+        },
+        {
+          "strike": "meteor",
+          "count": 1
+        },
+        {
+          "strike": "tnt_rain",
+          "count": 1
+        },
+        {
+          "strike": "crystal",
+          "count": 1
+        },
+        {
+          "strike": "lightning",
+          "count": 1
+        },
+        {
+          "strike": "firestorm",
+          "count": 1
+        },
+        {
+          "strike": "lava",
+          "count": 1
+        },
+        {
+          "strike": "anvil",
+          "count": 1
+        },
+        {
+          "strike": "ice_age",
+          "count": 1
+        },
+        {
+          "strike": "tsunami",
+          "count": 1
+        },
+        {
+          "strike": "web_trap",
+          "count": 1
+        },
+        {
+          "strike": "cage",
+          "count": 1
+        },
+        {
+          "strike": "sinkhole",
+          "count": 1
+        },
+        {
+          "strike": "blackhole",
+          "count": 1
+        },
+        {
+          "strike": "levitate",
+          "count": 1
+        },
+        {
+          "strike": "creepers",
+          "count": 1
+        },
+        {
+          "strike": "zombies",
+          "count": 1
+        },
+        {
+          "strike": "vex",
+          "count": 1
+        },
+        {
+          "strike": "fangs",
+          "count": 1
+        },
+        {
+          "strike": "ravager",
           "count": 1
         }
       ]

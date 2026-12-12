@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.smpkits.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["TntPowerMixin", "WitherSkullBlastMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

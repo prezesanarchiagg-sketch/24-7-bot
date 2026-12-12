@@ -39,6 +39,13 @@ public final class Kits {
         public int nukeHeight = 80;
         public int dogCount = 30;
         public int witherSkulls = 600;
+        /** Explosion power of orbital TNT (normal TNT is 4). */
+        public float tntPower = 6;
+        /** TNT on every spot of the Stab column. */
+        public int stabTntPerSpot = 10;
+        /** Blast of each wither skull cannon skull where it lands (a normal skull is 1). */
+        public float witherSkullPower = 3;
+        public float meteorPower = 24;
         public int chunkEaterLayersPerTick = 8;
     }
 

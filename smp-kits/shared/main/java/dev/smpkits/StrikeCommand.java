@@ -50,14 +50,14 @@ final class StrikeCommand {
         src.sendFeedback(() -> Text.literal("Orbital strikes").formatted(Formatting.GOLD, Formatting.BOLD), false);
         for (Strikes.Type t : Strikes.Type.values())
             src.sendFeedback(() -> Text.literal("  " + t.id).formatted(t.color).append(Text.literal(" · " + t.desc).formatted(Formatting.GRAY)), false);
-        src.sendFeedback(() -> Text.literal("/strike <type> · strike where you look\n/strike <type> at <x y z>\n/strike give <type> [players] [count] · strike items (right-click to fire)\n/kit orbital · all five items").formatted(Formatting.YELLOW), false);
+        src.sendFeedback(() -> Text.literal("/strike <type> · strike where you look\n/strike <type> at <x y z>\n/strike give <type> [players] [count] · strike items (right-click to fire)\n/kit orbital · the 5 classic rods · /kit orbital_custom · the 30 custom rods").formatted(Formatting.YELLOW), false);
         return 1;
     }
 
     private static Strikes.Type type(CommandContext<ServerCommandSource> c) {
         String s = StringArgumentType.getString(c, "type");
         Strikes.Type t = Strikes.Type.of(s);
-        if (t == null) c.getSource().sendError(Text.literal("Unknown strike \"" + s + "\": stab, nuke, dog, chunk_eater or wither"));
+        if (t == null) c.getSource().sendError(Text.literal("Unknown strike \"" + s + "\": see /strike for the list"));
         return t;
     }
 

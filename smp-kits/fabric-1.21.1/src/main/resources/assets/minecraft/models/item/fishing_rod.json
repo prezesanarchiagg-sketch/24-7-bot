@@ -1,0 +1,224 @@
+{
+ "parent": "item/handheld_rod",
+ "textures": {
+  "layer0": "item/fishing_rod"
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "cast": 1
+   },
+   "model": "item/fishing_rod_cast"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9100
+   },
+   "model": "smpkits:item/orbital/nuke"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9101
+   },
+   "model": "smpkits:item/orbital/stab"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9102
+   },
+   "model": "smpkits:item/orbital/dog"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9103
+   },
+   "model": "smpkits:item/orbital/chunk_eater"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9104
+   },
+   "model": "smpkits:item/orbital/wither"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9105
+   },
+   "model": "smpkits:item/orbital/square"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9106
+   },
+   "model": "smpkits:item/orbital/ring"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9107
+   },
+   "model": "smpkits:item/orbital/cross"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9108
+   },
+   "model": "smpkits:item/orbital/spiral"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9109
+   },
+   "model": "smpkits:item/orbital/carpet"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9110
+   },
+   "model": "smpkits:item/orbital/cluster"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9111
+   },
+   "model": "smpkits:item/orbital/mega_nuke"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9112
+   },
+   "model": "smpkits:item/orbital/bunker_buster"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9113
+   },
+   "model": "smpkits:item/orbital/halo"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9114
+   },
+   "model": "smpkits:item/orbital/railgun"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9115
+   },
+   "model": "smpkits:item/orbital/starfall"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9116
+   },
+   "model": "smpkits:item/orbital/meteor"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9117
+   },
+   "model": "smpkits:item/orbital/tnt_rain"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9118
+   },
+   "model": "smpkits:item/orbital/crystal"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9119
+   },
+   "model": "smpkits:item/orbital/lightning"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9120
+   },
+   "model": "smpkits:item/orbital/firestorm"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9121
+   },
+   "model": "smpkits:item/orbital/lava"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9122
+   },
+   "model": "smpkits:item/orbital/anvil"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9123
+   },
+   "model": "smpkits:item/orbital/ice_age"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9124
+   },
+   "model": "smpkits:item/orbital/tsunami"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9125
+   },
+   "model": "smpkits:item/orbital/web_trap"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9126
+   },
+   "model": "smpkits:item/orbital/cage"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9127
+   },
+   "model": "smpkits:item/orbital/sinkhole"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9128
+   },
+   "model": "smpkits:item/orbital/blackhole"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9129
+   },
+   "model": "smpkits:item/orbital/levitate"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9130
+   },
+   "model": "smpkits:item/orbital/creepers"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9131
+   },
+   "model": "smpkits:item/orbital/zombies"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9132
+   },
+   "model": "smpkits:item/orbital/vex"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9133
+   },
+   "model": "smpkits:item/orbital/fangs"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9134
+   },
+   "model": "smpkits:item/orbital/ravager"
+  }
+ ]
+}

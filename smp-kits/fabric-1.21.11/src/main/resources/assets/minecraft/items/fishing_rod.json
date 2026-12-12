@@ -1,0 +1,266 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:custom_model_data",
+  "index": 0,
+  "cases": [
+   {
+    "when": "smpkits:nuke",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/nuke"
+    }
+   },
+   {
+    "when": "smpkits:stab",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/stab"
+    }
+   },
+   {
+    "when": "smpkits:dog",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/dog"
+    }
+   },
+   {
+    "when": "smpkits:chunk_eater",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/chunk_eater"
+    }
+   },
+   {
+    "when": "smpkits:wither",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/wither"
+    }
+   },
+   {
+    "when": "smpkits:square",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/square"
+    }
+   },
+   {
+    "when": "smpkits:ring",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/ring"
+    }
+   },
+   {
+    "when": "smpkits:cross",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/cross"
+    }
+   },
+   {
+    "when": "smpkits:spiral",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/spiral"
+    }
+   },
+   {
+    "when": "smpkits:carpet",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/carpet"
+    }
+   },
+   {
+    "when": "smpkits:cluster",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/cluster"
+    }
+   },
+   {
+    "when": "smpkits:mega_nuke",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/mega_nuke"
+    }
+   },
+   {
+    "when": "smpkits:bunker_buster",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/bunker_buster"
+    }
+   },
+   {
+    "when": "smpkits:halo",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/halo"
+    }
+   },
+   {
+    "when": "smpkits:railgun",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/railgun"
+    }
+   },
+   {
+    "when": "smpkits:starfall",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/starfall"
+    }
+   },
+   {
+    "when": "smpkits:meteor",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/meteor"
+    }
+   },
+   {
+    "when": "smpkits:tnt_rain",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/tnt_rain"
+    }
+   },
+   {
+    "when": "smpkits:crystal",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/crystal"
+    }
+   },
+   {
+    "when": "smpkits:lightning",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/lightning"
+    }
+   },
+   {
+    "when": "smpkits:firestorm",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/firestorm"
+    }
+   },
+   {
+    "when": "smpkits:lava",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/lava"
+    }
+   },
+   {
+    "when": "smpkits:anvil",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/anvil"
+    }
+   },
+   {
+    "when": "smpkits:ice_age",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/ice_age"
+    }
+   },
+   {
+    "when": "smpkits:tsunami",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/tsunami"
+    }
+   },
+   {
+    "when": "smpkits:web_trap",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/web_trap"
+    }
+   },
+   {
+    "when": "smpkits:cage",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/cage"
+    }
+   },
+   {
+    "when": "smpkits:sinkhole",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/sinkhole"
+    }
+   },
+   {
+    "when": "smpkits:blackhole",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/blackhole"
+    }
+   },
+   {
+    "when": "smpkits:levitate",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/levitate"
+    }
+   },
+   {
+    "when": "smpkits:creepers",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/creepers"
+    }
+   },
+   {
+    "when": "smpkits:zombies",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/zombies"
+    }
+   },
+   {
+    "when": "smpkits:vex",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/vex"
+    }
+   },
+   {
+    "when": "smpkits:fangs",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/fangs"
+    }
+   },
+   {
+    "when": "smpkits:ravager",
+    "model": {
+     "type": "minecraft:model",
+     "model": "smpkits:item/orbital/ravager"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:condition",
+   "property": "minecraft:fishing_rod/cast",
+   "on_false": {
+    "type": "minecraft:model",
+    "model": "minecraft:item/fishing_rod"
+   },
+   "on_true": {
+    "type": "minecraft:model",
+    "model": "minecraft:item/fishing_rod_cast"
+   }
+  }
+ }
+}

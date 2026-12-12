@@ -128,4 +128,12 @@ public final class Compat {
             return net.minecraft.util.TypedActionResult.pass(st);
         });
     }
+
+    /** Picks the 3D model for an orbital rod: a string on 1.21.4+, a number on older versions. */
+    public static void modelData(ItemStack st, String id, int number) {
+        st.set(DataComponentTypes.CUSTOM_MODEL_DATA, new net.minecraft.component.type.CustomModelDataComponent(number));
+    }
+
+    /** Sends a changed velocity to the client (needed for players). */
+    public static void syncVelocity(net.minecraft.entity.Entity e) { e.velocityModified = true; }
 }

@@ -2,7 +2,7 @@
 
 A Fabric mod that adds `/kit` with character and army kits: armour with trims and enchantments, weapons, and shields with banner patterns. It runs on the server (or in singleplayer); players don't need it installed.
 
-Downloads: `downloads/smpkits-1.3.0+fabric-1.21.11.jar` and `downloads/smpkits-1.3.0+fabric-1.21.1.jar` (needs Fabric API).
+Downloads: `downloads/smpkits-1.4.0+fabric-1.21.11.jar` and `downloads/smpkits-1.4.0+fabric-1.21.1.jar` (needs Fabric API).
 
 ## Commands
 
@@ -16,15 +16,58 @@ Downloads: `downloads/smpkits-1.3.0+fabric-1.21.11.jar` and `downloads/smpkits-1
 
 ## Orbital strikes
 
-Like the Unstable SMP's Orbital Strike Cannon: one-use **fishing rods**. Right-click one and the strike lands on the block you're looking at, straight away, with no delay (up to 512 blocks; the target has to be in a loaded chunk).
+One-use **fishing rods**, like the Unstable SMP's Orbital Strike Cannon. Right-click one and the strike lands on the block you're looking at straight away (up to 512 blocks; the target has to be in a loaded chunk). Every rod has its own 3D model: a fishing rod with the strike hanging from the line (a TNT block for the Nuke, a drill for the Stab, a skull for the Wither Skull Cannon, ...), with shaded, bevelled colours.
 
-| Rod | What it does |
-|---|---|
-| **Nuke** (`nuke`) | A centre charge and 10 rings of TNT, 5 blocks apart (about 700 TNT). They fall from 80 blocks up and go off together as they land |
-| **Stab** (`stab`) | A column of TNT from the surface to bedrock that goes off at once, blowing a shaft straight down. Water and lava in the way are cleared first |
-| **Dogs** (`dog`) | 30 wolves tamed to you appear around the target and go for the nearest other player |
-| **Chunk Eater** (`chunk_eater`) | Eats the whole chunk from the top down to bedrock (8 layers a tick) |
-| **Wither Skull Cannon** (`wither`) | 600 wither skulls rain on the target over 3 seconds; some are blue (charged) skulls |
+![The 35 orbital strike rods](orbital-rods.png)
+
+**3D models:** players see them when they have the mod installed, or when the server sends `smpkits-resourcepack-<version>.zip` from `downloads/` as its resource pack. Players without either see a normal fishing rod with the strike's name.
+
+**Power:** orbital TNT explodes at power 6 (normal TNT is 4). Stab puts 10 TNT on every spot of its column. Wither Skull Cannon skulls blow a power-3 blast where they land. That blast breaks stone and works even with `mobGriefing` off.
+
+### The 5 classic shots (Unstable SMP)
+
+| Rod | `/strike` name | What it does |
+|---|---|---|
+| **Nuke** | `nuke` | Centre charge and 10 rings of TNT from the sky |
+| **Stab** | `stab` | 10 TNT on every spot down the target: a shaft to bedrock at once |
+| **Dogs** | `dog` | A pack of strong wolves tamed to you |
+| **Chunk Eater** | `chunk_eater` | Eats the whole chunk down to bedrock |
+| **Wither Skull Cannon** | `wither` | Rains wither skulls that blow through stone |
+
+### 30 custom shots
+
+| Rod | `/strike` name | What it does |
+|---|---|---|
+| **Square Shot** | `square` | Eight squares of TNT, one inside the other |
+| **Ring of Fire** | `ring` | A huge double ring of TNT that leaves an island |
+| **Crosshair** | `cross` | Two lines of TNT crossing on the target |
+| **Spiral** | `spiral` | Three arms of TNT that spiral out from the target |
+| **Carpet Bomb** | `carpet` | 450 TNT falling all over the area for 3 seconds |
+| **Cluster Nuke** | `cluster` | Six small nukes around the target |
+| **Mega Nuke** | `mega_nuke` | 16 rings of TNT: a nuke twice the size |
+| **Bunker Buster** | `bunker_buster` | Nine stab columns at once: a 7-wide shaft to bedrock |
+| **Halo** | `halo` | Rings of TNT that blow up in the air: for people flying |
+| **Railgun** | `railgun` | A line of blasts from you to the target |
+| **Starfall** | `starfall` | 25 meteors land around the target |
+| **Meteor** | `meteor` | One enormous blast |
+| **Minecart Rain** | `tnt_rain` | 60 TNT minecarts that blow up when they land |
+| **Crystal Ring** | `crystal` | A ring of end crystals that all go off |
+| **Thunderstorm** | `lightning` | 50 lightning bolts on the target |
+| **Firestorm** | `firestorm` | Fireballs rain down and set everything alight |
+| **Lava Flood** | `lava` | Lava pours over the target |
+| **Anvil Rain** | `anvil` | 160 anvils fall on the target |
+| **Ice Age** | `ice_age` | Freezes the ground and everyone on it |
+| **Tsunami** | `tsunami` | A wall of water crashes in from all sides |
+| **Web Trap** | `web_trap` | Fills the area with cobwebs |
+| **Obsidian Cage** | `cage` | Locks the target in an obsidian box |
+| **Sinkhole** | `sinkhole` | A round hole to bedrock opens under the target |
+| **Black Hole** | `blackhole` | Pulls everything in for 5 seconds, then explodes |
+| **Sky Launch** | `levitate` | Throws everyone nearby into the sky |
+| **Charged Creepers** | `creepers` | Twelve creepers charged by lightning |
+| **Zombie Horde** | `zombies` | 25 strong zombies |
+| **Vex Swarm** | `vex` | 20 vexes |
+| **Fang Field** | `fangs` | Rings of evoker fangs snap out from the target |
+| **Ravager Drop** | `ravager` | Four strong ravagers |
 
 | Command | What |
 |---|---|
@@ -32,11 +75,13 @@ Like the Unstable SMP's Orbital Strike Cannon: one-use **fishing rods**. Right-c
 | `/strike <type>` | strikes where you look, no rod needed |
 | `/strike <type> at <x y z>` | strikes a position (works from the console) |
 | `/strike give <type> [players] [count]` | gives strike rods |
-| `/kit orbital` | one of each rod |
+| `/kit orbital` / `/kit orbital_custom` | the 5 classic rods / the 30 custom rods |
 
-All `/strike` commands are for operators. `/kit orbital` is too, unless `everyoneCanGetStrikes` is on. Anyone holding a strike rod can fire it, so only give them to people you trust.
+All `/strike` commands are for operators. The orbital kits are too, unless `everyoneCanGetStrikes` is on. Anyone holding a strike rod can fire it, so only give them to people you trust.
 
-Settings in kits.json: `strikesEnabled` (true), `everyoneCanGetStrikes` (false), `strikeCooldownSeconds` (10), `strikeItemsUsedUp` (true: the rod is gone after one strike, except in creative), `strikeRange` (512), `nukeRings` (10), `nukeRingGap` (5), `nukeHeight` (80), `dogCount` (30), `witherSkulls` (600), `chunkEaterLayersPerTick` (8).
+Settings in kits.json: `strikesEnabled` (true), `everyoneCanGetStrikes` (false), `strikeCooldownSeconds` (10), `strikeItemsUsedUp` (true), `strikeRange` (512), `tntPower` (6), `stabTntPerSpot` (10), `witherSkullPower` (3), `witherSkulls` (600), `meteorPower` (24), `nukeRings` (10), `nukeRingGap` (5), `nukeHeight` (80), `dogCount` (30), `chunkEaterLayersPerTick` (8).
+
+The biggest shots (Stab, Nuke, Mega Nuke, Bunker Buster) set off hundreds of TNT at once. In testing the server paused for about 0.3 to 1.6 seconds when they went off. Lower `tntPower` or `stabTntPerSpot` if that's too much.
 
 ## Kits file
 
@@ -64,7 +109,7 @@ Items that don't exist in your Minecraft version are skipped and logged; a trim 
 
 Updating from an older version: the old built-in kits in your kits.json are replaced by the new ones; kits you added yourself and your settings are kept.
 
-## Built-in kits (58)
+## Built-in kits (59)
 
 Kits for the Unstable SMP's characters and armies, grouped by season. Season 1 (April 2024 – January 2025) ends with the fall of the Invisible Mafia; Season 2 starts February 2025 with FlameFrags as the new protagonist. Every kit has armour, weapons and utility: totems, golden apples, ender pearls, wind charges, fireworks for elytra users, cobwebs, TNT minecarts and rails, arrows, potions, food, water buckets and blocks.
 
@@ -142,3 +187,4 @@ Gear comes from the Unstable SMP fan wikis (unstable-universe-mc.fandom.com and 
 | `/kit mace_pvp` · Mace PvP | Playstyles | netherite (untrimmed); mace, sword, elytra, wind charge, firework rocket, totem of undying, ender pearl, golden apple, golden carrot | Not a character: mace practice with wind charges, pearls and elytra. Enchantments and utility amounts are normal max-PvP picks (not from a source). |
 | `/kit builder` · Base Builder | Playstyles | netherite (untrimmed); pickaxe, shovel, axe, stone bricks, oak planks, glass, torch, chest, water bucket, lava bucket, golden carrot | Not a character: tools and blocks to set up a base. Enchantments and utility amounts are normal max-PvP picks (not from a source). |
 | `/kit orbital` · Orbital Strikes | Orbital strikes | Nuke, Stab, Dogs, Chunk Eater and Wither Skull Cannon rods | Not a character. Operators only unless everyoneCanGetStrikes is on. |
+| `/kit orbital_custom` · Custom Orbital Strikes | Orbital strikes | the 30 custom strike rods | Not a character. Operators only unless everyoneCanGetStrikes is on. |

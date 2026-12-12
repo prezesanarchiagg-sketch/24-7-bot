@@ -20,6 +20,34 @@ final class StrikeTest {
             ServerPlayerEntity p = server.getPlayerManager().getPlayerList().get(0);
             ServerWorld w = Compat.world(p);
             ticks++;
+            if ("show".equals(System.getProperty("smpkits.striketest"))) {
+                // Puts nine rods at a time in the hotbar, for screenshots of the models.
+                if (ticks % 100 == 40) {
+                    int set = (ticks - 40) / 100;
+                    Strikes.Type[] all = Strikes.Type.values();
+                    for (int i = 0; i < 9; i++) {
+                        int k = set * 9 + i;
+                        p.getInventory().setStack(i, k < all.length ? Strikes.stack(all[k], 1) : ItemStack.EMPTY);
+                    }
+                    p.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ(), p.getYaw(), 10);
+                    p.playerScreenHandler.sendContentUpdates();
+                    SmpKits.LOG.info("SHOWSET {}", set);
+                }
+                return;
+            }
+            if ("all".equals(System.getProperty("smpkits.striketest"))) { all(w, p); return; }
+            if ("wither".equals(System.getProperty("smpkits.striketest"))) {
+                if (ticks == 100) {
+                    base = p.getBlockPos();
+                    int x = base.getX() + 20, z = base.getZ() + 140;
+                    beforeY = Compat.surfaceY(w, x, z);
+                    target = new BlockPos(x, beforeY - 1, z);
+                    stoneBefore = stone(w);
+                    Strikes.launch(w, p, Strikes.Type.WITHER, target);
+                }
+                if (ticks == 400) SmpKits.LOG.info("STRIKEWITHER surface {} -> {}, stone {} -> {}", beforeY, Compat.surfaceY(w, target.getX(), target.getZ()), stoneBefore, stone(w));
+                return;
+            }
             if (ticks == 100) {
                 base = p.getBlockPos();
                 Kits.settings().strikeCooldownSeconds = 0;
@@ -60,6 +88,47 @@ final class StrikeTest {
     }
 
     private static int skullY;
+    private static long tickStart, worst;
+    private static int index = -1, beforeY;
+    private static BlockPos target;
+    private static int stoneBefore;
+
+    /** Stone-type blocks in a 15x15 area from the surface down 20 blocks around the current target. */
+    private static int stone(ServerWorld w) {
+        int n = 0;
+        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) for (int y = beforeY - 20; y <= beforeY; y++) {
+            var b = w.getBlockState(new BlockPos(target.getX() + dx, y, target.getZ() + dz));
+            if (b.isOf(Blocks.STONE) || b.isOf(Blocks.DEEPSLATE) || b.isOf(Blocks.ANDESITE) || b.isOf(Blocks.DIORITE) || b.isOf(Blocks.GRANITE) || b.isOf(Blocks.TUFF)) n++;
+        }
+        return n;
+    }
+
+    static void timing() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_SERVER_TICK.register(s -> tickStart = System.nanoTime());
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> worst = Math.max(worst, System.nanoTime() - tickStart));
+    }
+
+    /** Fires every strike type in turn on a circle around the player, one every 80 ticks, and logs each. */
+    private static void all(ServerWorld w, ServerPlayerEntity p) {
+        if (ticks < 100) return;
+        if (base == null) { base = p.getBlockPos(); timing(); }
+        if ((ticks - 100) % 80 != 0) return;
+        Strikes.Type[] types = Strikes.Type.values();
+        if (index >= 0) {
+            int after = Compat.surfaceY(w, target.getX(), target.getZ());
+            SmpKits.LOG.info("STRIKEALL {} done: surface {} -> {}, stone {} -> {}, worst tick {} ms, tnt={} jobs={}", types[index].id, beforeY, after, stoneBefore, stone(w),
+                    worst / 1_000_000, w.getEntitiesByType(EntityType.TNT, e -> true).size(), Strikes.running());
+        }
+        index++;
+        if (index >= types.length) { if (index == types.length) SmpKits.LOG.info("STRIKEALL finished"); return; }
+        double a = index * 2 * Math.PI / types.length;
+        int x = base.getX() + (int) (Math.cos(a) * 75), z = base.getZ() + (int) (Math.sin(a) * 75);
+        beforeY = Compat.surfaceY(w, x, z);
+        target = new BlockPos(x, beforeY - 1, z);
+        stoneBefore = stone(w);
+        worst = 0;
+        Strikes.launch(w, p, types[index], target);
+    }
 
     private static void fire(ServerWorld w, ServerPlayerEntity p, Strikes.Type t, int dx, int dz) {
         BlockPos at = base.add(dx, 0, dz);
