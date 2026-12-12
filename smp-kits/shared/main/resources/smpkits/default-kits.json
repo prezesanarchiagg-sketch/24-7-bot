@@ -1,5 +1,5 @@
 {
-  "defaultsVersion": 3,
+  "defaultsVersion": 4,
   "settings": {
     "everyoneCanUse": true,
     "cooldownSeconds": 0,
@@ -6344,7 +6344,7 @@
       "name": "Orbital Strikes",
       "season": "Every season",
       "army": "Orbital strikes",
-      "note": "Not a character: one of each orbital strike item (stab, nuke, dog, chunk eater, wither). Right-click to strike where you look. Operators only unless everyoneCanGetStrikes is on.",
+      "note": "Not a character: one-use orbital strike fishing rods as in the Unstable SMP (Nuke, Stab, Dogs, Chunk Eater, Wither Skull Cannon). Right-click to fire at the block you look at. Operators only unless everyoneCanGetStrikes is on.",
       "items": [
         {
           "strike": "stab",

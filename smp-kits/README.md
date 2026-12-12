@@ -2,7 +2,7 @@
 
 A Fabric mod that adds `/kit` with character and army kits: armour with trims and enchantments, weapons, and shields with banner patterns. It runs on the server (or in singleplayer); players don't need it installed.
 
-Downloads: `downloads/smpkits-1.2.0+fabric-1.21.11.jar` and `downloads/smpkits-1.2.0+fabric-1.21.1.jar` (needs Fabric API).
+Downloads: `downloads/smpkits-1.3.0+fabric-1.21.11.jar` and `downloads/smpkits-1.3.0+fabric-1.21.1.jar` (needs Fabric API).
 
 ## Commands
 
@@ -16,27 +16,27 @@ Downloads: `downloads/smpkits-1.2.0+fabric-1.21.11.jar` and `downloads/smpkits-1
 
 ## Orbital strikes
 
-Five strike items. Right-click one while looking at a block (up to 320 blocks away). A beam of light comes down on the spot for 2 seconds, then:
+Like the Unstable SMP's Orbital Strike Cannon: one-use **fishing rods**. Right-click one and the strike lands on the block you're looking at, straight away, with no delay (up to 512 blocks; the target has to be in a loaded chunk).
 
-| Strike | Item | What it does |
-|---|---|---|
-| `stab` | Blaze rod | Drills a TNT shaft straight down to bedrock; water and lava in the shaft are cleared so it keeps going |
-| `nuke` | Heart of the sea | Drops rings of TNT (about 230 by default) from 40 blocks up over the area |
-| `dog` | Bone | Drops 24 wolves tamed to you; they go for the nearest other player |
-| `chunk_eater` | Echo shard | Eats the whole chunk you hit, top to bottom, down to bedrock |
-| `wither` | Nether star | Summons 3 withers |
+| Rod | What it does |
+|---|---|
+| **Nuke** (`nuke`) | A centre charge and 10 rings of TNT, 5 blocks apart (about 700 TNT). They fall from 80 blocks up and go off together as they land |
+| **Stab** (`stab`) | A column of TNT from the surface to bedrock that goes off at once, blowing a shaft straight down. Water and lava in the way are cleared first |
+| **Dogs** (`dog`) | 30 wolves tamed to you appear around the target and go for the nearest other player |
+| **Chunk Eater** (`chunk_eater`) | Eats the whole chunk from the top down to bedrock (8 layers a tick) |
+| **Wither Skull Cannon** (`wither`) | 600 wither skulls rain on the target over 3 seconds; some are blue (charged) skulls |
 
 | Command | What |
 |---|---|
 | `/strike` | lists the strikes |
-| `/strike <type>` | strikes where you look, no item needed |
+| `/strike <type>` | strikes where you look, no rod needed |
 | `/strike <type> at <x y z>` | strikes a position (works from the console) |
-| `/strike give <type> [players] [count]` | gives strike items |
-| `/kit orbital` | one of each strike item |
+| `/strike give <type> [players] [count]` | gives strike rods |
+| `/kit orbital` | one of each rod |
 
-All `/strike` commands are for operators. `/kit orbital` is too, unless `everyoneCanGetStrikes` is on. Anyone holding a strike item can fire it, so only give them to people you trust.
+All `/strike` commands are for operators. `/kit orbital` is too, unless `everyoneCanGetStrikes` is on. Anyone holding a strike rod can fire it, so only give them to people you trust.
 
-Settings in kits.json: `strikesEnabled` (true), `everyoneCanGetStrikes` (false), `strikeCooldownSeconds` (10), `strikeItemsUsedUp` (true: one item per strike, except in creative), `nukeRadius` (24), `dogCount` (24), `witherCount` (3), `chunkEaterLayersPerTick` (4).
+Settings in kits.json: `strikesEnabled` (true), `everyoneCanGetStrikes` (false), `strikeCooldownSeconds` (10), `strikeItemsUsedUp` (true: the rod is gone after one strike, except in creative), `strikeRange` (512), `nukeRings` (10), `nukeRingGap` (5), `nukeHeight` (80), `dogCount` (30), `witherSkulls` (600), `chunkEaterLayersPerTick` (8).
 
 ## Kits file
 
@@ -62,7 +62,7 @@ Settings in kits.json: `strikesEnabled` (true), `everyoneCanGetStrikes` (false),
 
 Items that don't exist in your Minecraft version are skipped and logged; a trim or enchantment the version lacks (resin trim on 1.21.1) is left off and the item is still given.
 
-Updating from 1.0.0 or 1.1.0: the old built-in kits in your kits.json are replaced by the new ones; kits you added yourself and your settings are kept.
+Updating from an older version: the old built-in kits in your kits.json are replaced by the new ones; kits you added yourself and your settings are kept.
 
 ## Built-in kits (58)
 
@@ -141,4 +141,4 @@ Gear comes from the Unstable SMP fan wikis (unstable-universe-mc.fandom.com and 
 | `/kit crystal_pvp` · Crystal PvP | Playstyles | netherite (untrimmed); sword, pickaxe, end crystal, obsidian, respawn anchor, glowstone, totem of undying, experience bottle, golden apple, ender pearl, golden carrot | Not a character: a standard crystal kit for practice duels. Enchantments and utility amounts are normal max-PvP picks (not from a source). |
 | `/kit mace_pvp` · Mace PvP | Playstyles | netherite (untrimmed); mace, sword, elytra, wind charge, firework rocket, totem of undying, ender pearl, golden apple, golden carrot | Not a character: mace practice with wind charges, pearls and elytra. Enchantments and utility amounts are normal max-PvP picks (not from a source). |
 | `/kit builder` · Base Builder | Playstyles | netherite (untrimmed); pickaxe, shovel, axe, stone bricks, oak planks, glass, torch, chest, water bucket, lava bucket, golden carrot | Not a character: tools and blocks to set up a base. Enchantments and utility amounts are normal max-PvP picks (not from a source). |
-| `/kit orbital` · Orbital Strikes | Orbital strikes | stab, nuke, dog, chunk eater and wither strike items | Not a character. Operators only unless everyoneCanGetStrikes is on. |
+| `/kit orbital` · Orbital Strikes | Orbital strikes | Nuke, Stab, Dogs, Chunk Eater and Wither Skull Cannon rods | Not a character. Operators only unless everyoneCanGetStrikes is on. |

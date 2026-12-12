@@ -32,10 +32,14 @@ public final class Kits {
         public int strikeCooldownSeconds = 10;
         /** A strike item is used up when fired (not in creative). */
         public boolean strikeItemsUsedUp = true;
-        public int nukeRadius = 24;
-        public int dogCount = 24;
-        public int witherCount = 3;
-        public int chunkEaterLayersPerTick = 4;
+        /** How far away you can aim, in blocks (only loaded chunks can be hit). */
+        public int strikeRange = 512;
+        public int nukeRings = 10;
+        public int nukeRingGap = 5;
+        public int nukeHeight = 80;
+        public int dogCount = 30;
+        public int witherSkulls = 600;
+        public int chunkEaterLayersPerTick = 8;
     }
 
     public static final class Shield {

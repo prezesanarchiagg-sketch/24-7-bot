@@ -3,6 +3,7 @@ package dev.smpkits;
 import dev.smpkits.compat.Compat;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -11,7 +12,7 @@ import net.minecraft.util.math.BlockPos;
 final class StrikeTest {
     private StrikeTest() {}
     private static int ticks;
-    private static BlockPos base;
+    private static BlockPos base, stabAt;
 
     static void register() {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -21,40 +22,49 @@ final class StrikeTest {
             ticks++;
             if (ticks == 100) {
                 base = p.getBlockPos();
-                // The item path: look down at the ground and right-click a stab item.
-                p.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ(), 0, 80);
                 Kits.settings().strikeCooldownSeconds = 0;
-                boolean used = Strikes.onUse(p, Strikes.stack(Strikes.Type.STAB, 1));
-                SmpKits.LOG.info("STRIKETEST stab item used={} jobs={}", used, Strikes.running());
-                fire(w, p, Strikes.Type.NUKE, 70, 0);
+                // The rod path: look down at the ground and right-click a Stab rod.
+                p.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ(), 0, 80);
+                ItemStack rod = Strikes.stack(Strikes.Type.STAB, 1);
+                SmpKits.LOG.info("STRIKETEST rod item={} name={}", rod.getItem(), rod.getName().getString());
+                boolean used = Strikes.onUse(p, rod);
+                SmpKits.LOG.info("STRIKETEST rod used={} rodLeft={} creative={}", used, rod.getCount(), p.isCreative());
+                stabAt = base.add(12, 0, 12);
+                fire(w, p, Strikes.Type.STAB, 12, 12);
+                fire(w, p, Strikes.Type.NUKE, 90, 0);
                 fire(w, p, Strikes.Type.DOG, 0, 30);
                 fire(w, p, Strikes.Type.CHUNK_EATER, -48, 0);
-                fire(w, p, Strikes.Type.WITHER, 0, -90);
+                fire(w, p, Strikes.Type.WITHER, 0, -60);
             }
-            if (ticks > 100 && ticks % 100 == 0) {
+            if (ticks == 108) {
+                int y = Compat.surfaceY(w, stabAt.getX(), stabAt.getZ());
+                SmpKits.LOG.info("STRIKETEST stab after 8 ticks: surface now y={} (bottom {}) block below={}", y, w.getBottomY(), w.getBlockState(new BlockPos(stabAt.getX(), y - 1, stabAt.getZ())).getBlock());
+            }
+            if (ticks > 100 && ticks % 20 == 0 && ticks <= 300) {
                 int tnt = w.getEntitiesByType(EntityType.TNT, e -> true).size();
+                int skulls = w.getEntitiesByType(EntityType.WITHER_SKULL, e -> true).size();
                 int wolves = w.getEntitiesByType(EntityType.WOLF, e -> e.isTamed()).size();
-                int withers = w.getEntitiesByType(EntityType.WITHER, e -> true).size();
-                SmpKits.LOG.info("STRIKETEST t={} jobs={} tnt={} tamedWolves={} withers={}", ticks, Strikes.running(), tnt, wolves, withers);
+                SmpKits.LOG.info("STRIKETEST t={} jobs={} tnt={} skulls={} tamedWolves={}", ticks, Strikes.running(), tnt, skulls, wolves);
             }
-            if (ticks == 900) {
+            if (ticks == 400) {
                 BlockPos c = base.add(-48, 0, 0);
-                int x0 = c.getX() & ~15, z0 = c.getZ() & ~15, solid = 0, bedrock = 0;
+                int x0 = c.getX() & ~15, z0 = c.getZ() & ~15, solid = 0;
                 for (int dx = 0; dx < 16; dx++) for (int dz = 0; dz < 16; dz++) for (int y = w.getBottomY(); y < base.getY() + 40; y++) {
                     var s = w.getBlockState(new BlockPos(x0 + dx, y, z0 + dz));
-                    if (s.isOf(Blocks.BEDROCK)) bedrock++; else if (!s.isAir()) solid++;
+                    if (!s.isAir() && !s.isOf(Blocks.BEDROCK)) solid++;
                 }
-                SmpKits.LOG.info("STRIKETEST chunk eater: non-air blocks left={} bedrock={}", solid, bedrock);
-                int y = base.getY();
-                while (y > w.getBottomY() && w.getBlockState(new BlockPos(base.getX(), y, base.getZ())).isAir()) y--;
-                SmpKits.LOG.info("STRIKETEST stab: player y={} shaft bottom y={} block={}", base.getY(), y, w.getBlockState(new BlockPos(base.getX(), y, base.getZ())).getBlock());
-                p.refreshPositionAndAngles(base.getX() + 0.5, base.getY() + 30, base.getZ() + 0.5, 0, 90);
+                BlockPos sk = base.add(0, 0, -60);
+                SmpKits.LOG.info("STRIKETEST chunk eater: non-air blocks left={}; wither target surface y={} (was {})", solid, Compat.surfaceY(w, sk.getX(), sk.getZ()), skullY);
             }
         });
     }
 
+    private static int skullY;
+
     private static void fire(ServerWorld w, ServerPlayerEntity p, Strikes.Type t, int dx, int dz) {
         BlockPos at = base.add(dx, 0, dz);
-        Strikes.launch(w, p, t, new BlockPos(at.getX(), Compat.surfaceY(w, at.getX(), at.getZ()) - 1, at.getZ()));
+        int y = Compat.surfaceY(w, at.getX(), at.getZ());
+        if (t == Strikes.Type.WITHER) skullY = y;
+        Strikes.launch(w, p, t, new BlockPos(at.getX(), y - 1, at.getZ()));
     }
 }
