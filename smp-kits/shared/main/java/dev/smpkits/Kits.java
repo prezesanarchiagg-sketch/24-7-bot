@@ -24,6 +24,12 @@ public final class Kits {
         public int cooldownSeconds = 0;
         /** Empty the inventory and armour before giving a kit. */
         public boolean clearInventory = false;
+        /** Players may turn on spear swap mode with /spearswap (Minecraft 1.21.11+, which has spears). */
+        public boolean spearSwapAllowed = true;
+        /** Ticks on the follow-up weapon before switching back to the spear (20 ticks = 1 second). */
+        public int spearSwapBackTicks = 10;
+        /** Follow-up weapon: auto (mace while falling, else sword, else axe), mace, sword or axe. */
+        public String spearSwapWeapon = "auto";
         /** Orbital strike items work (right-click). */
         public boolean strikesEnabled = true;
         /** Non-operators may take kits that contain orbital strike items. */

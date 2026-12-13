@@ -2,7 +2,7 @@
 
 A Fabric mod that adds `/kit` with character and army kits: armour with trims and enchantments, weapons, and shields with banner patterns. It runs on the server (or in singleplayer); players don't need it installed.
 
-Downloads: `downloads/smpkits-1.5.0+fabric-1.21.11.jar` and `downloads/smpkits-1.5.0+fabric-1.21.1.jar` (needs Fabric API).
+Downloads: `downloads/smpkits-1.6.0+fabric-1.21.11.jar` and `downloads/smpkits-1.6.0+fabric-1.21.1.jar` (needs Fabric API).
 
 ## Commands
 
@@ -85,6 +85,19 @@ All `/strike` commands are for operators. The orbital kits are too, unless `ever
 Settings in kits.json: `strikesEnabled` (true), `everyoneCanGetStrikes` (false), `strikeItemsUsedUp` (true), `strikeRange` (512), `tntPower` (6), `stabTntPerSpot` (10), `witherSkullPower` (3), `witherSkulls` (600), `meteorPower` (24), `nukeRings` (10), `nukeRingGap` (5), `nukeHeight` (80), `dogCount` (30), `chunkEaterLayersPerTick` (8).
 
 The biggest shots (Stab, Nuke, Mega Nuke, Bunker Buster) set off hundreds of TNT at once. In testing the server paused for about 0.3 to 1.6 seconds when they went off. Lower `tntPower` or `stabTntPerSpot` if that's too much.
+
+## Spear swap mode (1.21.11)
+
+`/spearswap` turns it on or off for you (`/spearswap on`, `/spearswap off`). Any player can use it, and it is saved.
+
+With it on, when you jab with a spear the server switches your hotbar to your best follow-up weapon for the next hit, then switches back to the spear half a second later:
+- a mace if you are falling,
+- otherwise your best sword (netherite first),
+- otherwise your best axe.
+
+The weapon has to be in your hotbar. Spears only exist in 1.21.11, so on 1.21.1 the command just says so. Players don't need the mod.
+
+Settings in kits.json: `spearSwapAllowed` (true), `spearSwapBackTicks` (10, how long before switching back to the spear; 20 ticks = 1 second), `spearSwapWeapon` (`auto`, `mace`, `sword` or `axe`: which weapon to prefer).
 
 ## Kits file
 

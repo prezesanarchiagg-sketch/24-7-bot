@@ -34,7 +34,13 @@ public final class SmpKits implements ModInitializer {
         Kits.load();
         Compat.onUse(Strikes::onUse);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Strikes::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(SpearSwap::tick);
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> StrikeCommand.register(dispatcher));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> dispatcher.register(
+                CommandManager.literal("spearswap")
+                        .executes(c -> spearSwap(c.getSource(), null))
+                        .then(CommandManager.literal("on").executes(c -> spearSwap(c.getSource(), true)))
+                        .then(CommandManager.literal("off").executes(c -> spearSwap(c.getSource(), false)))));
         if (System.getProperty("smpkits.striketest") != null) StrikeTest.register();
         String test = System.getProperty("smpkits.test");
         if (test != null) {
@@ -79,6 +85,16 @@ public final class SmpKits implements ModInitializer {
                                 .executes(c -> give(c, List.of(c.getSource().getPlayerOrThrow()), false))
                                 .then(CommandManager.argument("players", EntityArgumentType.players()).requires(Compat::isOp)
                                         .executes(c -> give(c, EntityArgumentType.getPlayers(c, "players"), true))))));
+    }
+
+    private static int spearSwap(ServerCommandSource src, Boolean value) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayerEntity p = src.getPlayerOrThrow();
+        if (!Compat.HAS_SPEARS) { src.sendError(Text.literal("Spear swap needs Minecraft 1.21.11 or newer (spears don't exist in this version)")); return 0; }
+        if (!Kits.settings().spearSwapAllowed) { src.sendError(Text.literal("Spear swap mode is turned off on this server")); return 0; }
+        boolean v = value == null ? !SpearSwap.isOn(p) : value;
+        SpearSwap.set(p, v);
+        src.sendFeedback(() -> Text.literal("Spear swap mode " + (v ? "ON: jab with a spear and you switch to your mace (falling) or sword/axe for the next hit, then back" : "OFF")).formatted(v ? Formatting.GREEN : Formatting.GRAY), false);
+        return 1;
     }
 
     private static int list(ServerCommandSource src) { return list(src, null); }

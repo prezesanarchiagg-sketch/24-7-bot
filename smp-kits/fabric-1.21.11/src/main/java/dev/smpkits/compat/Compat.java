@@ -136,4 +136,15 @@ public final class Compat {
 
     /** Sends a changed velocity to the client (needed for players). */
     public static void syncVelocity(net.minecraft.entity.Entity e) { e.velocityDirty = true; }
+
+    /** Whether this Minecraft version has spears. */
+    public static final boolean HAS_SPEARS = true;
+
+    public static int selectedSlot(ServerPlayerEntity p) { return p.getInventory().getSelectedSlot(); }
+
+    /** Changes the player's selected hotbar slot and tells their client. */
+    public static void selectSlot(ServerPlayerEntity p, int slot) {
+        p.getInventory().setSelectedSlot(slot);
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(slot));
+    }
 }

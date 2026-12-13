@@ -38,6 +38,32 @@ final class StrikeTest {
                 return;
             }
             if ("all".equals(System.getProperty("smpkits.striketest"))) { all(w, p); return; }
+            if ("spear".equals(System.getProperty("smpkits.striketest"))) {
+                if (ticks == 50) {
+                    p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+                    BlockPos c = p.getBlockPos().up(3);
+                    for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                        w.setBlockState(c.add(dx, -1, dz), Blocks.OBSIDIAN.getDefaultState());
+                        for (int dy = 0; dy < 20; dy++) w.setBlockState(c.add(dx, dy, dz), Blocks.AIR.getDefaultState());
+                    }
+                    p.refreshPositionAndAngles(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0, 0);
+                    p.setHealth(p.getMaxHealth());
+                }
+                if (ticks == 60 || ticks == 260) {
+                    String[] bar = {"netherite_spear", "netherite_sword", "mace", "diamond_axe"};
+                    for (int i = 0; i < bar.length; i++) p.getInventory().setStack(i, Compat.stack(bar[i], 1));
+                    SpearSwap.set(p, true);
+                    Compat.selectSlot(p, 0);
+                    p.playerScreenHandler.sendContentUpdates();
+                    if (ticks == 260) p.refreshPositionAndAngles(p.getX(), p.getY() + 14, p.getZ(), p.getYaw(), 0);
+                    SmpKits.LOG.info("SPEARREADY {}", ticks == 60 ? "ground" : "air");
+                }
+                if ((ticks > 60 && ticks < 200 || ticks > 260 && ticks < 330) && ticks % 2 == 0) {
+                    int sel = Compat.selectedSlot(p);
+                    SmpKits.LOG.info("SPEARTEST t={} selected={} ({}) fall={}", ticks, sel, SpearSwap.id(p.getInventory().getStack(sel)), (int) p.fallDistance);
+                }
+                return;
+            }
             if ("shulker".equals(System.getProperty("smpkits.striketest"))) {
                 if (ticks == 100) {
                     // No cooldown: two rods fired straight after each other both go off.
