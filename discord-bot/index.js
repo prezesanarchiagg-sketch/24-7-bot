@@ -63,11 +63,13 @@ const ROLES = {
     ],
   },
   vip: { name: "💎 Weteran", old: ["💎 VIP"], color: 0xa855f7, hoist: true, perms: [] },
+  guest: { name: "🤝 Gość Klanu", color: 0x14b8a6, hoist: true, perms: [] },
   verified: { name: "🏴‍☠️ Członek Klanu", old: ["✅ Zweryfikowany"], color: 0x22c55e, hoist: true, perms: [] },
   unverified: { name: "⏳ Kandydat", old: ["⏳ Niezweryfikowany"], color: 0x6b7280, hoist: false, perms: [] },
 };
 
-// access: "verify" = tylko kandydaci | "public" = członkowie | "readonly" = członkowie bez pisania | "staff" = dowództwo
+// access: "verify" = tylko kandydaci | "public" = członkowie + goście (czat i głosowe)
+//         "clan" = tylko członkowie (plany/taktyka) | "readonly" = członkowie + goście bez pisania | "staff" = dowództwo
 // old = stare nazwy (z poprzedniej wersji) – kanał zostanie przemianowany zamiast tworzenia nowego
 const LAYOUT = [
   {
@@ -100,7 +102,7 @@ const LAYOUT = [
   {
     name: "⚔️ KLAN",
     old: ["⚔️ UNSTABLE SMP"],
-    access: "public",
+    access: "clan",
     channels: [
       { key: "wars", name: "⚔️・wojny-klanów", old: ["⚔️・unstable-smp"], topic: "Wojny i mecze z innymi klanami – zapisy i wyniki." },
       { key: "tactics", name: "🎯・taktyka", topic: "Strategie, ustawienia i plany na mecze." },
@@ -276,6 +278,7 @@ function overwritesFor(access, guild, r) {
       return [
         { id: everyone, allow: [V], deny: [S, PermissionFlagsBits.AddReactions] },
         { id: r.verified.id, deny: [V] },
+        { id: r.guest.id, deny: [V] },
         { id: r.admin.id, allow: [V] },
         bot,
       ];
@@ -283,12 +286,21 @@ function overwritesFor(access, guild, r) {
       return [
         { id: everyone, deny: [V, S] },
         { id: r.verified.id, allow: [V], deny: [S] },
+        { id: r.guest.id, allow: [V], deny: [S] },
         { id: r.mod.id, allow: [V, S] },
         bot,
       ];
     case "public":
       return [
         { id: everyone, deny: [V] },
+        { id: r.verified.id, allow: [V, S, C] },
+        { id: r.guest.id, allow: [V, S, C, PermissionFlagsBits.Speak] },
+        bot,
+      ];
+    case "clan":
+      return [
+        { id: everyone, deny: [V] },
+        { id: r.guest.id, deny: [V] },
         { id: r.verified.id, allow: [V, S, C] },
         bot,
       ];
@@ -309,13 +321,13 @@ async function runSetup(guild, wipe) {
 
   // Role (od najniższej)
   const r = {};
-  for (const key of ["unverified", "verified", "vip", "mod", "admin", "owner"]) r[key] = await ensureRole(guild, key);
+  for (const key of ["unverified", "guest", "verified", "vip", "mod", "admin", "owner"]) r[key] = await ensureRole(guild, key);
   steps.push("✅ Role utworzone");
 
   // Ustaw kolejność ról tuż pod rolą bota
   try {
     // od dołu: Kandydat = 1 … Lider = 6 (pozycje z cache bywają zdublowane, więc ustawiamy jawnie)
-    const order = ["unverified", "verified", "vip", "mod", "admin", "owner"];
+    const order = ["unverified", "guest", "verified", "vip", "mod", "admin", "owner"];
     await guild.roles.setPositions(order.map((k, i) => ({ role: r[k].id, position: i + 1 })));
   } catch {
     steps.push("⚠️ Nie udało się ustawić kolejności ról – przeciągnij rolę bota na samą górę");
@@ -379,7 +391,7 @@ async function runSetup(guild, wipe) {
     for (const m of members.values()) {
       if (m.user.bot) continue;
       if (isStaff(m) && !m.roles.cache.has(r.verified.id)) await m.roles.add(r.verified).catch(() => {});
-      else if (!m.roles.cache.has(r.verified.id) && !m.roles.cache.has(r.unverified.id)) {
+      else if (!m.roles.cache.has(r.verified.id) && !m.roles.cache.has(r.guest.id) && !m.roles.cache.has(r.unverified.id)) {
         await m.roles.add(r.unverified).then(() => tagged++).catch(() => {});
       }
     }
@@ -420,6 +432,13 @@ const commands = [
     .setName("weryfikuj")
     .setDescription("Ręcznie zweryfikuj użytkownika")
     .addUserOption((o) => o.setName("uzytkownik").setDescription("Kogo zweryfikować").setRequired(true))
+    .addStringOption((o) =>
+      o
+        .setName("jako")
+        .setDescription("Członek klanu (widzi plany) czy gość (tylko czat i głosowe)")
+        .setRequired(false)
+        .addChoices({ name: "🏴‍☠️ Członek Klanu", value: "member" }, { name: "🤝 Gość Klanu", value: "guest" })
+    )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
   new SlashCommandBuilder().setName("ping").setDescription("Sprawdź czy bot żyje"),
 ].map((c) => c.toJSON());
@@ -429,13 +448,19 @@ const commands = [
 // ============================================================
 const pending = new Set(); // userId oczekujących podań (w pamięci)
 
-async function approve(guild, userId, staffUser) {
+// as = "member" (pełny dostęp, widzi plany klanu) | "guest" (czat i głosowe, bez kategorii ⚔️ KLAN)
+async function approve(guild, userId, staffUser, as = "member") {
   const member = await guild.members.fetch(userId).catch(() => null);
   if (!member) return "❌ Ten użytkownik opuścił serwer.";
   const verified = findRole(guild, "verified");
+  const guest = findRole(guild, "guest");
   const unverified = findRole(guild, "unverified");
-  if (!verified) return "❌ Brak roli – użyj najpierw `/setup`.";
-  await member.roles.add(verified, `Zaakceptowane przez ${staffUser.tag}`);
+  if (!verified || !guest) return "❌ Brak roli – użyj najpierw `/setup`.";
+  const isGuest = as === "guest";
+  const give = isGuest ? guest : verified;
+  const take = isGuest ? verified : guest;
+  await member.roles.add(give, `Zaakceptowane (${isGuest ? "gość" : "członek"}) przez ${staffUser.tag}`);
+  await member.roles.remove(take).catch(() => {});
   if (unverified) await member.roles.remove(unverified).catch(() => {});
   pending.delete(userId);
 
@@ -444,8 +469,12 @@ async function approve(guild, userId, staffUser) {
       embeds: [
         new EmbedBuilder()
           .setColor(COLOR.ok)
-          .setTitle("🏴‍☠️ Witaj w klanie!")
-          .setDescription(`Twoje podanie do klanu **${guild.name}** zostało zaakceptowane. Witamy na pokładzie! ⚔️`),
+          .setTitle(isGuest ? "🤝 Witaj jako gość klanu!" : "🏴‍☠️ Witaj w klanie!")
+          .setDescription(
+            isGuest
+              ? `Zostałeś przyjęty na serwer **${guild.name}** jako **gość**. Możesz pisać na czacie i wchodzić na kanały głosowe! 💬🔊`
+              : `Twoje podanie do klanu **${guild.name}** zostało zaakceptowane. Witamy na pokładzie! ⚔️`
+          ),
       ],
     })
     .catch(() => {});
@@ -457,15 +486,19 @@ async function approve(guild, userId, staffUser) {
         content: `${member}`,
         embeds: [
           new EmbedBuilder()
-            .setColor(COLOR.main)
-            .setTitle("🏴‍☠️ Nowy członek klanu!")
-            .setDescription(`Witamy **${member.user.username}** w klanie **${guild.name}**! ⚔️\nJesteś naszym **${guild.memberCount}.** członkiem.`)
+            .setColor(isGuest ? 0x14b8a6 : COLOR.main)
+            .setTitle(isGuest ? "🤝 Nowy gość!" : "🏴‍☠️ Nowy członek klanu!")
+            .setDescription(
+              isGuest
+                ? `Przywitajcie **${member.user.username}** – dołącza do nas jako gość! 👋`
+                : `Witamy **${member.user.username}** w klanie **${guild.name}**! ⚔️\nJesteś naszym **${guild.memberCount}.** członkiem.`
+            )
             .setThumbnail(member.user.displayAvatarURL()),
         ],
       })
       .catch(() => {});
   }
-  await log(guild, `✅ ${member} zweryfikowany przez ${staffUser}.`);
+  await log(guild, `✅ ${member} przyjęty jako **${isGuest ? "🤝 Gość" : "🏴‍☠️ Członek"}** przez ${staffUser}.`);
   return null;
 }
 
@@ -516,8 +549,9 @@ async function handleInteraction(i) {
       }
 
       case "weryfikuj": {
-        const err = await approve(guild, i.options.getUser("uzytkownik").id, i.user);
-        return i.reply({ content: err || "✅ Zweryfikowano.", flags: MessageFlags.Ephemeral });
+        const as = i.options.getString("jako") || "member";
+        const err = await approve(guild, i.options.getUser("uzytkownik").id, i.user, as);
+        return i.reply({ content: err || `✅ Przyjęto jako ${as === "guest" ? "🤝 Gość" : "🏴‍☠️ Członek"}.`, flags: MessageFlags.Ephemeral });
       }
     }
     return;
@@ -563,7 +597,8 @@ async function handleInteraction(i) {
       ],
       components: [
         new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId(`verify:approve:${i.user.id}`).setLabel("Akceptuj").setEmoji("✅").setStyle(ButtonStyle.Success),
+          new ButtonBuilder().setCustomId(`verify:approve:${i.user.id}`).setLabel("Członek").setEmoji("🏴‍☠️").setStyle(ButtonStyle.Success),
+          new ButtonBuilder().setCustomId(`verify:guest:${i.user.id}`).setLabel("Gość").setEmoji("🤝").setStyle(ButtonStyle.Primary),
           new ButtonBuilder().setCustomId(`verify:reject:${i.user.id}`).setLabel("Odrzuć").setEmoji("❌").setStyle(ButtonStyle.Danger)
         ),
       ],
@@ -576,7 +611,7 @@ async function handleInteraction(i) {
   }
 
   // ---------- Akceptuj / Odrzuć (tylko administracja) ----------
-  if (i.isButton() && /^verify:(approve|reject):\d+$/.test(i.customId)) {
+  if (i.isButton() && /^verify:(approve|guest|reject):\d+$/.test(i.customId)) {
     if (!isStaff(i.member)) return i.reply({ content: "⛔ Tylko dowództwo klanu może to zrobić.", flags: MessageFlags.Ephemeral });
     const [, action, userId] = i.customId.split(":");
 
@@ -600,9 +635,11 @@ async function handleInteraction(i) {
     }
 
     await i.deferUpdate();
-    const err = await approve(guild, userId, i.user);
+    const as = action === "guest" ? "guest" : "member";
+    const err = await approve(guild, userId, i.user, as);
     if (err) return i.followUp({ content: err, flags: MessageFlags.Ephemeral });
-    return i.editReply(closeApplication(i.message, COLOR.ok, `✅ Zaakceptowane przez ${i.user}`));
+    const label = as === "guest" ? "🤝 Przyjęty jako gość" : "🏴‍☠️ Przyjęty jako członek";
+    return i.editReply(closeApplication(i.message, as === "guest" ? 0x14b8a6 : COLOR.ok, `${label} przez ${i.user}`));
   }
 
   if (i.isModalSubmit() && i.customId.startsWith("verify:rejectreason:")) {

@@ -5,21 +5,21 @@ Bot który **sam buduje ładny polski serwer klanowy** i ma **rekrutację zatwie
 ## ✨ Co robi
 - `/setup` – tworzy klanowe role, kategorie, kanały (z emoji), regulamin klanu i panel rekrutacji
   (stare kanały/role z poprzedniej wersji są przemianowywane, nic się nie dubluje)
-- **Rekrutacja**: kandydat widzi tylko `#📝・rekrutacja` → klika **🏴‍☠️ Dołącz do klanu** → wypełnia podanie (nick, wiek, gry, skąd zna klan, dlaczego chce dołączyć) → podanie trafia na `#📥・podania-do-klanu` → dowództwo klika **✅ Akceptuj** albo **❌ Odrzuć** (z powodem) → kandydat dostaje DM z decyzją
-- `/ogloszenie`, `/weryfikuj @ktoś` (ręczne przyjęcie), `/panel`, `/regulamin`, `/ping`
+- **Rekrutacja**: kandydat widzi tylko `#📝・rekrutacja` → klika **🏴‍☠️ Dołącz do klanu** → wypełnia podanie (nick, wiek, gry, skąd zna klan, dlaczego chce dołączyć) → podanie trafia na `#📥・podania-do-klanu` → dowództwo klika **🏴‍☠️ Członek** (pełny dostęp), **🤝 Gość** (tylko czat i głosowe, bez planów klanu) albo **❌ Odrzuć** (z powodem) → kandydat dostaje DM z decyzją
+- `/ogloszenie`, `/weryfikuj @ktoś jako:Członek/Gość` (ręczne przyjęcie lub awans gościa), `/panel`, `/regulamin`, `/ping`
 - Status zawsze **online**, logi na `#📝・logi`, sam ustawia nazwę `codmaster` i avatar z `assets/avatar.png`
 
 ## 🏗️ Układ serwera
 | Kategoria | Kanały | Kto widzi |
 |---|---|---|
 | 🔐 REKRUTACJA | 📝・rekrutacja | tylko kandydaci |
-| 📌 INFORMACJE | 📜・regulamin-klanu, 📢・ogłoszenia, 👋・nowi-członkowie, 🏆・turnieje-i-eventy | członkowie (tylko czytanie) |
-| 💬 OGÓLNE | 💬・czat-klanu, 🖼️・media, 😂・memy, 💡・propozycje, 🤖・komendy | członkowie |
-| ⚔️ KLAN | ⚔️・wojny-klanów, 🎯・taktyka, 🤝・szukam-składu, 📅・treningi, 🎬・klipy, 🏅・osiągnięcia | członkowie |
-| 🔊 KANAŁY GŁOSOWE | 🍻 Kajuta Klanu, ⚔️ Wojna #1/#2, 🎯 Trening, 🎵 Muzyka, 💤 AFK | członkowie |
+| 📌 INFORMACJE | 📜・regulamin-klanu, 📢・ogłoszenia, 👋・nowi-członkowie, 🏆・turnieje-i-eventy | członkowie i goście (tylko czytanie) |
+| 💬 OGÓLNE | 💬・czat-klanu, 🖼️・media, 😂・memy, 💡・propozycje, 🤖・komendy | członkowie i goście |
+| ⚔️ KLAN | ⚔️・wojny-klanów, 🎯・taktyka, 🤝・szukam-składu, 📅・treningi, 🎬・klipy, 🏅・osiągnięcia | **tylko członkowie** (goście nie widzą planów) |
+| 🔊 KANAŁY GŁOSOWE | 🍻 Kajuta Klanu, ⚔️ Wojna #1/#2, 🎯 Trening, 🎵 Muzyka, 💤 AFK | członkowie i goście |
 | 🛡️ DOWÓDZTWO | 📥・podania-do-klanu, 🛠️・narady-dowództwa, 📝・logi | dowództwo (Lider, Zastępcy, Oficerowie) |
 
-Role: 👑 Lider Klanu, 🛡️ Zastępca Lidera, ⚔️ Oficer, 💎 Weteran, 🏴‍☠️ Członek Klanu, ⏳ Kandydat
+Role: 👑 Lider Klanu, 🛡️ Zastępca Lidera, ⚔️ Oficer, 💎 Weteran, 🏴‍☠️ Członek Klanu, 🤝 Gość Klanu, ⏳ Kandydat
 
 ---
 
