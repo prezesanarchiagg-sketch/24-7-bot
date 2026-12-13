@@ -1,25 +1,25 @@
-# 🤖 CodMaster – polski bot Discord (Unstable SMP)
+# 🏴‍☠️ CodMaster – polski bot Discord dla klanu
 
-Bot który **sam buduje ładny polski serwer** i ma **weryfikację zatwierdzaną przez administrację**.
+Bot który **sam buduje ładny polski serwer klanowy** i ma **rekrutację zatwierdzaną przez dowództwo klanu**.
 
 ## ✨ Co robi
-- `/setup` – tworzy role, kategorie, kanały (z emoji), regulamin i panel weryfikacji
-- **Weryfikacja**: nowa osoba widzi tylko `#✅・weryfikacja` → klika przycisk → wypełnia formularz (nick MC, wiek, skąd zna serwer, dlaczego chce dołączyć) → podanie trafia na `#📥・podania-weryfikacja` → admin klika **✅ Akceptuj** albo **❌ Odrzuć** (z powodem) → użytkownik dostaje DM z decyzją
-- `/ogloszenie` – ładne ogłoszenia, `/weryfikuj @ktoś` – ręczna weryfikacja, `/panel`, `/regulamin`, `/ping`
-- Status zawsze **online** z rotującą aktywnością, logi na `#📝・logi`
-- Avatar z Unstable SMP (`assets/avatar.png`) i nazwa `codmaster` ustawiają się same
+- `/setup` – tworzy klanowe role, kategorie, kanały (z emoji), regulamin klanu i panel rekrutacji
+  (stare kanały/role z poprzedniej wersji są przemianowywane, nic się nie dubluje)
+- **Rekrutacja**: kandydat widzi tylko `#📝・rekrutacja` → klika **🏴‍☠️ Dołącz do klanu** → wypełnia podanie (nick, wiek, gry, skąd zna klan, dlaczego chce dołączyć) → podanie trafia na `#📥・podania-do-klanu` → dowództwo klika **✅ Akceptuj** albo **❌ Odrzuć** (z powodem) → kandydat dostaje DM z decyzją
+- `/ogloszenie`, `/weryfikuj @ktoś` (ręczne przyjęcie), `/panel`, `/regulamin`, `/ping`
+- Status zawsze **online**, logi na `#📝・logi`, sam ustawia nazwę `codmaster` i avatar z `assets/avatar.png`
 
 ## 🏗️ Układ serwera
 | Kategoria | Kanały | Kto widzi |
 |---|---|---|
-| 🔐 WERYFIKACJA | ✅・weryfikacja | tylko niezweryfikowani |
-| 📌 INFORMACJE | 📜・regulamin, 📢・ogłoszenia, 👋・powitania, 🎉・eventy | zweryfikowani (tylko czytanie) |
-| 💬 OGÓLNE | 💬・czat-ogólny, 🖼️・media, 😂・memy, 🤖・komendy | zweryfikowani |
-| ⚔️ UNSTABLE SMP | ⚔️・unstable-smp, 🎬・klipy, 🤝・szukam-ekipy, 💡・propozycje | zweryfikowani |
-| 🔊 KANAŁY GŁOSOWE | Pogadanki, Granie #1/#2, Muzyka, AFK | zweryfikowani |
-| 🛡️ ADMINISTRACJA | 📥・podania-weryfikacja, 🛠️・admin-czat, 📝・logi | administracja + moderatorzy |
+| 🔐 REKRUTACJA | 📝・rekrutacja | tylko kandydaci |
+| 📌 INFORMACJE | 📜・regulamin-klanu, 📢・ogłoszenia, 👋・nowi-członkowie, 🏆・turnieje-i-eventy | członkowie (tylko czytanie) |
+| 💬 OGÓLNE | 💬・czat-klanu, 🖼️・media, 😂・memy, 💡・propozycje, 🤖・komendy | członkowie |
+| ⚔️ KLAN | ⚔️・wojny-klanów, 🎯・taktyka, 🤝・szukam-składu, 📅・treningi, 🎬・klipy, 🏅・osiągnięcia | członkowie |
+| 🔊 KANAŁY GŁOSOWE | 🍻 Kajuta Klanu, ⚔️ Wojna #1/#2, 🎯 Trening, 🎵 Muzyka, 💤 AFK | członkowie |
+| 🛡️ DOWÓDZTWO | 📥・podania-do-klanu, 🛠️・narady-dowództwa, 📝・logi | dowództwo (Lider, Zastępcy, Oficerowie) |
 
-Role: 👑 Właściciel, 🛡️ Administracja, 🔨 Moderator, 💎 VIP, ✅ Zweryfikowany, ⏳ Niezweryfikowany
+Role: 👑 Lider Klanu, 🛡️ Zastępca Lidera, ⚔️ Oficer, 💎 Weteran, 🏴‍☠️ Członek Klanu, ⏳ Kandydat
 
 ---
 
@@ -47,7 +47,7 @@ Role: 👑 Właściciel, 🛡️ Administracja, 🔨 Moderator, 💎 VIP, ✅ Zw
 ### 3. Zbuduj serwer
 1. Na Discordzie: **Ustawienia serwera → Role** → przeciągnij rolę bota **codmaster** na **samą górę**
 2. Wpisz `/setup` (opcja `usun_stare: True` usuwa wszystkie stare kanały – ostrożnie!)
-3. Gotowe 🎉 Nadaj sobie rolę 👑 Właściciel.
+3. Gotowe 🎉 Nadaj sobie rolę 👑 Lider Klanu.
 
 ### Lokalnie
 ```bash
@@ -63,3 +63,5 @@ DISCORD_TOKEN=twoj_token npm start
 | `BOT_NAME` | nazwa bota (domyślnie `codmaster`) |
 | `SELF_PING_URL` | adres do self-pingu, jeśli nie Render |
 | `FORCE_AVATAR` | `1` = wymuś ponowne ustawienie avatara |
+| `AUTO_SETUP` | `0` = nie buduj serwera automatycznie po dodaniu bota |
+| `FORCE_SETUP` | `1` = przebuduj układ przy każdym starcie |

@@ -1,10 +1,10 @@
 "use strict";
 
 /**
- * CodMaster – polski bot Discord dla serwera Unstable SMP.
+ * CodMaster – polski bot Discord dla serwera klanowego.
  *
  *  • /setup            – buduje cały polski serwer (role, kategorie, kanały, regulamin, panel weryfikacji)
- *  • Weryfikacja       – użytkownik wypełnia formularz, administracja klika „Akceptuj” lub „Odrzuć”
+ *  • Rekrutacja        – kandydat wypełnia podanie, dowództwo klanu klika „Akceptuj” lub „Odrzuć”
  *  • 24/7              – serwer HTTP + self-ping (Render / Replit / UptimeRobot), status zawsze „online”
  *
  * Wymagane zmienne środowiskowe:  DISCORD_TOKEN
@@ -46,10 +46,11 @@ if (!TOKEN) {
 // UKŁAD SERWERA
 // ============================================================
 const ROLES = {
-  owner: { name: "👑 Właściciel", color: 0xfacc15, hoist: true, perms: [PermissionFlagsBits.Administrator] },
-  admin: { name: "🛡️ Administracja", color: 0xef4444, hoist: true, perms: [PermissionFlagsBits.Administrator] },
+  owner: { name: "👑 Lider Klanu", old: ["👑 Właściciel"], color: 0xfacc15, hoist: true, perms: [PermissionFlagsBits.Administrator] },
+  admin: { name: "🛡️ Zastępca Lidera", old: ["🛡️ Administracja"], color: 0xef4444, hoist: true, perms: [PermissionFlagsBits.Administrator] },
   mod: {
-    name: "🔨 Moderator",
+    name: "⚔️ Oficer",
+    old: ["🔨 Moderator"],
     color: 0x3b82f6,
     hoist: true,
     perms: [
@@ -61,90 +62,103 @@ const ROLES = {
       PermissionFlagsBits.MuteMembers,
     ],
   },
-  vip: { name: "💎 VIP", color: 0xa855f7, hoist: true, perms: [] },
-  verified: { name: "✅ Zweryfikowany", color: 0x22c55e, hoist: false, perms: [] },
-  unverified: { name: "⏳ Niezweryfikowany", color: 0x6b7280, hoist: false, perms: [] },
+  vip: { name: "💎 Weteran", old: ["💎 VIP"], color: 0xa855f7, hoist: true, perms: [] },
+  verified: { name: "🏴‍☠️ Członek Klanu", old: ["✅ Zweryfikowany"], color: 0x22c55e, hoist: true, perms: [] },
+  unverified: { name: "⏳ Kandydat", old: ["⏳ Niezweryfikowany"], color: 0x6b7280, hoist: false, perms: [] },
 };
 
-// access: "verify" = tylko niezweryfikowani | "public" = zweryfikowani | "readonly" = zweryfikowani bez pisania | "staff"
+// access: "verify" = tylko kandydaci | "public" = członkowie | "readonly" = członkowie bez pisania | "staff" = dowództwo
+// old = stare nazwy (z poprzedniej wersji) – kanał zostanie przemianowany zamiast tworzenia nowego
 const LAYOUT = [
   {
-    name: "🔐 WERYFIKACJA",
+    name: "🔐 REKRUTACJA",
+    old: ["🔐 WERYFIKACJA"],
     access: "verify",
-    channels: [{ key: "verify", name: "✅・weryfikacja", topic: "Kliknij przycisk, aby wysłać podanie o dostęp do serwera." }],
+    channels: [{ key: "verify", name: "📝・rekrutacja", old: ["✅・weryfikacja"], topic: "Chcesz dołączyć do klanu? Kliknij przycisk i wyślij podanie!" }],
   },
   {
     name: "📌 INFORMACJE",
     access: "readonly",
     channels: [
-      { key: "rules", name: "📜・regulamin", topic: "Zasady serwera – przeczytaj zanim zaczniesz pisać!" },
-      { key: "announcements", name: "📢・ogłoszenia", topic: "Najważniejsze informacje od administracji." },
-      { key: "welcome", name: "👋・powitania", topic: "Witamy nowych członków!" },
-      { key: "events", name: "🎉・eventy", topic: "Eventy, konkursy i turnieje." },
+      { key: "rules", name: "📜・regulamin-klanu", old: ["📜・regulamin"], topic: "Zasady klanu – obowiązują każdego członka." },
+      { key: "announcements", name: "📢・ogłoszenia", topic: "Najważniejsze informacje od dowództwa klanu." },
+      { key: "welcome", name: "👋・nowi-członkowie", old: ["👋・powitania"], topic: "Witamy nowych członków klanu!" },
+      { key: "events", name: "🏆・turnieje-i-eventy", old: ["🎉・eventy"], topic: "Turnieje, wojny klanów, eventy i konkursy." },
     ],
   },
   {
     name: "💬 OGÓLNE",
     access: "public",
     channels: [
-      { key: "general", name: "💬・czat-ogólny", topic: "Rozmowy na każdy temat. Bądź miły! 💜" },
+      { key: "general", name: "💬・czat-klanu", old: ["💬・czat-ogólny"], topic: "Główny czat klanu. Szanujemy się! 🏴‍☠️" },
       { key: "media", name: "🖼️・media", topic: "Zdjęcia, filmiki, screeny." },
-      { key: "memes", name: "😂・memy", topic: "Najlepsze memy na serwerze." },
+      { key: "memes", name: "😂・memy", topic: "Najlepsze memy w klanie." },
+      { key: "suggestions", name: "💡・propozycje", topic: "Twoje pomysły dla klanu." },
       { key: "commands", name: "🤖・komendy", topic: "Tu używaj komend botów." },
     ],
   },
   {
-    name: "⚔️ UNSTABLE SMP",
+    name: "⚔️ KLAN",
+    old: ["⚔️ UNSTABLE SMP"],
     access: "public",
     channels: [
-      { key: "smp", name: "⚔️・unstable-smp", topic: "Wszystko o Unstable SMP." },
+      { key: "wars", name: "⚔️・wojny-klanów", old: ["⚔️・unstable-smp"], topic: "Wojny i mecze z innymi klanami – zapisy i wyniki." },
+      { key: "tactics", name: "🎯・taktyka", topic: "Strategie, ustawienia i plany na mecze." },
+      { key: "team", name: "🤝・szukam-składu", old: ["🤝・szukam-ekipy"], topic: "Szukasz kogoś do gry? Pisz tutaj!" },
+      { key: "trainings", name: "📅・treningi", topic: "Terminy treningów klanowych." },
       { key: "clips", name: "🎬・klipy", topic: "Wasze najlepsze akcje i klipy." },
-      { key: "team", name: "🤝・szukam-ekipy", topic: "Szukasz drużyny? Pisz tutaj!" },
-      { key: "suggestions", name: "💡・propozycje", topic: "Twoje pomysły na serwer." },
+      { key: "achievements", name: "🏅・osiągnięcia", topic: "Wygrane, rekordy i sukcesy klanu." },
     ],
   },
   {
     name: "🔊 KANAŁY GŁOSOWE",
     access: "public",
     channels: [
-      { name: "🔊 Pogadanki", voice: true },
-      { name: "🎮 Granie #1", voice: true },
-      { name: "🎮 Granie #2", voice: true },
+      { name: "🍻 Kajuta Klanu", old: ["🔊 Pogadanki"], voice: true },
+      { name: "⚔️ Wojna #1", old: ["🎮 Granie #1"], voice: true },
+      { name: "⚔️ Wojna #2", old: ["🎮 Granie #2"], voice: true },
+      { name: "🎯 Trening", voice: true },
       { name: "🎵 Muzyka", voice: true },
       { name: "💤 AFK", voice: true },
     ],
   },
   {
-    name: "🛡️ ADMINISTRACJA",
+    name: "🛡️ DOWÓDZTWO",
+    old: ["🛡️ ADMINISTRACJA"],
     access: "staff",
     channels: [
-      { key: "applications", name: "📥・podania-weryfikacja", topic: "Podania o weryfikację – akceptuj lub odrzucaj." },
-      { key: "staffchat", name: "🛠️・admin-czat", topic: "Czat administracji." },
+      { key: "applications", name: "📥・podania-do-klanu", old: ["📥・podania-weryfikacja"], topic: "Podania kandydatów – akceptuj lub odrzucaj." },
+      { key: "staffchat", name: "🛠️・narady-dowództwa", old: ["🛠️・admin-czat"], topic: "Czat dowództwa klanu." },
       { key: "logs", name: "📝・logi", topic: "Logi bota CodMaster." },
     ],
   },
 ];
 
 const RULES = [
-  "**1.** Szanuj wszystkich członków serwera – zero hejtu, rasizmu i obrażania.",
-  "**2.** Zakaz spamu, floodu i nadużywania CAPS LOCKA.",
-  "**3.** Zakaz reklamowania innych serwerów bez zgody administracji.",
-  "**4.** Treści NSFW, drastyczne i nielegalne są surowo zabronione.",
-  "**5.** Używaj kanałów zgodnie z ich przeznaczeniem.",
-  "**6.** Nie podszywaj się pod innych graczy ani administrację.",
-  "**7.** Cheaty, X-ray i exploity na Unstable SMP = ban.",
-  "**8.** Polecenia administracji są ostateczne. Problem? Napisz do 🛡️ Administracji.",
+  "**1.** Szanuj każdego członka klanu – zero hejtu, rasizmu i obrażania.",
+  "**2.** Klan to drużyna – wspieramy się w grze i poza nią. 🏴‍☠️",
+  "**3.** Nie obrażamy innych klanów publicznie – nie przynosimy wstydu naszej nazwie.",
+  "**4.** Obecność na wojnach klanów i treningach jest mile widziana – jeśli nie możesz, daj znać.",
+  "**5.** Cheaty, boosting i oszukiwanie = natychmiastowe wyrzucenie z klanu.",
+  "**6.** Zakaz spamu, floodu i reklamowania innych serwerów/klanów.",
+  "**7.** Treści NSFW, drastyczne i nielegalne są surowo zabronione.",
+  "**8.** Decyzje 👑 Lidera i 🛡️ Zastępców są ostateczne. Problem? Napisz do dowództwa.",
   "**9.** Przestrzegaj [Warunków korzystania z Discorda](https://discord.com/terms).",
 ];
 
 // ============================================================
 // POMOCNICZE
 // ============================================================
-const findRole = (guild, key) => guild.roles.cache.find((r) => r.name === ROLES[key].name);
+const findRole = (guild, key) =>
+  guild.roles.cache.find((r) => r.name === ROLES[key].name) ||
+  guild.roles.cache.find((r) => (ROLES[key].old || []).includes(r.name));
 const findChannel = (guild, key) => {
   for (const cat of LAYOUT) {
     const ch = cat.channels.find((c) => c.key === key);
-    if (ch) return guild.channels.cache.find((c) => c.name === ch.name && c.type === ChannelType.GuildText);
+    if (ch) {
+      const names = [ch.name, ...(ch.old || [])];
+      return guild.channels.cache.find((c) => names.includes(c.name) && c.type === ChannelType.GuildText);
+    }
   }
   return null;
 };
@@ -153,7 +167,7 @@ function isStaff(member) {
   if (!member) return false;
   if (member.permissions.has(PermissionFlagsBits.Administrator)) return true;
   if (member.permissions.has(PermissionFlagsBits.ManageRoles)) return true;
-  return ["owner", "admin", "mod"].some((k) => member.roles.cache.some((r) => r.name === ROLES[k].name));
+  return ["owner", "admin", "mod"].some((k) => { const role = findRole(member.guild, k); return role && member.roles.cache.has(role.id); });
 }
 
 async function log(guild, text) {
@@ -170,7 +184,7 @@ function rulesMessage(guild) {
     embeds: [
       new EmbedBuilder()
         .setColor(COLOR.main)
-        .setTitle(`📜 Regulamin serwera ${guild.name}`)
+        .setTitle(`📜 Regulamin klanu ${guild.name}`)
         .setDescription(RULES.join("\n\n"))
         .setThumbnail(guild.iconURL() || null)
         .setFooter({ text: "Nieznajomość regulaminu nie zwalnia z jego przestrzegania • CodMaster" }),
@@ -183,25 +197,25 @@ function verifyPanel(guild) {
     embeds: [
       new EmbedBuilder()
         .setColor(COLOR.main)
-        .setTitle("🔐 Weryfikacja")
+        .setTitle("🏴‍☠️ Rekrutacja do klanu")
         .setDescription(
           [
-            `Witaj na **${guild.name}**! 👋`,
+            `Ahoj! Witaj na serwerze klanu **${guild.name}**! ⚔️`,
             "",
-            "Aby uzyskać dostęp do serwera:",
-            "**1.** Kliknij przycisk **✅ Zweryfikuj się** poniżej",
-            "**2.** Wypełnij krótki formularz",
-            "**3.** Poczekaj, aż **administracja zaakceptuje** Twoje podanie",
+            "Chcesz zostać jednym z nas?",
+            "**1.** Kliknij **🏴‍☠️ Dołącz do klanu** poniżej",
+            "**2.** Wypełnij podanie",
+            "**3.** Poczekaj, aż **dowództwo klanu** je zaakceptuje",
             "",
             "📩 Dostaniesz prywatną wiadomość z decyzją (włącz DM od członków serwera).",
           ].join("\n")
         )
         .setThumbnail(guild.iconURL() || null)
-        .setFooter({ text: "CodMaster • system weryfikacji" }),
+        .setFooter({ text: "CodMaster • rekrutacja" }),
     ],
     components: [
       new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("verify:start").setLabel("Zweryfikuj się").setEmoji("✅").setStyle(ButtonStyle.Success)
+        new ButtonBuilder().setCustomId("verify:start").setLabel("Dołącz do klanu").setEmoji("🏴‍☠️").setStyle(ButtonStyle.Success)
       ),
     ],
   };
@@ -220,12 +234,13 @@ function verifyModal() {
     );
   return new ModalBuilder()
     .setCustomId("verify:form")
-    .setTitle("Podanie o weryfikację")
+    .setTitle("Podanie do klanu")
     .addComponents(
-      input("nick", "Twój nick w Minecraft", TextInputStyle.Short, "np. Steve123", true, 32),
+      input("nick", "Twój nick w grze", TextInputStyle.Short, "np. Kapitan123", true, 32),
       input("age", "Ile masz lat?", TextInputStyle.Short, "np. 15", true, 3),
-      input("source", "Skąd wiesz o serwerze?", TextInputStyle.Short, "np. od kolegi, YouTube, TikTok", true, 100),
-      input("why", "Dlaczego chcesz dołączyć?", TextInputStyle.Paragraph, "Napisz kilka słów o sobie", true, 500)
+      input("games", "W jakie gry grasz najczęściej?", TextInputStyle.Short, "np. Minecraft, CS2, Fortnite", true, 100),
+      input("source", "Skąd wiesz o klanie?", TextInputStyle.Short, "np. od kolegi, YouTube, TikTok", true, 100),
+      input("why", "Dlaczego chcesz dołączyć do klanu?", TextInputStyle.Paragraph, "Napisz kilka słów o sobie i co wniesiesz do klanu", true, 500)
     );
 }
 
@@ -234,7 +249,8 @@ function verifyModal() {
 // ============================================================
 async function ensureRole(guild, key) {
   const def = ROLES[key];
-  let role = findRole(guild, key);
+  let role = findRole(guild, key) || guild.roles.cache.find((r) => (def.old || []).includes(r.name));
+  if (role && role.name !== def.name) await role.setName(def.name, "CodMaster – motyw klanowy").catch(() => {});
   if (!role) {
     role = await guild.roles.create({
       name: def.name,
@@ -298,14 +314,14 @@ async function runSetup(guild, wipe) {
 
   // Ustaw kolejność ról tuż pod rolą bota
   try {
-    const top = guild.members.me.roles.highest.position;
-    const order = ["owner", "admin", "mod", "vip", "verified", "unverified"];
-    await guild.roles.setPositions(order.map((k, i) => ({ role: r[k].id, position: Math.max(1, top - 1 - i) })));
+    // od dołu: Kandydat = 1 … Lider = 6 (pozycje z cache bywają zdublowane, więc ustawiamy jawnie)
+    const order = ["unverified", "verified", "vip", "mod", "admin", "owner"];
+    await guild.roles.setPositions(order.map((k, i) => ({ role: r[k].id, position: i + 1 })));
   } catch {
     steps.push("⚠️ Nie udało się ustawić kolejności ról – przeciągnij rolę bota na samą górę");
   }
 
-  const ourNames = new Set(LAYOUT.flatMap((c) => [c.name, ...c.channels.map((ch) => ch.name)]));
+  const ourNames = new Set(LAYOUT.flatMap((c) => [c.name, ...(c.old || []), ...c.channels.flatMap((ch) => [ch.name, ...(ch.old || [])])]));
   if (wipe) {
     let removed = 0;
     for (const ch of [...guild.channels.cache.values()]) {
@@ -319,7 +335,9 @@ async function runSetup(guild, wipe) {
   // Kategorie i kanały
   for (const [pos, cat] of LAYOUT.entries()) {
     const perms = overwritesFor(cat.access, guild, r);
-    let category = guild.channels.cache.find((c) => c.type === ChannelType.GuildCategory && c.name === cat.name);
+    const catNames = [cat.name, ...(cat.old || [])];
+    let category = guild.channels.cache.find((c) => c.type === ChannelType.GuildCategory && catNames.includes(c.name));
+    if (category && category.name !== cat.name) await category.setName(cat.name).catch(() => {});
     if (!category) {
       category = await guild.channels.create({ name: cat.name, type: ChannelType.GuildCategory, permissionOverwrites: perms, position: pos });
     } else {
@@ -328,7 +346,10 @@ async function runSetup(guild, wipe) {
     }
     for (const def of cat.channels) {
       const type = def.voice ? ChannelType.GuildVoice : ChannelType.GuildText;
-      let ch = guild.channels.cache.find((c) => c.name === def.name && c.type === type);
+      const names = [def.name, ...(def.old || [])];
+      let ch = guild.channels.cache.find((c) => names.includes(c.name) && c.type === type);
+      if (ch && ch.name !== def.name) await ch.setName(def.name).catch(() => {});
+      if (ch && def.topic && ch.topic !== def.topic) await ch.setTopic(def.topic).catch(() => {});
       if (!ch) {
         ch = await guild.channels.create({ name: def.name, type, parent: category.id, topic: def.topic, permissionOverwrites: perms });
       } else {
@@ -423,8 +444,8 @@ async function approve(guild, userId, staffUser) {
       embeds: [
         new EmbedBuilder()
           .setColor(COLOR.ok)
-          .setTitle("✅ Weryfikacja zaakceptowana!")
-          .setDescription(`Twoje podanie na **${guild.name}** zostało zaakceptowane. Miłej zabawy! 🎉`),
+          .setTitle("🏴‍☠️ Witaj w klanie!")
+          .setDescription(`Twoje podanie do klanu **${guild.name}** zostało zaakceptowane. Witamy na pokładzie! ⚔️`),
       ],
     })
     .catch(() => {});
@@ -437,8 +458,8 @@ async function approve(guild, userId, staffUser) {
         embeds: [
           new EmbedBuilder()
             .setColor(COLOR.main)
-            .setTitle("👋 Nowy członek!")
-            .setDescription(`Witamy **${member.user.username}** na **${guild.name}**! 💜\nJesteś naszym **${guild.memberCount}.** członkiem.`)
+            .setTitle("🏴‍☠️ Nowy członek klanu!")
+            .setDescription(`Witamy **${member.user.username}** w klanie **${guild.name}**! ⚔️\nJesteś naszym **${guild.memberCount}.** członkiem.`)
             .setThumbnail(member.user.displayAvatarURL()),
         ],
       })
@@ -502,20 +523,20 @@ async function handleInteraction(i) {
     return;
   }
 
-  // ---------- Przycisk „Zweryfikuj się” ----------
+  // ---------- Przycisk „Dołącz do klanu” ----------
   if (i.isButton() && i.customId === "verify:start") {
     const verified = findRole(guild, "verified");
     if (verified && i.member.roles.cache.has(verified.id))
-      return i.reply({ content: "✅ Jesteś już zweryfikowany!", flags: MessageFlags.Ephemeral });
+      return i.reply({ content: "🏴‍☠️ Jesteś już członkiem klanu!", flags: MessageFlags.Ephemeral });
     if (pending.has(i.user.id))
-      return i.reply({ content: "⏳ Twoje podanie już czeka na decyzję administracji. Cierpliwości!", flags: MessageFlags.Ephemeral });
+      return i.reply({ content: "⏳ Twoje podanie już czeka na decyzję dowództwa klanu. Cierpliwości!", flags: MessageFlags.Ephemeral });
     return i.showModal(verifyModal());
   }
 
   // ---------- Formularz wysłany ----------
   if (i.isModalSubmit() && i.customId === "verify:form") {
     const ch = findChannel(guild, "applications");
-    if (!ch) return i.reply({ content: "❌ Weryfikacja nie jest skonfigurowana. Poproś admina o `/setup`.", flags: MessageFlags.Ephemeral });
+    if (!ch) return i.reply({ content: "❌ Rekrutacja nie jest skonfigurowana. Poproś lidera o `/setup`.", flags: MessageFlags.Ephemeral });
     const f = (id) => i.fields.getTextInputValue(id);
     const created = Math.floor(i.user.createdTimestamp / 1000);
 
@@ -525,15 +546,16 @@ async function handleInteraction(i) {
       embeds: [
         new EmbedBuilder()
           .setColor(COLOR.wait)
-          .setTitle("📥 Nowe podanie o weryfikację")
+          .setTitle("📥 Nowe podanie do klanu")
           .setAuthor({ name: i.user.tag, iconURL: i.user.displayAvatarURL() })
           .setThumbnail(i.user.displayAvatarURL())
           .addFields(
             { name: "👤 Użytkownik", value: `${i.user} (\`${i.user.id}\`)` },
             { name: "📅 Konto założone", value: `<t:${created}:R>`, inline: true },
-            { name: "🎮 Nick MC", value: f("nick"), inline: true },
+            { name: "🎮 Nick", value: f("nick"), inline: true },
             { name: "🎂 Wiek", value: f("age"), inline: true },
-            { name: "🔎 Skąd wie o serwerze", value: f("source") },
+            { name: "🕹️ Gry", value: f("games") },
+            { name: "🔎 Skąd wie o klanie", value: f("source") },
             { name: "💬 Dlaczego chce dołączyć", value: f("why") },
             { name: "📌 Status", value: "⏳ Oczekuje na decyzję" }
           )
@@ -548,14 +570,14 @@ async function handleInteraction(i) {
     });
     pending.add(i.user.id);
     return i.reply({
-      content: "📨 **Podanie wysłane!** Administracja wkrótce je sprawdzi. Dostaniesz wiadomość prywatną z decyzją.",
+      content: "📨 **Podanie wysłane!** Dowództwo klanu wkrótce je sprawdzi. Dostaniesz wiadomość prywatną z decyzją.",
       flags: MessageFlags.Ephemeral,
     });
   }
 
   // ---------- Akceptuj / Odrzuć (tylko administracja) ----------
   if (i.isButton() && /^verify:(approve|reject):\d+$/.test(i.customId)) {
-    if (!isStaff(i.member)) return i.reply({ content: "⛔ Tylko administracja może to zrobić.", flags: MessageFlags.Ephemeral });
+    if (!isStaff(i.member)) return i.reply({ content: "⛔ Tylko dowództwo klanu może to zrobić.", flags: MessageFlags.Ephemeral });
     const [, action, userId] = i.customId.split(":");
 
     if (action === "reject") {
@@ -584,7 +606,7 @@ async function handleInteraction(i) {
   }
 
   if (i.isModalSubmit() && i.customId.startsWith("verify:rejectreason:")) {
-    if (!isStaff(i.member)) return i.reply({ content: "⛔ Tylko administracja może to zrobić.", flags: MessageFlags.Ephemeral });
+    if (!isStaff(i.member)) return i.reply({ content: "⛔ Tylko dowództwo klanu może to zrobić.", flags: MessageFlags.Ephemeral });
     const userId = i.customId.split(":")[2];
     const reason = i.fields.getTextInputValue("reason") || "Brak podanego powodu";
     pending.delete(userId);
@@ -595,8 +617,8 @@ async function handleInteraction(i) {
           embeds: [
             new EmbedBuilder()
               .setColor(COLOR.bad)
-              .setTitle("❌ Weryfikacja odrzucona")
-              .setDescription(`Twoje podanie na **${guild.name}** zostało odrzucone.\n**Powód:** ${reason}\n\nMożesz spróbować ponownie później.`),
+              .setTitle("❌ Podanie do klanu odrzucone")
+              .setDescription(`Twoje podanie do klanu **${guild.name}** zostało odrzucone.\n**Powód:** ${reason}\n\nMożesz spróbować ponownie później.`),
           ],
         })
         .catch(() => {});
@@ -625,15 +647,15 @@ const client = new Client({
   partials: [Partials.GuildMember],
   presence: {
     status: "online",
-    activities: [{ name: "Unstable SMP ⚔️", type: ActivityType.Playing }],
+    activities: [{ name: "wojny klanów ⚔️", type: ActivityType.Competing }],
   },
 });
 
 const ACTIVITIES = [
-  () => ({ name: "Unstable SMP ⚔️", type: ActivityType.Playing }),
-  () => ({ name: "nowe podania 📥", type: ActivityType.Watching }),
-  () => ({ name: `${client.guilds.cache.reduce((a, g) => a + g.memberCount, 0)} członków 💜`, type: ActivityType.Watching }),
-  () => ({ name: "/setup • polski serwer 🇵🇱", type: ActivityType.Listening }),
+  () => ({ name: "wojny klanów ⚔️", type: ActivityType.Competing }),
+  () => ({ name: "nowe podania do klanu 📥", type: ActivityType.Watching }),
+  () => ({ name: `${client.guilds.cache.reduce((a, g) => a + g.memberCount, 0)} członków klanu 🏴‍☠️`, type: ActivityType.Watching }),
+  () => ({ name: "rozkazy Lidera 👑", type: ActivityType.Listening }),
 ];
 
 client.once("clientReady", async () => {
@@ -648,7 +670,7 @@ client.once("clientReady", async () => {
   try {
     if ((!client.user.avatar || process.env.FORCE_AVATAR === "1") && fs.existsSync(AVATAR_PATH)) {
       await client.user.setAvatar(AVATAR_PATH);
-      console.log("🖼️ Ustawiono avatar Unstable SMP");
+      console.log("🖼️ Ustawiono avatar");
     }
   } catch (e) {
     console.warn("⚠️ Nie udało się ustawić avatara:", e.message);
@@ -673,7 +695,8 @@ client.once("clientReady", async () => {
 async function autoSetup(guild) {
   if (process.env.AUTO_SETUP === "0") return;
   await guild.channels.fetch().catch(() => {});
-  if (findChannel(guild, "verify")) return;
+  // FORCE_SETUP=1 – przebuduj układ przy starcie (np. po zmianie motywu)
+  if (process.env.FORCE_SETUP !== "1" && findChannel(guild, "verify")) return;
   console.log(`🛠️ Auto-setup: ${guild.name}`);
   try {
     const steps = await runSetup(guild, false);
