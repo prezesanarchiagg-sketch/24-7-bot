@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.spearswap.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["AttackMixin"],
+  "client": ["AttackMixin", "AttackInvoker"],
   "injectors": { "defaultRequire": 1 }
 }

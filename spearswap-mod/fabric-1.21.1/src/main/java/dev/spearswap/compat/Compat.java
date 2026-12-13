@@ -18,4 +18,7 @@ public final class Compat {
 
     /** Dev test only: run a command on the singleplayer server. */
     public static void run(net.minecraft.server.MinecraftServer s, String cmd) { s.getCommandManager().executeWithPrefix(s.getCommandSource(), cmd); }
+
+    /** Whether the held weapon is charged enough to attack (1.21.1 has no minimum). */
+    public static boolean readyToAttack(PlayerEntity p) { return true; }
 }

@@ -1,12 +1,16 @@
 package dev.spearswap;
 
 import dev.spearswap.compat.Compat;
+import dev.spearswap.mixin.AttackInvoker;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.slot.SlotActionType;
@@ -18,7 +22,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-/** Hotbar swap keys (R spear, H mace, sword, axe) and auto swap after a spear jab. */
+/** Hotbar swap keys (R spear, H mace, sword, axe), insta jab, and auto swap after a spear jab. */
 public class SpearSwapClient implements ClientModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("Spear Swap");
 
@@ -39,15 +43,30 @@ public class SpearSwapClient implements ClientModInitializer {
             if (r >= 0) return r;
             return suffix != null && id.endsWith(suffix) ? best.size() : -1;
         }
+
+        boolean attacks() {
+            return switch (this) {
+                case SPEAR -> Config.spearKeyAttacks;
+                case MACE -> Config.maceKeyAttacks;
+                case SWORD -> Config.swordKeyAttacks;
+                case AXE -> Config.axeKeyAttacks;
+            };
+        }
     }
 
-    public static KeyBinding spearKey, maceKey, swordKey, axeKey, autoKey;
+    public static KeyBinding spearKey, maceKey, swordKey, axeKey, autoKey, menuKey;
+    static KeyBinding[] ALL;
+    private static final boolean[] wasDown = new boolean[6];
 
     /** Slot to return to when a swap key is pressed again. */
     private static int previousSlot = -1;
     /** Auto swap state: a jab happened this tick; then the spear slot, weapon slot and ticks left. */
     private static boolean jabbed;
     private static int spearSlot = -1, weaponSlot = -1, ticksLeft = -1;
+    /** Insta jab: attack on the next tick, once the server knows about the new slot. */
+    private static int attackIn = -1;
+    private static final int ATTACK_WAIT = 40;
+    private static Kind attackKind;
 
     @Override
     public void onInitializeClient() {
@@ -57,22 +76,64 @@ public class SpearSwapClient implements ClientModInitializer {
         swordKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.spearswap.sword", GLFW.GLFW_KEY_UNKNOWN));
         axeKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.spearswap.axe", GLFW.GLFW_KEY_UNKNOWN));
         autoKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.spearswap.auto", GLFW.GLFW_KEY_UNKNOWN));
+        menuKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.spearswap.menu", GLFW.GLFW_KEY_J));
+        ALL = new KeyBinding[]{spearKey, maceKey, swordKey, axeKey, autoKey, menuKey};
         ClientTickEvents.END_CLIENT_TICK.register(SpearSwapClient::tick);
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
+                ClientCommandManager.literal("spearswap").executes(ctx -> {
+                    MinecraftClient mc = MinecraftClient.getInstance();
+                    mc.send(() -> mc.setScreen(new SettingsScreen(null)));
+                    return 1;
+                })));
         if (System.getProperty("spearswap.test") != null) TestHarness.start();
+    }
+
+    /**
+     * True once per press. Reads the key straight from the keyboard as well as from Minecraft's
+     * key binding, so it still works when another mod or control uses the same key.
+     */
+    private static boolean pressed(MinecraftClient mc, int i) {
+        KeyBinding k = ALL[i];
+        int clicks = 0;
+        while (k.wasPressed()) clicks++;
+        InputUtil.Key key = KeyBindingHelper.getBoundKeyOf(k);
+        boolean down = false;
+        if (mc.currentScreen == null && key.getCode() != GLFW.GLFW_KEY_UNKNOWN) {
+            long win = mc.getWindow().getHandle();
+            if (key.getCategory() == InputUtil.Type.KEYSYM) down = GLFW.glfwGetKey(win, key.getCode()) == GLFW.GLFW_PRESS;
+            else if (key.getCategory() == InputUtil.Type.MOUSE) down = GLFW.glfwGetMouseButton(win, key.getCode()) == GLFW.GLFW_PRESS;
+        }
+        boolean edge = down && !wasDown[i];
+        boolean quickTap = clicks > 0 && !down && !wasDown[i]; // pressed and released between two ticks
+        wasDown[i] = down;
+        return mc.currentScreen == null && (edge || quickTap);
     }
 
     private static void tick(MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
-        if (p == null || mc.interactionManager == null) { jabbed = false; ticksLeft = -1; return; }
-        while (spearKey.wasPressed()) swapTo(mc, p, Kind.SPEAR);
-        while (maceKey.wasPressed()) swapTo(mc, p, Kind.MACE);
-        while (swordKey.wasPressed()) swapTo(mc, p, Kind.SWORD);
-        while (axeKey.wasPressed()) swapTo(mc, p, Kind.AXE);
-        while (autoKey.wasPressed()) {
+        if (p == null || mc.interactionManager == null) { jabbed = false; ticksLeft = -1; attackIn = -1; return; }
+
+        if (attackIn > 0) {
+            // Jab as soon as the weapon is charged enough to attack (right after switching it isn't yet).
+            attackIn--;
+            if (mc.currentScreen != null || attackIn == 0 || attackKind == null || attackKind.rank(p.getMainHandStack()) < 0) attackIn = -1;
+            else if (Compat.readyToAttack(p)) {
+                attackIn = -1;
+                boolean hit = ((AttackInvoker) mc).spearswap$doAttack();
+                if (System.getProperty("spearswap.test") != null) LOG.info("SSATTACK insta jab with {} -> {}", Registries.ITEM.getId(p.getMainHandStack().getItem()).getPath(), hit);
+            }
+        }
+
+        if (pressed(mc, 0)) swapTo(mc, p, Kind.SPEAR);
+        if (pressed(mc, 1)) swapTo(mc, p, Kind.MACE);
+        if (pressed(mc, 2)) swapTo(mc, p, Kind.SWORD);
+        if (pressed(mc, 3)) swapTo(mc, p, Kind.AXE);
+        if (pressed(mc, 4)) {
             Config.autoSwap = !Config.autoSwap;
             Config.save();
             say(mc, Text.literal("Auto spear swap " + (Config.autoSwap ? "ON" : "OFF")).formatted(Config.autoSwap ? Formatting.GREEN : Formatting.RED));
         }
+        if (pressed(mc, 5)) mc.setScreen(new SettingsScreen(null));
 
         if (jabbed) {
             jabbed = false;
@@ -118,21 +179,25 @@ public class SpearSwapClient implements ClientModInitializer {
         return best;
     }
 
-    /** What a swap key does: select the item in the hotbar, or bring it from the inventory. */
+    /** What a swap key does: select the item (from the hotbar or the inventory), then attack if that key attacks. */
     public static void swapTo(MinecraftClient mc, ClientPlayerEntity p, Kind k) {
         int cur = Compat.selected(p);
         ticksLeft = -1; // a manual swap cancels a pending auto switch-back
-        if (Config.pressAgainToGoBack && k.rank(p.getInventory().getStack(cur)) >= 0) {
-            if (previousSlot >= 0 && previousSlot != cur) { Compat.select(p, previousSlot); previousSlot = cur; }
+        attackIn = -1;  // and a jab still waiting for the last weapon
+        if (k.rank(p.getInventory().getStack(cur)) >= 0) {
+            // Already holding it: attack again, or go back to the slot from before.
+            if (k.attacks()) { attackIn = ATTACK_WAIT; attackKind = k; }
+            else if (Config.pressAgainToGoBack && previousSlot >= 0 && previousSlot != cur) { Compat.select(p, previousSlot); previousSlot = cur; }
             return;
         }
         int slot = best(p, k, 0, 9);
         if (slot >= 0) {
             previousSlot = cur;
             Compat.select(p, slot);
+            if (k.attacks()) { attackIn = ATTACK_WAIT; attackKind = k; }
             return;
         }
-        if (Config.pullFromInventory && mc.currentScreen == null) {
+        if (Config.pullFromInventory) {
             int inv = best(p, k, 9, 36);
             if (inv >= 0) {
                 // Move it into an empty hotbar slot if there is one, else swap it with the held slot
@@ -142,11 +207,12 @@ public class SpearSwapClient implements ClientModInitializer {
                 mc.interactionManager.clickSlot(p.playerScreenHandler.syncId, inv, target, SlotActionType.SWAP, p);
                 previousSlot = target == cur ? -1 : cur;
                 Compat.select(p, target);
+                if (k.attacks()) { attackIn = ATTACK_WAIT; attackKind = k; }
                 return;
             }
         }
         say(mc, Text.literal("No " + k.title.toLowerCase() + " in your inventory").formatted(Formatting.GRAY));
     }
 
-    private static void say(MinecraftClient mc, Text t) { mc.inGameHud.setOverlayMessage(t, false); }
+    static void say(MinecraftClient mc, Text t) { mc.inGameHud.setOverlayMessage(t, false); }
 }

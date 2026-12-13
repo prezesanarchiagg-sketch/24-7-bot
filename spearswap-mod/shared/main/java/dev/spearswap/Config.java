@@ -23,6 +23,11 @@ public final class Config {
     /** Pressing the key again while already holding that item goes back to the slot you had before. */
     public static boolean pressAgainToGoBack = true;
 
+    /** The spear key switches to the spear and jabs at once (like a left click). */
+    public static boolean spearKeyAttacks = true;
+    /** The same for the mace, sword and axe keys. */
+    public static boolean maceKeyAttacks = false, swordKeyAttacks = false, axeKeyAttacks = false;
+
     private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("spearswap.properties"); }
 
     public static void load() {
@@ -35,8 +40,14 @@ public final class Config {
         autoWeapon = p.getProperty("autoWeapon", autoWeapon).trim().toLowerCase();
         pullFromInventory = Boolean.parseBoolean(p.getProperty("pullFromInventory", String.valueOf(pullFromInventory)));
         pressAgainToGoBack = Boolean.parseBoolean(p.getProperty("pressAgainToGoBack", String.valueOf(pressAgainToGoBack)));
+        spearKeyAttacks = bool(p, "spearKeyAttacks", spearKeyAttacks);
+        maceKeyAttacks = bool(p, "maceKeyAttacks", maceKeyAttacks);
+        swordKeyAttacks = bool(p, "swordKeyAttacks", swordKeyAttacks);
+        axeKeyAttacks = bool(p, "axeKeyAttacks", axeKeyAttacks);
         save();
     }
+
+    private static boolean bool(Properties p, String k, boolean def) { return Boolean.parseBoolean(p.getProperty(k, String.valueOf(def)).trim()); }
 
     public static void save() {
         Properties p = new Properties();
@@ -45,8 +56,12 @@ public final class Config {
         p.setProperty("autoWeapon", autoWeapon);
         p.setProperty("pullFromInventory", String.valueOf(pullFromInventory));
         p.setProperty("pressAgainToGoBack", String.valueOf(pressAgainToGoBack));
+        p.setProperty("spearKeyAttacks", String.valueOf(spearKeyAttacks));
+        p.setProperty("maceKeyAttacks", String.valueOf(maceKeyAttacks));
+        p.setProperty("swordKeyAttacks", String.valueOf(swordKeyAttacks));
+        p.setProperty("axeKeyAttacks", String.valueOf(axeKeyAttacks));
         try (Writer w = Files.newBufferedWriter(file())) {
-            p.store(w, "Spear Swap. autoWeapon: auto, mace, sword or axe. backTicks: 20 = 1 second. Change the keys in Options > Controls > Key Binds.");
+            p.store(w, "Spear Swap. autoWeapon: auto, mace, sword or axe. backTicks: 20 = 1 second. Change the keys in game with J or /spearswap.");
         } catch (Exception e) { SpearSwapClient.LOG.warn("Could not save spearswap.properties", e); }
     }
 }
