@@ -30,6 +30,14 @@ const {
   TextInputStyle,
   SlashCommandBuilder,
   MessageFlags,
+  PermissionsBitField,
+  GuildVerificationLevel,
+  GuildExplicitContentFilter,
+  GuildDefaultMessageNotifications,
+  AutoModerationRuleEventType,
+  AutoModerationRuleTriggerType,
+  AutoModerationRuleKeywordPresetType,
+  AutoModerationActionType,
 } = require("discord.js");
 
 const TOKEN = process.env.DISCORD_TOKEN;
@@ -64,7 +72,7 @@ const ROLES = {
   },
   vip: { name: "💎 Weteran", old: ["💎 VIP"], color: 0xa855f7, hoist: true, perms: [] },
   guest: { name: "🤝 Gość Klanu", color: 0x14b8a6, hoist: true, perms: [] },
-  verified: { name: "🏴‍☠️ Członek Klanu", old: ["✅ Zweryfikowany"], color: 0x22c55e, hoist: true, perms: [] },
+  verified: { name: "🏴‍☠️ Członek Klanu", old: ["✅ Zweryfikowany"], color: 0x22c55e, hoist: true, perms: [PermissionFlagsBits.CreateInstantInvite] },
   unverified: { name: "⏳ Kandydat", old: ["⏳ Niezweryfikowany"], color: 0x6b7280, hoist: false, perms: [] },
 };
 
@@ -92,9 +100,9 @@ const LAYOUT = [
     name: "💬 OGÓLNE",
     access: "public",
     channels: [
-      { key: "general", name: "💬・czat-klanu", old: ["💬・czat-ogólny"], topic: "Główny czat klanu. Szanujemy się! 🏴‍☠️" },
-      { key: "media", name: "🖼️・media", topic: "Zdjęcia, filmiki, screeny." },
-      { key: "memes", name: "😂・memy", topic: "Najlepsze memy w klanie." },
+      { key: "general", name: "💬・czat-klanu", old: ["💬・czat-ogólny"], topic: "Główny czat klanu. Szanujemy się! 🏴‍☠️", slowmode: 3 },
+      { key: "media", name: "🖼️・media", topic: "Zdjęcia, filmiki, screeny.", slowmode: 5 },
+      { key: "memes", name: "😂・memy", topic: "Najlepsze memy w klanie.", slowmode: 5 },
       { key: "suggestions", name: "💡・propozycje", topic: "Twoje pomysły dla klanu." },
       { key: "commands", name: "🤖・komendy", topic: "Tu używaj komend botów." },
     ],
@@ -247,12 +255,180 @@ function verifyModal() {
 }
 
 // ============================================================
+// BEZPIECZEŃSTWO
+// ============================================================
+// @everyone dostaje tylko podstawowe uprawnienia – resztę dają kanały i role
+const SAFE_EVERYONE = [
+  PermissionFlagsBits.ViewChannel,
+  PermissionFlagsBits.ChangeNickname,
+  PermissionFlagsBits.SendMessages,
+  PermissionFlagsBits.SendMessagesInThreads,
+  PermissionFlagsBits.EmbedLinks,
+  PermissionFlagsBits.AttachFiles,
+  PermissionFlagsBits.AddReactions,
+  PermissionFlagsBits.UseExternalEmojis,
+  PermissionFlagsBits.UseExternalStickers,
+  PermissionFlagsBits.ReadMessageHistory,
+  PermissionFlagsBits.UseApplicationCommands,
+  PermissionFlagsBits.Connect,
+  PermissionFlagsBits.Speak,
+  PermissionFlagsBits.Stream,
+  PermissionFlagsBits.UseVAD,
+];
+
+const AUTOMOD_PREFIX = "🛡️ CodMaster";
+
+async function applySafety(guild, r) {
+  const steps = [];
+  try {
+    await guild.edit({
+      verificationLevel: GuildVerificationLevel.High, // konto z mailem, >5 min na Discordzie, >10 min na serwerze
+      explicitContentFilter: GuildExplicitContentFilter.AllMembers, // skanuj media wszystkich
+      defaultMessageNotifications: GuildDefaultMessageNotifications.OnlyMentions,
+      reason: "CodMaster – bezpieczeństwo",
+    });
+    steps.push("🔒 Weryfikacja: wysoka • filtr mediów: wszyscy • powiadomienia: tylko @wzmianki");
+  } catch (e) {
+    steps.push(`⚠️ Ustawienia serwera: ${e.message}`);
+  }
+
+  try {
+    await guild.roles.everyone.setPermissions(SAFE_EVERYONE, "CodMaster – bezpieczne @everyone");
+    steps.push("🔒 @everyone: bez @everyone/@here, bez zaproszeń, bez uprawnień administracyjnych");
+  } catch (e) {
+    steps.push(`⚠️ @everyone: ${e.message}`);
+  }
+
+  // AutoMod (wbudowany w Discorda – działa nawet gdy bot jest offline)
+  try {
+    const logs = findChannel(guild, "logs");
+    const exemptRoles = [r.owner.id, r.admin.id, r.mod.id];
+    const alert = logs ? [{ type: AutoModerationActionType.SendAlertMessage, metadata: { channel: logs.id } }] : [];
+    const block = (msg) => ({ type: AutoModerationActionType.BlockMessage, metadata: { customMessage: msg } });
+    const rules = [
+      {
+        name: `${AUTOMOD_PREFIX} • wulgaryzmy i obelgi`,
+        triggerType: AutoModerationRuleTriggerType.KeywordPreset,
+        triggerMetadata: {
+          presets: [
+            AutoModerationRuleKeywordPresetType.Profanity,
+            AutoModerationRuleKeywordPresetType.SexualContent,
+            AutoModerationRuleKeywordPresetType.Slurs,
+          ],
+        },
+        actions: [block("Ta wiadomość łamie regulamin klanu 🏴‍☠️"), ...alert],
+      },
+      {
+        name: `${AUTOMOD_PREFIX} • spam`,
+        triggerType: AutoModerationRuleTriggerType.Spam,
+        actions: [block("Wykryto spam."), ...alert],
+      },
+      {
+        name: `${AUTOMOD_PREFIX} • masowe oznaczanie`,
+        triggerType: AutoModerationRuleTriggerType.MentionSpam,
+        triggerMetadata: { mentionTotalLimit: 5, mentionRaidProtectionEnabled: true },
+        actions: [
+          block("Za dużo oznaczeń w jednej wiadomości."),
+          { type: AutoModerationActionType.Timeout, metadata: { durationSeconds: 600 } },
+          ...alert,
+        ],
+      },
+      {
+        name: `${AUTOMOD_PREFIX} • zaproszenia i scam`,
+        triggerType: AutoModerationRuleTriggerType.Keyword,
+        triggerMetadata: {
+          regexPatterns: [
+            "(discord\\.gg|discord(app)?\\.com/invite|dsc\\.gg)/\\S+",
+            "d[i1l]s?c[o0]r?d[^\\s.]*\\.(gift|gifts|cc|ru|xyz|click|link)",
+            "steam[^\\s.]*\\.(ru|cc|xyz|click|gift)",
+          ],
+          keywordFilter: ["free nitro", "darmowe nitro", "nitro za darmo", "nitro gratis"],
+        },
+        actions: [block("Linki zaproszeń i podejrzane linki są zablokowane."), ...alert],
+      },
+    ];
+    const existing = await guild.autoModerationRules.fetch();
+    let made = 0;
+    for (const rule of rules) {
+      const payload = {
+        ...rule,
+        eventType: AutoModerationRuleEventType.MessageSend,
+        enabled: true,
+        exemptRoles,
+        reason: "CodMaster – bezpieczeństwo",
+      };
+      const old = existing.find((x) => x.name === rule.name);
+      if (old) await old.edit(payload);
+      else {
+        await guild.autoModerationRules.create(payload);
+        made++;
+      }
+    }
+    steps.push(`🤖 AutoMod: ${rules.length} reguły aktywne (nowe: ${made}) – alerty na #📝・logi`);
+  } catch (e) {
+    steps.push(`⚠️ AutoMod: ${e.message}`);
+  }
+  return steps;
+}
+
+// ============================================================
+// NAKLEJKI I EMOJI Z KOTAMI 🐱
+// ============================================================
+const STICKERS = [
+  { file: "bleee", name: "Bleee", desc: "Kot pokazuje język" },
+  { file: "szok", name: "Szok", desc: "Kot w szoku" },
+  { file: "mlem", name: "Mlem", desc: "Mlem mlem" },
+  { file: "aaaa", name: "AAAAA", desc: "Kot krzyczy" },
+  { file: "co_ty_gadasz", name: "Co ty gadasz", desc: "Kot nie dowierza" },
+];
+
+async function ensureExpressions(guild) {
+  const steps = [];
+  const dir = path.join(__dirname, "assets");
+  // limity zależą od poziomu boostów
+  const stickerLimit = [5, 15, 30, 60][guild.premiumTier] ?? 5;
+  try {
+    const have = await guild.stickers.fetch();
+    let added = 0;
+    for (const st of STICKERS) {
+      if (have.some((x) => x.name === st.name)) continue;
+      if (have.size + added >= stickerLimit) break;
+      const file = path.join(dir, "stickers", `${st.file}.png`);
+      if (!fs.existsSync(file)) continue;
+      await guild.stickers.create({ file, name: st.name, tags: "cat", description: st.desc, reason: "CodMaster – kocie naklejki" });
+      added++;
+    }
+    steps.push(`🐱 Naklejki z kotami: dodano ${added}`);
+  } catch (e) {
+    steps.push(`⚠️ Naklejki: ${e.message}`);
+  }
+  try {
+    const have = await guild.emojis.fetch();
+    let added = 0;
+    const emojiDir = path.join(dir, "emojis");
+    for (const f of fs.existsSync(emojiDir) ? fs.readdirSync(emojiDir) : []) {
+      if (!f.endsWith(".png")) continue;
+      const name = "kot_" + f.replace(/\.png$/, "");
+      if (have.some((x) => x.name === name)) continue;
+      await guild.emojis.create({ attachment: path.join(emojiDir, f), name, reason: "CodMaster – kocie emoji" });
+      added++;
+    }
+    steps.push(`😹 Emoji z kotami: dodano ${added}`);
+  } catch (e) {
+    steps.push(`⚠️ Emoji: ${e.message}`);
+  }
+  return steps;
+}
+
+// ============================================================
 // /setup – BUDOWA SERWERA
 // ============================================================
 async function ensureRole(guild, key) {
   const def = ROLES[key];
   let role = findRole(guild, key) || guild.roles.cache.find((r) => (def.old || []).includes(r.name));
   if (role && role.name !== def.name) await role.setName(def.name, "CodMaster – motyw klanowy").catch(() => {});
+  if (role && role.permissions.bitfield !== new PermissionsBitField(def.perms).bitfield)
+    await role.setPermissions(def.perms, "CodMaster – bezpieczne uprawnienia").catch(() => {});
   if (!role) {
     role = await guild.roles.create({
       name: def.name,
@@ -367,10 +543,14 @@ async function runSetup(guild, wipe) {
       } else {
         await ch.setParent(category.id, { lockPermissions: true }).catch(() => {});
       }
+      if (!def.voice && (ch.rateLimitPerUser || 0) !== (def.slowmode || 0)) await ch.setRateLimitPerUser(def.slowmode || 0).catch(() => {});
     }
   }
   await guild.channels.fetch();
   steps.push("✅ Kategorie i kanały gotowe");
+
+  steps.push(...(await applySafety(guild, r)));
+  steps.push(...(await ensureExpressions(guild)));
 
   // Regulamin + panel weryfikacji (czyść stare wiadomości bota i wyślij świeże)
   const repost = async (key, payload) => {
@@ -585,7 +765,11 @@ async function handleInteraction(i) {
           .setThumbnail(i.user.displayAvatarURL())
           .addFields(
             { name: "👤 Użytkownik", value: `${i.user} (\`${i.user.id}\`)` },
-            { name: "📅 Konto założone", value: `<t:${created}:R>`, inline: true },
+            {
+              name: "📅 Konto założone",
+              value: `<t:${created}:R>${Date.now() - i.user.createdTimestamp < 7 * 864e5 ? "\n⚠️ **NOWE KONTO – uważaj!**" : ""}`,
+              inline: true,
+            },
             { name: "🎮 Nick", value: f("nick"), inline: true },
             { name: "🎂 Wiek", value: f("age"), inline: true },
             { name: "🕹️ Gry", value: f("games") },

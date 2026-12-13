@@ -7,6 +7,8 @@ Bot który **sam buduje ładny polski serwer klanowy** i ma **rekrutację zatwie
   (stare kanały/role z poprzedniej wersji są przemianowywane, nic się nie dubluje)
 - **Rekrutacja**: kandydat widzi tylko `#📝・rekrutacja` → klika **🏴‍☠️ Dołącz do klanu** → wypełnia podanie (nick, wiek, gry, skąd zna klan, dlaczego chce dołączyć) → podanie trafia na `#📥・podania-do-klanu` → dowództwo klika **🏴‍☠️ Członek** (pełny dostęp), **🤝 Gość** (tylko czat i głosowe, bez planów klanu) albo **❌ Odrzuć** (z powodem) → kandydat dostaje DM z decyzją
 - `/ogloszenie`, `/weryfikuj @ktoś jako:Członek/Gość` (ręczne przyjęcie lub awans gościa), `/panel`, `/regulamin`, `/ping`
+- **Bezpieczeństwo** (robi to `/setup`): poziom weryfikacji *wysoki*, filtr mediów dla wszystkich, powiadomienia tylko o @wzmiankach, okrojone uprawnienia `@everyone` (bez @everyone/@here i zaproszeń), slowmode na czatach, ostrzeżenie o **nowych kontach** w podaniach oraz 4 reguły **AutoMod** (wulgaryzmy/obelgi, spam, masowe oznaczanie + timeout, linki zaproszeń i scam „free nitro”) z alertami na `#📝・logi`
+- **Kocie naklejki i emoji** 🐱 – 5 naklejek (`assets/stickers`) i 10 emoji `:kot_…:` (`assets/emojis`), zdjęcia z [cataas.com](https://cataas.com)
 - Status zawsze **online**, logi na `#📝・logi`, sam ustawia nazwę `codmaster` i avatar z `assets/avatar.png`
 
 ## 🏗️ Układ serwera
