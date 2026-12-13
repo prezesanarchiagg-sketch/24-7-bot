@@ -1,0 +1,720 @@
+"use strict";
+
+/**
+ * CodMaster – polski bot Discord dla serwera Unstable SMP.
+ *
+ *  • /setup            – buduje cały polski serwer (role, kategorie, kanały, regulamin, panel weryfikacji)
+ *  • Weryfikacja       – użytkownik wypełnia formularz, administracja klika „Akceptuj” lub „Odrzuć”
+ *  • 24/7              – serwer HTTP + self-ping (Render / Replit / UptimeRobot), status zawsze „online”
+ *
+ * Wymagane zmienne środowiskowe:  DISCORD_TOKEN
+ * Opcjonalne:                     PORT, RENDER_EXTERNAL_URL (lub SELF_PING_URL), BOT_NAME
+ */
+
+const fs = require("fs");
+const path = require("path");
+const express = require("express");
+const {
+  Client,
+  GatewayIntentBits,
+  Partials,
+  ActivityType,
+  PermissionFlagsBits,
+  ChannelType,
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
+  SlashCommandBuilder,
+  MessageFlags,
+} = require("discord.js");
+
+const TOKEN = process.env.DISCORD_TOKEN;
+const BOT_NAME = process.env.BOT_NAME || "codmaster";
+const AVATAR_PATH = path.join(__dirname, "assets", "avatar.png");
+const COLOR = { main: 0x8b5cf6, ok: 0x22c55e, bad: 0xef4444, wait: 0xf59e0b };
+
+if (!TOKEN) {
+  console.error("❌ Brak DISCORD_TOKEN w zmiennych środowiskowych. Zobacz discord-bot/README.md");
+  process.exit(1);
+}
+
+// ============================================================
+// UKŁAD SERWERA
+// ============================================================
+const ROLES = {
+  owner: { name: "👑 Właściciel", color: 0xfacc15, hoist: true, perms: [PermissionFlagsBits.Administrator] },
+  admin: { name: "🛡️ Administracja", color: 0xef4444, hoist: true, perms: [PermissionFlagsBits.Administrator] },
+  mod: {
+    name: "🔨 Moderator",
+    color: 0x3b82f6,
+    hoist: true,
+    perms: [
+      PermissionFlagsBits.ManageMessages,
+      PermissionFlagsBits.KickMembers,
+      PermissionFlagsBits.ModerateMembers,
+      PermissionFlagsBits.ManageRoles,
+      PermissionFlagsBits.MoveMembers,
+      PermissionFlagsBits.MuteMembers,
+    ],
+  },
+  vip: { name: "💎 VIP", color: 0xa855f7, hoist: true, perms: [] },
+  verified: { name: "✅ Zweryfikowany", color: 0x22c55e, hoist: false, perms: [] },
+  unverified: { name: "⏳ Niezweryfikowany", color: 0x6b7280, hoist: false, perms: [] },
+};
+
+// access: "verify" = tylko niezweryfikowani | "public" = zweryfikowani | "readonly" = zweryfikowani bez pisania | "staff"
+const LAYOUT = [
+  {
+    name: "🔐 WERYFIKACJA",
+    access: "verify",
+    channels: [{ key: "verify", name: "✅・weryfikacja", topic: "Kliknij przycisk, aby wysłać podanie o dostęp do serwera." }],
+  },
+  {
+    name: "📌 INFORMACJE",
+    access: "readonly",
+    channels: [
+      { key: "rules", name: "📜・regulamin", topic: "Zasady serwera – przeczytaj zanim zaczniesz pisać!" },
+      { key: "announcements", name: "📢・ogłoszenia", topic: "Najważniejsze informacje od administracji." },
+      { key: "welcome", name: "👋・powitania", topic: "Witamy nowych członków!" },
+      { key: "events", name: "🎉・eventy", topic: "Eventy, konkursy i turnieje." },
+    ],
+  },
+  {
+    name: "💬 OGÓLNE",
+    access: "public",
+    channels: [
+      { key: "general", name: "💬・czat-ogólny", topic: "Rozmowy na każdy temat. Bądź miły! 💜" },
+      { key: "media", name: "🖼️・media", topic: "Zdjęcia, filmiki, screeny." },
+      { key: "memes", name: "😂・memy", topic: "Najlepsze memy na serwerze." },
+      { key: "commands", name: "🤖・komendy", topic: "Tu używaj komend botów." },
+    ],
+  },
+  {
+    name: "⚔️ UNSTABLE SMP",
+    access: "public",
+    channels: [
+      { key: "smp", name: "⚔️・unstable-smp", topic: "Wszystko o Unstable SMP." },
+      { key: "clips", name: "🎬・klipy", topic: "Wasze najlepsze akcje i klipy." },
+      { key: "team", name: "🤝・szukam-ekipy", topic: "Szukasz drużyny? Pisz tutaj!" },
+      { key: "suggestions", name: "💡・propozycje", topic: "Twoje pomysły na serwer." },
+    ],
+  },
+  {
+    name: "🔊 KANAŁY GŁOSOWE",
+    access: "public",
+    channels: [
+      { name: "🔊 Pogadanki", voice: true },
+      { name: "🎮 Granie #1", voice: true },
+      { name: "🎮 Granie #2", voice: true },
+      { name: "🎵 Muzyka", voice: true },
+      { name: "💤 AFK", voice: true },
+    ],
+  },
+  {
+    name: "🛡️ ADMINISTRACJA",
+    access: "staff",
+    channels: [
+      { key: "applications", name: "📥・podania-weryfikacja", topic: "Podania o weryfikację – akceptuj lub odrzucaj." },
+      { key: "staffchat", name: "🛠️・admin-czat", topic: "Czat administracji." },
+      { key: "logs", name: "📝・logi", topic: "Logi bota CodMaster." },
+    ],
+  },
+];
+
+const RULES = [
+  "**1.** Szanuj wszystkich członków serwera – zero hejtu, rasizmu i obrażania.",
+  "**2.** Zakaz spamu, floodu i nadużywania CAPS LOCKA.",
+  "**3.** Zakaz reklamowania innych serwerów bez zgody administracji.",
+  "**4.** Treści NSFW, drastyczne i nielegalne są surowo zabronione.",
+  "**5.** Używaj kanałów zgodnie z ich przeznaczeniem.",
+  "**6.** Nie podszywaj się pod innych graczy ani administrację.",
+  "**7.** Cheaty, X-ray i exploity na Unstable SMP = ban.",
+  "**8.** Polecenia administracji są ostateczne. Problem? Napisz do 🛡️ Administracji.",
+  "**9.** Przestrzegaj [Warunków korzystania z Discorda](https://discord.com/terms).",
+];
+
+// ============================================================
+// POMOCNICZE
+// ============================================================
+const findRole = (guild, key) => guild.roles.cache.find((r) => r.name === ROLES[key].name);
+const findChannel = (guild, key) => {
+  for (const cat of LAYOUT) {
+    const ch = cat.channels.find((c) => c.key === key);
+    if (ch) return guild.channels.cache.find((c) => c.name === ch.name && c.type === ChannelType.GuildText);
+  }
+  return null;
+};
+
+function isStaff(member) {
+  if (!member) return false;
+  if (member.permissions.has(PermissionFlagsBits.Administrator)) return true;
+  if (member.permissions.has(PermissionFlagsBits.ManageRoles)) return true;
+  return ["owner", "admin", "mod"].some((k) => member.roles.cache.some((r) => r.name === ROLES[k].name));
+}
+
+async function log(guild, text) {
+  console.log(`[${guild.name}] ${text}`);
+  const ch = findChannel(guild, "logs");
+  if (ch) await ch.send({ embeds: [new EmbedBuilder().setColor(COLOR.main).setDescription(text).setTimestamp()] }).catch(() => {});
+}
+
+// ============================================================
+// EMBEDY / PANELE
+// ============================================================
+function rulesMessage(guild) {
+  return {
+    embeds: [
+      new EmbedBuilder()
+        .setColor(COLOR.main)
+        .setTitle(`📜 Regulamin serwera ${guild.name}`)
+        .setDescription(RULES.join("\n\n"))
+        .setThumbnail(guild.iconURL() || null)
+        .setFooter({ text: "Nieznajomość regulaminu nie zwalnia z jego przestrzegania • CodMaster" }),
+    ],
+  };
+}
+
+function verifyPanel(guild) {
+  return {
+    embeds: [
+      new EmbedBuilder()
+        .setColor(COLOR.main)
+        .setTitle("🔐 Weryfikacja")
+        .setDescription(
+          [
+            `Witaj na **${guild.name}**! 👋`,
+            "",
+            "Aby uzyskać dostęp do serwera:",
+            "**1.** Kliknij przycisk **✅ Zweryfikuj się** poniżej",
+            "**2.** Wypełnij krótki formularz",
+            "**3.** Poczekaj, aż **administracja zaakceptuje** Twoje podanie",
+            "",
+            "📩 Dostaniesz prywatną wiadomość z decyzją (włącz DM od członków serwera).",
+          ].join("\n")
+        )
+        .setThumbnail(guild.iconURL() || null)
+        .setFooter({ text: "CodMaster • system weryfikacji" }),
+    ],
+    components: [
+      new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("verify:start").setLabel("Zweryfikuj się").setEmoji("✅").setStyle(ButtonStyle.Success)
+      ),
+    ],
+  };
+}
+
+function verifyModal() {
+  const input = (id, label, style, placeholder, required = true, max = 200) =>
+    new ActionRowBuilder().addComponents(
+      new TextInputBuilder()
+        .setCustomId(id)
+        .setLabel(label)
+        .setStyle(style)
+        .setPlaceholder(placeholder)
+        .setRequired(required)
+        .setMaxLength(max)
+    );
+  return new ModalBuilder()
+    .setCustomId("verify:form")
+    .setTitle("Podanie o weryfikację")
+    .addComponents(
+      input("nick", "Twój nick w Minecraft", TextInputStyle.Short, "np. Steve123", true, 32),
+      input("age", "Ile masz lat?", TextInputStyle.Short, "np. 15", true, 3),
+      input("source", "Skąd wiesz o serwerze?", TextInputStyle.Short, "np. od kolegi, YouTube, TikTok", true, 100),
+      input("why", "Dlaczego chcesz dołączyć?", TextInputStyle.Paragraph, "Napisz kilka słów o sobie", true, 500)
+    );
+}
+
+// ============================================================
+// /setup – BUDOWA SERWERA
+// ============================================================
+async function ensureRole(guild, key) {
+  const def = ROLES[key];
+  let role = findRole(guild, key);
+  if (!role) {
+    role = await guild.roles.create({
+      name: def.name,
+      color: def.color,
+      hoist: def.hoist,
+      permissions: def.perms,
+      mentionable: key !== "unverified",
+      reason: "CodMaster /setup",
+    });
+  }
+  return role;
+}
+
+function overwritesFor(access, guild, r) {
+  const V = PermissionFlagsBits.ViewChannel;
+  const S = PermissionFlagsBits.SendMessages;
+  const C = PermissionFlagsBits.Connect;
+  const everyone = guild.roles.everyone.id;
+  const me = guild.members.me.id;
+  const bot = { id: me, allow: [V, S, C, PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.ManageMessages] };
+  switch (access) {
+    case "verify":
+      return [
+        { id: everyone, allow: [V], deny: [S, PermissionFlagsBits.AddReactions] },
+        { id: r.verified.id, deny: [V] },
+        { id: r.admin.id, allow: [V] },
+        bot,
+      ];
+    case "readonly":
+      return [
+        { id: everyone, deny: [V, S] },
+        { id: r.verified.id, allow: [V], deny: [S] },
+        { id: r.mod.id, allow: [V, S] },
+        bot,
+      ];
+    case "public":
+      return [
+        { id: everyone, deny: [V] },
+        { id: r.verified.id, allow: [V, S, C] },
+        bot,
+      ];
+    case "staff":
+      return [
+        { id: everyone, deny: [V] },
+        { id: r.admin.id, allow: [V, S] },
+        { id: r.mod.id, allow: [V, S] },
+        bot,
+      ];
+  }
+}
+
+async function runSetup(guild, wipe) {
+  const steps = [];
+  await guild.channels.fetch();
+  await guild.roles.fetch();
+
+  // Role (od najniższej)
+  const r = {};
+  for (const key of ["unverified", "verified", "vip", "mod", "admin", "owner"]) r[key] = await ensureRole(guild, key);
+  steps.push("✅ Role utworzone");
+
+  // Ustaw kolejność ról tuż pod rolą bota
+  try {
+    const top = guild.members.me.roles.highest.position;
+    const order = ["owner", "admin", "mod", "vip", "verified", "unverified"];
+    await guild.roles.setPositions(order.map((k, i) => ({ role: r[k].id, position: Math.max(1, top - 1 - i) })));
+  } catch {
+    steps.push("⚠️ Nie udało się ustawić kolejności ról – przeciągnij rolę bota na samą górę");
+  }
+
+  const ourNames = new Set(LAYOUT.flatMap((c) => [c.name, ...c.channels.map((ch) => ch.name)]));
+  if (wipe) {
+    let removed = 0;
+    for (const ch of [...guild.channels.cache.values()]) {
+      if (ourNames.has(ch.name)) continue;
+      if (ch.id === guild.rulesChannelId || ch.id === guild.publicUpdatesChannelId) continue; // wymagane przez Community
+      await ch.delete("CodMaster /setup – czyszczenie").then(() => removed++).catch(() => {});
+    }
+    steps.push(`🧹 Usunięto stare kanały: ${removed}`);
+  }
+
+  // Kategorie i kanały
+  for (const [pos, cat] of LAYOUT.entries()) {
+    const perms = overwritesFor(cat.access, guild, r);
+    let category = guild.channels.cache.find((c) => c.type === ChannelType.GuildCategory && c.name === cat.name);
+    if (!category) {
+      category = await guild.channels.create({ name: cat.name, type: ChannelType.GuildCategory, permissionOverwrites: perms, position: pos });
+    } else {
+      await category.permissionOverwrites.set(perms);
+      await category.setPosition(pos).catch(() => {});
+    }
+    for (const def of cat.channels) {
+      const type = def.voice ? ChannelType.GuildVoice : ChannelType.GuildText;
+      let ch = guild.channels.cache.find((c) => c.name === def.name && c.type === type);
+      if (!ch) {
+        ch = await guild.channels.create({ name: def.name, type, parent: category.id, topic: def.topic, permissionOverwrites: perms });
+      } else {
+        await ch.setParent(category.id, { lockPermissions: true }).catch(() => {});
+      }
+    }
+  }
+  await guild.channels.fetch();
+  steps.push("✅ Kategorie i kanały gotowe");
+
+  // Regulamin + panel weryfikacji (czyść stare wiadomości bota i wyślij świeże)
+  const repost = async (key, payload) => {
+    const ch = findChannel(guild, key);
+    if (!ch) return;
+    const msgs = await ch.messages.fetch({ limit: 50 }).catch(() => null);
+    if (msgs) for (const m of msgs.filter((m) => m.author.id === guild.client.user.id).values()) await m.delete().catch(() => {});
+    await ch.send(payload);
+  };
+  await repost("rules", rulesMessage(guild));
+  await repost("verify", verifyPanel(guild));
+  steps.push("✅ Regulamin i panel weryfikacji wysłane");
+
+  // Nadaj rolę „Niezweryfikowany” obecnym członkom bez roli zweryfikowanej
+  let tagged = 0;
+  try {
+    const members = await guild.members.fetch();
+    for (const m of members.values()) {
+      if (m.user.bot) continue;
+      if (isStaff(m) && !m.roles.cache.has(r.verified.id)) await m.roles.add(r.verified).catch(() => {});
+      else if (!m.roles.cache.has(r.verified.id) && !m.roles.cache.has(r.unverified.id)) {
+        await m.roles.add(r.unverified).then(() => tagged++).catch(() => {});
+      }
+    }
+    steps.push(`✅ Członkowie bez weryfikacji oznaczeni: ${tagged}`);
+  } catch {
+    steps.push("⚠️ Nie mogę pobrać członków – włącz **Server Members Intent** w Developer Portal");
+  }
+
+  await log(guild, "🛠️ Serwer został skonfigurowany komendą `/setup`.");
+  return steps;
+}
+
+// ============================================================
+// KOMENDY
+// ============================================================
+const commands = [
+  new SlashCommandBuilder()
+    .setName("setup")
+    .setDescription("Zbuduj polski serwer: role, kanały, regulamin i weryfikację")
+    .addBooleanOption((o) => o.setName("usun_stare").setDescription("UWAGA: usuń wszystkie inne kanały przed budową").setRequired(false))
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+  new SlashCommandBuilder()
+    .setName("panel")
+    .setDescription("Wyślij ponownie panel weryfikacji na tym kanale")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+  new SlashCommandBuilder()
+    .setName("regulamin")
+    .setDescription("Wyślij regulamin na tym kanale")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+  new SlashCommandBuilder()
+    .setName("ogloszenie")
+    .setDescription("Wyślij ładne ogłoszenie na #ogłoszenia")
+    .addStringOption((o) => o.setName("tytul").setDescription("Tytuł").setRequired(true).setMaxLength(200))
+    .addStringOption((o) => o.setName("tresc").setDescription("Treść (\\n = nowa linia)").setRequired(true).setMaxLength(3500))
+    .addBooleanOption((o) => o.setName("ping").setDescription("Oznacz @everyone").setRequired(false))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder()
+    .setName("weryfikuj")
+    .setDescription("Ręcznie zweryfikuj użytkownika")
+    .addUserOption((o) => o.setName("uzytkownik").setDescription("Kogo zweryfikować").setRequired(true))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
+  new SlashCommandBuilder().setName("ping").setDescription("Sprawdź czy bot żyje"),
+].map((c) => c.toJSON());
+
+// ============================================================
+// WERYFIKACJA
+// ============================================================
+const pending = new Set(); // userId oczekujących podań (w pamięci)
+
+async function approve(guild, userId, staffUser) {
+  const member = await guild.members.fetch(userId).catch(() => null);
+  if (!member) return "❌ Ten użytkownik opuścił serwer.";
+  const verified = findRole(guild, "verified");
+  const unverified = findRole(guild, "unverified");
+  if (!verified) return "❌ Brak roli – użyj najpierw `/setup`.";
+  await member.roles.add(verified, `Zaakceptowane przez ${staffUser.tag}`);
+  if (unverified) await member.roles.remove(unverified).catch(() => {});
+  pending.delete(userId);
+
+  member
+    .send({
+      embeds: [
+        new EmbedBuilder()
+          .setColor(COLOR.ok)
+          .setTitle("✅ Weryfikacja zaakceptowana!")
+          .setDescription(`Twoje podanie na **${guild.name}** zostało zaakceptowane. Miłej zabawy! 🎉`),
+      ],
+    })
+    .catch(() => {});
+
+  const welcome = findChannel(guild, "welcome");
+  if (welcome) {
+    await welcome
+      .send({
+        content: `${member}`,
+        embeds: [
+          new EmbedBuilder()
+            .setColor(COLOR.main)
+            .setTitle("👋 Nowy członek!")
+            .setDescription(`Witamy **${member.user.username}** na **${guild.name}**! 💜\nJesteś naszym **${guild.memberCount}.** członkiem.`)
+            .setThumbnail(member.user.displayAvatarURL()),
+        ],
+      })
+      .catch(() => {});
+  }
+  await log(guild, `✅ ${member} zweryfikowany przez ${staffUser}.`);
+  return null;
+}
+
+async function handleInteraction(i) {
+  if (!i.inGuild()) return;
+  const guild = i.guild;
+
+  // ---------- Komendy ----------
+  if (i.isChatInputCommand()) {
+    switch (i.commandName) {
+      case "ping":
+        return i.reply({ content: `🏓 Pong! \`${i.client.ws.ping}ms\``, flags: MessageFlags.Ephemeral });
+
+      case "setup": {
+        await i.deferReply({ flags: MessageFlags.Ephemeral });
+        try {
+          const steps = await runSetup(guild, i.options.getBoolean("usun_stare") ?? false);
+          return i.editReply({ content: `🎉 **Gotowe!**\n${steps.join("\n")}` }).catch(() => {});
+        } catch (e) {
+          console.error(e);
+          return i.editReply({ content: `❌ Błąd: \`${e.message}\`\nUpewnij się, że bot ma uprawnienie **Administrator**, a jego rola jest **najwyżej** na liście ról.` }).catch(() => {});
+        }
+      }
+
+      case "panel":
+        await i.channel.send(verifyPanel(guild));
+        return i.reply({ content: "✅ Panel wysłany.", flags: MessageFlags.Ephemeral });
+
+      case "regulamin":
+        await i.channel.send(rulesMessage(guild));
+        return i.reply({ content: "✅ Regulamin wysłany.", flags: MessageFlags.Ephemeral });
+
+      case "ogloszenie": {
+        const ch = findChannel(guild, "announcements") || i.channel;
+        await ch.send({
+          content: i.options.getBoolean("ping") ? "@everyone" : undefined,
+          allowedMentions: { parse: i.options.getBoolean("ping") ? ["everyone"] : [] },
+          embeds: [
+            new EmbedBuilder()
+              .setColor(COLOR.main)
+              .setTitle(`📢 ${i.options.getString("tytul")}`)
+              .setDescription(i.options.getString("tresc").replace(/\\n/g, "\n"))
+              .setFooter({ text: `Ogłoszenie od ${i.user.username}`, iconURL: i.user.displayAvatarURL() })
+              .setTimestamp(),
+          ],
+        });
+        return i.reply({ content: `✅ Wysłano na ${ch}.`, flags: MessageFlags.Ephemeral });
+      }
+
+      case "weryfikuj": {
+        const err = await approve(guild, i.options.getUser("uzytkownik").id, i.user);
+        return i.reply({ content: err || "✅ Zweryfikowano.", flags: MessageFlags.Ephemeral });
+      }
+    }
+    return;
+  }
+
+  // ---------- Przycisk „Zweryfikuj się” ----------
+  if (i.isButton() && i.customId === "verify:start") {
+    const verified = findRole(guild, "verified");
+    if (verified && i.member.roles.cache.has(verified.id))
+      return i.reply({ content: "✅ Jesteś już zweryfikowany!", flags: MessageFlags.Ephemeral });
+    if (pending.has(i.user.id))
+      return i.reply({ content: "⏳ Twoje podanie już czeka na decyzję administracji. Cierpliwości!", flags: MessageFlags.Ephemeral });
+    return i.showModal(verifyModal());
+  }
+
+  // ---------- Formularz wysłany ----------
+  if (i.isModalSubmit() && i.customId === "verify:form") {
+    const ch = findChannel(guild, "applications");
+    if (!ch) return i.reply({ content: "❌ Weryfikacja nie jest skonfigurowana. Poproś admina o `/setup`.", flags: MessageFlags.Ephemeral });
+    const f = (id) => i.fields.getTextInputValue(id);
+    const created = Math.floor(i.user.createdTimestamp / 1000);
+
+    await ch.send({
+      content: findRole(guild, "admin") ? `${findRole(guild, "admin")} nowe podanie!` : "Nowe podanie!",
+      allowedMentions: { roles: findRole(guild, "admin") ? [findRole(guild, "admin").id] : [] },
+      embeds: [
+        new EmbedBuilder()
+          .setColor(COLOR.wait)
+          .setTitle("📥 Nowe podanie o weryfikację")
+          .setAuthor({ name: i.user.tag, iconURL: i.user.displayAvatarURL() })
+          .setThumbnail(i.user.displayAvatarURL())
+          .addFields(
+            { name: "👤 Użytkownik", value: `${i.user} (\`${i.user.id}\`)` },
+            { name: "📅 Konto założone", value: `<t:${created}:R>`, inline: true },
+            { name: "🎮 Nick MC", value: f("nick"), inline: true },
+            { name: "🎂 Wiek", value: f("age"), inline: true },
+            { name: "🔎 Skąd wie o serwerze", value: f("source") },
+            { name: "💬 Dlaczego chce dołączyć", value: f("why") },
+            { name: "📌 Status", value: "⏳ Oczekuje na decyzję" }
+          )
+          .setTimestamp(),
+      ],
+      components: [
+        new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId(`verify:approve:${i.user.id}`).setLabel("Akceptuj").setEmoji("✅").setStyle(ButtonStyle.Success),
+          new ButtonBuilder().setCustomId(`verify:reject:${i.user.id}`).setLabel("Odrzuć").setEmoji("❌").setStyle(ButtonStyle.Danger)
+        ),
+      ],
+    });
+    pending.add(i.user.id);
+    return i.reply({
+      content: "📨 **Podanie wysłane!** Administracja wkrótce je sprawdzi. Dostaniesz wiadomość prywatną z decyzją.",
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  // ---------- Akceptuj / Odrzuć (tylko administracja) ----------
+  if (i.isButton() && /^verify:(approve|reject):\d+$/.test(i.customId)) {
+    if (!isStaff(i.member)) return i.reply({ content: "⛔ Tylko administracja może to zrobić.", flags: MessageFlags.Ephemeral });
+    const [, action, userId] = i.customId.split(":");
+
+    if (action === "reject") {
+      return i.showModal(
+        new ModalBuilder()
+          .setCustomId(`verify:rejectreason:${userId}`)
+          .setTitle("Odrzuć podanie")
+          .addComponents(
+            new ActionRowBuilder().addComponents(
+              new TextInputBuilder()
+                .setCustomId("reason")
+                .setLabel("Powód odrzucenia")
+                .setStyle(TextInputStyle.Paragraph)
+                .setRequired(false)
+                .setMaxLength(500)
+                .setPlaceholder("np. podejrzane konto, brak informacji…")
+            )
+          )
+      );
+    }
+
+    await i.deferUpdate();
+    const err = await approve(guild, userId, i.user);
+    if (err) return i.followUp({ content: err, flags: MessageFlags.Ephemeral });
+    return i.editReply(closeApplication(i.message, COLOR.ok, `✅ Zaakceptowane przez ${i.user}`));
+  }
+
+  if (i.isModalSubmit() && i.customId.startsWith("verify:rejectreason:")) {
+    if (!isStaff(i.member)) return i.reply({ content: "⛔ Tylko administracja może to zrobić.", flags: MessageFlags.Ephemeral });
+    const userId = i.customId.split(":")[2];
+    const reason = i.fields.getTextInputValue("reason") || "Brak podanego powodu";
+    pending.delete(userId);
+    const user = await i.client.users.fetch(userId).catch(() => null);
+    if (user) {
+      user
+        .send({
+          embeds: [
+            new EmbedBuilder()
+              .setColor(COLOR.bad)
+              .setTitle("❌ Weryfikacja odrzucona")
+              .setDescription(`Twoje podanie na **${guild.name}** zostało odrzucone.\n**Powód:** ${reason}\n\nMożesz spróbować ponownie później.`),
+          ],
+        })
+        .catch(() => {});
+    }
+    await log(guild, `❌ Podanie <@${userId}> odrzucone przez ${i.user}. Powód: ${reason}`);
+    if (i.isFromMessage()) return i.update(closeApplication(i.message, COLOR.bad, `❌ Odrzucone przez ${i.user}\n**Powód:** ${reason}`));
+    return i.reply({ content: "❌ Odrzucono.", flags: MessageFlags.Ephemeral });
+  }
+}
+
+function closeApplication(message, color, status) {
+  const old = message.embeds[0];
+  const embed = EmbedBuilder.from(old).setColor(color);
+  const fields = (old.fields || []).map((f) => (f.name === "📌 Status" ? { ...f, value: status } : f));
+  embed.setFields(fields);
+  const row = ActionRowBuilder.from(message.components[0]);
+  row.components.forEach((b) => b.setDisabled(true));
+  return { content: null, embeds: [embed], components: [row] };
+}
+
+// ============================================================
+// KLIENT DISCORD
+// ============================================================
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
+  partials: [Partials.GuildMember],
+  presence: {
+    status: "online",
+    activities: [{ name: "Unstable SMP ⚔️", type: ActivityType.Playing }],
+  },
+});
+
+const ACTIVITIES = [
+  () => ({ name: "Unstable SMP ⚔️", type: ActivityType.Playing }),
+  () => ({ name: "nowe podania 📥", type: ActivityType.Watching }),
+  () => ({ name: `${client.guilds.cache.reduce((a, g) => a + g.memberCount, 0)} członków 💜`, type: ActivityType.Watching }),
+  () => ({ name: "/setup • polski serwer 🇵🇱", type: ActivityType.Listening }),
+];
+
+client.once("clientReady", async () => {
+  console.log(`✅ Zalogowano jako ${client.user.tag}`);
+
+  // Nazwa i avatar (Discord limituje zmiany – robimy to tylko gdy trzeba)
+  try {
+    if (client.user.username.toLowerCase() !== BOT_NAME.toLowerCase()) await client.user.setUsername(BOT_NAME);
+  } catch (e) {
+    console.warn("⚠️ Nie udało się zmienić nazwy:", e.message);
+  }
+  try {
+    if ((!client.user.avatar || process.env.FORCE_AVATAR === "1") && fs.existsSync(AVATAR_PATH)) {
+      await client.user.setAvatar(AVATAR_PATH);
+      console.log("🖼️ Ustawiono avatar Unstable SMP");
+    }
+  } catch (e) {
+    console.warn("⚠️ Nie udało się ustawić avatara:", e.message);
+  }
+
+  // Rejestracja komend na każdym serwerze (działają od razu)
+  for (const guild of client.guilds.cache.values()) {
+    await guild.commands.set(commands).catch((e) => console.error(`Komendy (${guild.name}):`, e.message));
+  }
+  console.log(`📝 Komendy zarejestrowane na ${client.guilds.cache.size} serwerach`);
+
+  // Zawsze online + rotacja statusu
+  let n = 0;
+  const tick = () => client.user.setPresence({ status: "online", activities: [ACTIVITIES[n++ % ACTIVITIES.length]()] });
+  tick();
+  setInterval(tick, 30_000);
+});
+
+client.on("guildCreate", (guild) => guild.commands.set(commands).catch(() => {}));
+
+client.on("guildMemberAdd", async (member) => {
+  if (member.user.bot) return;
+  const role = findRole(member.guild, "unverified");
+  if (role) await member.roles.add(role, "Nowy członek – oczekuje weryfikacji").catch(() => {});
+  await log(member.guild, `📥 ${member} dołączył(a) – czeka na weryfikację.`);
+});
+
+client.on("guildMemberRemove", (member) => {
+  pending.delete(member.id);
+  log(member.guild, `📤 **${member.user?.tag ?? member.id}** opuścił(a) serwer.`);
+});
+
+client.on("interactionCreate", (i) =>
+  handleInteraction(i).catch((e) => {
+    console.error("Błąd interakcji:", e);
+    if (i.isRepliable() && !i.replied && !i.deferred)
+      i.reply({ content: "❌ Coś poszło nie tak.", flags: MessageFlags.Ephemeral }).catch(() => {});
+  })
+);
+
+client.on("error", (e) => console.error("Błąd klienta:", e));
+client.on("shardDisconnect", () => console.warn("⚠️ Rozłączono – discord.js połączy się ponownie automatycznie"));
+process.on("unhandledRejection", (e) => console.error("Unhandled:", e));
+
+// ============================================================
+// 24/7 – SERWER HTTP + SELF-PING
+// ============================================================
+const app = express();
+const startedAt = Date.now();
+app.get("/", (_req, res) =>
+  res.json({
+    bot: client.user?.tag ?? "łączenie…",
+    online: client.isReady(),
+    ping: client.ws.ping,
+    serwery: client.guilds.cache.size,
+    uptime_min: Math.floor((Date.now() - startedAt) / 60000),
+  })
+);
+app.get("/health", (_req, res) => res.status(client.isReady() ? 200 : 503).send(client.isReady() ? "OK" : "NOT READY"));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`🌐 Keep-alive na porcie ${PORT}`));
+
+const SELF_URL = process.env.SELF_PING_URL || process.env.RENDER_EXTERNAL_URL;
+if (SELF_URL) {
+  setInterval(() => fetch(SELF_URL).catch(() => {}), 4 * 60 * 1000);
+  console.log(`🔁 Self-ping: ${SELF_URL}`);
+}
+
+client.login(TOKEN);
