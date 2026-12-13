@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.spearswap.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["AttackMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

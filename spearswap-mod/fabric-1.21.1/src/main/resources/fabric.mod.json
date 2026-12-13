@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "spearswap",
+  "version": "${version}",
+  "name": "Spear Swap",
+  "description": "Hotbar swap keys: R for your spear, H for your mace, plus sword and axe keys and an auto swap after a spear jab. Change the keys in Options > Controls > Key Binds > Spear Swap.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.spearswap.SpearSwapClient"] },
+  "mixins": ["spearswap.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "fabric-api": "*", "minecraft": "~1.21.1" }
+}
