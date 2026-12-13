@@ -659,6 +659,7 @@ client.once("clientReady", async () => {
     await guild.commands.set(commands).catch((e) => console.error(`Komendy (${guild.name}):`, e.message));
   }
   console.log(`📝 Komendy zarejestrowane na ${client.guilds.cache.size} serwerach`);
+  for (const guild of client.guilds.cache.values()) await autoSetup(guild);
 
   // Zawsze online + rotacja statusu
   let n = 0;
@@ -667,7 +668,26 @@ client.once("clientReady", async () => {
   setInterval(tick, 30_000);
 });
 
-client.on("guildCreate", (guild) => guild.commands.set(commands).catch(() => {}));
+// Automatyczna budowa serwera, gdy bot pierwszy raz trafia na serwer bez weryfikacji
+// (AUTO_SETUP=0 wyłącza). Nie usuwa żadnych istniejących kanałów.
+async function autoSetup(guild) {
+  if (process.env.AUTO_SETUP === "0") return;
+  await guild.channels.fetch().catch(() => {});
+  if (findChannel(guild, "verify")) return;
+  console.log(`🛠️ Auto-setup: ${guild.name}`);
+  try {
+    const steps = await runSetup(guild, false);
+    console.log(steps.join("\n"));
+  } catch (e) {
+    console.error(`Auto-setup nieudany (${guild.name}):`, e.message);
+  }
+}
+
+client.on("guildCreate", async (guild) => {
+  console.log(`➕ Dodano do serwera: ${guild.name}`);
+  await guild.commands.set(commands).catch(() => {});
+  await autoSetup(guild);
+});
 
 client.on("guildMemberAdd", async (member) => {
   if (member.user.bot) return;
