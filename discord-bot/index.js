@@ -238,7 +238,7 @@ async function ensureRole(guild, key) {
   if (!role) {
     role = await guild.roles.create({
       name: def.name,
-      color: def.color,
+      colors: { primaryColor: def.color },
       hoist: def.hoist,
       permissions: def.perms,
       mentionable: key !== "unverified",
