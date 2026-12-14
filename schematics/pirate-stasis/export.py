@@ -44,6 +44,28 @@ def state_tag(state):
     return c
 
 
+def bounds():
+    xs = [p[0] for p in build.blocks] + [int(e["Pos"][0] // 1) for e in build.entities]
+    ys = [p[1] for p in build.blocks]
+    zs = [p[2] for p in build.blocks] + [int(e["Pos"][2] // 1) for e in build.entities]
+    lo = (min(xs), min(ys), min(zs))
+    return lo, (max(xs) - lo[0] + 1, max(ys) - lo[1] + 1, max(zs) - lo[2] + 1)
+
+
+OFFSET, SIZE = bounds()       # build coordinates of the schematic's 0,0,0, and its size
+
+
+def shift_entity(e):
+    e = dict(e)
+    e["Pos"] = [e["Pos"][0] - OFFSET[0], e["Pos"][1] - OFFSET[1], e["Pos"][2] - OFFSET[2]]
+    for k, i in (("TileX", 0), ("TileY", 1), ("TileZ", 2)):
+        if k in e:
+            e[k] = e[k] - OFFSET[i]
+    if "block_pos" in e:
+        e["block_pos"] = [e["block_pos"][i] - OFFSET[i] for i in range(3)]
+    return e
+
+
 def load_blocks(fixes):
     blocks = dict(build.blocks)
     for k, v in fixes.items():
@@ -54,7 +76,8 @@ def load_blocks(fixes):
 
 
 def litematic(blocks, path):
-    W, H, D = build.W, build.H, build.D
+    W, H, D = SIZE
+    ox, oy, oz = OFFSET
     air = ("minecraft:air", ())
     palette = [air]
     index = {air: 0}
@@ -62,7 +85,7 @@ def litematic(blocks, path):
     for y in range(H):
         for z in range(D):
             for x in range(W):
-                st = blocks.get((x, y, z), air)
+                st = blocks.get((x + ox, y + oy, z + oz), air)
                 if st not in index:
                     index[st] = len(palette)
                     palette.append(st)
@@ -80,9 +103,9 @@ def litematic(blocks, path):
     tiles = []
     for (x, y, z), be in sorted(build.block_entities.items()):
         t = tag(be)
-        t["x"], t["y"], t["z"] = Int(x), Int(y), Int(z)
+        t["x"], t["y"], t["z"] = Int(x - ox), Int(y - oy), Int(z - oz)
         tiles.append(t)
-    ents = [tag(e) for e in build.entities]
+    ents = [tag(shift_entity(e)) for e in build.entities]
     now = int(time.time() * 1000)
     total = sum(1 for i in ids if i != 0)
     region = Compound({
@@ -100,9 +123,9 @@ def litematic(blocks, path):
         "Version": Int(7),
         "SubVersion": Int(1),
         "Metadata": Compound({
-            "Name": String("Pirate Pearl Stasis 100"),
+            "Name": String("Pirate Ship Pearl Stasis 100"),
             "Author": String("Claude"),
-            "Description": String("Brick pirate hall: 100 pearl stasis + captain's, goat-horn pull-all from the booth, high stage with chest-minecart lift, big skull."),
+            "Description": String("Pirate ship: 100 pearl stasis + captain's in the hold, goat-horn pull-all, numbered personal pull board, alarm, lockdown, secret door, vault."),
             "RegionCount": Int(1),
             "TotalBlocks": Int(total),
             "TotalVolume": Int(W * H * D),
@@ -110,24 +133,25 @@ def litematic(blocks, path):
             "TimeModified": Long(now),
             "EnclosingSize": Compound({"x": Int(W), "y": Int(H), "z": Int(D)}),
         }),
-        "Regions": Compound({"Pirate Pearl Stasis": region}),
+        "Regions": Compound({"Pirate Ship Pearl Stasis": region}),
     })
     File(root).save(path, gzipped=True)
 
 
 def structure(blocks, path):
     palette, index, out = [], {}, []
+    ox, oy, oz = OFFSET
     for (x, y, z) in sorted(blocks):
         st = blocks[(x, y, z)]
         if st not in index:
             index[st] = len(palette)
             palette.append(st)
-        b = Compound({"pos": List[Int]([Int(x), Int(y), Int(z)]), "state": Int(index[st])})
+        b = Compound({"pos": List[Int]([Int(x - ox), Int(y - oy), Int(z - oz)]), "state": Int(index[st])})
         if (x, y, z) in build.block_entities:
             b["nbt"] = tag(build.block_entities[(x, y, z)])
         out.append(b)
     ents = []
-    for e in build.entities:
+    for e in map(shift_entity, build.entities):
         x, y, z = e["Pos"]
         ents.append(Compound({
             "pos": List[Double]([Double(x), Double(y), Double(z)]),
@@ -136,7 +160,7 @@ def structure(blocks, path):
         }))
     root = Compound({
         "DataVersion": Int(build.DATA_VERSION),
-        "size": List[Int]([Int(build.W), Int(build.H), Int(build.D)]),
+        "size": List[Int]([Int(SIZE[0]), Int(SIZE[1]), Int(SIZE[2])]),
         "palette": List[Compound]([state_tag(s) for s in palette]),
         "blocks": List[Compound](out),
         "entities": List[Compound](ents),
@@ -152,4 +176,5 @@ if __name__ == "__main__":
     blocks = load_blocks(fixes)
     litematic(blocks, out / "pirate_pearl_stasis.litematic")
     structure(blocks, out / "pirate_pearl_stasis.nbt")
-    print("blocks:", sum(1 for s in blocks.values() if s[0] != "minecraft:air"), "entities:", len(build.entities))
+    print("blocks:", sum(1 for s in blocks.values() if s[0] != "minecraft:air"), "entities:", len(build.entities),
+          "size:", SIZE, "offset:", OFFSET)
