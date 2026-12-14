@@ -332,6 +332,7 @@ for x in range(bx - 4, bx + 5):
     for z in range(bz - 4, bz + 5):
         if name_at(x, TOP, z) == "air":
             put(x, TOP, z, "black_wool")
+put(W - 4, S + 3, 44, "lantern", hanging=False, waterlogged=False)  # lights the cargo top behind the horn spot
 # sensor -> wool block under it (strongly powered) -> repeater -> down into the basement bus
 repeater(bx, S - 2, bz - 1, "south")
 dust(bx, S - 2, bz - 2)
@@ -1435,6 +1436,14 @@ item_frame(26, TOP + 3, 11, 2, item("filled_map", custom_name="Treasure Map"))  
 for x, z in ((15, 11), (35, 11)):
     put(x, TOP + 2, z, "potted_dead_bush")
 
+
+# =============================================================== three heavy cores sealed in solid walls
+# No gap or mark shows where they are: each one has solid blocks on all six sides.
+HIDDEN_CORES = [(1, S + 8, 40),            # west wall beside the stage, high up, between the hull and the inner planks
+                (W - 2, S + 9, 44),        # east wall beside the stage, behind the back corner of the stage
+                (25, 5, 50)]               # deep in the stone keel under the bow
+for c in HIDDEN_CORES:
+    put(*c, "heavy_core", waterlogged=False)
 
 # =============================================================== no dark corners
 # Lanterns on the few spots the lighting misses (ledges on top of the skull and the board,

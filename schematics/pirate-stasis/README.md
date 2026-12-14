@@ -2,7 +2,7 @@
 
 `pirate_pearl_stasis.litematic` is a Litematica schematic (format v7, data version 4671). `pirate_stasis_3d.html` is a 3D viewer that works offline: open it in any browser and click the buttons in the model to run the redstone.
 
-- **Size:** 62 wide × 66 tall × 77 long, 80,379 blocks. The keel sits at the bottom of the schematic. The hold floor is 18 blocks up: the stasis shafts and all the wiring are under it.
+- **Size:** 62 wide × 66 tall × 77 long, 80,380 blocks. The keel sits at the bottom of the schematic. The hold floor is 18 blocks up: the stasis shafts and all the wiring are under it.
 - **The ship:** a curved dark oak hull with wales, portholes and a pointed bow with a skull figurehead and bowsprit. On top are a main deck with rails and lanterns, 3 masts with Jolly Roger sails, a crow's nest, rigging and an anchor on a chain.
 
 ## The hold
@@ -12,6 +12,7 @@
 - **Goat horn pull-all:** stand on the **horn spot** on the stage (the plank tile in the red wool, with a glowing goat horn in a frame on it) and blow any goat horn. Every pearl is pulled at once.
 - **Trapdoors that reopen by themselves:** every trapdoor is held open by power from a column of redstone torches hidden in the hull behind it. A pull cuts that power for a moment: the trapdoor shuts, the pearl is pulled, and it springs open again. In front of each shaft the floor has a slab step, so a player who is pulled can swim up and climb out.
 - **Stage:** a lever lifts 3 chest minecarts out of the floor. There is armor-stand crew, a line of trident guards in enchanted diamond, and a big skull and crossbones with glowing eyes.
+- **Three hidden heavy cores** are sealed inside solid walls somewhere in the ship. Nothing on the outside gives them away, and the 3D viewer doesn't show them.
 - **Hidden maces:** one under the dark oak trapdoor at the front of the stage, and one in an invisible item frame behind the 2nd trident guard right of the stairs.
 - **Elder guardian alarm:** a pressure plate in the east doorway and a dark button at the east end of the stage. Each sets off a note block with a head tuned to the elder guardian's curse and lights a redstone lamp.
 - **Lockdown:** the lever beside the east iron door holds it open. Flip it off and the door shuts.
@@ -49,7 +50,7 @@
 
 1. **Park a pearl:** crouch at the edge of a notch in the wall, look straight down and throw. It floats in a 9-deep bubble column.
 2. **Name it:** write on the hanging sign above the notch.
-3. **Pull yourself:** press your numbered button on the board. It takes 2 to 4 seconds for the signal to travel. The trapdoor opens again by itself.
+3. **Pull yourself:** press your numbered button on the board. It takes 2 to 6 seconds for the signal to travel. The trapdoor opens again by itself.
 4. **Pull everyone:** stand on the horn spot on the stage and blow a goat horn.
 5. **Regear:** step into a booth in the armory and press the button. Restock from the barrel above each booth, and refill the dispensers with armor and totems.
 
@@ -67,8 +68,9 @@ Don't close a trapdoor by hand: the power keeps it open, so it would only flip b
 
 The ship was loaded on a 1.21.11 server. These all worked:
 
-- Each of the 101 board buttons pulled only its own pearl, in 2 to 4 seconds, and its trapdoor opened again.
+- Each of the 101 board buttons pulled only its own pearl, in 2.4 to 5.8 seconds, and its trapdoor opened again.
 - The horn signal pulled all 101 parked pearls and every trapdoor opened again.
+- A player pulled by their button swam up and climbed out over the slab step.
 - The alarm plate and button, the lockdown lever and both secret door buttons worked.
 - The vault opened only at 3 clicks, and its exit button worked.
 - In each armory booth, one button press equipped all 4 armor pieces and gave the totem and the right kit box. No other booth fired.
