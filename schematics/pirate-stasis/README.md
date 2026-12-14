@@ -5,8 +5,8 @@
 - **Size:** 51 wide × 29 tall × 47 long. The floor is 10 blocks above the schematic's bottom: the stasis shafts and the redstone go underground.
 - **100 pearl stasis chambers** along three brick walls (40 north, 30 east, 30 west), in groups of 10, plus the captain's own on the stage.
 - **Goat horn pull-all:** blow any goat horn **inside the black captain's booth** on the stage and every trapdoor closes at once.
-- **High stage** (3 blocks) with a lever that lifts 3 chest minecarts out of the floor, armor-stand crew, cannons, and a **big skull and crossbones** with glowing magma eyes above it.
-- **Hidden mace:** under the dark oak trapdoor at the front of the stage, in an invisible item frame.
+- **High stage** (3 blocks) with a lever that lifts 3 chest minecarts out of the floor, armor-stand crew, a line of 8 trident guards in enchanted diamond in front of the stage, cannons, and a **big skull and crossbones** with glowing magma eyes above it.
+- **Hidden maces:** one under the dark oak trapdoor at the front of the stage, and one in an invisible item frame on the stage wall behind the 6th trident guard (2nd guard right of the stairs).
 
 ## Using it
 

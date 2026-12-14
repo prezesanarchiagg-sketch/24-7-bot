@@ -364,3 +364,19 @@ for (x, z, yaw, col) in ((22.5, 17.5, 180, RED), (28.5, 17.5, 180, BLACK),
                 legs=leather("leggings", BROWN), feet=leather("boots", BLACK),
                 mainhand=item("iron_sword") if x < 25 else item("trident"))
 item_frame(bx, S + 2, bz, 2, item("goat_horn", instrument="minecraft:ponder_goat_horn"), glow=True)
+
+# =============================================================== trident guard in diamond, backs to the stage
+GUARD_X = [8, 12, 16, 20, 30, 34, 38, 42]
+MACE_GUARD_X = 34                                                 # the mace hangs on the stage wall behind this one
+
+
+def shiny(id_, **ench):
+    return item(id_, enchantments={"minecraft:" + k: v for k, v in ench.items()})
+
+
+for x in GUARD_X:
+    armor_stand(x + 0.5, F + 1.0, 37.5, 180, None,
+                head=shiny("diamond_helmet", protection=4), chest=shiny("diamond_chestplate", protection=4),
+                legs=shiny("diamond_leggings", protection=4), feet=shiny("diamond_boots", protection=4),
+                mainhand=shiny("trident", loyalty=3))
+item_frame(MACE_GUARD_X, F + 1, 37, 2, item("mace"), invisible=True)
