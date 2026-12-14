@@ -2,14 +2,15 @@
 
 `pirate_pearl_stasis.litematic` is a Litematica schematic (format v7, data version 4671). `pirate_stasis_3d.html` is a 3D viewer that works offline: open it in any browser and click the buttons in the model to run the redstone.
 
-- **Size:** 62 wide × 66 tall × 76 long, 79,321 blocks. The keel sits at the bottom of the schematic. The hold floor is 18 blocks up: the stasis shafts and all the wiring are under it.
+- **Size:** 62 wide × 66 tall × 77 long, 80,379 blocks. The keel sits at the bottom of the schematic. The hold floor is 18 blocks up: the stasis shafts and all the wiring are under it.
 - **The ship:** a curved dark oak hull with wales, portholes and a pointed bow with a skull figurehead and bowsprit. On top are a main deck with rails and lanterns, 3 masts with Jolly Roger sails, a crow's nest, rigging and an anchor on a chain.
 
 ## The hold
 
 - **100 pearl stasis chambers** along three walls (40 north, 30 west, 30 east), in groups of 10, plus the captain's own on the stage. Each one has a numbered hanging sign (#1 to #100) with blank lines for a name.
 - **Personal pull board:** 101 numbered buttons on the front of the stage, on two panels either side of the big skull. Each button has its own wire to its own trapdoor and pulls only that pearl. The left panel holds #1 to #64 and the right panel #65 to #100. The crimson button is the captain's.
-- **Goat horn pull-all:** blow any goat horn **inside the black captain's booth** on the stage and every trapdoor closes at once.
+- **Goat horn pull-all:** stand on the **horn spot** on the stage (the plank tile in the red wool, with a glowing goat horn in a frame on it) and blow any goat horn. Every pearl is pulled at once.
+- **Trapdoors that reopen by themselves:** every trapdoor is held open by power from a column of redstone torches hidden in the hull behind it. A pull cuts that power for a moment: the trapdoor shuts, the pearl is pulled, and it springs open again. In front of each shaft the floor has a slab step, so a player who is pulled can swim up and climb out.
 - **Stage:** a lever lifts 3 chest minecarts out of the floor. There is armor-stand crew, a line of trident guards in enchanted diamond, and a big skull and crossbones with glowing eyes.
 - **Hidden maces:** one under the dark oak trapdoor at the front of the stage, and one in an invisible item frame behind the 2nd trident guard right of the stairs.
 - **Elder guardian alarm:** a pressure plate in the east doorway and a dark button at the east end of the stage. Each sets off a note block with a head tuned to the elder guardian's curse and lights a redstone lamp.
@@ -48,25 +49,26 @@
 
 1. **Park a pearl:** crouch at the edge of a notch in the wall, look straight down and throw. It floats in a 9-deep bubble column.
 2. **Name it:** write on the hanging sign above the notch.
-3. **Pull yourself:** press your numbered button on the board. It takes about 4 seconds for the signal to travel. Clicking your trapdoor works too. Open the trapdoor again before your next throw.
-4. **Pull everyone:** blow a goat horn in the captain's booth.
+3. **Pull yourself:** press your numbered button on the board. It takes 2 to 4 seconds for the signal to travel. The trapdoor opens again by itself.
+4. **Pull everyone:** stand on the horn spot on the stage and blow a goat horn.
 5. **Regear:** step into a booth in the armory and press the button. Restock from the barrel above each booth, and refill the dispensers with armor and totems.
 
-After pasting, some trapdoors may have closed while the redstone settled. Open them before throwing pearls.
+Don't close a trapdoor by hand: the power keeps it open, so it would only flip back.
 
 ## Don't break these
 
-- The **barrel under the booth** (inside the stage) must keep its **4 stacks of 64**. It tunes the calibrated sculk sensor to goat horns.
-- The **black wool** around and under the sensor stops horns blown anywhere else from reaching it.
-- The **stone under the hold floor** is full of wiring (2,939 observers, 4,271 dust, 220 repeaters). Don't dig there.
+- The **barrel under the horn spot** (inside the stage) must keep its **4 stacks of 64**. It tunes the calibrated sculk sensor to goat horns.
+- The **black wool** around and under the sensor stops horns blown anywhere else from reaching it. The black wool canopy under the deck above the horn spot stops horns and pearls thrown on deck from setting it off.
+- The **stone under the hold floor** is full of wiring (2,583 observers, 4,548 dust, 541 repeaters). Don't dig there.
+- The **hull walls** next to the stasis hide 907 redstone torches that hold the trapdoors open. Don't break the hull planks there.
 - **Shroomlights and lanterns** keep every floor lit, so no mob can spawn and pop a pearl.
 
 ## Tested
 
 The ship was loaded on a 1.21.11 server. These all worked:
 
-- Each of the 101 board buttons closed only its own trapdoor.
-- The horn signal pulled all 101 parked pearls.
+- Each of the 101 board buttons pulled only its own pearl, in 2 to 4 seconds, and its trapdoor opened again.
+- The horn signal pulled all 101 parked pearls and every trapdoor opened again.
 - The alarm plate and button, the lockdown lever and both secret door buttons worked.
 - The vault opened only at 3 clicks, and its exit button worked.
 - In each armory booth, one button press equipped all 4 armor pieces and gave the totem and the right kit box. No other booth fired.

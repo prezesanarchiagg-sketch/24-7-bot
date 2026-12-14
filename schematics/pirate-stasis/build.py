@@ -262,6 +262,10 @@ for side, rev in (("W", True), ("N", False), ("E", False)):
         fx, fz = cell((a + c) // 2, 1)
         banner(fx, F + 6, fz, b["face"], JOLLY_ROGER)
 assert number == 100, number
+for x in range(-2, W + 2):                                        # a second skin on the stern hides the
+    for y in range(0, F + 2):                                     # north bank's torch towers
+        if name_at(x, y, 0) != "air":
+            put(x, y, -1, TRIM if y == F + 1 else MAT, **({"axis": "x"} if y == F + 1 else {}))
 for x, z in ((2, 2), (W - 3, 2)):                                 # corner posts where banks meet
     fill(x, F, z, x, F + 3, z, TRIM, axis="y")
 
@@ -1023,8 +1027,14 @@ def riser_for(n):
     """Where net n arrives and how it ends. The wire may arrive in front of the shaft's casing on
     any layer at or above its pull layer; it then drops inside the casing through observers."""
     t = TAILS[n]
-    return dict(dust=t["c2"], levels=list(LEVELS), fixed=t["fixed"], c1=t["c1"],
+    dry = F - DEPTH - 1 if n != "Captain" else S - DEPTH - 1    # dust in the casing must stay below the water
+    return dict(dust=t["c2"], levels=list(LEVELS), dry=dry, fixed=t["fixed"], c1=t["c1"],
                 level=t["level"])
+
+
+NEIGH = {n: [m for m, (s2, u2) in STASIS.items() if s2 == side and abs(u2 - u) == 1]
+         for n, (side, u) in STASIS.items()}
+NEIGH["Captain"] = []
 
 
 def tail_for(R, A):
@@ -1032,13 +1042,18 @@ def tail_for(R, A):
     inside the casing carries it down (or up) to the pull layer."""
     x, z = R["c1"]
     L = R["level"]
-    if A == L:
-        return list(R["fixed"])
+    if A == L:                                                    # straight in: a repeater, so the dust of a
+        (c1, _k, _f), rest = R["fixed"][0], R["fixed"][1:]       # neighbour's wire beside it can't join in
+        return [(c1, "r", R["fixed"][-1][2])] + list(rest)
     if A > L:
         drop = [((x, y, z), "o", "up") for y in range(A - 1, L, -1)]
     else:
         drop = [((x, y, z), "o", "down") for y in range(A + 1, L)]
-    return [((x, A, z), "d", None)] + drop + list(R["fixed"])
+    if A >= R["dry"]:                                             # beside the water: dust would wash away, so an
+        first = ((x, A, z), "o", R["fixed"][-1][2])               # observer watches the arriving dust instead
+    else:
+        first = ((x, A, z), "d", None)
+    return [first] + drop + list(R["fixed"])
 
 
 def route_board():
@@ -1058,12 +1073,18 @@ def route_board():
     def free(c, nid):
         return c in DEEP and blocks.get(c) == STONE and c not in owner
 
+    arrived = {}
+
     def tail_ok(R, A, nid):
-        for (c, kind, _) in tail_for(R, A)[:-3]:
-            if owner.get(c, (nid,))[0] != nid:
+        """Inside the casing a wire's dust must not touch a neighbour's dust. A wire that arrives
+        on its own pull layer passes through a repeater there; one that arrives on another layer
+        has dust there and dust again where it lands."""
+        L = R["level"]
+        for v in NEIGH[nid]:
+            Av, Lv = arrived.get(v), TAILS[v]["level"]
+            if A != L and Av == L:
                 return False
-            nd = nodust.get(c)
-            if kind == "d" and nd and nd != {nid}:
+            if A != L and A < R["dry"] and (Av == A or (A == Lv and Av is not None and Av != Lv)):
                 return False
         return True
 
@@ -1125,7 +1146,7 @@ def route_board():
                 if y - 1 >= 2 and obs_ok((x, y - 1, z), nid):
                     nxt.append((("n", x, y - 1, z, None), 2.5))
             for s2, c in nxt:
-                g2 = g + c + hist.get(s2[1:4], 0.0)
+                g2 = g + c
                 if g2 < dist.get(s2, 1e18):
                     dist[s2] = g2
                     prev[s2] = st
@@ -1191,66 +1212,31 @@ def route_board():
         tx, tz = net["riser"]["dust"]
         return abs(x - tx) + abs(z - tz)
 
-    def blockers(net):
-        """Cells of other wires that box in a wire that found no way through."""
-        nid = net["id"]
-        sx, sy_, sz = net["pre"][-1][0]
-        seen, todo, found = {(sx, sy_, sz)}, [(sx, sy_, sz)], set()
-        while todo:
-            x, y, z = todo.pop()
-            for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0)):
-                c = (x + dx, y + dy, z + dz)
-                if c in seen or c not in DEEP:
-                    continue
-                seen.add(c)
-                o = owner.get(c)
-                others = nodust.get(c, set()) - {nid}
-                if o is None and not others:
-                    todo.append(c)
-                else:
-                    found |= {(c, w) for w in others}
-                    if o is not None and o[0] != nid:
-                        found.add((c, o[0]))
-        return found
-
-    # Wires are laid one at a time. When one gets boxed in, the wires that box it in are taken up
-    # again and laid after it, and the cells they used cost a little more from then on.
-    hist = {}
-    routed = {}
-
-    def rebuild():
-        owner.clear(); sup.clear(); noobs.clear(); nodust.clear()
+    # Wires are laid one at a time; one that gets boxed in goes first next time.
+    order = sorted(NETS, key=span)                               # inner (short) wires first
+    for attempt in range(int(os.environ.get("ROUTE_TRIES", 60))):
+        owner.clear(); sup.clear(); noobs.clear(); nodust.clear(); arrived.clear()
         for net in NETS:
             commit(net, net["pre"])
             commit(net, net["riser"]["fixed"])
-            if net["id"] in routed:
-                commit(net, routed[net["id"]])
-
-    queue = sorted(NETS, key=span)                               # inner (short) wires first
-    rebuild()
-    for step in range(int(os.environ.get("ROUTE_TRIES", 3000))):
-        if not queue:
-            break
-        net = queue.pop(0)
-        path = route(net)
-        el = parts(net, path, tail_for(net["riser"], path[-1][2])) if path else None
-        if el is not None:
+        routed, failed = {}, None
+        for net in order:
+            path = route(net)
+            el = parts(net, path, tail_for(net["riser"], path[-1][2])) if path else None
+            if el is None:
+                failed = net
+                if DEBUG:
+                    print("attempt", attempt, "failed", net["id"], "path" if path else "nopath", order.index(net))
+                break
             routed[net["id"]] = el
+            arrived[net["id"]] = path[-1][2]
             commit(net, el)
-            continue
-        cells = blockers(net)
-        victims = {w for c, w in cells if w in routed}
-        if DEBUG:
-            print("step", step, "failed", net["id"], "path" if path else "nopath", "rip", sorted(victims, key=str), len(routed))
-        for c, w in cells:
-            hist[c] = hist.get(c, 0.0) + 0.3
-        byid = {n["id"]: n for n in NETS}
-        for v in victims:
-            del routed[v]
-        queue = [net] + [byid[v] for v in sorted(victims, key=lambda v: span(byid[v]))] + queue
-        rebuild()
+        if failed is None:
+            break
+        order.remove(failed)
+        order.insert(0, failed)
     else:
-        raise RuntimeError("pull board router failed: %s" % [n["id"] for n in queue])
+        raise RuntimeError("pull board router failed for %s" % failed["id"])
     for net in NETS:
         net["parts"] = routed[net["id"]]
 
