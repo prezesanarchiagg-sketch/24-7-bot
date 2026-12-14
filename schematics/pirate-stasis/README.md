@@ -2,7 +2,7 @@
 
 `pirate_pearl_stasis.litematic` is a Litematica schematic (format v7, data version 4671). `pirate_stasis_3d.html` is a 3D viewer that works offline: open it in any browser and click the buttons in the model to run the redstone.
 
-- **Size:** 62 wide × 66 tall × 76 long, 78,214 blocks. The keel sits at the bottom of the schematic. The hold floor is 18 blocks up: the stasis shafts and all the wiring are under it.
+- **Size:** 62 wide × 66 tall × 76 long, 79,321 blocks. The keel sits at the bottom of the schematic. The hold floor is 18 blocks up: the stasis shafts and all the wiring are under it.
 - **The ship:** a curved dark oak hull with wales, portholes and a pointed bow with a skull figurehead and bowsprit. On top are a main deck with rails and lanterns, 3 masts with Jolly Roger sails, a crow's nest, rigging and an anchor on a chain.
 
 ## The hold
@@ -18,6 +18,26 @@
 
 ## Up on deck
 
+- **Armory with auto regear** (deckhouse on the port side). There are 5 booths, one per kit. Step into a booth and press the button at eye level:
+  - 4 dispensers put the kit's full armor straight onto you;
+  - a 5th dispenser throws you a totem;
+  - a dropper above your head drops the kit's shulker box.
+
+  Each booth holds 30 kit boxes: 3 in the dropper and 27 spares in the barrel above it, which a hopper feeds down automatically. An armor stand in front of each booth shows the kit, and there's an anvil, smithing table and grindstone.
+
+| Kit | Armor | Shulker box |
+|---|---|---|
+| **Cutlass Kit** (black box) | netherite | Cutlass sword, axe, bow, crossbow, shield, arrows, golden apples, 8 enchanted golden apples, pearls, 3 totems, strength, speed and fire resistance splash potions, water bucket, cobwebs, steak, XP bottles |
+| **Crystal Kit** (purple) | netherite, blast protection leggings | sword, pickaxe, 256 end crystals, 192 obsidian, 64 respawn anchors, 128 glowstone, 5 totems, apples, pearls, XP, potions |
+| **Mace Kit** (gray) | netherite | Skull Crusher (density, wind burst) and Armor Breaker (breach) maces, Cutlass, elytra, 128 rockets, 192 wind charges, pearls, apples, 4 totems, strength and slow falling potions, water bucket |
+| **Trident Kit** (cyan) | netherite | Sea Spear (loyalty, channeling) and Storm Rider (riptide) tridents, sword, crossbow, shield, conduit, turtle master and water breathing potions, apples, pearls, 4 totems |
+| **Builder Kit** (brown) | diamond, soul speed boots | fortune and silk touch pickaxes, shovel, axe, shears, 300+ ship blocks (planks, logs, glass), scaffolding, ladders, torches, lanterns, chains, water buckets, pearls, totems |
+
+  All gear is max enchanted with Mending. Armor has Protection IV, Respiration, Aqua Affinity, Swift Sneak, Feather Falling and Depth Strider.
+- **Automatic deck lights:** every deck lamp post has a redstone lamp under an inverted daylight detector. They switch on at dusk and in storms, and off at dawn.
+- **Ship's bell** on the quarterdeck: press the button beside it to ring it.
+- **More detail:** 2 lifeboats on deck, a capstan at the bow, a treasure map in the cabin, cobwebs in the hold corners and Jolly Roger banners on the armory.
+
 - **Captain's cabin** (stern), with a bed, map tables, the Captain's Log on a lectern, a jukebox with a disc, and Polly the parrot. Its roof is the quarterdeck with the ship's wheel.
 - **Treasure vault** in the cabin corner. Turn the **Treasure Compass** in the item frame on the vault wall **3 clicks** and the iron door opens. Any other position keeps it shut. The button inside lets you out.
 - **The brig** in the forecastle: iron bars, a chained skeleton prisoner and skulls.
@@ -30,6 +50,7 @@
 2. **Name it:** write on the hanging sign above the notch.
 3. **Pull yourself:** press your numbered button on the board. It takes about 4 seconds for the signal to travel. Clicking your trapdoor works too. Open the trapdoor again before your next throw.
 4. **Pull everyone:** blow a goat horn in the captain's booth.
+5. **Regear:** step into a booth in the armory and press the button. Restock from the barrel above each booth, and refill the dispensers with armor and totems.
 
 After pasting, some trapdoors may have closed while the redstone settled. Open them before throwing pearls.
 
@@ -48,6 +69,8 @@ The ship was loaded on a 1.21.11 server. These all worked:
 - The horn signal pulled all 101 parked pearls.
 - The alarm plate and button, the lockdown lever and both secret door buttons worked.
 - The vault opened only at 3 clicks, and its exit button worked.
+- In each armory booth, one button press equipped all 4 armor pieces and gave the totem and the right kit box. No other booth fired.
+- The deck lamps were off at noon and on at midnight. The bell button rings the bell.
 - No floor in the ship is dark enough for mobs to spawn.
 
 ## Rebuilding

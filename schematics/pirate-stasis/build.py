@@ -1123,6 +1123,186 @@ def route_board():
 route_board()
 
 
+
+# =============================================================== the armory: auto regear with 5 kits
+# A deckhouse on the port side with 5 regear booths. Step into a booth and press the button at
+# eye level: 4 dispensers put that kit's armor straight onto you, a 5th throws you a totem, and a
+# dropper above your head drops the kit's shulker box (weapons, food, potions, blocks).
+# Wiring per booth (booth wall x = 2, the cabinet behind it x = 1):
+#   the button powers the 2 head-height dispensers beside you and the dropper above you;
+#   it also strongly powers the block it sits on, which fires the totem dispenser under it and
+#   lights a dust dot either side; each dot powers the block it sits on, which fires the
+#   feet-height dispenser in front of it. Booths are 4 apart so one booth's dust never
+#   reaches the next.
+def ench(id_, count=1, name=None, **e):
+    comps = {"enchantments": {"minecraft:" + k: v for k, v in e.items()}}
+    if name:
+        comps["custom_name"] = name
+    return item(id_, count, **comps)
+
+
+def splash(potion, n=1):
+    return item("splash_potion", n, potion_contents={"potion": "minecraft:" + potion})
+
+
+def armor_set(metal="netherite", helmet=None, chest=None, legs=None, boots=None):
+    base = dict(protection=4, unbreaking=3, mending=1)
+    h = dict(base, respiration=3, aqua_affinity=1, **(helmet or {}))
+    c = dict(base, **(chest or {}))
+    lg = dict(base, swift_sneak=3, **(legs or {}))
+    b = dict(base, feather_falling=4, depth_strider=3, **(boots or {}))
+    if "blast_protection" in lg:
+        lg.pop("protection")
+    return (ench(metal + "_helmet", **h), ench(metal + "_chestplate", **c),
+            ench(metal + "_leggings", **lg), ench(metal + "_boots", **b))
+
+
+SWORD = ench("netherite_sword", name="Cutlass", sharpness=5, fire_aspect=2, looting=3, sweeping_edge=3, unbreaking=3, mending=1)
+AXE = ench("netherite_axe", sharpness=5, efficiency=5, unbreaking=3, mending=1)
+PICK = ench("netherite_pickaxe", efficiency=5, fortune=3, unbreaking=3, mending=1)
+SILK = ench("netherite_pickaxe", efficiency=5, silk_touch=1, unbreaking=3, mending=1)
+BOW = ench("bow", power=5, punch=2, flame=1, infinity=1, unbreaking=3)
+XBOW = ench("crossbow", quick_charge=3, multishot=1, unbreaking=3, mending=1)
+SHIELD = ench("shield", unbreaking=3, mending=1)
+GAP, EGAP, PEARL = item("golden_apple", 64), item("enchanted_golden_apple", 8), item("ender_pearl", 16)
+STEAK, TOTEM, XP = item("cooked_beef", 64), item("totem_of_undying"), item("experience_bottle", 64)
+ROCKET = item("firework_rocket", 64, fireworks={"flight_duration": 3, "explosions": []})
+
+KITS = [
+    dict(name="Cutlass Kit", box="black_shulker_box", color="red", armor=armor_set(), weapon=SWORD,
+         items=[SWORD, AXE, BOW, XBOW, SHIELD, item("arrow", 64), item("arrow", 64), GAP, EGAP, PEARL, PEARL,
+                TOTEM, TOTEM, TOTEM, splash("strong_strength"), splash("strong_strength"), splash("strong_swiftness"),
+                splash("strong_swiftness"), splash("long_fire_resistance"), item("water_bucket"), item("cobweb", 64),
+                STEAK, XP, XP]),
+    dict(name="Crystal Kit", box="purple_shulker_box", color="light_purple", armor=armor_set(legs=dict(blast_protection=4)),
+         weapon=item("end_crystal", 64),
+         items=[SWORD, PICK, item("end_crystal", 64), item("end_crystal", 64), item("end_crystal", 64), item("end_crystal", 64),
+                item("obsidian", 64), item("obsidian", 64), item("obsidian", 64), item("respawn_anchor", 64),
+                item("glowstone", 64), item("glowstone", 64), TOTEM, TOTEM, TOTEM, TOTEM, TOTEM, GAP, EGAP, PEARL, PEARL,
+                XP, XP, splash("strong_strength"), splash("long_fire_resistance"), STEAK]),
+    dict(name="Mace Kit", box="gray_shulker_box", color="gray", armor=armor_set(),
+         weapon=ench("mace", density=5, wind_burst=3, fire_aspect=2, unbreaking=3, mending=1),
+         items=[ench("mace", name="Skull Crusher", density=5, wind_burst=3, fire_aspect=2, unbreaking=3, mending=1),
+                ench("mace", name="Armor Breaker", breach=4, wind_burst=3, unbreaking=3, mending=1), SWORD,
+                ench("elytra", unbreaking=3, mending=1), ROCKET, ROCKET, item("wind_charge", 64), item("wind_charge", 64),
+                item("wind_charge", 64), PEARL, PEARL, GAP, EGAP, TOTEM, TOTEM, TOTEM, TOTEM,
+                splash("strong_strength"), splash("strong_strength"), splash("long_slow_falling"), item("water_bucket"),
+                STEAK, XP]),
+    dict(name="Trident Kit", box="cyan_shulker_box", color="aqua", armor=armor_set(),
+         weapon=ench("trident", loyalty=3, impaling=5, channeling=1, unbreaking=3, mending=1),
+         items=[ench("trident", name="Sea Spear", loyalty=3, impaling=5, channeling=1, unbreaking=3, mending=1),
+                ench("trident", name="Storm Rider", riptide=3, impaling=5, unbreaking=3, mending=1), SWORD, XBOW,
+                item("arrow", 64), SHIELD, item("water_bucket"), item("water_bucket"), item("conduit"),
+                splash("strong_turtle_master"), splash("strong_turtle_master"), splash("long_water_breathing"),
+                splash("strong_strength"), GAP, EGAP, PEARL, PEARL, TOTEM, TOTEM, TOTEM, TOTEM,
+                item("cooked_cod", 64), XP]),
+    dict(name="Builder Kit", box="brown_shulker_box", color="gold",
+         armor=armor_set("diamond", boots=dict(soul_speed=3)), weapon=PICK,
+         items=[PICK, SILK, ench("netherite_shovel", efficiency=5, unbreaking=3, mending=1), AXE,
+                ench("shears", efficiency=5, unbreaking=3, mending=1), item("flint_and_steel"),
+                item("dark_oak_planks", 64), item("dark_oak_planks", 64), item("dark_oak_planks", 64),
+                item("spruce_planks", 64), item("spruce_planks", 64), item("stripped_dark_oak_log", 64),
+                item("glass", 64), item("scaffolding", 64), item("ladder", 64), item("torch", 64), item("lantern", 64),
+                item("iron_chain", 64), item("water_bucket"), item("water_bucket"), PEARL, GAP, TOTEM, TOTEM, STEAK, XP]),
+]
+for k in KITS:
+    assert len(k["items"]) <= 27, k["name"]
+
+
+def kit_box(k):
+    return item(k["box"], custom_name=k["name"],
+                container=[{"slot": i, "item": it} for i, it in enumerate(k["items"])])
+
+
+AX0, AX1, AZ0, AZ1 = 0, 9, 21, 43                                 # deckhouse walls
+AY = TOP + 2                                                      # its floor layer (you stand here)
+fill(AX0, AY, AZ0, AX1, AY + 6, AZ1, MAT)
+fill(AX0 + 3, AY, AZ0 + 1, AX1 - 1, AY + 5, AZ1 - 1, "air")       # the room
+for x in (AX0, AX1):
+    fill(x, AY, AZ0, x, AY + 6, AZ0, TRIM, axis="y")
+    fill(x, AY, AZ1, x, AY + 6, AZ1, TRIM, axis="y")
+fill(AX0, AY + 7, AZ0, AX1, AY + 7, AZ1, "dark_oak_slab", type="bottom", waterlogged=False)
+fill(AX0 + 3, AY - 1, AZ0 + 1, AX1 - 1, AY - 1, AZ1 - 1, FLOOR)
+ADOOR = (AX1, AY, 32)
+put(AX1, AY, 32, "dark_oak_door", facing="west", half="lower", hinge="left", open=False, powered=False)
+put(AX1, AY + 1, 32, "dark_oak_door", facing="west", half="upper", hinge="left", open=False, powered=False)
+wall_sign(AX1 + 1, AY + 2, 32, "east", ["", "ARMORY", "auto regear", ""], color="orange")
+for z in (26, 38):
+    put(AX1, AY + 2, z, "glass")
+    put(AX1, AY + 3, z, "glass")
+for z in range(AZ0 + 2, AZ1 - 1, 4):
+    put(6, AY + 5, z, "lantern", hanging=True, waterlogged=False)
+put(AX1 - 1, AY, AZ0 + 1, "anvil", facing="north")
+put(AX1 - 1, AY, AZ1 - 1, "smithing_table")
+put(AX1 - 2, AY, AZ1 - 1, "grindstone", face="floor", facing="north")
+put(AX1 - 2, AY, AZ0 + 1, "crafting_table")
+banner(AX1 + 1, AY + 3, 26, "east", JOLLY_ROGER)
+banner(AX1 + 1, AY + 3, 38, "east", JOLLY_ROGER)
+
+BOOTHS = []
+for i, k in enumerate(KITS):
+    c = AZ0 + 3 + 4 * i                                           # booth centre: z 24, 28, 32, 36, 40
+    y0 = AY
+    put(2, y0, c, "air")
+    put(2, y0 + 1, c, "air")
+    btn = (2, y0 + 1, c)
+    put(*btn, "polished_blackstone_button", face="wall", facing="east", powered=False)
+    helm, chestp, legs, boots = k["armor"]
+
+    def disp(p, facing, it, kind="dispenser"):
+        put(*p, kind, facing=facing, triggered=False)
+        block_entities[p] = {"id": "minecraft:" + kind, "Items": [{"Slot": s, **it} for s in range(9)]}
+    disp((2, y0 + 1, c - 1), "south", helm)
+    disp((2, y0 + 1, c + 1), "north", chestp)
+    disp((2, y0, c - 1), "south", boots)
+    disp((2, y0, c + 1), "north", legs)
+    disp((1, y0, c), "east", TOTEM)
+    dust(1, y0 + 1, c - 1)
+    dust(1, y0 + 1, c + 1)
+    drop = (2, y0 + 2, c)
+    put(*drop, "dropper", facing="down", triggered=False)
+    block_entities[drop] = {"id": "minecraft:dropper", "Items": [{"Slot": s, **kit_box(k)} for s in range(3)]}
+    put(2, y0 + 3, c, "hopper", facing="down", enabled=True)
+    put(2, y0 + 4, c, "barrel", facing="east", open=False)
+    block_entities[(2, y0 + 4, c)] = {"id": "minecraft:barrel", "CustomName": k["name"] + " spares",
+                                      "Items": [{"Slot": s, **kit_box(k)} for s in range(27)]}
+    wall_sign(3, y0 + 5, c, "east", ["", k["name"].upper(), "press the button", "inside"], color=k["color"])
+    armor_stand(7.5, float(y0), c + 0.5, 90, k["name"], head=helm, chest=chestp, legs=legs, feet=boots,
+                mainhand=k["weapon"], offhand=SHIELD if k["name"] != "Crystal Kit" else TOTEM)
+    BOOTHS.append(dict(name=k["name"], button=btn, center=(2, c), dropper=drop))
+for z in range(AZ0 + 1, AZ1):                                     # booth fronts between booths
+    if all(abs(z - b["center"][1]) > 1 for b in BOOTHS):
+        item_frame(3, AY + 2, z, 5, ench("netherite_sword", name="Cutlass", sharpness=5) if z % 8 == 2 else item("iron_axe"))
+
+# =============================================================== automatic deck lights
+# Every deck lamp post now holds a redstone lamp under an inverted daylight detector:
+# the lamps switch on by themselves at dusk and off at dawn.
+DECK_LAMPS = []
+for x, z in ((10, 28), (40, 28), (10, 34), (40, 34), (25, 30), (10, 16), (40, 16)):
+    put(x, TOP + 3, z, "redstone_lamp", lit=False)
+    put(x, TOP + 4, z, "daylight_detector", inverted=True, power=0)
+    DECK_LAMPS.append((x, TOP + 3, z))
+
+# =============================================================== ship's bell on the quarterdeck
+BELL = (27, TOP + 8, 10)
+put(*BELL, "bell", attachment="floor", facing="east", powered=False)
+BELL_BUTTON = (27, TOP + 8, 11)
+put(*BELL_BUTTON, "dark_oak_button", face="floor", facing="north", powered=False)
+
+# =============================================================== more ship detail
+for x, z in ((14, 18), (36, 18)):                                 # lifeboats lashed on deck
+    entities.append({"id": "minecraft:dark_oak_boat", "Pos": [x + 0.5, TOP + 2.0, z + 0.5], "Rotation": [0.0, 0.0]})
+put(25, TOP + 2, 44, "stripped_spruce_log", axis="y")             # capstan at the bow
+put(25, TOP + 3, 44, "spruce_fence", east="false", west="false", north="false", south="false", waterlogged=False)
+for dx, dz, f in ((1, 0, "east"), (-1, 0, "west"), (0, 1, "south"), (0, -1, "north")):
+    put(25 + dx, TOP + 2, 44 + dz, "spruce_trapdoor", facing=f, half="top", open=True, powered=False, waterlogged=False)
+for x, z in ((3, 3), (47, 3), (3, 35), (47, 35)):                 # cobwebs high in the hold corners
+    put(x, TOP, z, "cobweb")
+item_frame(26, TOP + 3, 11, 2, item("filled_map", custom_name="Treasure Map"))   # map in the cabin
+for x, z in ((15, 11), (35, 11)):
+    put(x, TOP + 2, z, "potted_dead_bush")
+
+
 # =============================================================== no dark corners
 # Lanterns on the few spots the lighting misses (ledges on top of the skull and the board,
 # and the sealed space inside the bow), so no mob can spawn anywhere in the ship.

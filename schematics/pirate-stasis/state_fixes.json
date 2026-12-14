@@ -1,4 +1,234 @@
 {
+"-1,36,21": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,22": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,23": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,24": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,25": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,26": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,27": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,28": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,29": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,30": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,31": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,32": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,33": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,34": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,35": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,36": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,37": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,38": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,39": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,40": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,41": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,42": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
+"-1,36,43": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "true",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
 "1,17,39": [
 "minecraft:redstone_wire",
 {
@@ -10967,6 +11197,26 @@
 "power": "0",
 "south": "none",
 "west": "side"
+}
+],
+"10,36,28": [
+"minecraft:dark_oak_fence",
+{
+"east": "false",
+"north": "false",
+"south": "false",
+"waterlogged": "false",
+"west": "true"
+}
+],
+"10,36,34": [
+"minecraft:dark_oak_fence",
+{
+"east": "false",
+"north": "false",
+"south": "false",
+"waterlogged": "false",
+"west": "true"
 }
 ],
 "11,1,19": [
