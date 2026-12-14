@@ -94,7 +94,7 @@ def armor_stand(x, y, z, yaw, name=None, **equipment):
     entities.append(e)
 
 
-def item_frame(x, y, z, facing, item_tag, invisible=False, glow=False):
+def item_frame(x, y, z, facing, item_tag, invisible=False, glow=False, rot=0):
     """facing: 0 down, 1 up, 2 north, 3 south, 4 west, 5 east."""
     off = {0: (0.5, 0.96875, 0.5), 1: (0.5, 0.03125, 0.5), 2: (0.5, 0.5, 0.96875),
            3: (0.5, 0.5, 0.03125), 4: (0.96875, 0.5, 0.5), 5: (0.03125, 0.5, 0.5)}[facing]
@@ -102,7 +102,7 @@ def item_frame(x, y, z, facing, item_tag, invisible=False, glow=False):
         "id": "minecraft:glow_item_frame" if glow else "minecraft:item_frame",
         "Pos": [x + off[0], y + off[1], z + off[2]],
         "Rotation": [{2: 180.0, 3: 0.0, 4: 90.0, 5: 270.0}.get(facing, 0.0), {0: 90.0, 1: -90.0}.get(facing, 0.0)],
-        "Facing": facing, "Invisible": invisible, "Fixed": False, "Item": item_tag,
+        "Facing": facing, "Invisible": invisible, "Fixed": False, "Item": item_tag, "ItemRotation": rot,
         "TileX": x, "TileY": y, "TileZ": z, "block_pos": [x, y, z],
     })
 
@@ -380,3 +380,71 @@ for x in GUARD_X:
                 legs=shiny("diamond_leggings", protection=4), feet=shiny("diamond_boots", protection=4),
                 mainhand=shiny("trident", loyalty=3))
 item_frame(MACE_GUARD_X, F + 1, 37, 2, item("mace"), invisible=True)
+
+# =============================================================== elder guardian alarm
+# Note blocks with a head on top play the head's note_block_sound: here the elder guardian's curse.
+# Both are hidden in the thick east wall beside the stage.
+#  - door alarm: a stone pressure plate in the east doorway sits right next to the lower note block
+#  - captain's alarm: a button on the stage is fixed to the upper note block's face
+# (Nothing else is next to the plate: the master line's last dust at (49, F+1, 36) is left alone.)
+ALARM_PLATE = (W - 3, F + 1, 37)
+ALARM_BUTTON = (W - 4, S + 1, 38)
+CURSE = "minecraft:entity.elder_guardian.curse"
+
+
+def alarm_note_block(x, y, z):
+    put(x, y, z, "note_block", instrument="custom_head", note=0, powered=False)
+    put(x, y + 1, z, "player_head", rotation=8, powered=False)
+    block_entities[(x, y + 1, z)] = {"id": "minecraft:skull", "note_block_sound": CURSE}
+
+
+put(*ALARM_PLATE, "stone_pressure_plate", powered=False)
+alarm_note_block(W - 3, F + 1, 38)
+alarm_note_block(W - 3, S + 1, 38)
+put(*ALARM_BUTTON, "polished_blackstone_button", face="wall", facing="west", powered=False)
+
+# =============================================================== cargo: barrel piles and candle tables
+PILES = [(8, 9), (40, 9), (8, 27), (40, 27)]                      # north-west corner of each 3x3 pile
+for px, pz in PILES:
+    for dx in range(3):
+        for dz in range(3):
+            side = (dx + dz) % 2 == 1                             # every other barrel lies on its side
+            put(px + dx, F + 1, pz + dz, "barrel", facing=("east" if dx != 1 else "south") if side else "up", open=False)
+    for dx, dz in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        put(px + dx, F + 2, pz + dz, "barrel", facing="up", open=False)
+    put(px, F + 3, pz, "barrel", facing="up", open=False)
+    put(px, F + 4, pz, "lantern", hanging=False, waterlogged=False)
+    put(px + 2, F + 2, pz + 2, "candle", candles=3, lit=True, waterlogged=False)
+    put(px + 1, F + 3, pz + 1, "candle", candles=2, lit=True, waterlogged=False)
+    put(px + 2, F + 1, pz - 1, "chest", facing="north", type="single", waterlogged=False)
+    block_entities[(px + 2, F + 1, pz - 1)] = {"id": "minecraft:chest", "Items": [
+        {"Slot": 11, **item("gold_nugget", 24)}, {"Slot": 13, **item("honey_bottle", 3)},
+        {"Slot": 15, **item("emerald", 4)}]}
+for x, z in ((15, 31), (35, 31), (15, 13), (35, 13)):            # barrel tables with candles
+    put(x, F + 1, z, "barrel", facing="up", open=False)
+    put(x, F + 2, z, "candle", candles=4, lit=True, waterlogged=False)
+    put(x - 1, F + 1, z, "spruce_stairs", facing="east", half="bottom", shape="straight", waterlogged=False)
+    put(x + 1, F + 1, z, "spruce_stairs", facing="west", half="bottom", shape="straight", waterlogged=False)
+
+# =============================================================== pirate swords on the walls
+# A crest over every inner pillar: a Jolly Roger shield with a cutlass either side, blades up and out.
+JOLLY_SHIELD = item("shield", base_color="black", banner_patterns=[
+    {"pattern": "minecraft:skull", "color": "white"}, {"pattern": "minecraft:cross", "color": "white"},
+    {"pattern": "minecraft:skull", "color": "white"}, {"pattern": "minecraft:border", "color": "red"}])
+CUTLASS = item("iron_sword", custom_name="Cutlass")
+
+
+def crest(cx, y, cz, facing, left):
+    """facing: the way the frames face; left: (dx, dz) to the viewer's left."""
+    item_frame(cx, y, cz, facing, JOLLY_SHIELD)
+    item_frame(cx + left[0], y, cz + left[1], facing, CUTLASS, rot=6)       # blade up-left
+    item_frame(cx - left[0], y, cz - left[1], facing, CUTLASS, rot=0)       # blade up-right
+
+
+for u in PILLARS_NS[1:-1]:
+    crest(u, F + 5, 3, 3, (-1, 0))                                # north bank, frames face south
+for u in PILLARS_EW[1:-1]:
+    crest(W - 4, F + 5, u, 4, (0, -1))                            # east bank, frames face west
+    crest(3, F + 5, u, 5, (0, 1))                                 # west bank, frames face east
+for cx in (10, 40):                                               # either side of the skull, on the back wall
+    crest(cx, S + 3, 44, 2, (1, 0))

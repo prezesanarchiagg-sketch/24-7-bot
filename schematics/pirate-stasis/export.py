@@ -8,7 +8,7 @@ from nbtlib import File, Compound, List, String, Int, Byte, Long, Double, Float,
 
 import build
 
-BYTE_KEYS = {"Slot", "Facing"}
+BYTE_KEYS = {"Slot", "Facing", "ItemRotation"}
 FLOAT_LISTS = {"Rotation"}
 INT_ARRAYS = {"block_pos"}
 
