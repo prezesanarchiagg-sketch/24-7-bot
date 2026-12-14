@@ -34,6 +34,8 @@ HATCH = (20, S, 39)               # secret hatch over the hidden mace
 blocks = {}
 block_entities = {}
 entities = []
+import os
+DEBUG = bool(os.environ.get("BUILD_DEBUG"))
 DEEP = set()                      # hidden stone under the hold floor that the pull-board wiring may use
 
 
@@ -197,6 +199,26 @@ BANKS = {
     "W": dict(cell=lambda u, v: (2 + v, u), us=PILLARS_EW, trap="east", rot=12, axis="z", face="east"),
 }
 STASIS = {}                                                        # number -> (side, u)
+TOWER_FACE = {"N": "north", "E": "east", "W": "west"}            # from the line row towards the hull
+TAILS = {}                                                         # number -> the end of its pull wiring
+TOWERS = {}                                                        # number -> (x, z) of its torch tower
+
+
+def run_level(side, u):
+    """Layer of the wire that pulls stasis (side, u): neighbours alternate so their wires never touch."""
+    return (5 if u % 2 == 0 else 1) if side == "N" else (1 if u % 2 == 0 else 5)
+
+
+def torch_tower(x, z, y0, y1, lit_mod):
+    """Hull blocks at odd/even layers with redstone torches between them: an inverter chain.
+    Powering any block that has an unlit torch under it flips every torch above it."""
+    for y in range(y0, y1 + 1):
+        if (y - y0) % 2 == 0:
+            put(x, y, z, MAT)
+        else:
+            put(x, y, z, "redstone_torch", lit=(y % 4 == lit_mod))
+
+
 number = 0
 # Numbers run clockwise round the hold: up the west wall from the stage end, along the
 # north wall, then down the east wall back towards the stage.
@@ -219,8 +241,21 @@ for side, rev in (("W", True), ("N", False), ("E", False)):
         STASIS[number] = (side, u)
         put(x, F - DEPTH - 1, z, "soul_sand")
         fill(x, F - DEPTH, z, x, F - 1, z, "bubble_column", drag=False)
-        put(x, F, z, "spruce_trapdoor", facing=b["trap"], half="bottom", open=True, powered=False, waterlogged=False)
+        # The trapdoor is held open by power: a torch at the top of a tower in the hull feeds the
+        # repeater behind it. Cutting that power for a moment shuts the trapdoor (pulling the
+        # pearl) and it springs open again by itself, so a pulled player can climb back out.
+        put(x, F, z, "spruce_trapdoor", facing=b["trap"], half="bottom", open=True, powered=True, waterlogged=False)
         put(x, F + 1, z, "air")                                   # the notch you crouch over
+        put(lx, F, lz, "repeater", facing=TOWER_FACE[side], delay=1, locked=False, powered=True)
+        tx, tz = cell(u, -2)
+        torch_tower(tx, tz, 1, F, 2)                              # torches lit at y = 2, 6, ..., 18
+        TOWERS[number] = (tx, tz)
+        px, pz = cell(u, 1)
+        put(px, F, pz, "spruce_slab", type="bottom", waterlogged=False)  # step to climb out on
+        L = run_level(side, u)
+        c = lambda v, y: (cell(u, v)[0], y, cell(u, v)[1])
+        TAILS[number] = dict(level=L, tower=(tx, tz), c1=cell(u, 1), c2=cell(u, 2),
+                             fixed=[(c(1, L), "d", None), (c(0, L), "d", None), (c(-1, L), "r", b["trap"])])
         hanging_sign(x, F + 2, z, b["rot"], [f"#{number}", "", "", ""])
         put(x, F + 3, z, TRIM, axis=b["axis"])
     for a, c in zip(pillars, pillars[1:]):                        # a Jolly Roger over every group
@@ -229,24 +264,6 @@ for side, rev in (("W", True), ("N", False), ("E", False)):
 assert number == 100, number
 for x, z in ((2, 2), (W - 3, 2)):                                 # corner posts where banks meet
     fill(x, F, z, x, F + 3, z, TRIM, axis="y")
-
-# master line: dust on top of the blocks behind every trapdoor, all the way round the U.
-# The signal enters at the south end of the west bank and flows north, east, then south.
-# Repeaters sit behind the pillars so every stasis still gets dust over its back block.
-for z in range(1, 38):
-    dust(1, F + 1, z)
-for x in range(2, W - 1):
-    dust(x, F + 1, 1)
-for z in range(2, 37):
-    dust(W - 2, F + 1, z)
-for z in (36, 25, 14, 3):
-    repeater(1, F + 1, z, "south")
-for x in (14, 25, 36, 47):
-    repeater(x, F + 1, 1, "west")
-for z in (14, 25):
-    repeater(W - 2, F + 1, z, "north")
-dust(1, F, 38);     put(1, F + 1, 38, "air")                      # riser from the basement bus
-dust(1, F - 1, 39); put(1, F, 39, "air")
 
 # =============================================================== stage (3 blocks high)
 fill(3, F + 1, 38, W - 4, S, 44, MAT)
@@ -267,7 +284,13 @@ fill(cx - 1, S - DEPTH - 2, 43, cx + 1, F - 1, 45, "stone")
 DEEP.difference_update((x, y, z) for x in range(cx - 1, cx + 2) for y in range(S - DEPTH - 2, F) for z in range(43, 46))
 put(cx, S - DEPTH - 1, 44, "soul_sand")
 fill(cx, S - DEPTH, 44, cx, S - 1, 44, "bubble_column", drag=False)
-put(cx, S, 44, "spruce_trapdoor", facing="north", half="bottom", open=True, powered=False, waterlogged=False)
+put(cx, S, 44, "spruce_trapdoor", facing="north", half="bottom", open=True, powered=True, waterlogged=False)
+put(cx, S, 43, "dark_oak_slab", type="bottom", waterlogged=False)  # step to climb out on
+put(cx, S, 45, "repeater", facing="south", delay=1, locked=False, powered=True)
+torch_tower(cx, 46, 7, S - 1, 0)                                  # torches lit at y = 8, 12, 16, 20
+TOWERS["Captain"] = (cx, 46)
+TAILS["Captain"] = dict(level=7, tower=(cx, 46), c1=(cx, 43), c2=(cx, 42),
+                        fixed=[((cx, 7, 43), "d", None), ((cx, 7, 44), "d", None), ((cx, 7, 45), "r", "north")])
 put(cx, S + 1, 44, "air")
 hanging_sign(cx, S + 2, 44, 8, ["Captain", "", "", ""])
 
@@ -292,18 +315,19 @@ fill(bx - 1, S - 1, bz - 1, bx + 1, S - 1, bz + 2, "black_wool")  # wool ring ro
 put(bx, S - 1, bz + 3, "black_wool")
 fill(bx, S - 2, bz, bx, S - 2, bz + 2, "black_wool")              # under sensor, comparator, barrel
 fill(bx - 1, S, bz - 2, bx + 1, S, bz + 2, "red_wool")            # red carpet round the booth
-put(bx, S, bz, MAT)                                               # booth floor (sound passes through)
+put(bx, S, bz, MAT)                                               # the horn spot (sound passes through)
 put(*SENSOR, "calibrated_sculk_sensor", facing="north", power=0, sculk_sensor_phase="inactive", waterlogged=False)
 put(bx, S - 1, bz + 1, "comparator", facing="south", mode="compare", powered=True)
 block_entities[(bx, S - 1, bz + 1)] = {"id": "minecraft:comparator", "OutputSignal": 3}
 put(bx, S - 1, bz + 2, "barrel", facing="up", open=False)
 block_entities[(bx, S - 1, bz + 2)] = {"id": "minecraft:barrel", "Items": [
     {"Slot": i, **item("gold_ingot", 64)} for i in range(4)]}      # 4 stacks -> signal 3 = goat horn
-fill(bx - 1, S + 1, bz - 1, bx + 1, S + 3, bz + 1, "black_wool")  # booth walls
-fill(bx, S + 1, bz, bx, S + 3, bz, "air")
-fill(bx, S + 1, bz - 1, bx, S + 2, bz - 1, "air")                 # doorway (north)
-fill(bx - 1, S + 4, bz - 1, bx + 1, S + 4, bz + 1, "black_wool")  # roof
-put(bx, S + 3, bz + 1, "shroomlight")                             # light inside the booth
+# The wool round the sensor lets sound in only from a narrow cone straight above the horn spot.
+# A black wool canopy under the deck closes the top of that cone, so nobody up on deck can set it off.
+for x in range(bx - 4, bx + 5):
+    for z in range(bz - 4, bz + 5):
+        if name_at(x, TOP, z) == "air":
+            put(x, TOP, z, "black_wool")
 # sensor -> wool block under it (strongly powered) -> repeater -> down into the basement bus
 repeater(bx, S - 2, bz - 1, "south")
 dust(bx, S - 2, bz - 2)
@@ -314,14 +338,78 @@ for x in range(1, bx - 2):
     dust(x, F - 1, BUS_Z)
 for x in (36, 24, 12):
     repeater(x, F - 1, BUS_Z, "east")
-# branch to the captain's stasis, then a riser inside the back wall
+# branch to the captain's stasis: up the back wall and into its torch tower
 for z in range(BUS_Z + 1, 46):
     dust(31, F - 1, z)
 repeater(31, F - 1, 42, "north")
-for i, (x, y) in enumerate([(30, F - 1), (29, F), (28, F + 1), (27, F + 2), (26, F + 3), (25, F + 4)]):
+for i, (x, y) in enumerate([(30, F - 1), (29, F), (28, F + 1)]):
     dust(x, y, 45)
-    if i < 5:
+    if i < 2:
         put(x, y + 1, 45, "air")
+dust(28, F + 1, 46)
+dust(27, F + 1, 46)
+repeater(26, F + 1, 46, "east")                                   # into the block under the top torch
+
+# The banks: the bus drops through four observer columns to two chains of repeaters that run
+# under the shafts. Where a stasis' wire passes under the chain, the chain has a solid block
+# instead of a repeater; the block, powered by the repeater before it, powers that wire.
+MASTER = dict(feeds=[], chains=[])
+DEEP.difference_update((x, y, z) for x in (1, 2, W - 3, W - 2) for y in range(F) for z in (1, 2))
+DEEP.difference_update((x, y, z) for x in range(cx - 1, cx + 2) for y in range(F) for z in range(43, D + 1))
+
+
+def feed(col, path):
+    x, z = col
+    for y in range(path[0][1] + 1, F - 1):
+        observer(x, y, z, "up")
+    for c in path:
+        dust(*c)
+    MASTER["feeds"].append(dict(column=[(x, y, z) for y in range(F - 2, path[0][1], -1)], path=path))
+    for (cx_, cy_, cz_) in MASTER["feeds"][-1]["column"] + path + [(c[0], c[1] - 1, c[2]) for c in path]:
+        DEEP.difference_update((cx_ + dx, cy_ + dy, cz_ + dz) for dx, dy, dz in
+                               ((0, 0, 0), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))
+
+
+feed((1, 39), [(1, 6, 39), (1, 6, 38), (1, 6, 37), (2, 6, 37)])
+dust(1, F - 1, BUS_Z + 1)                                         # west of the pull board's wires
+dust(1, F - 1, BUS_Z + 2)
+feed((1, BUS_Z + 2), [(1, 2, z) for z in range(BUS_Z + 2, 36, -1)] + [(2, 2, 37)])
+for x in range(bx - 2, W - 4):                                    # east of the pull board's wires
+    dust(x, F - 1, BUS_Z - 1)
+feed((W - 5, BUS_Z - 1), [(W - 5, 6, 38), (W - 4, 6, 38), (W - 3, 6, 38), (W - 3, 6, 37)])
+feed((bx, BUS_Z - 1), [(bx, 2, 38), (bx, 2, 37)] + [(x, 2, 37) for x in range(bx + 1, W - 2)])
+NUM_AT = {(side, u): n for n, (side, u) in STASIS.items()}
+
+
+def chain(y, cells, start):
+    """cells: (x, z, side, u) in flow order; start: the feed cell just before the first one."""
+    kinds = []
+    for (x, z, side, u) in cells:
+        n = NUM_AT.get((side, u))
+        if side is None:
+            kinds.append("X")
+        elif n is not None and TAILS[n]["level"] + 1 == y:
+            kinds.append("S")
+        else:
+            kinds.append("R")
+    last = max(i for i, k in enumerate(kinds) if k == "S")
+    out, prev = [], start
+    for (x, z, side, u), k in list(zip(cells, kinds))[:last + 1]:
+        if k == "R":
+            facing = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}[(prev[0] - x, prev[1] - z)]
+            repeater(x, y, z, facing)
+        else:
+            put(x, y, z, "stone")
+        out.append(((x, y, z), k, NUM_AT.get((side, u)) if k == "S" else None))
+        prev = (x, z)
+    MASTER["chains"].append(out)
+
+
+west = [(2, u, "W", u) for u in range(36, 2, -1)] + [(2, 2, None, None)] + [(u, 2, "N", u) for u in range(3, 25)]
+east = [(W - 3, u, "E", u) for u in range(36, 2, -1)] + [(W - 3, 2, None, None)] + [(u, 2, "N", u) for u in range(47, 25, -1)]
+for y in (2, 6):
+    chain(y, west, (2, 37))
+    chain(y, east, (W - 3, 37))
 
 # =============================================================== secret mace
 hx, hy, hz = HATCH
@@ -421,7 +509,7 @@ for (x, z, yaw, col) in ((22.5, 17.5, 180, RED), (28.5, 17.5, 180, BLACK),
                 head=leather("helmet", col), chest=leather("chestplate", WHITE if col != WHITE else RED),
                 legs=leather("leggings", BROWN), feet=leather("boots", BLACK),
                 mainhand=item("iron_sword") if x < 25 else item("trident"))
-item_frame(bx, S + 2, bz, 2, item("goat_horn", instrument="minecraft:ponder_goat_horn"), glow=True)
+item_frame(bx, S + 1, bz, 1, item("goat_horn", instrument="minecraft:ponder_goat_horn"), glow=True)  # the horn spot
 fence(38, S + 1, 40)                                              # the captain's parrot on its perch
 PARROT = (38.5, S + 2.0, 40.5)
 entities.append({"id": "minecraft:parrot", "Pos": list(PARROT), "Rotation": [180.0, 0.0],
@@ -932,15 +1020,25 @@ DIRS = [(1, 0, "east"), (-1, 0, "west"), (0, 1, "south"), (0, -1, "north")]
 
 
 def riser_for(n):
-    """Where net n climbs up to its trapdoor: the casing cell in front of the shaft."""
-    if n == "Captain":
-        return dict(cell=(25, 43), dust=(25, 42), face="north", P=(25, S, 43), top=S - 1,
-                    levels=[l for l in LEVELS if l >= S - DEPTH - 1])
-    side, u = STASIS[n]
-    c = BANKS[side]["cell"]
-    x, z = c(u, 1)
-    return dict(cell=(x, z), dust=c(u, 2), face={"N": "south", "E": "west", "W": "east"}[side],
-                P=(x, F, z), top=F - 1, levels=list(LEVELS))
+    """Where net n arrives and how it ends. The wire may arrive in front of the shaft's casing on
+    any layer at or above its pull layer; it then drops inside the casing through observers."""
+    t = TAILS[n]
+    return dict(dust=t["c2"], levels=list(LEVELS), fixed=t["fixed"], c1=t["c1"],
+                level=t["level"])
+
+
+def tail_for(R, A):
+    """The cells after the arrival dust for a wire that arrives on layer A: a column of observers
+    inside the casing carries it down (or up) to the pull layer."""
+    x, z = R["c1"]
+    L = R["level"]
+    if A == L:
+        return list(R["fixed"])
+    if A > L:
+        drop = [((x, y, z), "o", "up") for y in range(A - 1, L, -1)]
+    else:
+        drop = [((x, y, z), "o", "down") for y in range(A + 1, L)]
+    return [((x, A, z), "d", None)] + drop + list(R["fixed"])
 
 
 def route_board():
@@ -959,6 +1057,15 @@ def route_board():
 
     def free(c, nid):
         return c in DEEP and blocks.get(c) == STONE and c not in owner
+
+    def tail_ok(R, A, nid):
+        for (c, kind, _) in tail_for(R, A)[:-3]:
+            if owner.get(c, (nid,))[0] != nid:
+                return False
+            nd = nodust.get(c)
+            if kind == "d" and nd and nd != {nid}:
+                return False
+        return True
 
     def dust_ok(c, nid, chk_sup=True):
         if not free(c, nid):
@@ -981,7 +1088,7 @@ def route_board():
         nid, R = net["id"], net["riser"]
         xs, zs = net["col"]
         tx, tz = R["dust"]
-        goal = set(R["levels"])
+        goal = {A for A in R["levels"] if tail_ok(R, A, nid)}
         sx, sy_, sz = net["pre"][-1][0]
         start = ("d", sx, sy_, sz, "north")
         dist, prev = {start: 0.0}, {}
@@ -1018,17 +1125,19 @@ def route_board():
                 if y - 1 >= 2 and obs_ok((x, y - 1, z), nid):
                     nxt.append((("n", x, y - 1, z, None), 2.5))
             for s2, c in nxt:
-                g2 = g + c
+                g2 = g + c + hist.get(s2[1:4], 0.0)
                 if g2 < dist.get(s2, 1e18):
                     dist[s2] = g2
                     prev[s2] = st
                     heapq.heappush(pq, (g2 + abs(s2[1] - tx) + abs(s2[3] - tz), g2, next(tick), s2))
         return None
 
-    def parts(net, path):
+    def parts(net, path, tail):
         """Search path -> list of (cell, kind, facing); kind d = dust, r = repeater, o = observer."""
         el = list(net["pre"]) + [((x, y, z), "o" if m != "d" else "d", {"n": "up", "u": "down"}.get(m))
                                  for (m, x, y, z, d) in path[1:]]
+        fixed = len(el)                                           # the tail is built as designed
+        el += tail
         i = 0
         while i < len(el):                                        # repeaters keep long runs at full strength
             if el[i][1] != "d":
@@ -1040,7 +1149,7 @@ def route_board():
             s = i
             while j - s > 14:
                 r = None
-                for k in range(min(s + 15, j - 1), s, -1):
+                for k in range(min(s + 15, j - 1, fixed - 1), s, -1):
                     a, b_, c = el[k - 1][0], el[k][0], el[k + 1][0]
                     if (b_[0] - a[0], b_[2] - a[2]) == (c[0] - b_[0], c[2] - b_[2]):
                         r = k
@@ -1082,26 +1191,68 @@ def route_board():
         tx, tz = net["riser"]["dust"]
         return abs(x - tx) + abs(z - tz)
 
-    order = sorted(NETS, key=span)                               # inner (short) wires first
-    for attempt in range(40):
+    def blockers(net):
+        """Cells of other wires that box in a wire that found no way through."""
+        nid = net["id"]
+        sx, sy_, sz = net["pre"][-1][0]
+        seen, todo, found = {(sx, sy_, sz)}, [(sx, sy_, sz)], set()
+        while todo:
+            x, y, z = todo.pop()
+            for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0)):
+                c = (x + dx, y + dy, z + dz)
+                if c in seen or c not in DEEP:
+                    continue
+                seen.add(c)
+                o = owner.get(c)
+                others = nodust.get(c, set()) - {nid}
+                if o is None and not others:
+                    todo.append(c)
+                else:
+                    found |= {(c, w) for w in others}
+                    if o is not None and o[0] != nid:
+                        found.add((c, o[0]))
+        return found
+
+    # Wires are laid one at a time. When one gets boxed in, the wires that box it in are taken up
+    # again and laid after it, and the cells they used cost a little more from then on.
+    hist = {}
+    routed = {}
+
+    def rebuild():
         owner.clear(); sup.clear(); noobs.clear(); nodust.clear()
         for net in NETS:
             commit(net, net["pre"])
-        failed = None
-        for net in order:
-            path = route(net)
-            el = parts(net, path) if path else None
-            if el is None:
-                failed = net
-                break
-            net["parts"] = el
-            commit(net, el)
-        if failed is None:
+            commit(net, net["riser"]["fixed"])
+            if net["id"] in routed:
+                commit(net, routed[net["id"]])
+
+    queue = sorted(NETS, key=span)                               # inner (short) wires first
+    rebuild()
+    for step in range(int(os.environ.get("ROUTE_TRIES", 3000))):
+        if not queue:
             break
-        order.remove(failed)
-        order.insert(0, failed)
+        net = queue.pop(0)
+        path = route(net)
+        el = parts(net, path, tail_for(net["riser"], path[-1][2])) if path else None
+        if el is not None:
+            routed[net["id"]] = el
+            commit(net, el)
+            continue
+        cells = blockers(net)
+        victims = {w for c, w in cells if w in routed}
+        if DEBUG:
+            print("step", step, "failed", net["id"], "path" if path else "nopath", "rip", sorted(victims, key=str), len(routed))
+        for c, w in cells:
+            hist[c] = hist.get(c, 0.0) + 0.3
+        byid = {n["id"]: n for n in NETS}
+        for v in victims:
+            del routed[v]
+        queue = [net] + [byid[v] for v in sorted(victims, key=lambda v: span(byid[v]))] + queue
+        rebuild()
     else:
-        raise RuntimeError("pull board router failed for %s" % failed["id"])
+        raise RuntimeError("pull board router failed: %s" % [n["id"] for n in queue])
+    for net in NETS:
+        net["parts"] = routed[net["id"]]
 
     for net in NETS:
         for (c, kind, facing) in net["parts"]:
@@ -1111,13 +1262,9 @@ def route_board():
                 repeater(*c, facing)
             else:
                 observer(*c, facing)
-        R = net["riser"]
-        level = net["parts"][-1][0][1]
-        rx, rz = R["cell"]
-        observer(rx, level, rz, R["face"])
-        for y in range(level + 1, R["top"] + 1):
-            observer(rx, y, rz, "down")
-        net["level"] = level
+        c, kind, facing = net["parts"][-1]                        # the tail's repeater: a long pulse
+        put(*c, "repeater", facing=facing, delay=4, locked=False, powered=False)
+        net["level"] = c[1]
 
 
 route_board()
