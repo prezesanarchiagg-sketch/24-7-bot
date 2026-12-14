@@ -1,0 +1,1692 @@
+{
+"1,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "up",
+"power": "0",
+"south": "none",
+"west": "none"
+}
+],
+"1,10,38": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "up",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,2": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,4": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,5": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,6": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,7": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,8": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,9": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,10": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,11": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,12": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,13": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,15": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,16": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,17": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,18": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,19": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,20": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,21": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,22": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,23": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,24": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,26": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,27": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,28": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,29": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,30": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,31": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,32": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,33": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,34": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,35": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"1,11,37": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"2,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"2,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"3,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"3,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"4,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"4,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"5,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"5,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"6,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"6,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"7,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"7,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"8,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"8,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"9,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"9,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"9,12,41": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"10,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"10,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"10,12,41": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"11,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"11,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"11,12,41": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "side",
+"west": "side"
+}
+],
+"11,12,42": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"12,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"12,12,41": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"13,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"13,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"13,12,41": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"14,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"15,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"15,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"16,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"16,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"17,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"17,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"18,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"18,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"19,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"19,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"20,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"20,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"21,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"21,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"22,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"22,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"23,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"23,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"24,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"25,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"25,14,45": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"26,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"26,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"26,13,45": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "up"
+}
+],
+"27,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"27,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"27,12,45": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "up"
+}
+],
+"28,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"28,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"28,11,45": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "up"
+}
+],
+"29,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"29,10,45": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "up"
+}
+],
+"29,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"30,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"30,9,45": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "up"
+}
+],
+"30,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"31,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "side",
+"west": "side"
+}
+],
+"31,9,40": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"31,9,41": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"31,9,43": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"31,9,44": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"31,9,45": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"31,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"32,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"32,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"33,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"33,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"34,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"34,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"35,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"35,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"37,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"37,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"38,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"38,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"39,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"39,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"40,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"40,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"41,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"41,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"42,9,39": [
+"minecraft:redstone_wire",
+{
+"east": "up",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"42,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"43,10,39": [
+"minecraft:redstone_wire",
+{
+"east": "up",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"43,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"44,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"44,11,39": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "none",
+"power": "0",
+"south": "side",
+"west": "side"
+}
+],
+"45,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"46,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"48,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "side",
+"north": "none",
+"power": "0",
+"south": "none",
+"west": "side"
+}
+],
+"49,11,1": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "none",
+"power": "0",
+"south": "side",
+"west": "side"
+}
+],
+"49,11,2": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,3": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,4": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,5": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,6": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,7": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,8": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,9": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,10": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,11": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,12": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,13": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,15": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,16": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,17": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,18": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,19": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,20": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,21": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,22": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,23": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,24": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,26": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,27": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,28": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,29": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,30": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,31": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,32": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,33": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,34": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,35": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+],
+"49,11,36": [
+"minecraft:redstone_wire",
+{
+"east": "none",
+"north": "side",
+"power": "0",
+"south": "side",
+"west": "none"
+}
+]
+}
