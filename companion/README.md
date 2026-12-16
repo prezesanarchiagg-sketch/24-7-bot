@@ -1,7 +1,7 @@
 # Rook — AI voice companion
 
-An on-screen AI buddy you can talk to. Rook is an original character: a little hooded robot fox
-who hangs out in the corner of your screen, answers in a terminal-style speech bubble, and talks back out loud.
+An on-screen AI buddy you can talk to. Rook is an original character: a shaded orange tabby cat
+who walks around your screen on its own, answers in a terminal-style speech bubble, and talks back out loud.
 
 ![screenshot](screenshot.png)
 
@@ -10,7 +10,7 @@ who hangs out in the corner of your screen, answers in a terminal-style speech b
 - **Voice in**: browser speech recognition (Chrome or Edge).
 - **Voice out**: your system's text-to-speech voices. Pick a voice, pitch and speed under ⚙.
 - **Typing works too**: use the text box if you don't want to use the mic.
-- **Live character**: Rook bobs, blinks and wags its tail, and its mouth moves while it talks. Drag it anywhere; double-click to poke it.
+- **Live cat**: Rook wanders around the screen, faces the way it walks, breathes, blinks and swishes its tail. It stops to listen and talk, and naps (Zzz) if you ignore it for a while. Drag it anywhere; double-click to poke it.
 - **Esc** stops Rook talking.
 
 ## Run it
