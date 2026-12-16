@@ -2,7 +2,7 @@
 
 `pirate_pearl_stasis.litematic` is a Litematica schematic (format v7, data version 4671). `pirate_stasis_3d.html` is a 3D viewer that works offline: open it in any browser and click the buttons in the model to run the redstone.
 
-- **Size:** 62 wide × 66 tall × 77 long, 80,380 blocks. The keel sits at the bottom of the schematic. The hold floor is 18 blocks up: the stasis shafts and all the wiring are under it.
+- **Size:** 59 wide × 58 tall × 67 long, 77,474 blocks (shorter bow, bowsprit and masts than before; every room and gadget is still in it). The keel sits at the bottom of the schematic. The hold floor is 18 blocks up: the stasis shafts and all the wiring are under it.
 - **The ship:** a curved dark oak hull with wales, portholes and a pointed bow with a skull figurehead and bowsprit. On top are a main deck with rails and lanterns, 3 masts with Jolly Roger sails, a crow's nest, rigging and an anchor on a chain.
 
 ## The hold

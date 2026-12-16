@@ -665,7 +665,7 @@ fill(W, F + 1, 37, W + 1, F + 2, 37, "air")                       # the door goe
 
 # =============================================================== the bow
 def bow_len(y):
-    return 12 + 6 * y / (TOP + 1)
+    return 9 + 3 * y / (TOP + 1)
 
 
 def bow_hw(y, k):
@@ -700,9 +700,9 @@ for y in (F + 4, F + 11):                                         # wales round 
 TIP = max(z for (x, z) in BOW[TOP - 1])
 put(25, TOP - 1, TIP + 1, "skeleton_wall_skull", facing="south", powered=False)  # figurehead
 BTIP = max(z for (x, z) in BOW[TOP + 1])
-for i in range(0, 10):                                            # bowsprit
+for i in range(0, 6):                                             # bowsprit
     put(25, TOP + 2 + i // 3, BTIP + 1 + i, TRIM, axis="z")
-put(25, TOP + 4, BTIP + 10, "lantern", hanging=True, waterlogged=False)
+put(25, TOP + 2, BTIP + 6, "lantern", hanging=True, waterlogged=False)
 
 # =============================================================== main deck: railings, hatch, lanterns, cargo
 DECK = {(x, z) for x in range(-1, W + 1) for z in range(0, D)} | BOW[TOP + 1]
@@ -732,10 +732,10 @@ for x, z in ((5, 21), (44, 21), (5, 40), (44, 42)):               # deck cargo
     put(x, TOP + 3, z, "barrel", facing="up", open=False)
 
 # walk the plank: a board sticking out over the east rail, with a pool far below to land in
-for x in range(W + 1, W + 7):
+for x in range(W + 1, W + 4):
     put(x, TOP + 1, PLANK_Z, "spruce_slab", type="top", waterlogged=False)
 standing_sign(W - 2, TOP + 2, PLANK_Z - 1, 12, ["WALK", "THE", "PLANK", "☠"], color="white")
-POOL = (W + 3, W + 8, PLANK_Z - 3, PLANK_Z + 3)
+POOL = (W + 1, W + 5, PLANK_Z - 3, PLANK_Z + 3)
 fill(POOL[0], 0, POOL[2], POOL[1], 2, POOL[3], "stone")
 fill(POOL[0] + 1, 1, POOL[2] + 1, POOL[1] - 1, 2, POOL[3] - 1, "water", level=0)
 
@@ -766,23 +766,24 @@ def sail(cx_, cz, y1, y2, half, skull=False, rig=False):
                 put(x, y, cz, "iron_chain", axis="y", waterlogged=False)
 
 
-MAIN_TOP = TOP + 30
+MAIN_TOP = TOP + 22
+NEST_Y = TOP + 14
 fill(MX, TOP + 1, MZ, MX, MAIN_TOP, MZ, TRIM, axis="y")
-sail(MX, MZ, TOP + 6, TOP + 15, 9, skull=True, rig=True)
-sail(MX, MZ, TOP + 21, TOP + 26, 5)
-fill(MX, TOP + 2, MZ - 1, MX, TOP + 17, MZ - 1, "ladder", facing="north", waterlogged=False)
-fill(MX - 1, TOP + 17, MZ - 2, MX + 1, TOP + 17, MZ + 2, FLOOR)  # crow's nest
-put(MX, TOP + 17, MZ - 1, "ladder", facing="north", waterlogged=False)
-put(MX, TOP + 17, MZ, TRIM, axis="y")
+sail(MX, MZ, TOP + 5, TOP + 12, 9, skull=True, rig=True)
+sail(MX, MZ, TOP + 18, TOP + 20, 5)
+fill(MX, TOP + 2, MZ - 1, MX, NEST_Y, MZ - 1, "ladder", facing="north", waterlogged=False)
+fill(MX - 1, NEST_Y, MZ - 2, MX + 1, NEST_Y, MZ + 2, FLOOR)      # crow's nest
+put(MX, NEST_Y, MZ - 1, "ladder", facing="north", waterlogged=False)
+put(MX, NEST_Y, MZ, TRIM, axis="y")
 NEST = {(x, z) for x in range(MX - 1, MX + 2) for z in range(MZ - 2, MZ + 3) if x != MX or z in (MZ - 2, MZ + 2)}
-rail(NEST, TOP + 18, skip={(MX, MZ - 2)})
-put(MX - 1, TOP + 19, MZ + 2, "lantern", hanging=False, waterlogged=False)
+rail(NEST, NEST_Y + 1, skip={(MX, MZ - 2)})
+put(MX - 1, NEST_Y + 2, MZ + 2, "lantern", hanging=False, waterlogged=False)
 banner(MX, MAIN_TOP + 1, MZ, 8, JOLLY_ROGER, standing=True)
 FX, FZ = 25, 40                                                   # fore mast over the stage
-fill(FX, TOP + 2, FZ, FX, TOP + 22, FZ, TRIM, axis="y")
+fill(FX, TOP + 2, FZ, FX, TOP + 20, FZ, TRIM, axis="y")
 sail(FX, FZ, TOP + 6, TOP + 13, 7, skull=True, rig=True)
-sail(FX, FZ, TOP + 17, TOP + 20, 4)
-put(FX, TOP + 23, FZ, "lightning_rod", facing="up", powered=False, waterlogged=False)
+sail(FX, FZ, TOP + 16, TOP + 18, 4)
+put(FX, TOP + 21, FZ, "lightning_rod", facing="up", powered=False, waterlogged=False)
 
 # =============================================================== captain's cabin (stern) with the treasure vault
 c1, c2, z1, z2 = 13, 37, 0, 12
@@ -1449,9 +1450,8 @@ for c in HIDDEN_CORES:
 # Lanterns on the few spots the lighting misses (ledges on top of the skull and the board,
 # and the sealed space inside the bow), so no mob can spawn anywhere in the ship.
 for p in [(10, 29, 44), (12, 29, 44), (14, 29, 44), (20, 33, 44), (20, 32, 43), (22, 33, 44), (27, 32, 43),
-          (29, 33, 44), (34, 29, 44), (20, 27, 61), (30, 27, 61), (12, 28, 58), (33, 28, 60), (17, 28, 60),
-          (38, 28, 58), (28, 29, 62), (46, 29, 54), (14, 29, 59), (36, 29, 59), (4, 29, 54), (22, 29, 62),
-          (31, 30, 61), (19, 30, 61), (25, 30, 63), (16, 31, 60), (34, 31, 60), (24, 32, 63), (29, 32, 62),
-          (21, 32, 62), (18, 33, 61), (32, 33, 61)]:
+          (29, 33, 44), (34, 29, 44), (35, 28, 55), (15, 28, 55), (23, 29, 57), (27, 29, 57), (42, 30, 53),
+          (11, 30, 54), (39, 30, 54), (8, 30, 53), (18, 31, 56), (32, 31, 56), (28, 32, 57), (22, 32, 57),
+          (2, 33, 50), (11, 33, 54), (39, 33, 54), (48, 33, 50)]:
     assert blocks[p][0] == "minecraft:air", p
     put(*p, "lantern", hanging=False, waterlogged=False)

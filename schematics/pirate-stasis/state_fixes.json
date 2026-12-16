@@ -11279,45 +11279,6 @@
 "west": "true"
 }
 ],
-"10,37,16": [
-"minecraft:redstone_lamp",
-{
-"lit": "true"
-}
-],
-"10,37,28": [
-"minecraft:redstone_lamp",
-{
-"lit": "true"
-}
-],
-"10,37,34": [
-"minecraft:redstone_lamp",
-{
-"lit": "true"
-}
-],
-"10,38,16": [
-"minecraft:daylight_detector",
-{
-"inverted": "true",
-"power": "11"
-}
-],
-"10,38,28": [
-"minecraft:daylight_detector",
-{
-"inverted": "true",
-"power": "11"
-}
-],
-"10,38,34": [
-"minecraft:daylight_detector",
-{
-"inverted": "true",
-"power": "11"
-}
-],
 "11,1,2": [
 "minecraft:redstone_wire",
 {
@@ -26138,7 +26099,7 @@
 "west": "side"
 }
 ],
-"24,52,20": [
+"24,49,20": [
 "minecraft:dark_oak_fence",
 {
 "east": "true",
@@ -26318,7 +26279,7 @@
 "west": "side"
 }
 ],
-"25,36,65": [
+"25,36,59": [
 "minecraft:dark_oak_fence",
 {
 "east": "false",
@@ -26326,19 +26287,6 @@
 "south": "true",
 "waterlogged": "false",
 "west": "false"
-}
-],
-"25,37,30": [
-"minecraft:redstone_lamp",
-{
-"lit": "true"
-}
-],
-"25,38,30": [
-"minecraft:daylight_detector",
-{
-"inverted": "true",
-"power": "11"
 }
 ],
 "26,5,2": [
@@ -26781,7 +26729,7 @@
 "west": "side"
 }
 ],
-"26,52,20": [
+"26,49,20": [
 "minecraft:dark_oak_fence",
 {
 "east": "false",
@@ -40861,45 +40809,6 @@
 "west": "side"
 }
 ],
-"40,37,16": [
-"minecraft:redstone_lamp",
-{
-"lit": "true"
-}
-],
-"40,37,28": [
-"minecraft:redstone_lamp",
-{
-"lit": "true"
-}
-],
-"40,37,34": [
-"minecraft:redstone_lamp",
-{
-"lit": "true"
-}
-],
-"40,38,16": [
-"minecraft:daylight_detector",
-{
-"inverted": "true",
-"power": "11"
-}
-],
-"40,38,28": [
-"minecraft:daylight_detector",
-{
-"inverted": "true",
-"power": "11"
-}
-],
-"40,38,34": [
-"minecraft:daylight_detector",
-{
-"inverted": "true",
-"power": "11"
-}
-],
 "41,1,2": [
 "minecraft:redstone_wire",
 {
@@ -44530,6 +44439,16 @@
 "west": "side"
 }
 ],
+"45,36,52": [
+"minecraft:dark_oak_fence",
+{
+"east": "true",
+"north": "false",
+"south": "true",
+"waterlogged": "false",
+"west": "false"
+}
+],
 "46,2,37": [
 "minecraft:redstone_wire",
 {
@@ -44988,6 +44907,16 @@
 "power": "0",
 "south": "none",
 "west": "side"
+}
+],
+"46,36,52": [
+"minecraft:dark_oak_fence",
+{
+"east": "false",
+"north": "false",
+"south": "true",
+"waterlogged": "false",
+"west": "true"
 }
 ],
 "47,1,4": [
@@ -45678,6 +45607,13 @@
 "power": "0",
 "south": "none",
 "west": "side"
+}
+],
+"48,20,38": [
+"minecraft:player_head",
+{
+"powered": "true",
+"rotation": "8"
 }
 ]
 }
