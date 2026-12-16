@@ -18,4 +18,14 @@ async function search(query) {
   ].map((o) => ({ currency: "$", condition: "new", storeUrl: o.url, provider: name, ...o }));
 }
 
-module.exports = { name, enabled, search };
+const SAMPLE_COUPONS = {
+  "Best Buy": [{ code: "TECH15", discount: { type: "fixed", value: 15 }, sources: ["demo"], confidence: "medium" }],
+  Walmart: [{ code: "SAVE10NOW", discount: { type: "percent", value: 10 }, sources: ["demo"], confidence: "low" }],
+  Newegg: [{ code: "FREESHIP", discount: { type: "shipping", value: 0 }, sources: ["demo"], confidence: "high" }],
+};
+
+function sampleCoupons(store) {
+  return SAMPLE_COUPONS[store] || [];
+}
+
+module.exports = { name, enabled, search, sampleCoupons };

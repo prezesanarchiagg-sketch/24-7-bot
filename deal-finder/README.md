@@ -1,7 +1,23 @@
 # 🔎 Deal Finder
 
+![Deal Finder app](docs/screenshot.png)
+
 Finds the **cheapest offer** for a product across the web, **hunts coupon/promo codes** for the shops it finds,
 and **scores every shop for scam risk** before recommending it. No dependencies – just Node.js 18+.
+
+## 🖥️ The app (GUI)
+
+1. Install **Node.js** from https://nodejs.org (once).
+2. Double-click the launcher for your system:
+   - Windows: **`Start Deal Finder (Windows).bat`**
+   - Mac: **`Start Deal Finder (Mac).command`** (first time: right-click → Open)
+   - Linux: `./start-linux.sh`
+3. The app opens in your browser at http://localhost:3777. Keep the small black window open while you use it.
+4. Click **⚙ Settings** to paste your free API key. Until then it runs on demo data.
+
+Or from a terminal: `npm start`. The app only runs on your computer (127.0.0.1) and keys are stored in `deal-finder/.env`.
+
+## Command line
 
 ```bash
 cd deal-finder

@@ -64,14 +64,17 @@ async function findDeals(query, opts = {}) {
       const storeName = o.provider === "ebay" ? "ebay" : o.store;
       byStore.set(o.store, await findCoupons(storeName, o.storeUrl, { country: opts.country }));
     });
-    for (const o of candidates) {
-      o.coupons = byStore.get(o.store) || [];
-      const priced = o.coupons
-        .map((c) => ({ c, p: applyDiscount(o.price, o.shipping, c.discount) }))
-        .filter((x) => x.p != null)
-        .sort((a, b) => a.p - b.p)[0];
-      if (priced) { o.withCoupon = priced.p; o.bestCoupon = priced.c.code; }
-    }
+    for (const o of candidates) o.coupons = byStore.get(o.store) || [];
+  } else if (opts.demo && opts.coupons !== false) {
+    for (const o of candidates) o.coupons = demo.sampleCoupons(o.store);
+  }
+
+  for (const o of candidates) {
+    const priced = (o.coupons || [])
+      .map((c) => ({ c, p: applyDiscount(o.price, o.shipping, c.discount) }))
+      .filter((x) => x.p != null && x.p < o.total)
+      .sort((a, b) => a.p - b.p)[0];
+    if (priced) { o.withCoupon = priced.p; o.bestCoupon = priced.c.code; }
   }
 
   const minTrust = opts.minTrust ?? 50;

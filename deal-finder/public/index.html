@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal Finder</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1b1f24; --muted: #667085; --line: #e3e6ea;
+    --accent: #2f6bff; --accent-ink: #ffffff;
+    --safe: #12805c; --safe-bg: #e6f5ef; --warn: #a15c00; --warn-bg: #fff3df;
+    --bad: #c0362c; --bad-bg: #fdeceb; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1216; --card: #171b21; --text: #e8ebef; --muted: #98a2b3; --line: #262c35;
+      --accent: #5b8cff; --safe: #3ccf97; --safe-bg: #12291f; --warn: #f0b247; --warn-bg: #2d2412;
+      --bad: #ff7a6e; --bad-bg: #331815; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 60px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .logo { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .logo span { color: var(--accent); }
+  .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); margin-right: 10px; }
+  .pill.ok { background: var(--safe-bg); color: var(--safe); }
+  button, .btn { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; padding: 8px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  button:hover, .btn:hover { border-color: var(--muted); }
+  .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .primary:hover { filter: brightness(1.08); border-color: var(--accent); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+  .search { display: flex; gap: 10px; }
+  .search input { flex: 1; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .search input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .search .primary { padding: 0 22px; font-size: 16px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 16px 22px; margin-top: 14px; color: var(--muted); font-size: 14px; align-items: center; }
+  .filters label { display: inline-flex; align-items: center; gap: 6px; }
+  .filters input[type=number], .filters select { font: inherit; width: 90px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .filters select { width: auto; }
+  .filters input[type=range] { width: 110px; accent-color: var(--accent); }
+  .banner { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: 14px; }
+  .banner a { color: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+  #progress { margin: 18px 4px; color: var(--muted); font-size: 14px; display: none; }
+  #progress.on { display: block; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error { margin-top: 18px; padding: 12px 16px; border-radius: 12px; background: var(--bad-bg); color: var(--bad); }
+  .best { margin-top: 22px; border: 2px solid var(--safe); background: var(--safe-bg); border-radius: 16px; padding: 18px 20px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .best .tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--safe); text-transform: uppercase; }
+  .best .price { font-size: 32px; font-weight: 750; line-height: 1.1; }
+  .best .info { flex: 1; min-width: 220px; }
+  .best .sub { color: var(--muted); font-size: 14px; }
+  .summary { margin: 26px 4px 10px; color: var(--muted); font-size: 14px; }
+  .offer { display: grid; grid-template-columns: 130px 1fr auto; gap: 16px; padding: 16px 18px; margin-bottom: 12px; align-items: start; }
+  .offer.scam { border-color: var(--bad); background: linear-gradient(0deg, var(--bad-bg), var(--card) 70%); }
+  .offer .price { font-size: 22px; font-weight: 700; }
+  .offer .was { font-size: 13px; color: var(--muted); }
+  .offer .coupon-price { font-size: 13px; color: var(--safe); font-weight: 600; }
+  .title { font-weight: 600; margin-bottom: 2px; word-break: break-word; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-top: 8px; }
+  .SAFE { color: var(--safe); background: var(--safe-bg); }
+  .CAUTION { color: var(--warn); background: var(--warn-bg); }
+  .RISKY, .LIKELY { color: var(--bad); background: var(--bad-bg); }
+  .bar { height: 5px; background: var(--line); border-radius: 3px; margin-top: 6px; overflow: hidden; width: 110px; }
+  .bar i { display: block; height: 100%; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1px dashed var(--muted); padding: 3px 8px; border-radius: 6px; background: var(--bg); cursor: pointer; }
+  .chip small { font-family: system-ui, sans-serif; font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .chip.copied { border-color: var(--safe); color: var(--safe); }
+  details { margin-top: 8px; font-size: 13px; }
+  summary { cursor: pointer; color: var(--muted); }
+  ul.why { margin: 6px 0 0; padding: 0; list-style: none; }
+  ul.why li { padding: 1px 0; }
+  .g { color: var(--safe); } .b { color: var(--bad); }
+  .actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+  .empty { text-align: center; color: var(--muted); padding: 50px 20px; }
+  .empty .big { font-size: 40px; }
+  footer { margin-top: 30px; color: var(--muted); font-size: 12.5px; text-align: center; }
+  dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); padding: 22px; width: min(520px, 92vw); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog h2 { margin: 0 0 6px; font-size: 19px; }
+  dialog p { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .field label a { font-weight: 500; color: var(--accent); }
+  .field input { width: 100%; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  @media (max-width: 640px) {
+    .offer { grid-template-columns: 1fr; }
+    .actions { align-items: stretch; flex-direction: row; }
+    .search { flex-direction: column; } .search .primary { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🔎 Deal<span>Finder</span></div>
+    <div><span id="keyPill" class="pill">…</span><button id="settingsBtn" title="API keys">⚙ Settings</button></div>
+  </header>
+
+  <form id="form" class="panel" autocomplete="off">
+    <div class="search">
+      <input id="q" placeholder="What do you want to buy? e.g. Sony WH-1000XM5" autofocus required maxlength="200">
+      <button class="primary" id="go" type="submit">Find deals</button>
+    </div>
+    <div class="filters">
+      <label>Max price <input id="max" type="number" min="0" step="1" placeholder="any"></label>
+      <label>Country
+        <select id="country">
+          <option value="us">USA</option><option value="uk">UK</option><option value="pl">Poland</option>
+          <option value="de">Germany</option><option value="fr">France</option><option value="es">Spain</option>
+          <option value="it">Italy</option><option value="ca">Canada</option><option value="au">Australia</option>
+        </select>
+      </label>
+      <label title="Only recommend shops with at least this trust score">Min trust <input id="minTrust" type="range" min="0" max="90" step="5" value="50"> <b id="minTrustVal">50</b></label>
+      <label><input id="newOnly" type="checkbox"> New only</label>
+      <label><input id="coupons" type="checkbox" checked> Find coupon codes</label>
+      <label><input id="demo" type="checkbox"> Demo data</label>
+    </div>
+    <div id="noKeys" class="banner" hidden>No API key yet, so the app uses <b>demo data</b>. <a id="openSettings2">Add a free key in Settings</a> for real prices.</div>
+  </form>
+
+  <div id="progress"><span class="spinner"></span><span id="progressText">Searching…</span></div>
+  <div id="out">
+    <div class="empty"><div class="big">🛒</div>Search for a product. The app finds the cheapest offers, looks for coupon codes and checks every shop for scams.</div>
+  </div>
+
+  <footer>Coupon codes come from public sources and can't be checked without going to checkout. The trust score is a guide, not a guarantee: pay by card or PayPal, never by bank transfer, crypto or gift cards.</footer>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <h2>API keys</h2>
+    <p>Keys are saved only on this computer, in <code>deal-finder/.env</code>. You need at least one search key (SerpApi or eBay) for real results. Leave a field empty to keep the saved key.</p>
+    <div class="field"><label>SerpApi key <a href="https://serpapi.com/users/sign_up" target="_blank" rel="noopener">get free key ↗</a></label><input name="SERPAPI_KEY" type="password"></div>
+    <div class="field"><label>eBay Client ID <a href="https://developer.ebay.com/my/keys" target="_blank" rel="noopener">get keys ↗</a></label><input name="EBAY_CLIENT_ID" type="password"></div>
+    <div class="field"><label>eBay Client Secret</label><input name="EBAY_CLIENT_SECRET" type="password"></div>
+    <div class="field"><label>Google Safe Browsing key (optional) <a href="https://developers.google.com/safe-browsing/v4/get-started" target="_blank" rel="noopener">how ↗</a></label><input name="GOOGLE_SAFE_BROWSING_KEY" type="password"></div>
+    <div class="row">
+      <button type="button" id="clearKeys">Remove all keys</button>
+      <button type="button" id="cancelSettings">Cancel</button>
+      <button class="primary" id="saveSettings" type="button">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : "#"; } catch { return "#"; } };
+const money = (n, cur) => n == null ? "?" : `${cur && cur.length <= 3 ? cur : ""}${Number(n).toFixed(2)}`;
+const SEARCH_KEYS = ["SERPAPI_KEY", "EBAY_CLIENT_ID"];
+let keys = {};
+let source = null;
+
+async function loadKeys() {
+  keys = await (await fetch("/api/settings")).json();
+  const hasSearch = keys.SERPAPI_KEY || (keys.EBAY_CLIENT_ID && keys.EBAY_CLIENT_SECRET);
+  const pill = $("keyPill");
+  pill.textContent = hasSearch ? [keys.SERPAPI_KEY && "Google Shopping", keys.EBAY_CLIENT_ID && "eBay"].filter(Boolean).join(" + ") : "Demo mode";
+  pill.className = "pill" + (hasSearch ? " ok" : "");
+  $("noKeys").hidden = !!hasSearch;
+  if (!hasSearch) $("demo").checked = true;
+  for (const input of $("settingsForm").querySelectorAll("input")) {
+    input.value = "";
+    input.placeholder = keys[input.name] ? "•••••• saved" : "not set";
+  }
+}
+
+function openSettings() { loadKeys(); $("settings").showModal(); }
+$("settingsBtn").onclick = openSettings;
+$("openSettings2").onclick = openSettings;
+$("cancelSettings").onclick = () => $("settings").close();
+async function postKeys(body) {
+  await fetch("/api/settings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  $("settings").close();
+  $("demo").checked = false;
+  await loadKeys();
+}
+$("saveSettings").onclick = () => {
+  const body = {};
+  for (const input of $("settingsForm").querySelectorAll("input")) if (input.value.trim()) body[input.name] = input.value.trim();
+  postKeys(body);
+};
+$("clearKeys").onclick = () => {
+  if (confirm("Remove all saved API keys from this computer?")) postKeys({ SERPAPI_KEY: "", EBAY_CLIENT_ID: "", EBAY_CLIENT_SECRET: "", GOOGLE_SAFE_BROWSING_KEY: "" });
+};
+$("minTrust").oninput = () => { $("minTrustVal").textContent = $("minTrust").value; };
+
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  const q = $("q").value.trim();
+  if (!q) return;
+  if (source) source.close();
+  const p = new URLSearchParams({ q, country: $("country").value, minTrust: $("minTrust").value });
+  if ($("max").value) p.set("max", $("max").value);
+  if ($("newOnly").checked) p.set("new", "1");
+  if (!$("coupons").checked) p.set("coupons", "0");
+  if ($("demo").checked) { p.set("demo", "1"); p.set("offline", "1"); }
+
+  $("go").disabled = true;
+  $("progress").classList.add("on");
+  $("progressText").textContent = "Searching…";
+  $("out").innerHTML = "";
+
+  source = new EventSource("/api/search?" + p);
+  const done = () => { source.close(); source = null; $("go").disabled = false; $("progress").classList.remove("on"); };
+  source.addEventListener("progress", (ev) => { $("progressText").textContent = JSON.parse(ev.data); });
+  source.addEventListener("result", (ev) => { done(); render(JSON.parse(ev.data)); });
+  source.addEventListener("failure", (ev) => { done(); $("out").innerHTML = `<div class="error">${esc(JSON.parse(ev.data))}</div>`; });
+  source.onerror = () => { if (source) { done(); $("out").innerHTML = `<div class="error">Lost connection to the app. Is the Deal Finder window still open?</div>`; } };
+};
+
+function trustColor(t) { return t >= 75 ? "var(--safe)" : t >= 50 ? "var(--warn)" : "var(--bad)"; }
+function discountLabel(d) {
+  if (!d) return "";
+  return d.type === "percent" ? `${d.value}% off` : d.type === "fixed" ? `${d.value} off` : "free shipping";
+}
+
+function render(res) {
+  if (!res.offers.length) {
+    $("out").innerHTML = `<div class="empty"><div class="big">🤷</div>No offers found for “${esc(res.query)}”. Try a shorter name or remove the max price.</div>`;
+    return;
+  }
+  let html = "";
+  if (res.errors && res.errors.length) html += `<div class="error">${res.errors.map(esc).join("<br>")}</div>`;
+
+  const b = res.best;
+  if (b) {
+    html += `<div class="best">
+      <div><div class="tag">★ Best safe deal</div><div class="price">${money(b.withCoupon ?? b.total, b.currency)}</div></div>
+      <div class="info"><div class="title">${esc(b.title)}</div>
+        <div class="sub">${esc(b.store)} · trust ${b.safety.trust}/100${b.bestCoupon ? ` · with code <b>${esc(b.bestCoupon)}</b> (unverified)` : ""}${b.withCoupon != null ? ` · without code ${money(b.total, b.currency)}` : ""}</div></div>
+      <a class="btn primary" href="${esc(safeUrl(b.url))}" target="_blank" rel="noopener noreferrer">Open deal ↗</a>
+    </div>`;
+  } else {
+    html += `<div class="error">No offer reached your minimum trust score. Look at the list below carefully, or lower “Min trust”.</div>`;
+  }
+
+  html += `<div class="summary">${res.totalFound} offers found · market median ${money(res.medianPrice, res.offers[0].currency)} · cheapest ${res.offers.length} checked for scams</div>`;
+
+  res.offers.forEach((o, i) => {
+    const s = o.safety;
+    const bad = s.trust < 50;
+    const chips = (o.coupons || []).map((c) =>
+      `<span class="chip" data-code="${esc(c.code)}" title="Click to copy. Found on: ${esc(c.sources.join(", "))}">${esc(c.code)}<small>${esc(discountLabel(c.discount))} · ${esc(c.confidence)}</small></span>`).join("");
+    html += `<div class="panel offer${bad ? " scam" : ""}">
+      <div>
+        <div class="price">${money(o.total, o.currency)}</div>
+        ${o.shipping ? `<div class="was">${money(o.price, o.currency)} + ${money(o.shipping, o.currency)} ship</div>` : o.shipping === 0 ? `<div class="was">free shipping</div>` : ""}
+        ${o.withCoupon != null ? `<div class="coupon-price">~${money(o.withCoupon, o.currency)} with code</div>` : ""}
+        <div class="badge ${esc(s.verdict.split(" ")[0])}">${esc(s.verdict)} · ${s.trust}</div>
+        <div class="bar"><i style="width:${s.trust}%;background:${trustColor(s.trust)}"></i></div>
+      </div>
+      <div>
+        <div class="title">${esc(o.title)}</div>
+        <div class="meta">${esc(o.store)} · ${esc(o.condition)}${o.rating ? ` · ${Number(o.rating).toFixed(1)}★` : ""}${o.reviews ? ` (${esc(o.reviews)})` : ""} · via ${esc(o.provider)}</div>
+        ${chips ? `<div class="chips">${chips}</div>` : ""}
+        <details ${bad ? "open" : ""}><summary>Why this score?</summary><ul class="why">
+          ${s.reasons.map((r) => `<li class="b">✗ ${esc(r)}</li>`).join("")}
+          ${s.good.map((r) => `<li class="g">✓ ${esc(r)}</li>`).join("")}
+          ${!s.reasons.length && !s.good.length ? "<li>No signals found.</li>" : ""}
+        </ul></details>
+      </div>
+      <div class="actions">
+        <a class="btn ${bad ? "" : "primary"}" data-bad="${bad ? 1 : 0}" href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+      </div>
+    </div>`;
+  });
+  $("out").innerHTML = html;
+}
+
+$("out").addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (chip) {
+    navigator.clipboard.writeText(chip.dataset.code).then(() => {
+      chip.classList.add("copied");
+      const small = chip.querySelector("small"); const old = small.textContent;
+      small.textContent = "copied!";
+      setTimeout(() => { chip.classList.remove("copied"); small.textContent = old; }, 1400);
+    });
+  }
+  const link = e.target.closest("a[data-bad='1']");
+  if (link && !confirm("This shop looks risky or like a scam. Open it anyway?")) e.preventDefault();
+});
+
+loadKeys();
+</script>
+</body>
+</html>

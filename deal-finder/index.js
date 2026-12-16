@@ -2,18 +2,9 @@
 "use strict";
 // Usage: node deal-finder "sony wh-1000xm5" [--max 300] [--new] [--country us] [--top 8]
 //                         [--min-trust 50] [--offline] [--no-coupons] [--json] [--demo]
-const fs = require("fs");
-const path = require("path");
 const { findDeals } = require("./src/finder");
 
-// Load deal-finder/.env if present (KEY=value lines) – no dependency needed.
-const envFile = path.join(__dirname, ".env");
-if (fs.existsSync(envFile)) {
-  for (const line of fs.readFileSync(envFile, "utf8").split(/\r?\n/)) {
-    const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
-  }
-}
+require("./src/env").loadEnv();
 
 function parseArgs(argv) {
   const o = { _: [] };
