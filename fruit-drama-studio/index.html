@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fruit drama studio</title>
+<meta name="claude:search" content="A studio for making short vertical fruit soap-opera videos: cartoon fruit characters with faces act out a dramatic script with captions, voices and camera zooms. Write or generate an episode, pick a cast and setting, preview it in a phone frame and record a 9:16 video for TikTok, Reels or Shorts. Also called a talking fruit drama maker or AI fruit story generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0a10);--panel:light-dark(#fff4f5,#2b1219);--ink:light-dark(#2a0c14,#ffeef1);--mute:light-dark(#7a4652,#d3a3ad);--line:light-dark(#f2cfd6,#4c2430);--red:#e5243b;--redk:light-dark(#c3122a,#ff5d71);--leaf:#2f9e44;--sun:#ffc21a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{background:var(--red);color:#fff}
+header .in,main .in{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,52px)/1.05 Fredoka,system-ui,sans-serif;margin:0 0 6px}
+header p{margin:0;max-width:62ch;font-size:17px}
+h2{font:700 22px/1.1 Fredoka,system-ui,sans-serif;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:16px}
+@media(max-width:820px){.stage{position:static;max-width:420px;margin:0 auto;width:100%}}
+.phone{background:#120509;border-radius:34px;padding:10px;box-shadow:0 18px 40px rgba(80,0,20,.25)}
+canvas{display:block;width:100%;aspect-ratio:9/16;border-radius:26px;background:#000}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{margin-top:12px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font-weight:800}
+button:hover{border-color:var(--red)}
+button.main{background:var(--red);border-color:var(--red);color:#fff}
+button.rec{background:#111;border-color:#111;color:#fff}
+button.rec.on{background:var(--red);border-color:var(--red)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input[type=range]{flex:1;accent-color:var(--red);min-height:44px}
+input[type=text],select,textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+textarea{resize:vertical;line-height:1.5}
+#script{min-height:340px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+label{font-weight:800;display:block;margin:0 0 4px;font-size:15px}
+.time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;min-width:84px;text-align:right}
+.tog{display:flex;align-items:center;gap:6px;font-weight:700;margin:0;min-height:44px}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+.card{background:var(--panel);border-radius:20px;padding:clamp(16px,2.5vw,24px);margin-bottom:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+.cast{display:grid;gap:8px;margin-bottom:10px}
+.cm{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,150px) 44px;gap:8px;align-items:center}
+.cm canvas{width:40px;height:40px;aspect-ratio:auto;border-radius:10px;background:var(--bg)}
+.cm button{padding:0;font-size:20px;line-height:1}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.status{min-height:22px;font-size:14px;color:var(--redk);font-weight:700;margin-top:8px}
+#out{margin-top:14px;display:none}
+#out video{width:100%;border-radius:16px;background:#000;aspect-ratio:9/16}
+code{background:var(--bg);padding:1px 5px;border-radius:6px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:36px;font-size:14px;padding:0 12px;border-radius:999px}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Fruit drama studio</h1>
+<p>Write a juicy fruit soap opera, watch the cast act it out, and record it as a vertical video for TikTok, Reels or Shorts.</p>
+</div></header>
+
+<main class="band"><div class="in grid">
+<section class="stage" aria-label="Preview">
+  <div class="phone"><canvas id="cv" width="720" height="1280" aria-label="Video preview"></canvas></div>
+  <div class="row ctl">
+    <button id="play" class="main" type="button">Play</button>
+    <button id="restart" type="button">Restart</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline">
+    <span class="time" id="time">0.0 / 0.0s</span>
+  </div>
+  <div class="row ctl">
+    <button id="rec" class="rec" type="button">Record video</button>
+    <label class="tog"><input type="checkbox" id="music" checked> Music</label>
+    <label class="tog"><input type="checkbox" id="voices" checked> Voices</label>
+  </div>
+  <div class="status" id="recst" role="status"></div>
+  <div id="out">
+    <video id="vid" controls playsinline></video>
+    <div class="row ctl"><button id="dl" class="main" type="button">Download video</button><button id="copycap" type="button">Copy TikTok caption</button></div>
+    <p class="hint" id="dlhint"></p>
+  </div>
+</section>
+
+<section aria-label="Editor">
+  <div class="card">
+    <h2>Story idea</h2>
+    <label for="premise">Premise</label>
+    <textarea id="premise" rows="2">Banana finds out his girlfriend Strawberry has been secretly dating Apple behind his peel</textarea>
+    <div class="row ctl">
+      <button id="ai" class="main" type="button" hidden>Write with Claude</button>
+      <button id="rand" type="button">Random episode</button>
+      <label class="tog"><input type="checkbox" id="keep"> Keep my cast</label>
+    </div>
+    <div class="chips" id="ideas"></div>
+    <div class="status" id="aist" role="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>Episode</h2>
+    <div class="two">
+      <div><label for="title">Title</label><input type="text" id="title" value="Caught in the fruit bowl"></div>
+      <div><label for="setting">Opening scene</label><select id="setting"></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cast</h2>
+    <div class="cast" id="cast"></div>
+    <button id="addc" type="button">Add character</button>
+    <p class="hint">Up to four on screen. Names in the script must match these names.</p>
+  </div>
+
+  <div class="card">
+    <h2>Script</h2>
+    <textarea id="script" spellcheck="false" aria-label="Script"></textarea>
+    <p class="hint">One line each: <code>Name (emotion): words</code>. Emotions: neutral, happy, sad, angry, shocked, smug, love, scared. Change scene with a line like <code>@villa</code>.</p>
+    <div class="status" id="parsest"></div>
+  </div>
+</section>
+</div></main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const W=720,H=1280;
+const EMOS=['neutral','happy','sad','angry','shocked','smug','love','scared'];
+const FR={
+ strawberry:{label:'Strawberry',col:'#e5243b',pitch:520,bottom:1.1,face:[0,-.12,.85]},
+ banana:{label:'Banana',col:'#ffd23f',pitch:240,bottom:1.08,face:[0,-.1,.78]},
+ apple:{label:'Apple',col:'#d9262b',pitch:300,bottom:.92,face:[0,0,.9]},
+ orange:{label:'Orange',col:'#ff8a1d',pitch:360,bottom:1,face:[0,0,.92]},
+ lemon:{label:'Lemon',col:'#ffe14a',pitch:600,bottom:.8,face:[0,0,.82]},
+ pear:{label:'Pear',col:'#a8d14f',pitch:420,bottom:1.1,face:[0,.32,.8]},
+ cherry:{label:'Cherry',col:'#b3122e',pitch:640,bottom:.9,face:[0,.05,.85]},
+ peach:{label:'Peach',col:'#ffa47a',pitch:480,bottom:.98,face:[0,.05,.9]},
+ avocado:{label:'Avocado',col:'#3c6e2a',pitch:200,bottom:1.1,face:[0,-.22,.72]},
+ pineapple:{label:'Pineapple',col:'#f2b632',pitch:180,bottom:1.05,face:[0,.05,.8]},
+ grape:{label:'Grape',col:'#6c2f8f',pitch:560,bottom:.95,face:[0,0,.9]},
+ watermelon:{label:'Watermelon',col:'#2f8a3a',pitch:150,bottom:1.05,face:[0,0,.95]},
+ blueberry:{label:'Blueberry',col:'#3346a8',pitch:700,bottom:.85,face:[0,.05,.85]}
+};
+const NAMES={strawberry:['Berry','Strawbella','Stacy'],banana:['Bruno','Nana','Bernard'],apple:['Apollo','Ashley','Granny'],orange:['Clementine','Oranjello','Tangie'],lemon:['Zesty','Lemony','Sour Sue'],pear:['Pierre','Pearl'],cherry:['Cherie','Chad'],peach:['Peaches','Georgia'],avocado:['Avo','Guacamola','Pit'],pineapple:['Pina','Spike'],grape:['Grayson','Vinny','Raisa'],watermelon:['Big Mel','Melony'],blueberry:['Blu','Bluebelle']};
+const SET={
+ kitchen:{label:'Kitchen counter',ground:1030},
+ villa:{label:'Fruit villa pool',ground:1060},
+ fridge:{label:'Inside the fridge',ground:1050},
+ court:{label:'Fruit court',ground:1060},
+ hospital:{label:'Hospital',ground:1060},
+ blender:{label:'The blender',ground:1040},
+ market:{label:'Night market',ground:1060}
+};
+for(const k in SET){const o=document.createElement('option');o.value=k;o.textContent=SET[k].label;$('setting').append(o)}
+
+// ---------- episode templates ----------
+const TPL=[
+ {t:'Caught in the fruit bowl',s:'kitchen',l:`A (happy): Babe, I'm home early from the farmers market!
+A (shocked): Wait. Why is C in our fruit bowl?
+B (scared): It's not what it looks like!
+C (smug): It's exactly what it looks like.
+A (sad): We were supposed to ripen together.
+B (sad): I was going to tell you, I swear.
+A (angry): Pack your peel and get out.
+C (smug): Don't worry. I'll keep her fresh.
+A (angry): You two deserve the blender.
+B (shocked): You wouldn't...`},
+ {t:'Three days to brown',s:'hospital',l:`C (neutral): I have your test results.
+B (scared): Just tell me, doctor.
+C (sad): You have three days before you go brown.
+A (shocked): No! We were only picked last week!
+B (sad): Promise me they won't turn me into bread.
+A (sad): I promise. Nobody bakes my baby.
+C (neutral): There is one option. The freezer.
+A (shocked): The freezer? Nobody comes back from the freezer.
+B (love): For you, I'd freeze a thousand times.`},
+ {t:'The blender wants a smoothie',s:'blender',l:`C (smug): Well, well. Look who's on the counter.
+A (scared): Please, we have families in the fruit bowl!
+C (smug): The human wants a smoothie. Someone has to go in.
+B (angry): Take me. Leave her out of this.
+A (shocked): No! You can't!
+B (love): I'd rather be juice than live without you.
+C (shocked): Wait. Is that... a lemon in your pocket?
+B (smug): Sour surprise.
+C (scared): NOT THE CITRUS!`},
+ {t:'Recoupling at the villa',s:'villa',l:`C (happy): Islanders, it's time for a recoupling.
+A (love): I know exactly who I'm choosing.
+B (smug): Me, obviously.
+A (neutral): I'm choosing... someone fresh.
+B (shocked): Fresh?! I am the freshest thing here!
+C (smug): Babe, you've got a bruise.
+B (angry): That's a beauty mark!
+A (happy): Sorry. My type on paper is less mushy.
+B (sad): I came here to find love, not get peeled.`},
+ {t:'Who ate the last slice',s:'court',l:`C (angry): Order in the fruit court!
+C (neutral): You stand accused of eating the last slice.
+A (scared): I was framed, your honor!
+B (smug): I saw seeds on her lips.
+A (shocked): Those are MY seeds! I'm born with them!
+C (neutral): The court will review the evidence.
+B (scared): Wait, why is everyone looking at me?
+C (angry): Because you have crumbs on your peel!
+B (sad): Fine. It was me. It was always me.`},
+ {t:'My long lost twin',s:'fridge',l:`A (neutral): Why have you been following me around the fridge?
+B (sad): Because I finally found you.
+A (scared): Found me? Who are you?
+B (sad): We grew on the same branch.
+A (shocked): That's impossible! I'm an only fruit!
+C (smug): Mom told me everything before she got juiced.
+B (love): We're family. We have to stick together.
+A (sad): Then why do I feel so... rotten?
+C (shocked): Wait. Someone just opened the fridge door.`},
+ {t:'The proposal',s:'market',l:`A (love): We've been in this crate for six months.
+A (love): Will you be my fruit salad forever?
+B (happy): Yes! A thousand times yes!
+C (angry): STOP! I object!
+B (shocked): You? I thought you were sold last week!
+C (sad): I escaped the shopping bag to find you.
+A (angry): You had your chance in the produce aisle.
+C (smug): I'm pregnant. With your seeds.
+A (shocked): What?!`}
+];
+const IDEAS=['Cheating scandal','Secret baby','Expiry date','The blender','Love triangle','Courtroom'];
+
+// ---------- state ----------
+const def={title:'Caught in the fruit bowl',setting:'kitchen',premise:$('premise').value,cast:[{name:'Bruno',fruit:'banana'},{name:'Berry',fruit:'strawberry'},{name:'Apollo',fruit:'apple'}],script:''};
+def.script=fill(TPL[0].l,def.cast);
+let st=Object.assign({},def);
+try{const s=JSON.parse(localStorage.getItem('fds')||'null');if(s&&Array.isArray(s.cast))st=Object.assign({},def,s)}catch(e){}
+function fill(l,c){return l.replace(/^([ABC])(?= \()/gm,m=>(c['ABC'.indexOf(m)]||c[0]).name)}
+function save(){try{localStorage.setItem('fds',JSON.stringify(st))}catch(e){}}
+const pick=a=>a[Math.random()*a.length|0];
+
+// ---------- drawing ----------
+function rg(c,s,base){const g=c.createRadialGradient(-.38*s,-.45*s,.05*s,0,0,1.35*s);g.addColorStop(0,shade(base,.45));g.addColorStop(.45,base);g.addColorStop(1,shade(base,-.35));return g}
+function shade(hex,p){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.round(p>0?v+(255-v)*p:v*(1+p));return`rgb(${f(r)},${f(g)},${f(b)})`}
+function leaf(c,x,y,w,h,a,col='#3a9a3e'){c.save();c.translate(x,y);c.rotate(a);c.fillStyle=col;c.beginPath();c.ellipse(0,-h/2,w/2,h/2,0,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*.9);c.stroke();c.restore()}
+function stem(c,x1,y1,x2,y2,w){c.strokeStyle='#6b4423';c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo((x1+x2)/2+8,(y1+y2)/2,x2,y2);c.stroke()}
+function mirror(c,s,pts){// pts: right half bezier list from top to bottom: [x,y] start then triples
+ c.beginPath();c.moveTo(pts[0][0]*s,pts[0][1]*s);
+ for(let i=1;i<pts.length;i+=3)c.bezierCurveTo(pts[i][0]*s,pts[i][1]*s,pts[i+1][0]*s,pts[i+1][1]*s,pts[i+2][0]*s,pts[i+2][1]*s);
+ for(let i=pts.length-1;i>=3;i-=3)c.bezierCurveTo(-pts[i-1][0]*s,pts[i-1][1]*s,-pts[i-2][0]*s,pts[i-2][1]*s,-pts[i-3][0]*s,pts[i-3][1]*s);
+ c.closePath()}
+function body(c,k,s){
+ const f=FR[k];c.save();
+ if(k==='strawberry'){mirror(c,s,[[0,-.8],[.7,-1.02],[1.15,-.55],[.95,.05],[.8,.6],[.25,1.05],[0,1.1]]);c.fillStyle=rg(c,s,f.col);c.fill();
+  c.save();c.clip();c.fillStyle='#ffe27a';for(let y=-.6;y<1.05;y+=.24)for(let x=-1;x<1.05;x+=.26){const xx=x+((y*10|0)%2?.13:0);c.beginPath();c.ellipse(xx*s,y*s,.03*s,.05*s,0,0,7);c.fill()}c.restore();
+  for(let i=0;i<5;i++)leaf(c,0,-.82*s,.22*s,.42*s,-1.2+i*.6,'#2f9e44');stem(c,0,-.9*s,.05*s,-1.12*s,.07*s)}
+ else if(k==='banana'){c.rotate(.16);c.beginPath();c.ellipse(0,.02*s,.66*s,1.06*s,0,0,7);c.fillStyle=rg(c,s,f.col);c.fill();
+  c.strokeStyle='rgba(150,110,0,.35)';c.lineWidth=.04*s;c.beginPath();c.moveTo(.32*s,-.9*s);c.quadraticCurveTo(.62*s,0,.3*s,.92*s);c.stroke();
+  c.fillStyle='#6b4a1d';c.fillRect(-.08*s,-1.32*s,.16*s,.32*s);c.beginPath();c.ellipse(0,1.06*s,.09*s,.06*s,0,0,7);c.fill()}
+ else if(k==='apple'){mirror(c,s,[[0,-.68],[.5,-1.05],[1.1,-.72],[1,.05],[.95,.72],[.45,1.02],[0,.9]]);c.fillStyle=rg(c,s,f.col);c.fill();stem(c,0,-.65*s,.08*s,-1.05*s,.08*s);leaf(c,.1*s,-.88*s,.22*s,.42*s,1.1)}
+ else if(k==='orange'||k==='peach'||k==='blueberry'||k==='grape'||k==='cherry'||k==='watermelon'){
+  const r=k==='cherry'?.92:k==='blueberry'?.86:k==='watermelon'?1.06:1;
+  if(k==='grape'){c.fillStyle=shade(f.col,-.25);for(const[x,y]of[[-.75,-.75],[.78,-.7],[0,-1.05]]){c.beginPath();c.arc(x*s,y*s,.42*s,0,7);c.fill()}}
+  if(k==='cherry')stem(c,0,-.8*s,.35*s,-1.75*s,.06*s);
+  c.beginPath();c.arc(0,0,r*s,0,7);c.fillStyle=rg(c,s,f.col);c.fill();
+  if(k==='watermelon'){c.save();c.clip();c.strokeStyle='#1d5a24';c.lineWidth=.16*s;for(let x=-1;x<=1;x+=.45){c.beginPath();c.moveTo(x*s,-1.1*s);c.bezierCurveTo((x+.18)*s,-.4*s,(x-.18)*s,.4*s,x*s,1.1*s);c.stroke()}c.restore()}
+  if(k==='orange'){c.fillStyle='rgba(160,60,0,.18)';for(let i=0;i<40;i++){const a=i*2.4,d=(.3+(i*37%60)/100)*s;c.beginPath();c.arc(Math.cos(a)*d,Math.sin(a)*d,.018*s,0,7);c.fill()}leaf(c,.05*s,-.95*s,.2*s,.38*s,.9);stem(c,0,-.92*s,0,-1.05*s,.07*s)}
+  if(k==='peach'){c.strokeStyle='rgba(190,60,40,.35)';c.lineWidth=.04*s;c.beginPath();c.moveTo(0,-.95*s);c.quadraticCurveTo(-.45*s,-.3*s,-.2*s,.35*s);c.stroke();leaf(c,.05*s,-.95*s,.2*s,.4*s,.9);stem(c,0,-.9*s,0,-1.06*s,.07*s)}
+  if(k==='cherry')leaf(c,.35*s,-1.7*s,.22*s,.45*s,1.3);
+  if(k==='blueberry'){c.fillStyle=shade(f.col,-.4);for(let i=0;i<5;i++){c.save();c.translate(0,-.82*s);c.rotate(i*1.256);c.beginPath();c.moveTo(0,0);c.lineTo(.07*s,-.16*s);c.lineTo(-.07*s,-.16*s);c.fill();c.restore()}}
+  if(k==='grape')stem(c,0,-.95*s,.05*s,-1.4*s,.07*s);
+  if(k==='watermelon'){c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.ellipse(-.4*s,-.5*s,.25*s,.13*s,-.6,0,7);c.fill()}}
+ else if(k==='lemon'){c.fillStyle=rg(c,s,f.col);for(const x of[-1,1]){c.beginPath();c.ellipse(x*.98*s,0,.16*s,.12*s,0,0,7);c.fill()}c.beginPath();c.ellipse(0,0,1.0*s,.8*s,0,0,7);c.fill()}
+ else if(k==='pear'){mirror(c,s,[[0,-1.0],[.42,-1.0],[.38,-.3],[.8,.25],[1.1,.78],[.6,1.1],[0,1.1]]);c.fillStyle=rg(c,s,f.col);c.fill();stem(c,0,-.98*s,.1*s,-1.28*s,.08*s);leaf(c,.1*s,-1.1*s,.18*s,.36*s,1.2)}
+ else if(k==='avocado'){mirror(c,s,[[0,-1.05],[.5,-1.05],[.55,-.35],[.85,.2],[1.15,.8],[.6,1.12],[0,1.1]]);c.fillStyle='#2e5b1f';c.fill();
+  c.save();c.scale(.86,.88);c.translate(0,.06*s);mirror(c,s,[[0,-1.0],[.45,-1.0],[.5,-.35],[.8,.2],[1.08,.78],[.55,1.08],[0,1.06]]);c.fillStyle=rg(c,s,'#cde27a');c.fill();c.restore();
+  c.beginPath();c.arc(0,.48*s,.36*s,0,7);c.fillStyle=rg(c,.5*s,'#8a5a2b');c.fill()}
+ else if(k==='pineapple'){for(let i=-3;i<=3;i++)leaf(c,i*.08*s,-.92*s,.2*s,(.75-Math.abs(i)*.1)*s,i*.28,i%2?'#2f8f3a':'#3fae4a');
+  c.beginPath();c.ellipse(0,.05*s,.82*s,1.02*s,0,0,7);c.fillStyle=rg(c,s,f.col);c.fill();c.save();c.clip();c.strokeStyle='rgba(140,80,0,.4)';c.lineWidth=.03*s;for(let x=-2;x<=2;x+=.32){c.beginPath();c.moveTo(x*s,-1.1*s);c.lineTo((x+1.6)*s,1.2*s);c.stroke();c.beginPath();c.moveTo(x*s,-1.1*s);c.lineTo((x-1.6)*s,1.2*s);c.stroke()}c.restore()}
+ c.restore()}
+
+function face(c,k,s,emo,open,blink,look,t,i){
+ const[fx,fy,fsc]=FR[k].face;const fs=s*fsc;c.save();c.translate(fx*s,fy*s);
+ const ex=.33*fs,ey=-.14*fs;let rx=.17*fs,ry=.21*fs;if(emo==='shocked'||emo==='scared')ry*=1.2;
+ if(emo==='love'||emo==='happy'){c.fillStyle='rgba(255,90,120,.35)';for(const sx of[-1,1]){c.beginPath();c.ellipse(sx*.48*fs,.14*fs,.13*fs,.07*fs,0,0,7);c.fill()}}
+ for(const sx of[-1,1]){const x=sx*ex;
+  if(emo==='love'){c.fillStyle='#e0123a';c.save();c.translate(x,ey);const h=.2*fs*(1+.08*Math.sin(t*8));c.beginPath();c.moveTo(0,h*.6);c.bezierCurveTo(-h*1.2,-h*.2,-h*.5,-h*1.1,0,-h*.35);c.bezierCurveTo(h*.5,-h*1.1,h*1.2,-h*.2,0,h*.6);c.fill();c.restore();continue}
+  const by=Math.max(.06,1-blink);c.fillStyle='#fff';c.strokeStyle='#2a0c14';c.lineWidth=.035*fs;c.beginPath();c.ellipse(x,ey,rx,ry*by,0,0,7);c.fill();c.stroke();
+  if(by>.3){const pr=(emo==='shocked'?.06:.095)*fs;c.fillStyle='#1a0a0e';c.beginPath();c.arc(x+look*.06*fs,ey+.02*fs,pr,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x+look*.06*fs-pr*.35,ey-pr*.35,pr*.35,0,7);c.fill()}
+  if(emo==='smug'){c.fillStyle=FR[k].col;c.beginPath();c.ellipse(x,ey-ry*.15,rx*1.08,ry*.62,0,Math.PI,0);c.fill();c.strokeStyle='#2a0c14';c.beginPath();c.moveTo(x-rx,ey-ry*.15);c.lineTo(x+rx,ey-ry*.15);c.stroke()}
+  // brows
+  const bY=ey-ry-.1*fs;let inner=0,outer=0;
+  if(emo==='angry'){inner=.1;outer=-.05}else if(emo==='sad'||emo==='scared'){inner=-.08;outer=.05}else if(emo==='shocked'){inner=outer=-.1}else if(emo==='smug'&&sx>0){inner=outer=-.08}
+  c.strokeStyle='#2a0c14';c.lineWidth=.06*fs;c.lineCap='round';c.beginPath();c.moveTo(x+sx*.17*fs,bY+outer*fs);c.lineTo(x-sx*.15*fs,bY+inner*fs);c.stroke();
+  if(emo==='sad'){c.fillStyle='rgba(90,170,255,.85)';const p=(t*1.3+sx*.3+i)%1;c.beginPath();c.ellipse(x+sx*.08*fs,ey+ry+p*.55*fs,.045*fs,.07*fs,0,0,7);c.fill()}}
+ if(emo==='angry'){c.strokeStyle='#d0021b';c.lineWidth=.05*fs;const vx=.62*fs,vy=-.6*fs,v=.09*fs;c.beginPath();for(const[a,b,cx2,dy]of[[-1,-1,1,1],[1,-1,-1,1]]){c.moveTo(vx+a*v,vy+b*v);c.quadraticCurveTo(vx,vy,vx+cx2*v,vy+dy*v)}c.stroke()}
+ if(emo==='scared'){c.fillStyle='rgba(120,190,255,.9)';c.beginPath();c.moveTo(.68*fs,-.5*fs);c.quadraticCurveTo(.78*fs,-.3*fs,.68*fs,-.26*fs);c.quadraticCurveTo(.58*fs,-.3*fs,.68*fs,-.5*fs);c.fill()}
+ // mouth
+ const my=.3*fs;c.strokeStyle='#2a0c14';c.lineWidth=.05*fs;c.lineCap='round';
+ if(open>.04){const h=(.05+.24*open)*fs,w=(emo==='shocked'?.16:.22)*fs;c.fillStyle='#5a0a1a';c.beginPath();c.ellipse(0,my,w,h,0,0,7);c.fill();c.stroke();c.save();c.clip();c.fillStyle='#ff7a8a';c.beginPath();c.ellipse(0,my+h*.8,w*.7,h*.5,0,0,7);c.fill();c.restore()}
+ else if(emo==='shocked'){c.fillStyle='#5a0a1a';c.beginPath();c.ellipse(0,my+.03*fs,.11*fs,.15*fs,0,0,7);c.fill();c.stroke()}
+ else if(emo==='sad'){c.beginPath();c.arc(0,my+.2*fs,.18*fs,-2.4,-.74);c.stroke()}
+ else if(emo==='angry'){c.beginPath();c.moveTo(-.18*fs,my+.04*fs);c.lineTo(-.06*fs,my-.01*fs);c.lineTo(.06*fs,my+.03*fs);c.lineTo(.18*fs,my);c.stroke()}
+ else if(emo==='scared'){c.beginPath();c.moveTo(-.2*fs,my);for(let j=1;j<=6;j++)c.lineTo((-.2+j*.067)*fs,my+(j%2?-.04:.04)*fs);c.stroke()}
+ else if(emo==='smug'){c.beginPath();c.moveTo(-.16*fs,my+.04*fs);c.quadraticCurveTo(.05*fs,my+.1*fs,.2*fs,my-.06*fs);c.stroke()}
+ else{const d=emo==='neutral'?.08:.16;c.beginPath();c.moveTo(-.2*fs,my);c.quadraticCurveTo(0,my+d*2*fs,.2*fs,my);if(emo!=='neutral'){c.fillStyle='#5a0a1a';c.closePath();c.fill()}c.stroke()}
+ c.restore()}
+
+function character(c,m,x,g,s,emo,open,talk,look,t,i){
+ const f=FR[m.fruit]||FR.apple;const leg=.38*s;
+ const bob=Math.sin(t*2.2+i*1.7)*3+(talk?Math.abs(Math.sin(t*11))*-4:0);
+ const cy=g-(f.bottom+.3)*s-leg*.75+bob;
+ // shadow
+ c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,g,s*.85,s*.14,0,0,7);c.fill();
+ c.save();c.translate(x,cy);
+ const lean=look*.04+(emo==='scared'?Math.sin(t*40)*.02:0);c.rotate(lean);
+ // legs
+ c.strokeStyle='#2a0c14';c.lineWidth=.08*s;c.lineCap='round';
+ for(const sx of[-1,1]){const lx=sx*.3*s,ly=(f.bottom-.08)*s;c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+sx*.05*s,ly+leg);c.stroke();c.fillStyle='#2a0c14';c.beginPath();c.ellipse(lx+sx*.12*s,ly+leg+.02*s,.16*s,.08*s,0,0,7);c.fill()}
+ // arms
+ const wave=talk?Math.sin(t*7+i)*.5:0;
+ for(const sx of[-1,1]){const ax=sx*.9*s,ay=.15*s;let a=sx>0?.4+wave:-.4-wave*.6;if(emo==='shocked'||emo==='scared')a=sx*-1.9;if(emo==='angry')a=sx*.2;
+  const L=.55*s;c.beginPath();c.moveTo(ax,ay);const ex2=ax+Math.sin(a)*L*sx*(emo==='shocked'||emo==='scared'?-1:1)+sx*.15*s,ey2=ay+Math.cos(a)*L*(emo==='shocked'||emo==='scared'?-1:1);c.lineTo(ex2,ey2);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(ex2,ey2,.1*s,0,7);c.fill();c.stroke()}
+ const sq=1+open*.03;c.scale(1/sq,sq);
+ body(c,m.fruit,s);
+ if(emo==='angry'){c.globalAlpha=.18+.08*Math.sin(t*9);c.fillStyle='#ff0000';c.beginPath();c.arc(0,0,s*1.1,0,7);c.globalCompositeOperation='source-atop';c.fill();c.globalCompositeOperation='source-over';c.globalAlpha=1}
+ const blink=((t*0.37+i*.29)%1)>.965?1:0;
+ face(c,m.fruit,s,emo,open,blink,look,t,i);
+ c.restore()}
+
+// ---------- backgrounds ----------
+function lin(c,y0,y1,a,b){const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function bg(c,k,t){const X0=-400,X1=1120,Y0=-400,Y1=1700,G=SET[k].ground;
+ if(k==='kitchen'||k==='blender'){const dark=k==='blender';
+  c.fillStyle=lin(c,Y0,G,dark?'#3a2a2e':'#ffe6a8',dark?'#1c1416':'#ffd27a');c.fillRect(X0,Y0,X1-X0,G-Y0);
+  c.strokeStyle=dark?'rgba(255,255,255,.05)':'rgba(255,255,255,.55)';c.lineWidth=4;for(let x=X0;x<X1;x+=90){c.beginPath();c.moveTo(x,Y0);c.lineTo(x,G);c.stroke()}for(let y=G;y>Y0;y-=90){c.beginPath();c.moveTo(X0,y);c.lineTo(X1,y);c.stroke()}
+  if(!dark){c.fillStyle='#8fd3ff';c.fillRect(420,160,300,340);c.fillStyle='#fff';c.fillRect(560,160,16,340);c.fillRect(420,320,300,16);c.strokeStyle='#fff';c.lineWidth=20;c.strokeRect(420,160,300,340);
+   c.fillStyle='#e94a3f';c.beginPath();c.moveTo(20,0);c.lineTo(220,0);c.lineTo(250,120);c.lineTo(-10,120);c.fill();c.fillStyle='#fff6';c.beginPath();c.arc(120,130,24,0,7);c.fill()}
+  else{const a=.5+.5*Math.sin(t*4);c.fillStyle=`rgba(255,30,40,${.12+.18*a})`;c.fillRect(X0,Y0,X1-X0,Y1-Y0);
+   c.save();c.translate(360,G-40);c.fillStyle='#222';c.beginPath();c.roundRect(-190,-20,380,90,20);c.fill();c.fillStyle='rgba(200,230,255,.22)';c.strokeStyle='rgba(220,240,255,.6)';c.lineWidth=8;c.beginPath();c.moveTo(-170,-20);c.lineTo(-230,-760);c.lineTo(230,-760);c.lineTo(170,-20);c.closePath();c.fill();c.stroke();
+   c.strokeStyle='#ccc';c.lineWidth=14;c.save();c.translate(0,-70);c.rotate(t*12);c.beginPath();c.moveTo(-90,0);c.lineTo(90,0);c.moveTo(0,-30);c.lineTo(0,30);c.stroke();c.restore();
+   c.fillStyle='#ff2d3d';c.beginPath();c.arc(-120,25,14,0,7);c.fill();c.restore()}
+  c.fillStyle=dark?'#4a3a36':'#f3f0ea';c.fillRect(X0,G,X1-X0,40);c.fillStyle=dark?'#2a1d1a':'#b8794a';c.fillRect(X0,G+40,X1-X0,Y1-G);c.fillStyle='rgba(0,0,0,.08)';for(let x=X0;x<X1;x+=160)c.fillRect(x,G+40,6,Y1-G)}
+ else if(k==='villa'){c.fillStyle=lin(c,Y0,620,'#ff7a59','#ffd08a');c.fillRect(X0,Y0,X1-X0,1020);
+  c.fillStyle='#fff3c4';c.beginPath();c.arc(520,420,110,0,7);c.fill();c.fillStyle=lin(c,560,760,'#2b8fd6','#1a5fa8');c.fillRect(X0,560,X1-X0,240);
+  for(const px of[-60,690]){c.strokeStyle='#5a3a1e';c.lineWidth=26;c.beginPath();c.moveTo(px,G);c.quadraticCurveTo(px+40,500,px+10,230);c.stroke();for(let a=0;a<6;a++)leaf(c,px+10,236,60,240,a*1.05+.3,'#1f7a3a')}
+  c.fillStyle=lin(c,760,G,'#4fd0e6','#1aa0c8');c.fillRect(X0,780,X1-X0,G-780);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=5;for(let i=0;i<9;i++){const y=820+i*26,o=Math.sin(t*1.5+i)*30;c.beginPath();c.moveTo(X0,y);for(let x=X0;x<X1;x+=60)c.lineTo(x+o,y+Math.sin(x*.02+t*2+i)*6);c.stroke()}
+  c.fillStyle='#f4e2c4';c.fillRect(X0,G,X1-X0,Y1-G);c.fillStyle='#e9d0a8';for(let x=X0;x<X1;x+=120)c.fillRect(x,G,4,Y1-G);
+  c.font='700 46px Fredoka,sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText('FRUIT VILLA',360,170)}
+ else if(k==='fridge'){c.fillStyle=lin(c,Y0,G,'#eaf6ff','#bfe0f5');c.fillRect(X0,Y0,X1-X0,Y1-Y0);
+  c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.ellipse(360,-40,360,120,0,0,7);c.fill();
+  for(const y of[360,700]){c.fillStyle='rgba(255,255,255,.6)';c.fillRect(X0,y,X1-X0,16);c.fillStyle='rgba(120,170,200,.4)';c.fillRect(X0,y+16,X1-X0,6)}
+  c.fillStyle='#fff';c.fillRect(40,180,110,180);c.fillStyle='#3a7bd5';c.fillRect(40,240,110,50);c.fillStyle='#fff';c.beginPath();c.moveTo(40,180);c.lineTo(95,130);c.lineTo(150,180);c.fill();
+  c.fillStyle='#ffe0e6';c.beginPath();c.roundRect(520,560,170,140,18);c.fill();c.fillStyle='#f6c64a';c.beginPath();c.arc(260,650,48,0,7);c.fill();
+  c.fillStyle='rgba(255,255,255,.7)';c.fillRect(X0,G,X1-X0,18);c.fillStyle='#d2e9f7';c.fillRect(X0,G+18,X1-X0,Y1-G)}
+ else if(k==='court'){c.fillStyle=lin(c,Y0,G,'#7a4a2a','#4e2c17');c.fillRect(X0,Y0,X1-X0,Y1-Y0);
+  c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=6;for(let x=X0;x<X1;x+=110){c.beginPath();c.moveTo(x,Y0);c.lineTo(x,G);c.stroke()}
+  c.fillStyle='#e9c46a';c.beginPath();c.arc(360,250,90,0,7);c.fill();c.fillStyle='#7a4a2a';c.font='700 40px Fredoka,sans-serif';c.textAlign='center';c.fillText('FRUIT',360,245);c.fillText('COURT',360,285);
+  c.fillStyle='#3b200f';c.fillRect(X0,640,X1-X0,40);c.fillStyle='#5a3219';c.fillRect(X0,680,X1-X0,120);
+  c.fillStyle='#8b5a35';c.fillRect(X0,G,X1-X0,Y1-G);c.fillStyle='rgba(0,0,0,.15)';for(let x=X0;x<X1;x+=200)c.fillRect(x,G,8,Y1-G)}
+ else if(k==='hospital'){c.fillStyle=lin(c,Y0,G,'#d8f3ea','#b5e3d4');c.fillRect(X0,Y0,X1-X0,Y1-Y0);
+  c.fillStyle='#1d2a2a';c.beginPath();c.roundRect(430,160,250,180,16);c.fill();c.strokeStyle='#38ff8a';c.lineWidth=5;c.beginPath();for(let x=0;x<=220;x+=4){const p=((x/220)+t*.6)%1;const y=p>.45&&p<.5?-60:p>.5&&p<.55?40:0;x?c.lineTo(445+x,250+y):c.moveTo(445,250+y)}c.stroke();
+  c.fillStyle='#fff';c.fillRect(60,170,140,140);c.fillStyle='#e5243b';c.fillRect(115,190,30,100);c.fillRect(80,225,100,30);
+  c.fillStyle='#ffffff';c.fillRect(X0,G-140,X1-X0,30);c.fillStyle='#cfd8dc';for(let x=X0;x<X1;x+=70)c.fillRect(x,G-110,10,110);
+  c.fillStyle='#eef3f2';c.fillRect(X0,G,X1-X0,Y1-G);c.strokeStyle='#d5dfdd';c.lineWidth=3;for(let x=X0;x<X1;x+=100){c.beginPath();c.moveTo(x,G);c.lineTo(x,Y1);c.stroke()}}
+ else if(k==='market'){c.fillStyle=lin(c,Y0,G,'#1b1640','#43306b');c.fillRect(X0,Y0,X1-X0,Y1-Y0);
+  c.fillStyle='#fff';for(let i=0;i<40;i++){c.globalAlpha=.4+.4*Math.sin(t*2+i);c.fillRect((i*137)%1400-300,(i*89)%500-100,4,4)}c.globalAlpha=1;
+  c.strokeStyle='#222';c.lineWidth=3;c.beginPath();c.moveTo(X0,200);c.quadraticCurveTo(360,300,X1,200);c.stroke();
+  const cols=['#ffc21a','#e5243b','#ff8a1d','#7bd0ff'];for(let i=0;i<14;i++){const x=-300+i*110,y=200+100*(1-((x-360)/760)**2)*.9;c.fillStyle=cols[i%4];c.globalAlpha=.85+.15*Math.sin(t*3+i);c.beginPath();c.arc(x,y+18,16,0,7);c.fill()}c.globalAlpha=1;
+  c.fillStyle='#c23a2b';for(let x=-80;x<800;x+=80){c.fillStyle=(x/80)%2?'#fff':'#c23a2b';c.beginPath();c.moveTo(x,560);c.lineTo(x+80,560);c.lineTo(x+80,640);c.quadraticCurveTo(x+40,670,x,640);c.fill()}
+  c.fillStyle='#6b4423';c.fillRect(X0,G-160,X1-X0,30);c.fillStyle='#8a5a30';c.fillRect(X0,G,X1-X0,Y1-G);c.fillStyle='rgba(0,0,0,.2)';for(let y=G+40;y<Y1;y+=60)c.fillRect(X0,y,X1-X0,6)}}
+
+// ---------- timeline ----------
+let tl=[],total=0,warn='';
+function build(){const cast=st.cast;const items=[];let setting=st.setting,bad=0;
+ for(const raw of st.script.split('\n')){const l=raw.trim();if(!l||l.startsWith('#'))continue;
+  if(l.startsWith('@')){const k=l.slice(1).trim().toLowerCase();if(SET[k])setting=k;else bad++;continue}
+  const m=l.match(/^([^:()]{1,40}?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/);if(!m){bad++;continue}
+  const nm=m[1].trim().toLowerCase();let who=cast.findIndex(c=>c.name.trim().toLowerCase()===nm);if(who<0)who=cast.findIndex(c=>c.fruit===nm);
+  if(who<0||who>3){bad++;continue}
+  const e=(m[2]||'').trim().toLowerCase();const emo=EMOS.includes(e)?e:'neutral';
+  const words=m[3].trim().split(/\s+/);const sp=Math.max(.9,words.length*.32);
+  items.push({who,emo,words,sp,dur:sp+(emo==='shocked'?1.1:.7),setting})}
+ let t=2.4;tl=[];for(const it of items){it.t0=t;tl.push(it);t+=it.dur}
+ total=t+2.4;warn=bad?`${bad} line${bad>1?'s':''} skipped: check names match the cast and the format is Name (emotion): words.`:'';
+ $('parsest').textContent=items.length?warn:'No lines yet. Write lines like Berry (sad): How could you?';}
+
+// ---------- audio ----------
+let ac=null,master,mdest;
+function audio(){if(ac)return ac;try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination);mdest=ac.createMediaStreamDestination();master.connect(mdest)}catch(e){ac=null}return ac}
+function tone(f,dur,type,vol,when=0,slide=0,filt=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;const t0=ac.currentTime+when;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t0+dur);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0008,t0+dur);let n=o;if(filt){const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=filt;o.connect(b);n=b}n.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+.05)}
+function blip(p){const f=p*(.85+Math.random()*.4);tone(f,.09,'square',.07,0,.8+Math.random()*.5,2400);tone(f*1.5,.07,'triangle',.05,0,1.1)}
+function sting(e){if(e==='shocked'){[0,.28,.56].forEach((w,i)=>{tone([98,92,73][i],i<2?.25:1.2,'sawtooth',.18,w,1,900);tone([196,185,147][i],i<2?.25:1.2,'sawtooth',.08,w,1,1400)})}
+ else if(e==='love'){[784,988,1175].forEach((f,i)=>tone(f,.5,'sine',.08,i*.09))}
+ else if(e==='sad'){tone(440,1.2,'triangle',.08,0,.75)}
+ else if(e==='angry'){tone(70,.5,'sawtooth',.12,0,.7,500)}}
+const BASS=[110,110,87.3,82.4];
+function beat(n){tone(BASS[(n>>2)%4],.42,'triangle',.11,0,1,600);if(n%2===0)tone(BASS[(n>>2)%4]*4,.18,'sine',.025)}
+
+// ---------- render ----------
+const cv=$('cv'),cx=cv.getContext('2d');
+let T=0,playing=false,last=performance.now(),cam={x:360,y:640,z:1},shake=0,lastIdx=-1,nextBlip=0,nextBeat=0,beatN=0;
+function cur(t){for(let i=tl.length-1;i>=0;i--)if(t>=tl[i].t0)return i;return -1}
+function pos(n){return n<=1?[360]:n===2?[215,505]:n===3?[135,360,585]:[100,265,455,620]}
+function wrap(c,words,max){const lines=[];let l=[];for(const w of words){const tryl=[...l,w].join(' ');if(c.measureText(tryl).width>max&&l.length){lines.push(l);l=[w]}else l.push(w)}if(l.length)lines.push(l);return lines}
+function render(dt){const c=cx;const idx=cur(T),it=tl[idx];const cast=st.cast.slice(0,4);
+ const setting=it?it.setting:st.setting;const lt=it?T-it.t0:0;
+ const inEnd=T>=total-2.4&&tl.length;
+ let tx=360,ty=640,tz=1;
+ if(it&&!inEnd){const p=pos(cast.length)[it.who]||360;tx=360+(p-360)*.8;const sz=cast.length<=2?125:cast.length===3?102:84;ty=SET[it.setting].ground-1.69*sz+60;tz=it.emo==='shocked'?(lt<.25?1.25+lt*2.4:1.85):1.32}
+ const k=1-Math.exp(-dt*(it&&it.emo==='shocked'&&lt<.4?14:3.5));cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;cam.z+=(tz-cam.z)*k;
+ if(idx!==lastIdx){lastIdx=idx;if(it&&(it.emo==='shocked'||it.emo==='angry'))shake=it.emo==='shocked'?18:10;if(playing&&it&&$('music').checked)sting(it.emo);nextBlip=0}
+ shake*=Math.exp(-dt*5);const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;
+ c.save();c.clearRect(0,0,W,H);c.translate(W/2+sx,H/2+sy);c.scale(cam.z,cam.z);c.translate(-cam.x,-cam.y);
+ bg(c,setting,T);
+ const G=SET[setting].ground,xs=pos(cast.length),s=cast.length<=2?125:cast.length===3?102:84;
+ cast.forEach((m,i)=>{const sp=it&&it.who===i&&!inEnd;const talkT=sp&&lt<it.sp;
+  const open=talkT?Math.max(0,Math.sin(lt*Math.PI*2*3.2))*(.55+.45*Math.sin(lt*5.3+i)):0;
+  let emo='neutral';if(sp)emo=it.emo;else if(it&&!inEnd){const e=it.emo;emo=e==='shocked'?'shocked':e==='angry'?'scared':e==='sad'?'sad':e==='love'?'happy':'neutral'}
+  if(T<2.4||inEnd)emo=inEnd?'shocked':'happy';
+  const look=it&&!sp?Math.sign(xs[it.who]-xs[i]):sp?0:0;
+  character(c,m,xs[i],G,s,emo,open,talkT,look,T,i)});
+ c.restore();
+ // vignette
+ const v=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=v;c.fillRect(0,0,W,H);
+ c.textAlign='center';c.lineJoin='round';
+ if(T<2.4){const a=Math.min(1,T*3,(2.4-T)*3);c.globalAlpha=a;c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,W,H);
+  c.font='700 34px Fredoka,sans-serif';c.fillStyle='#ffc21a';c.fillText('FRUIT DRAMA',W/2,470);
+  c.font='700 74px Fredoka,sans-serif';c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=12;const ls=wrap(c,(st.title||'Untitled').toUpperCase().split(/\s+/),620);ls.forEach((l,j)=>{const y=580+j*82;c.strokeText(l.join(' '),W/2,y);c.fillText(l.join(' '),W/2,y)});c.globalAlpha=1}
+ else if(inEnd){const e=T-(total-2.4);const a=Math.min(1,e*3);c.globalAlpha=a;c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,0,W,H);
+  c.font='700 110px Fredoka,sans-serif';c.fillStyle='#ffc21a';c.strokeStyle='#000';c.lineWidth=14;const sc=1+.06*Math.sin(e*6);c.save();c.translate(W/2,620);c.scale(sc,sc);c.strokeText('PART 2?',0,0);c.fillText('PART 2?',0,0);c.restore();
+  c.font='700 40px Fredoka,sans-serif';c.fillStyle='#fff';c.fillText('Follow for the next episode',W/2,720);c.globalAlpha=1}
+ else if(it){const m=cast[it.who];const n=Math.min(it.words.length,Math.floor(lt/.32)+1);
+  // chunk captions
+  const chunk=4,ci=Math.floor((n-1)/chunk),shown=n-ci*chunk,ws=it.words.slice(ci*chunk,ci*chunk+shown);
+  c.font='700 64px Fredoka,sans-serif';const lines=wrap(c,ws,620);let wi=0;const baseY=1090-(lines.length-1)*38;
+  lines.forEach((l,j)=>{const full=l.join(' ');let x=W/2-c.measureText(full).width/2;c.textAlign='left';
+   l.forEach(w=>{const vis=wi<shown;const now=wi===shown-1&&lt<it.sp;if(vis){c.strokeStyle='#000';c.lineWidth=12;c.fillStyle=now?'#ffc21a':'#fff';const yy=baseY+j*76-(now?4:0);c.strokeText(w,x,yy);c.fillText(w,x,yy)}x+=c.measureText(w+' ').width;wi++})});
+  c.textAlign='center';
+  // name tag
+  c.font='800 30px Nunito,sans-serif';const tag=m.name,tw=c.measureText(tag).width+40,ty2=baseY-80;
+  c.fillStyle=FR[m.fruit].col;c.beginPath();c.roundRect(W/2-tw/2,ty2-34,tw,48,24);c.fill();c.fillStyle=m.fruit==='banana'||m.fruit==='lemon'||m.fruit==='pear'||m.fruit==='peach'||m.fruit==='pineapple'?'#2a0c14':'#fff';c.fillText(tag,W/2,ty2);
+  // audio
+  if(playing){if($('voices').checked&&lt<it.sp&&lt>=nextBlip){blip(FR[m.fruit].pitch);nextBlip+=1/3.2}}}
+ if(playing&&$('music').checked&&T>=nextBeat){beat(beatN++);nextBeat+=.5}
+ // progress bar
+ c.fillStyle='rgba(255,255,255,.35)';c.fillRect(0,H-8,W,8);c.fillStyle='#e5243b';c.fillRect(0,H-8,W*(total?T/total:0),8);
+ $('time').textContent=`${T.toFixed(1)} / ${total.toFixed(1)}s`;if(!scrubbing)$('scrub').value=total?Math.round(T/total*1000):0}
+
+let scrubbing=false;
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(playing){T+=dt;if(T>=total){T=total;playing=false;$('play').textContent='Play';if(recorder)stopRec()}}
+ render(dt);requestAnimationFrame(tick)}
+
+function seek(t){T=Math.max(0,Math.min(total,t));lastIdx=-2;nextBlip=0;const it=tl[cur(T)];if(it)nextBlip=Math.ceil((T-it.t0)*3.2)/3.2;nextBeat=T;beatN=Math.floor(T*2)}
+function play(){audio();if(ac&&ac.state==='suspended')ac.resume();if(T>=total)seek(0);playing=!playing;if(playing){nextBeat=T;lastIdx=-2}$('play').textContent=playing?'Pause':'Play'}
+$('play').onclick=play;
+$('restart').onclick=()=>{seek(0);if(!playing)play()};
+$('scrub').oninput=e=>{scrubbing=true;seek(e.target.value/1000*total)};
+$('scrub').onchange=()=>{scrubbing=false};
+
+// ---------- recording ----------
+let recorder=null,chunks=[],blob=null,ext='webm';
+function mime(){const l=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];for(const m of l)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return''}
+$('rec').onclick=()=>{if(recorder){stopRec();return}
+ if(!window.MediaRecorder||!cv.captureStream){$('recst').textContent='This browser cannot record video. Try Chrome, Edge or Firefox on a computer.';return}
+ audio();if(ac&&ac.state==='suspended')ac.resume();
+ const stream=cv.captureStream(30);if(mdest)for(const tr of mdest.stream.getAudioTracks())stream.addTrack(tr);
+ const m=mime();ext=m.includes('mp4')?'mp4':'webm';
+ try{recorder=new MediaRecorder(stream,m?{mimeType:m,videoBitsPerSecond:6e6}:{})}catch(e){$('recst').textContent='Recording failed to start: '+e.message;recorder=null;return}
+ chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recorder.onstop=()=>{blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});recorder=null;$('rec').classList.remove('on');$('rec').textContent='Record video';
+  const v=$('vid');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(blob);$('out').style.display='block';
+  $('recst').textContent=`Recorded ${(blob.size/1048576).toFixed(1)} MB ${ext.toUpperCase()} video.`;
+  $('dlhint').textContent=ext==='webm'?'TikTok accepts WebM uploads from a computer. On a phone, convert it to MP4 first if the app refuses it.':''};
+ seek(0);playing=false;recorder.start(250);$('rec').classList.add('on');$('rec').textContent='Stop recording';$('recst').textContent='Recording. Keep this tab visible until it ends.';
+ setTimeout(play,150)};
+function stopRec(){if(recorder&&recorder.state!=='inactive')recorder.stop();if(playing){playing=false;$('play').textContent='Play'}}
+
+let dl=null;
+$('dl').onclick=async()=>{if(!blob)return;const fn=(st.title||'fruit-drama').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.'+ext;
+ try{if(dl){await dl.save({filename:fn,data:blob});$('dlhint').textContent='Saved '+fn;return}}catch(e){$('dlhint').textContent='Download was not saved'+(e&&e.message?': '+e.message:'.');return}
+ const a=document.createElement('a');a.href=$('vid').src;a.download=fn;document.body.append(a);a.click();a.remove();
+ $('dlhint').textContent='If nothing downloaded, right-click the video above and choose Save video as.'};
+$('copycap').onclick=async()=>{const tags=['#fruitdrama','#fruitlove','#aifruit','#fruitsoap','#drama','#fyp'];const names=st.cast.map(c=>'#'+c.fruit).join(' ');
+ const txt=`${st.title} 🍓 Part 1\n${tags.join(' ')} ${names}`;try{await navigator.clipboard.writeText(txt);$('dlhint').textContent='Caption copied.'}catch(e){$('dlhint').textContent=txt}};
+
+// ---------- editor ----------
+function icon(cn,fruit){const c=cn.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cn.width,cn.height);c.translate(cn.width/2,cn.height/2+4);body(c,fruit,cn.width*.28);face(c,fruit,cn.width*.28,'happy',0,0,0,0,0)}
+function drawCast(){const box=$('cast');box.textContent='';
+ st.cast.forEach((m,i)=>{const r=document.createElement('div');r.className='cm';
+  const cn=document.createElement('canvas');cn.width=cn.height=80;
+  const nm=document.createElement('input');nm.type='text';nm.id='cn'+i;nm.value=m.name;nm.setAttribute('aria-label','Name '+(i+1));
+  const sel=document.createElement('select');sel.id='cf'+i;sel.setAttribute('aria-label','Fruit '+(i+1));for(const k in FR){const o=document.createElement('option');o.value=k;o.textContent=FR[k].label;sel.append(o)}sel.value=m.fruit;
+  const rm=document.createElement('button');rm.type='button';rm.textContent='×';rm.setAttribute('aria-label','Remove '+m.name);rm.disabled=st.cast.length<2;
+  nm.oninput=()=>{const old=m.name;m.name=nm.value;if(old.trim()&&nm.value.trim()){st.script=st.script.replace(new RegExp('^'+old.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=\\s*[(:])','gmi'),nm.value);$('script').value=st.script}changed()};
+  sel.onchange=()=>{m.fruit=sel.value;icon(cn,m.fruit);changed()};
+  rm.onclick=()=>{st.cast.splice(i,1);drawCast();changed()};
+  r.append(cn,nm,sel,rm);box.append(r);icon(cn,m.fruit)});
+ $('addc').disabled=st.cast.length>=4}
+$('addc').onclick=()=>{const used=st.cast.map(c=>c.fruit);const f=pick(Object.keys(FR).filter(k=>!used.includes(k)));st.cast.push({name:pick(NAMES[f]),fruit:f});drawCast();changed()};
+function changed(){build();save();hot()}
+function syncInputs(){$('title').value=st.title;$('setting').value=st.setting;$('script').value=st.script;$('premise').value=st.premise;drawCast();build()}
+$('title').oninput=e=>{st.title=e.target.value;save();hot()};
+$('setting').onchange=e=>{st.setting=e.target.value;changed()};
+$('script').oninput=e=>{st.script=e.target.value;changed()};
+$('premise').oninput=e=>{st.premise=e.target.value;save();hot()};
+
+function randomCast(n){const ks=Object.keys(FR).sort(()=>Math.random()-.5).slice(0,n);return ks.map(f=>({name:pick(NAMES[f]),fruit:f}))}
+$('rand').onclick=()=>{const tp=pick(TPL.filter(x=>x.t!==st.title));let cast=$('keep').checked&&st.cast.length>=2?st.cast.slice():randomCast(3);
+ while(cast.length<3){const f=pick(Object.keys(FR).filter(k=>!cast.some(c=>c.fruit===k)));cast.push({name:pick(NAMES[f]),fruit:f})}
+ st.cast=cast;st.title=tp.t;st.setting=tp.s;st.script=fill(tp.l,cast);syncInputs();save();hot();seek(0);$('aist').textContent=''};
+$('ideas').innerHTML=IDEAS.map(i=>`<button type="button">${i}</button>`).join('');
+$('ideas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p={
+ 'Cheating scandal':'finds out their partner has been sneaking around the fruit bowl with their best friend',
+ 'Secret baby':'reveals a secret seedling at the worst possible moment',
+ 'Expiry date':'gets told by the doctor they are going brown in three days',
+ 'The blender':'is chosen to go into the smoothie and someone sacrifices themselves',
+ 'Love triangle':'has to choose between two fruits at the villa recoupling',
+ 'Courtroom':'is put on trial in fruit court for eating the last slice'}[b.textContent];
+ const c=st.cast[0];st.premise=`${c.name} the ${c.fruit} ${p}`;$('premise').value=st.premise;save();hot()};
+
+// ---------- Claude ----------
+let sample=null;
+async function writeAI(){if(!sample)return;const btn=$('ai');btn.disabled=true;$('aist').textContent='Writing the episode…';
+ const keep=$('keep').checked;
+ const prompt=`You write viral TikTok "fruit drama" episodes: short, over-the-top soap operas starring anthropomorphic fruit (cheating, betrayal, secret babies, expiry dates, the blender, recouplings), full of fruit puns, ending on a cliffhanger.
+Premise: ${st.premise||'surprise me'}
+${keep?`Use exactly this cast: ${st.cast.map(c=>c.name+' the '+c.fruit).join(', ')}.`:'Choose a cast of 2 to 4 fruit characters with punny names.'}
+Fruits allowed: ${Object.keys(FR).join(', ')}.
+Settings allowed: ${Object.keys(SET).join(', ')}.
+Emotions allowed: ${EMOS.join(', ')}. Use shocked for big reveals.
+Write 9 to 14 lines, each at most 14 words, punchy and dramatic. You may change scene on a line by giving its setting.
+Reply with JSON only: {"title": string (max 6 words), "setting": setting, "cast": [{"name": string, "fruit": fruit}], "lines": [{"who": cast name, "emotion": emotion, "text": string, "setting": optional setting}]}`;
+ try{const r=await sample.json(prompt,{modelTier:'default'});
+  if(!r||!Array.isArray(r.lines))throw{message:'The answer had no lines.'};
+  let cast=keep?st.cast:(Array.isArray(r.cast)?r.cast:[]).filter(c=>c&&FR[c.fruit]&&c.name).slice(0,4).map(c=>({name:String(c.name).replace(/[:()\n@#]/g,'').slice(0,24),fruit:c.fruit}));
+  if(cast.length<1)cast=st.cast;
+  let cur2=SET[r.setting]?r.setting:'kitchen';const out=[];
+  for(const l of r.lines){if(!l||!l.text)continue;if(l.setting&&SET[l.setting]&&l.setting!==cur2&&out.length){out.push('@'+l.setting);cur2=l.setting}
+   const emo=EMOS.includes(l.emotion)?l.emotion:'neutral';out.push(`${String(l.who||cast[0].name).replace(/[:()\n]/g,'')} (${emo}): ${String(l.text).replace(/\n/g,' ')}`)}
+  st.cast=cast;st.title=String(r.title||'Untitled').slice(0,60);st.setting=SET[r.setting]?r.setting:'kitchen';st.script=out.join('\n');
+  syncInputs();save();hot();seek(0);$('aist').textContent=warn?'Episode written. '+warn:'Episode written. Press Play.'}
+ catch(e){$('aist').textContent=e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':e&&e.code==='not_granted'?'Claude writing was not allowed. Use Random episode instead.':'Could not write the episode'+(e&&e.message?': '+e.message:'.')}
+ btn.disabled=false}
+$('ai').onclick=writeAI;
+
+// ---------- hot reload & boot ----------
+function hot(){window.claude?.hot?.snapshot?.(()=>({st}))}
+function start(d){if(d&&d.st&&Array.isArray(d.st.cast))st=Object.assign({},def,d.st);syncInputs();hot();requestAnimationFrame(t=>{last=t;tick(t)})}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+(async()=>{try{if(!window.claude?.use)return;const s=await window.claude.use('sample');if(s){sample=s;$('ai').hidden=false}const d=await window.claude.use('downloads');if(d)dl=d}catch(e){}})();
+document.fonts?.load?.('700 40px Fredoka').then(()=>drawCast());
+}
+</script>
+</body>
+</html>
