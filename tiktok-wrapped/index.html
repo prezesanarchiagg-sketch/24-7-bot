@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll Wrapped</title>
+<meta name="claude:search" content="A year-in-review app for TikTok data exports: drop in the JSON, TXT or ZIP file from TikTok's Download your data and get a swipeable wrapped-style story of videos watched, watch time, peak hours, binge sessions, streaks, likes, searches, comments and DMs. Everything is processed in the browser. Ends with a shareable summary card you can save as an image.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7ef,#140c08);--ink:light-dark(#1a0f0a,#fff3ea);--muted:light-dark(#6b5a50,#c9b4a7);--card:light-dark(#ffffff,#221713);--line:light-dark(#ecd9cb,#3a2a22);--hot:#ff4f2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Archivo Black",Archivo,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #1f3cff;outline-offset:3px}
+
+/* landing */
+#land{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:100vh}
+.hero{background:var(--hot);color:#1a0a05;padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:32px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(44px,7vw,92px);letter-spacing:-.02em}
+.hero p{font-size:18px;max-width:34em;margin:16px 0 0}
+.stack-cards{position:relative;height:clamp(270px,27vw,350px)}
+.stack-cards div{position:absolute;width:clamp(120px,13vw,170px);aspect-ratio:9/16;border-radius:22px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;font-family:"Archivo Black";line-height:1;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.stack-cards div span{font-family:Archivo;font-size:13px;font-weight:600;margin-top:6px}
+.stack-cards b{font-weight:400;font-size:clamp(22px,2.4vw,32px)}
+.side{padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:24px}
+#drop{border:3px dashed var(--line);border-radius:24px;padding:36px 24px;text-align:center;background:var(--card);transition:border-color .15s,transform .15s}
+#drop.over{border-color:var(--hot);transform:scale(1.01)}
+#drop h2{font-size:28px;margin-bottom:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:800}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.hot{background:var(--hot);color:#1a0a05}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.how{font-size:15px;color:var(--muted)}
+.how ol{padding-left:20px;margin:8px 0 0}
+.how b{color:var(--ink)}
+#status{min-height:24px;font-weight:600;text-align:center}
+.lock{font-size:14px;color:var(--muted);margin:0}
+
+/* story */
+#app{display:none;min-height:100vh;flex-direction:column}
+#app.on{display:flex}
+.bar{display:flex;align-items:center;gap:12px;padding:12px clamp(12px,3vw,28px);flex-wrap:wrap}
+.bar strong{font-family:"Archivo Black";font-weight:400;font-size:20px;margin-right:auto}
+.bar select{min-height:44px;font-size:16px;border-radius:999px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+#dots{display:flex;gap:4px;padding:0 clamp(12px,3vw,28px)}
+#dots i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+#dots i.on{background:var(--ink)}
+.deckwrap{position:relative;flex:1;display:flex;padding:12px clamp(12px,3vw,28px) 16px}
+#deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:none;border-radius:28px}
+#deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;min-height:min(78vh,780px);border-radius:28px;padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:18px;position:relative;overflow:hidden}
+.slide .k{font-weight:800;font-size:18px;opacity:.85}
+.slide .big{font-size:clamp(64px,14vw,168px);letter-spacing:-.03em}
+.slide h2{font-size:clamp(34px,6vw,68px);letter-spacing:-.02em;max-width:14em}
+.slide p{font-size:clamp(17px,2vw,21px);margin:0;max-width:34em}
+.slide .note{font-size:13px;opacity:.75}
+.sample{position:absolute;top:18px;right:22px;font-size:13px;font-weight:600;opacity:.75}
+.nav{position:absolute;bottom:32px;right:clamp(28px,4vw,48px);display:flex;gap:8px;z-index:2}
+.nav button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(0,0,0,.78);color:#fff;font-size:20px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px;margin-top:8px}
+.bars div{flex:1;border-radius:4px 4px 0 0;background:currentColor;opacity:.35;min-height:3px;position:relative}
+.bars div.top{opacity:1}
+.axis{display:flex;justify-content:space-between;font-size:13px;font-weight:600;opacity:.8}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:10px;max-width:640px}
+.list li{display:flex;align-items:baseline;gap:14px;font-size:clamp(20px,3vw,30px);font-weight:800;border-bottom:2px solid currentColor;padding-bottom:8px}
+.list li em{font-style:normal;font-family:"Archivo Black";min-width:1.4em}
+.list li span{flex:1;overflow-wrap:anywhere}
+.list li small{font-size:15px;font-weight:600;opacity:.8}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px}
+.trio div{border-top:3px solid currentColor;padding-top:10px}
+.trio b{display:block;font-family:"Archivo Black";font-weight:400;font-size:clamp(30px,5.5vw,64px);line-height:1}
+.emoji{font-size:clamp(48px,9vw,96px);line-height:1;letter-spacing:.1em}
+.final{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:clamp(20px,4vw,48px);align-items:center}
+.final img{width:min(320px,70vw);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);justify-self:center}
+@media(max-width:820px){#land{grid-template-columns:minmax(0,1fr)}.hero{min-height:auto}.final{grid-template-columns:minmax(0,1fr)}.nav{bottom:28px}}
+@media(max-width:600px){.bar{gap:8px}.bar strong{font-size:17px}.bar label{display:none}.bar .btn{min-height:44px;padding:0 14px}.bar select{padding:0 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<section id="land">
+  <div class="hero">
+    <div>
+      <h1>Your year on TikTok, wrapped.</h1>
+      <p>Drop in the data export TikTok gives you and get a swipeable story of everything you watched, liked, searched and sent this year.</p>
+    </div>
+    <div class="stack-cards" aria-hidden="true">
+      <div style="left:0;top:30px;background:#1f3cff;color:#fff;transform:rotate(-8deg)"><b>14,208</b><span>videos watched</span></div>
+      <div style="left:clamp(100px,11vw,150px);top:0;background:#d8ff3d;color:#111;transform:rotate(3deg)"><b>11 pm</b><span>peak hour</span></div>
+      <div style="left:clamp(200px,22vw,300px);top:40px;background:#111;color:#fff;transform:rotate(10deg)"><b>63</b><span>day streak</span></div>
+    </div>
+  </div>
+  <div class="side">
+    <div id="drop">
+      <h2>Drop your export here</h2>
+      <p class="how" style="margin:0">The .zip, .json or .txt files from TikTok</p>
+      <div class="row">
+        <label class="btn hot" for="file" tabindex="0" id="pick">Choose files</label>
+        <button class="btn ghost" id="demo" type="button">Try with sample data</button>
+      </div>
+      <input id="file" type="file" accept=".json,.zip,.txt,application/json,application/zip,text/plain" multiple hidden>
+    </div>
+    <div id="status" role="status"></div>
+    <p class="lock">Everything runs in this browser tab. Your file is never uploaded or stored.</p>
+    <div class="how">
+      <b>How to get your data</b>
+      <ol>
+        <li>In the TikTok app, open <b>Profile</b>, then the menu, then <b>Settings and privacy</b>.</li>
+        <li>Go to <b>Account</b> → <b>Download your data</b>.</li>
+        <li>Pick <b>JSON</b> as the format and <b>All data</b>, then tap <b>Request data</b>.</li>
+        <li>When it's ready (usually a few hours to a couple of days), download it from the same screen and drop it here.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="app" aria-label="Your wrapped story">
+  <div class="bar">
+    <strong>Scroll Wrapped</strong>
+    <label for="year" class="how" style="margin:0">Year</label>
+    <select id="year"></select>
+    <button class="btn ghost" id="reset" type="button">New file</button>
+  </div>
+  <div id="dots"></div>
+  <div class="deckwrap">
+    <div id="deck" tabindex="0"></div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Previous">←</button>
+      <button id="next" type="button" aria-label="Next">→</button>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString();
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const COLORS = [
+  {bg:'#ff4f2b',ink:'#1a0a05'},{bg:'#1f3cff',ink:'#ffffff'},{bg:'#d8ff3d',ink:'#111111'},
+  {bg:'#ff7ac8',ink:'#1a0010'},{bg:'#111111',ink:'#ffffff'},{bg:'#ffb000',ink:'#1a1000'},
+  {bg:'#00c2a8',ink:'#04201c'},{bg:'#6b2bff',ink:'#ffffff'}
+];
+const KINDS = ['watch','like','fav','share','comment','search','dm','follow','fan','login','live','post'];
+let D = null, isSample = false, cardBlob = null, downloads = null;
+
+const empty = () => Object.fromEntries(KINDS.map(k => [k, []]));
+
+/* ---------- parsing ---------- */
+const RULES = [
+  ['dm', /chat|direct message/], ['live', /live/], ['watch', /brows|watch/], ['search', /search/],
+  ['share', /share/], ['comment', /comment/], ['like', /like/], ['fav', /favou?rite/],
+  ['follow', /following/], ['fan', /follower|fans/], ['login', /login/],
+  ['post', /(^|\/)(videos?|posts?)(\/|$|\.)/]
+];
+const classify = p => (RULES.find(([, r]) => r.test(p)) || [])[0];
+
+function parseDate(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return new Date(v < 1e12 ? v * 1000 : v);
+  const m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?/.exec(String(v).trim());
+  if (m) return new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)));
+  const t = Date.parse(v);
+  return isNaN(t) ? null : new Date(t);
+}
+function dateOf(o) {
+  for (const k in o) if (/date|time/i.test(k)) { const d = parseDate(o[k]); if (d) return d; }
+  return null;
+}
+const pick = (o, ...ks) => { for (const k of ks) for (const ok in o) if (ok.toLowerCase().replace(/\s/g,'') === k) return o[ok]; return ''; };
+
+function add(path, arr) {
+  const kind = classify(path);
+  if (!kind) return;
+  const seg = path.split('/').pop();
+  const partner = (/chat history with (.+?):*$/i.exec(seg) || [])[1] || '';
+  for (const o of arr) {
+    if (!o || typeof o !== 'object') continue;
+    const t = dateOf(o);
+    if (!t) continue;
+    D[kind].push({
+      t,
+      text: String(pick(o, 'searchterm', 'comment', 'content', 'message') || ''),
+      who: partner || String(pick(o, 'username', 'from') || ''),
+      link: String(pick(o, 'link', 'videolink') || '')
+    });
+  }
+}
+function walk(n, path) {
+  if (Array.isArray(n)) {
+    if (n.some(o => o && typeof o === 'object' && !Array.isArray(o) && dateOf(o))) return add(path, n);
+    n.forEach(x => walk(x, path));
+  } else if (n && typeof n === 'object') {
+    for (const k in n) walk(n[k], path + '/' + k.toLowerCase());
+  }
+}
+function parseTxt(name, text) {
+  const path = name.toLowerCase();
+  if (/chat history/i.test(text) && /direct|chat/.test(path)) {
+    let who = '';
+    for (const line of text.split(/\r?\n/)) {
+      const h = /chat history with (.+?):*\s*$/i.exec(line);
+      if (h) { who = h[1]; continue; }
+      const m = /^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) (.+?): (.*)$/.exec(line);
+      if (m) D.dm.push({t: parseDate(m[1]), text: m[3], who: who || m[2], link: ''});
+    }
+    return;
+  }
+  const objs = text.split(/\r?\n\s*\r?\n/).map(b => {
+    const o = {};
+    for (const line of b.split(/\r?\n/)) { const i = line.indexOf(': '); if (i > 0) o[line.slice(0, i).trim()] = line.slice(i + 2).trim(); }
+    return o;
+  });
+  add(path, objs);
+}
+async function readFiles(files) {
+  D = empty(); isSample = false;
+  for (const f of files) {
+    const n = f.name.toLowerCase();
+    if (n.endsWith('.zip')) {
+      if (!window.JSZip) throw new Error('The zip reader did not load. Unzip the file and drop the .json inside instead.');
+      const zip = await JSZip.loadAsync(f);
+      const entries = Object.values(zip.files).filter(e => !e.dir && /\.(json|txt)$/i.test(e.name));
+      let i = 0;
+      for (const e of entries) {
+        setStatus(`Reading ${++i} of ${entries.length} files in the zip…`);
+        const txt = await e.async('string');
+        if (/\.json$/i.test(e.name)) walk(JSON.parse(txt), '/' + e.name.toLowerCase().replace(/\.json$/, ''));
+        else parseTxt(e.name, txt);
+      }
+    } else if (n.endsWith('.json')) {
+      setStatus('Reading ' + f.name + '…');
+      walk(JSON.parse(await f.text()), '');
+    } else {
+      parseTxt(f.name, await f.text());
+    }
+  }
+  // dedupe
+  for (const k of KINDS) {
+    const seen = new Set();
+    D[k] = D[k].filter(r => { const key = +r.t + '|' + r.link + '|' + r.text + '|' + r.who; if (seen.has(key)) return false; seen.add(key); return true; })
+      .sort((a, b) => a.t - b.t);
+  }
+}
+
+/* ---------- sample ---------- */
+function makeSample() {
+  D = empty(); isSample = true;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const Y = new Date().getFullYear();
+  const terms = ['easy pasta recipes','gym split for beginners','cat videos','how to fold a fitted sheet','study with me','skincare routine','funny dogs','budget travel japan','outfit ideas','lofi playlist'];
+  const comments = ['this is so real 😭','no because why is this me 😂','need part 2 🙏','the cat at the end 😂😂','obsessed 🔥','saving this for later ✨','literally me every monday 😭','LMAO 💀'];
+  const friends = ['maya', 'jules', 'theo', 'sam'];
+  for (let day = 0; day < 365; day++) {
+    const base = new Date(Y, 0, 1 + day);
+    if (base > new Date()) break;
+    if (rnd() < 0.08) continue;
+    const sessions = 1 + Math.floor(rnd() * 3);
+    for (let s = 0; s < sessions; s++) {
+      const hour = [7, 12, 18, 21, 22, 23, 23, 0, 1][Math.floor(rnd() * 9)];
+      let t = new Date(base); t.setHours(hour, Math.floor(rnd() * 60));
+      const n = 8 + Math.floor(rnd() * (day % 40 === 13 ? 400 : 70));
+      for (let i = 0; i < n; i++) {
+        t = new Date(+t + (8 + rnd() * 50) * 1000);
+        D.watch.push({t, text: '', who: '', link: ''});
+        if (rnd() < 0.09) D.like.push({t, text: '', who: '', link: ''});
+        if (rnd() < 0.012) D.fav.push({t, text: '', who: '', link: ''});
+        if (rnd() < 0.008) D.share.push({t, text: '', who: '', link: ''});
+        if (rnd() < 0.004) D.comment.push({t, text: comments[Math.floor(rnd() * comments.length)], who: '', link: ''});
+        if (rnd() < 0.006) D.search.push({t, text: terms[Math.floor(Math.pow(rnd(), 2) * terms.length)], who: '', link: ''});
+        if (rnd() < 0.01) D.dm.push({t, text: 'lol', who: friends[Math.floor(Math.pow(rnd(), 1.8) * friends.length)], link: ''});
+      }
+      D.login.push({t: new Date(base.setHours(hour)), text: '', who: '', link: ''});
+    }
+    if (rnd() < 0.15) D.follow.push({t: base, text: '', who: 'creator', link: ''});
+  }
+  for (const k of KINDS) D[k].sort((a, b) => a.t - b.t);
+}
+
+/* ---------- stats ---------- */
+const dayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+const hourName = h => h === 0 ? 'midnight' : h === 12 ? 'noon' : (h % 12) + (h < 12 ? ' am' : ' pm');
+const dur = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+const GAP = 5 * 60000;
+
+function stats(Y) {
+  const f = k => Y === 'all' ? D[k] : D[k].filter(r => r.t.getFullYear() === Y);
+  const S = {}; for (const k of KINDS) S[k] = f(k);
+  const w = S.watch;
+  const R = {Y, n: S, total: w.length};
+  // watch time + sessions
+  let ms = 0, best = {count: 0}, cur = {start: w[0]?.t, count: 0};
+  for (let i = 0; i < w.length; i++) {
+    const gap = i + 1 < w.length ? w[i + 1].t - w[i].t : Infinity;
+    cur.count++;
+    if (gap <= GAP) ms += gap;
+    else {
+      ms += 25000; cur.end = w[i].t;
+      if (cur.count > best.count) best = cur;
+      cur = {start: w[i + 1]?.t, count: 0};
+    }
+  }
+  R.ms = ms; R.binge = best;
+  // days, hours, months, weekdays
+  const days = new Map(), hours = Array(24).fill(0), months = Array(12).fill(0), wd = Array(7).fill(0);
+  for (const r of w) {
+    const k = dayKey(r.t); days.set(k, (days.get(k) || 0) + 1);
+    hours[r.t.getHours()]++; months[r.t.getMonth()]++; wd[r.t.getDay()]++;
+  }
+  R.hours = hours; R.months = months; R.wd = wd; R.activeDays = days.size;
+  let topDay = null, topN = 0;
+  for (const [k, v] of days) if (v > topN) { topN = v; topDay = k; }
+  R.topDay = topDay ? new Date(...topDay.split('-').map((x, i) => i === 1 ? x - 1 : +x)) : null; R.topDayN = topN;
+  R.peakHour = hours.indexOf(Math.max(...hours));
+  R.topMonth = months.indexOf(Math.max(...months));
+  R.topWd = wd.indexOf(Math.max(...wd));
+  // streak
+  const ds = [...days.keys()].map(k => { const [a, b, c] = k.split('-'); return new Date(a, b - 1, c); }).sort((a, b) => a - b);
+  let streak = 0, run = 0, prev = null, sEnd = null;
+  for (const d of ds) {
+    run = prev && Math.round((d - prev) / 864e5) === 1 ? run + 1 : 1;
+    if (run > streak) { streak = run; sEnd = d; }
+    prev = d;
+  }
+  R.streak = streak; R.streakEnd = sEnd;
+  R.spanDays = ds.length ? Math.round((ds[ds.length - 1] - ds[0]) / 864e5) + 1 : 0;
+  // searches
+  const sc = new Map(); for (const r of S.search) { const t = r.text.trim().toLowerCase(); if (t) sc.set(t, (sc.get(t) || 0) + 1); }
+  R.searches = [...sc].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  R.firstSearch = S.search.find(r => r.text.trim())?.text.trim();
+  // emoji
+  const ec = new Map();
+  for (const r of S.comment) for (const e of r.text.match(/\p{Extended_Pictographic}/gu) || []) ec.set(e, (ec.get(e) || 0) + 1);
+  R.emoji = [...ec].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  // dms
+  const dc = new Map(); for (const r of S.dm) if (r.who) dc.set(r.who, (dc.get(r.who) || 0) + 1);
+  R.friends = [...dc].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  // persona
+  const h = R.peakHour;
+  R.persona = h >= 22 || h < 2 ? ['Night owl', 'Your feed hit hardest after dark.']
+    : h < 5 ? ['3 am scroller', 'Sleep is a suggestion. The feed is forever.']
+    : h < 11 ? ['Early bird', 'Coffee in one hand, feed in the other.']
+    : h < 17 ? ['Lunch-break scroller', 'Midday was your prime time.']
+    : ['Prime-time viewer', 'Evenings were made for the feed.'];
+  const rate = w.length ? S.like.length / w.length : 0;
+  R.likeRate = rate;
+  R.liker = rate > 0.2 ? 'Generous with the hearts' : rate > 0.05 ? 'Picky with the hearts' : 'A quiet watcher';
+  return R;
+}
+
+/* ---------- render ---------- */
+const longDate = d => d.toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'});
+const time = d => d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+function bars(arr, top, labels) {
+  const max = Math.max(1, ...arr);
+  return `<div class="bars" aria-hidden="true">${arr.map((v, i) => `<div class="${i === top ? 'top' : ''}" style="height:${(v / max * 100).toFixed(1)}%"></div>`).join('')}</div>
+    <div class="axis">${labels.map(l => `<span>${l}</span>`).join('')}</div>`;
+}
+
+function build(R) {
+  const S = R.n, yl = R.Y === 'all' ? 'All time' : R.Y;
+  const slides = [];
+  const hrs = R.ms / 36e5;
+  slides.push(`<div class="k">${yl}</div><h2>${R.Y === 'all' ? 'Every scroll, ever.' : 'Your ' + R.Y + ', one swipe at a time.'}</h2>
+    <p>${S.login.length ? `You opened the app ${fmt(S.login.length)} times. ` : ''}Let's see where your thumb took you.</p><p class="note">Swipe, tap the arrows, or use your arrow keys.</p>`);
+  if (R.total) {
+    slides.push(`<div class="k">Videos watched</div><div class="big">${fmt(R.total)}</div>
+      <p>That's roughly <b>${hrs >= 1 ? fmt(hrs) + ' hours' : fmt(R.ms / 6e4) + ' minutes'}</b> on your feed${hrs >= 4 ? `, or about ${fmt(hrs / 2)} feature films` : ''}. On days you opened the app you watched ${fmt(R.total / Math.max(1, R.activeDays))} videos.</p>
+      <p class="note">Watch time is estimated from the gaps between videos in your history.</p>`);
+    slides.push(`<div class="k">Your biggest day</div><h2>${esc(longDate(R.topDay))}</h2>
+      <p><b>${fmt(R.topDayN)} videos</b> in a single day. ${MONTHS[R.topMonth]} was your heaviest month, and ${DAYS[R.topWd]}s your favourite day to scroll.</p>
+      ${bars(R.months, R.topMonth, ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'])}`);
+    slides.push(`<div class="k">Your peak hour: ${hourName(R.peakHour)}</div><h2>${R.persona[0]}</h2><p>${R.persona[1]}</p>
+      ${bars(R.hours, R.peakHour, ['12 am', '6 am', '12 pm', '6 pm', '11 pm'])}`);
+    if (R.binge.count > 1)
+      slides.push(`<div class="k">Longest binge</div><div class="big">${fmt(R.binge.count)}</div>
+        <p>videos in one sitting, ${esc(longDate(R.binge.start))}, from ${esc(time(R.binge.start))} to ${esc(time(R.binge.end))}. That's ${dur(R.binge.end - R.binge.start)} without looking up.</p>`);
+    slides.push(`<div class="k">Longest streak</div><div class="big">${fmt(R.streak)} ${R.streak === 1 ? 'day' : 'days'}</div>
+      <p>in a row on the feed${R.streakEnd ? `, ending ${esc(R.streakEnd.toLocaleDateString(undefined, {month: 'long', day: 'numeric'}))}` : ''}. You showed up on ${fmt(R.activeDays)} of ${fmt(R.spanDays)} days.</p>`);
+  }
+  if (S.like.length || S.fav.length || S.share.length)
+    slides.push(`<div class="k">What you loved</div><h2>${R.liker}</h2>
+      <div class="trio"><div><b>${fmt(S.like.length)}</b>likes</div><div><b>${fmt(S.fav.length)}</b>favourites</div><div><b>${fmt(S.share.length)}</b>shares</div></div>
+      ${R.total && S.like.length ? `<p>You liked about 1 in every ${fmt(1 / R.likeRate)} videos you watched.</p>` : ''}`);
+  if (R.searches.length)
+    slides.push(`<div class="k">You searched ${fmt(S.search.length)} times</div><h2>Your top searches</h2>
+      <ol class="list">${R.searches.map(([t, c], i) => `<li><em>${i + 1}</em><span>${esc(t)}</span><small>${c}×</small></li>`).join('')}</ol>
+      ${R.firstSearch ? `<p class="note">First search of the period: “${esc(R.firstSearch)}”</p>` : ''}`);
+  if (S.comment.length)
+    slides.push(`<div class="k">Comments</div><div class="big">${fmt(S.comment.length)}</div>
+      <p>comments left in other people's sections.${R.emoji.length ? ' Your go-to emoji:' : ''}</p>
+      ${R.emoji.length ? `<div class="emoji">${R.emoji.map(e => esc(e[0])).join('')}</div>` : ''}`);
+  if (R.friends.length)
+    slides.push(`<div class="k">${fmt(S.dm.length)} messages in your DMs</div><h2>Your top chat: ${esc(R.friends[0][0])}</h2>
+      <ol class="list">${R.friends.map(([n, c], i) => `<li><em>${i + 1}</em><span>${esc(n)}</span><small>${fmt(c)} messages</small></li>`).join('')}</ol>`);
+  if (S.follow.length)
+    slides.push(`<div class="k">New follows</div><div class="big">${fmt(S.follow.length)}</div><p>accounts made it onto your following list${S.fan.length ? `, and ${fmt(S.fan.length)} people followed you back into your world` : ''}.</p>`);
+  slides.push(`<div class="final"><div><div class="k">That's a wrap</div><h2>${R.persona[0]}, ${R.Y === 'all' ? 'all time' : R.Y}.</h2>
+    <p>Here's your summary card.</p><div class="row" style="justify-content:flex-start"><button class="btn" id="save" type="button" hidden>Save image</button><button class="btn ghost" id="again" type="button">Watch again</button></div>
+    <p class="note" id="savemsg"></p></div><img id="cardimg" alt="Summary card"></div>`);
+
+  const deck = $('#deck');
+  deck.innerHTML = slides.map((s, i) => { const c = COLORS[i % COLORS.length]; return `<section class="slide" style="background:${c.bg};color:${c.ink}" aria-label="Slide ${i + 1} of ${slides.length}">${isSample ? '<span class="sample">Sample data</span>' : ''}${s}</section>`; }).join('');
+  $('#dots').innerHTML = slides.map(() => '<i></i>').join('');
+  deck.scrollTo({left: 0});
+  dots();
+  $('#again').addEventListener('click', () => go(0));
+  $('#save').addEventListener('click', save);
+  if (downloads) $('#save').hidden = false;
+  drawCard(R);
+}
+
+/* ---------- summary card ---------- */
+async function drawCard(R) {
+  try { await document.fonts.ready; } catch (e) {}
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ff4f2b'; g.fillRect(0, 0, 1080, 1920);
+  g.fillStyle = '#1f3cff'; g.fillRect(0, 1240, 1080, 680);
+  g.fillStyle = '#1a0a05';
+  g.font = '600 44px Archivo, sans-serif'; g.fillText((isSample ? 'Sample · ' : '') + (R.Y === 'all' ? 'All time' : R.Y + ' wrapped'), 80, 150);
+  g.font = '96px "Archivo Black", sans-serif'; wrap(g, R.persona[0], 80, 290, 920, 104);
+  const rows = [
+    ['Videos watched', fmt(R.total)],
+    ['Hours (est.)', fmt(R.ms / 36e5)],
+    ['Peak hour', hourName(R.peakHour)],
+    ['Longest streak', R.streak + ' days'],
+    ['Likes', fmt(R.n.like.length)]
+  ];
+  let y = 560;
+  for (const [k, v] of rows) {
+    g.font = '600 40px Archivo, sans-serif'; g.fillText(k, 80, y);
+    g.font = '72px "Archivo Black", sans-serif'; g.textAlign = 'right'; g.fillText(v, 1000, y + 8); g.textAlign = 'left';
+    g.fillRect(80, y + 36, 920, 4); y += 136;
+  }
+  g.fillStyle = '#fff';
+  g.font = '600 40px Archivo, sans-serif'; g.fillText(R.searches.length ? 'Top search' : 'Biggest day', 80, 1340);
+  g.font = '76px "Archivo Black", sans-serif';
+  wrap(g, R.searches.length ? R.searches[0][0] : (R.topDay ? R.topDay.toLocaleDateString(undefined, {month: 'long', day: 'numeric'}) : '—'), 80, 1440, 920, 84, 2);
+  if (R.friends.length) {
+    g.font = '600 40px Archivo, sans-serif'; g.fillText('Top chat', 80, 1640);
+    g.font = '64px "Archivo Black", sans-serif'; wrap(g, R.friends[0][0], 80, 1720, 920, 70, 1);
+  }
+  g.font = '600 32px Archivo, sans-serif'; g.fillText('Scroll Wrapped', 80, 1860);
+  c.toBlob(b => { cardBlob = b; const img = $('#cardimg'); if (img && b) img.src = URL.createObjectURL(b); }, 'image/png');
+}
+function wrap(g, text, x, y, max, lh, lines = 3) {
+  const words = String(text).split(/\s+/); let line = '', n = 0;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? line + ' ' + words[i] : words[i];
+    if (g.measureText(test).width > max && line) {
+      g.fillText(line, x, y); y += lh; line = words[i];
+      if (++n >= lines - 1) { line = words.slice(i).join(' '); while (g.measureText(line + '…').width > max && line.length > 1) line = line.slice(0, -1); if (line !== words.slice(i).join(' ')) line += '…'; break; }
+    } else line = test;
+  }
+  g.fillText(line, x, y);
+}
+async function save() {
+  const msg = $('#savemsg');
+  if (!downloads || !cardBlob) return;
+  try { await downloads.save({filename: 'scroll-wrapped.png', data: cardBlob}); msg.textContent = 'Saved.'; }
+  catch (e) { msg.textContent = e?.code === 'declined' ? '' : 'Couldn’t save here. Long-press or right-click the card to save it instead.'; }
+}
+
+/* ---------- navigation ---------- */
+const deck = $('#deck');
+const idx = () => Math.round(deck.scrollLeft / (deck.clientWidth + 16));
+function go(i) {
+  const s = deck.children; i = Math.max(0, Math.min(s.length - 1, i));
+  s[i]?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+}
+function dots() { const i = idx(); [...$('#dots').children].forEach((d, j) => d.classList.toggle('on', j <= i)); }
+deck.addEventListener('scroll', dots, {passive: true});
+$('#prev').addEventListener('click', () => go(idx() - 1));
+$('#next').addEventListener('click', () => go(idx() + 1));
+addEventListener('keydown', e => {
+  if (!$('#app').classList.contains('on') || /SELECT|INPUT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); go(idx() + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx() - 1); }
+});
+
+/* ---------- flow ---------- */
+const setStatus = t => $('#status').textContent = t;
+function start() {
+  const years = [...new Set(D.watch.concat(D.like, D.search).map(r => r.t.getFullYear()))].sort((a, b) => b - a);
+  if (!years.length && !KINDS.some(k => D[k].length)) {
+    setStatus('Couldn’t find any activity in that file. Make sure it’s the TikTok data export (JSON works best).');
+    return;
+  }
+  const sel = $('#year');
+  sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('') + '<option value="all">All time</option>';
+  $('#land').style.display = 'none'; $('#app').classList.add('on');
+  setStatus('');
+  build(stats(years.length ? years[0] : 'all'));
+  scrollTo(0, 0);
+}
+async function handle(files) {
+  if (!files.length) return;
+  try { setStatus('Reading your data…'); await readFiles([...files]); start(); }
+  catch (e) { setStatus('Couldn’t read that file: ' + (e.message || e)); }
+}
+$('#file').addEventListener('change', e => handle(e.target.files));
+$('#pick').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } });
+$('#demo').addEventListener('click', () => { makeSample(); start(); });
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(t => addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || e.target === document.documentElement) drop.classList.remove('over'); }));
+addEventListener('drop', e => { if (!$('#app').classList.contains('on')) handle(e.dataTransfer.files); });
+$('#year').addEventListener('change', e => build(stats(e.target.value === 'all' ? 'all' : +e.target.value)));
+$('#reset').addEventListener('click', () => { D = null; $('#file').value = ''; $('#app').classList.remove('on'); $('#land').style.display = ''; });
+
+(async () => { try { downloads = await window.claude?.use?.('downloads'); if (downloads && $('#save')) $('#save').hidden = false; } catch (e) {} })();
+}
+</script>
+</body>
+</html>
